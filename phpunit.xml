@@ -23,14 +23,25 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
+        <env name="BILLING_FREE_TIER_SPEND_CACHE_SECONDS" value="0"/>
+        <env name="BILLING_INTERVAL_LIFETIME_ENABLED" value="true"/>
+        <env name="BILLING_MARGIN_FLOOR_ENFORCE_CHANGES" value="false"/>
+        <env name="BILLING_UNPRICED_FALLBACK" value="flat"/>
+        <env name="BILLING_REALTIME_NODE_BILLING" value="false"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="ASSISTANT_QUEUE_CONNECTION" value="sync"/>
+        <env name="LONG_QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="STRIPE_WEBHOOK_SECRET" value=""/>
+        <env name="PASSPORT_PASSWORD_CLIENT_ID" value="00000000-0000-4000-8000-000000000001"/>
+        <env name="PASSPORT_PASSWORD_CLIENT_SECRET" value="testing-password-grant-client-secret"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="SUPER_ADMIN_ENABLED" value="true"/>
     </php>
 </phpunit>

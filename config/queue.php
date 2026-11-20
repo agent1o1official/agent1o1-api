@@ -40,7 +40,8 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // See the redis connection's note: same constraint applies.
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 360),
             'after_commit' => false,
         ],
 
@@ -68,7 +69,37 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
+            // Must exceed the longest job timeout, or a still-running job is
+            // re-dispatched to a second worker. The longest today is
+            // config('triggers.agent_fire_timeout_seconds') at 320s.
+            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 360),
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
+        // Personal-assistant turns (`RunAssistantTurnJob`): a turn may take
+        // up to 100+ model steps, far longer than `redis`'s retry_after
+        // allows. Kept on its own connection so that window is long enough
+        // (it must exceed the job's timeout) without delaying the
+        // re-dispatch of genuinely stuck jobs on every other queue.
+        'redis-assistant' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'ai-assistant',
+            'retry_after' => (int) env('ASSISTANT_QUEUE_RETRY_AFTER', 1260),
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
+        // Long background syncs (`SyncKnowledgeSourceJob` at 900s,
+        // `IngestKnowledgeJob`, `SyncSkillSourceJob`, reflections): their
+        // timeouts exceed `redis`'s retry_after, so they get their own
+        // connection whose window is longer than the slowest of them.
+        'redis-long' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'system-long-running',
+            'retry_after' => (int) env('LONG_QUEUE_RETRY_AFTER', 960),
             'block_for' => null,
             'after_commit' => false,
         ],
@@ -101,6 +132,23 @@ return [
     | connection and table which has been defined by your application.
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Long-Running Job Connection
+    |--------------------------------------------------------------------------
+    |
+    | The connection `Queue::LongRunning` jobs are dispatched on. Its
+    | retry_after must exceed the longest of those jobs' timeouts (900s).
+    | On Redis that's `redis-long`; any other driver (a local `database`
+    | or `sync` setup) keeps the default connection.
+    |
+    */
+
+    'long_running_connection' => env(
+        'LONG_QUEUE_CONNECTION',
+        env('QUEUE_CONNECTION', 'database') === 'redis' ? 'redis-long' : env('QUEUE_CONNECTION', 'database'),
+    ),
 
     'batching' => [
         'database' => env('DB_CONNECTION', 'sqlite'),
