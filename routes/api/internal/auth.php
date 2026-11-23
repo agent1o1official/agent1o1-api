@@ -81,7 +81,7 @@ Route::middleware('auth:api')->group(function () {
         });
     });
 
-    Route::prefix('workspaces/{workspace}/api-keys')->as('api-keys.')->middleware('workspace.context')->scopeBindings()->group(function () {
+    Route::prefix('workspaces/{workspace}/api-keys')->as('api-keys.')->middleware(['public-api.enabled', 'workspace.context'])->scopeBindings()->group(function () {
         Route::get('/', [ApiKeyController::class, 'index'])->name('index');
         Route::post('/', [ApiKeyController::class, 'store'])->name('store');
         Route::delete('{apiKey}', [ApiKeyController::class, 'destroy'])->name('destroy');

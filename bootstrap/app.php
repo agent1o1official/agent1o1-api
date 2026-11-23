@@ -20,6 +20,7 @@ use App\Exceptions\WorkspaceSuspendedException;
 use App\Http\Middleware\AllowLongAgentTurn;
 use App\Http\Middleware\BlockWritesDuringMaintenance;
 use App\Http\Middleware\EnsureApiKeyIsValid;
+use App\Http\Middleware\EnsurePublicApiEnabled;
 use App\Http\Middleware\EnsureWorkspaceScope;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SuperAdmin\AuditSuperAdminRequest;
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'workspace.context' => EnsureWorkspaceScope::class,
+            'public-api.enabled' => EnsurePublicApiEnabled::class,
             'api-key' => EnsureApiKeyIsValid::class,
             'long-agent-turn' => AllowLongAgentTurn::class,
             'super-admin.ip' => EnsureSuperAdminIpAllowed::class,

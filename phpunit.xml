@@ -22,6 +22,7 @@
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="PUBLIC_API_ENABLED" value="true"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="BILLING_FREE_TIER_SPEND_CACHE_SECONDS" value="0"/>
         <env name="BILLING_INTERVAL_LIFETIME_ENABLED" value="true"/>
