@@ -23,9 +23,13 @@ use App\Services\Notifications\NotificationDispatcher;
 class AuthEventRecorder
 {
     /**
+     * Pass `$alertOwner: false` when the owner is plainly the one acting, so an
+     * event `notifiesUser()` marks is still logged without a security alert,
+     * e.g. a social account "linked" by the very sign-up that created the account.
+     *
      * @param  array<string, mixed>  $context
      */
-    public function record(AuthEvent $event, ?User $user = null, ?string $email = null, array $context = []): AuthEventLog
+    public function record(AuthEvent $event, ?User $user = null, ?string $email = null, array $context = [], bool $alertOwner = true): AuthEventLog
     {
         $ipAddress = request()->ip();
         $userAgent = $this->userAgent();
@@ -39,7 +43,7 @@ class AuthEventRecorder
             'context' => $context === [] ? null : $context,
         ]);
 
-        if ($user !== null && $event->notifiesUser()) {
+        if ($alertOwner && $user !== null && $event->notifiesUser()) {
             app(NotificationDispatcher::class)->dispatchTo($user, new SecurityAlertNotification($event, $ipAddress, $userAgent));
         }
 
@@ -49,12 +53,14 @@ class AuthEventRecorder
     /**
      * Sign-ins from an address/agent pair this account has never used before are
      * worth telling the owner about; every subsequent sign-in from it is not.
+     * The device the account was registered on counts as known, so signing up
+     * (by email or socially) never raises a "new sign-in" alert on itself.
      */
     public function recordLogin(User $user): void
     {
         $isKnownDevice = AuthEventLog::query()
             ->where('user_id', $user->getKey())
-            ->where('event', AuthEvent::LoggedIn->value)
+            ->whereIn('event', [AuthEvent::LoggedIn->value, AuthEvent::Registered->value])
             ->where('ip_address', request()->ip())
             ->where('user_agent', $this->userAgent())
             ->exists();
