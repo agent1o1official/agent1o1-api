@@ -37,10 +37,13 @@ enum NotificationType: string
     case SessionEvaluationNotify = 'agent.session_evaluation_notify';
     case EvalRegressed = 'agent.eval_regressed';
     case ReflectionRunCompleted = 'agent.reflection_run_completed';
+    case PlanPurchased = 'billing.plan_purchased';
+    case CreditPackPurchased = 'billing.credit_pack_purchased';
     case PaymentFailed = 'billing.payment_failed';
     case PaymentRecovered = 'billing.payment_recovered';
     case SubscriptionCanceled = 'billing.subscription_canceled';
     case TrialEnding = 'billing.trial_ending';
+    case SubscriptionEnding = 'billing.subscription_ending';
     case SubscriptionRenewed = 'billing.subscription_renewed';
     case CreditsLow = 'billing.credits_low';
     case CreditsExhausted = 'billing.credits_exhausted';
@@ -152,6 +155,11 @@ enum NotificationType: string
                 severity: NotificationSeverity::Info,
                 actionLabel: 'Review suggestions',
             ),
+            self::PlanPurchased, self::CreditPackPurchased => new NotificationDefinition(
+                category: NotificationCategory::Billing,
+                severity: NotificationSeverity::Success,
+                actionLabel: 'Open billing',
+            ),
             self::PaymentFailed => new NotificationDefinition(
                 category: NotificationCategory::Billing,
                 severity: NotificationSeverity::Critical,
@@ -175,6 +183,12 @@ enum NotificationType: string
                 actionLabel: 'View plans',
             ),
             self::TrialEnding => new NotificationDefinition(
+                category: NotificationCategory::Billing,
+                severity: NotificationSeverity::Warning,
+                defaultEmail: true,
+                actionLabel: 'View plans',
+            ),
+            self::SubscriptionEnding => new NotificationDefinition(
                 category: NotificationCategory::Billing,
                 severity: NotificationSeverity::Warning,
                 defaultEmail: true,
@@ -280,10 +294,13 @@ enum NotificationType: string
             self::SessionEvaluationNotify => 'Agent session needs attention',
             self::EvalRegressed => 'Agent eval got worse',
             self::ReflectionRunCompleted => 'Agent reflection completed',
+            self::PlanPurchased => 'Plan purchased',
+            self::CreditPackPurchased => 'Credit pack purchased',
             self::PaymentFailed => 'Payment failed',
             self::PaymentRecovered => 'Payment recovered',
             self::SubscriptionCanceled => 'Subscription canceled',
             self::TrialEnding => 'Trial ending soon',
+            self::SubscriptionEnding => 'Subscription ending soon',
             self::SubscriptionRenewed => 'Subscription renewed',
             self::CreditsLow => 'Credits running low',
             self::CreditsExhausted => 'Credits exhausted',
@@ -321,10 +338,13 @@ enum NotificationType: string
             self::SessionEvaluationNotify => 'An automatic session evaluation fails a criterion configured to notify.',
             self::EvalRegressed => 'An eval suite that re-ran after an agent change passes fewer of its cases than before.',
             self::ReflectionRunCompleted => 'A scheduled reflection run finishes analyzing an agent\'s recent conversations.',
+            self::PlanPurchased => 'A workspace subscribes to a plan, or buys one for good.',
+            self::CreditPackPurchased => 'A credit pack purchase completes and its credits are added.',
             self::PaymentFailed => 'A subscription invoice charge fails.',
             self::PaymentRecovered => 'A previously failed subscription charge succeeds and the plan is restored.',
             self::SubscriptionCanceled => 'A subscription ends, including when Stripe gives up after repeated failed charges.',
             self::TrialEnding => 'A trial is about to end and convert to a paid charge.',
+            self::SubscriptionEnding => 'A canceled subscription, or plan time granted to a workspace, is about to run out.',
             self::SubscriptionRenewed => 'An ordinary subscription renewal charge succeeds.',
             self::CreditsLow => 'A workspace crosses the configured percentage of its credit allowance.',
             self::CreditsExhausted => 'A workspace runs out of credits and new runs are being refused.',
@@ -382,9 +402,9 @@ enum NotificationType: string
             self::SessionEvaluationNotify => self::agentInsights($workspace, $id('agent_id'), 'grading'),
             self::EvalRegressed => self::agentInsights($workspace, $id('agent_id'), 'evals'),
             self::ReflectionRunCompleted => self::agentInsights($workspace, $id('agent_id'), 'reflections'),
-            self::PaymentFailed, self::PaymentRecovered, self::SubscriptionRenewed => "{$workspace}/settings/billing",
-            self::SubscriptionCanceled, self::TrialEnding, self::ReferralPlanTimeEnding => "{$workspace}/settings/billing/plans",
-            self::CreditsLow, self::CreditsExhausted, self::OverageCapReached => "{$workspace}/settings/billing/credits",
+            self::PlanPurchased, self::PaymentFailed, self::PaymentRecovered, self::SubscriptionRenewed => "{$workspace}/settings/billing",
+            self::SubscriptionCanceled, self::TrialEnding, self::SubscriptionEnding, self::ReferralPlanTimeEnding => "{$workspace}/settings/billing/plans",
+            self::CreditPackPurchased, self::CreditsLow, self::CreditsExhausted, self::OverageCapReached => "{$workspace}/settings/billing/credits",
             self::ReferralSignedUp, self::ReferralRewardGranted, self::ReferralMilestoneReached => "{$workspace}/settings/referrals",
             self::AssistantDailyReport, self::AssistantMeetingBrief, self::AssistantFollowUp, self::AssistantTriggerDisabled => "{$workspace}/assistant",
             self::SecurityAlert => "{$workspace}/settings/security",

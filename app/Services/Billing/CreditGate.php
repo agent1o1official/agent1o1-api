@@ -55,6 +55,7 @@ class CreditGate
         private readonly CreditOverage $overage,
         private readonly CostGuard $costGuard,
         private readonly CreditReservations $reservations,
+        private readonly UpgradeSuggestion $upgrades,
     ) {}
 
     /**
@@ -80,7 +81,7 @@ class CreditGate
             && ! $this->overage->canAbsorb($workspace, self::MINIMUM_CREDITS_TO_START)) {
             $this->alertCreditsExhausted($workspace, $available);
 
-            throw new InsufficientCreditsException(self::MINIMUM_CREDITS_TO_START, $available);
+            throw new InsufficientCreditsException(self::MINIMUM_CREDITS_TO_START, $available, (string) $workspace->getKey());
         }
 
         $this->costGuard->assertCanStart($workspace);
@@ -166,7 +167,7 @@ class CreditGate
                 $period->overage_credits_used,
                 $this->overage->effectiveLimitFor($workspace) ?? $period->overage_credits_used,
             )
-            : new CreditsExhaustedNotification($workspace);
+            : new CreditsExhaustedNotification($workspace, $this->upgrades->for($workspace));
 
         $this->dispatcher->dispatch(
             $this->dispatcher->ownersAndAdmins($workspace),

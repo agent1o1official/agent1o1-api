@@ -13,6 +13,7 @@ class InsufficientCreditsException extends UsageBlockedException
     public function __construct(
         public readonly int $creditsNeeded,
         public readonly int $creditsAvailable,
+        public readonly ?string $workspaceId = null,
     ) {
         parent::__construct("Insufficient credits: this action needs {$creditsNeeded}, {$creditsAvailable} remaining.");
     }

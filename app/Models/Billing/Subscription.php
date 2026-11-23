@@ -24,6 +24,7 @@ class Subscription extends CashierSubscription
             'dunning_started_at' => 'datetime',
             'dunning_attempts' => 'integer',
             'trial_ending_notified_at' => 'datetime',
+            'ending_notified_at' => 'datetime',
             'current_period_starts_at' => 'datetime',
             'current_period_ends_at' => 'datetime',
         ];
@@ -82,6 +83,15 @@ class Subscription extends CashierSubscription
     public function markTrialEndingNotified(): void
     {
         $this->forceFill(['trial_ending_notified_at' => now()])->save();
+    }
+
+    /**
+     * Records that the subscription-ending reminder was sent, so
+     * `billing:notify-subscription-ending` never sends it twice.
+     */
+    public function markEndingNotified(): void
+    {
+        $this->forceFill(['ending_notified_at' => now()])->save();
     }
 
     /**

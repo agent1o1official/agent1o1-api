@@ -101,6 +101,7 @@ Schedule::onOneServer()->withoutOverlapping()->group(function (): void {
     Schedule::command('billing:expire-trials')->hourly();
     Schedule::command('billing:expire-plan-grants')->hourly();
     Schedule::command('billing:notify-trial-ending')->daily();
+    Schedule::command('billing:notify-subscription-ending')->daily();
     Schedule::command('billing:invoice-overage')->daily();
     Schedule::command('credits:expire')->hourlyAt(20);
     Schedule::command('credits:prune-reservations')->hourlyAt(25);

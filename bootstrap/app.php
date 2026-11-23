@@ -31,6 +31,8 @@ use App\Http\Middleware\SuperAdmin\IdempotentSuperAdminRequest;
 use App\Http\Middleware\TouchAccessTokenUsage;
 use App\Http\Middleware\TreatRequestAsHttps;
 use App\Http\Responses\ApiResponse;
+use App\Models\Workspaces\Workspace;
+use App\Services\Billing\UpgradeSuggestion;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -147,7 +149,14 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (InsufficientCreditsException $e, Request $request) {
             if ($request->is('api/*')) {
-                return ApiResponse::error($e->getMessage(), 402);
+                $workspace = $e->workspaceId !== null ? Workspace::find($e->workspaceId) : null;
+
+                return ApiResponse::error($e->getMessage(), 402, [
+                    'code' => 'insufficient_credits',
+                    'credits_needed' => $e->creditsNeeded,
+                    'credits_available' => $e->creditsAvailable,
+                    'upgrade' => $workspace !== null ? app(UpgradeSuggestion::class)->for($workspace) : null,
+                ]);
             }
         });
 

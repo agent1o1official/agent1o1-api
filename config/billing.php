@@ -92,6 +92,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Subscription Ending Warning
+    |--------------------------------------------------------------------------
+    |
+    | How many days before a canceled subscription (or granted plan time)
+    | runs out `billing:notify-subscription-ending` reminds the workspace.
+    |
+    */
+
+    'subscription_ending_warning_days' => (int) env('BILLING_SUBSCRIPTION_ENDING_WARNING_DAYS', 3),
+
+    /*
+    |--------------------------------------------------------------------------
     | Cancellation Flow
     |--------------------------------------------------------------------------
     |

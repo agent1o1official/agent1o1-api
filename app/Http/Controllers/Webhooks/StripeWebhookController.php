@@ -17,8 +17,10 @@ use App\Models\Billing\PlanGrant;
 use App\Models\Billing\ProcessedWebhookEvent;
 use App\Models\Billing\StripeWebhookFailure;
 use App\Models\Workspaces\Workspace;
+use App\Notifications\Billing\CreditPackPurchasedNotification;
 use App\Notifications\Billing\PaymentFailedNotification;
 use App\Notifications\Billing\PaymentRecoveredNotification;
+use App\Notifications\Billing\PlanPurchasedNotification;
 use App\Notifications\Billing\SubscriptionCanceledNotification;
 use App\Notifications\Billing\SubscriptionRenewedNotification;
 use App\Services\Analytics\ProductAnalytics;
@@ -145,6 +147,7 @@ class StripeWebhookController extends CashierWebhookController
 
         $this->checkTrialCard($payload['data']['object'] ?? []);
         $this->syncPlanAndUsagePeriod($payload);
+        $this->notifyPlanPurchased($payload);
         $this->captureSubscriptionEvent('subscription_started', $payload);
 
         return $response;
@@ -288,6 +291,17 @@ class StripeWebhookController extends CashierWebhookController
         $pack->update(['stripe_payment_intent_id' => $paymentIntentId]);
 
         app(ActivateCreditPackAction::class)->execute($pack);
+
+        $workspace = $pack->workspace;
+
+        if ($workspace !== null) {
+            $dispatcher = app(NotificationDispatcher::class);
+
+            $dispatcher->dispatch(
+                $dispatcher->ownersAndAdmins($workspace),
+                new CreditPackPurchasedNotification($workspace, $pack),
+            );
+        }
     }
 
     /**
@@ -308,6 +322,17 @@ class StripeWebhookController extends CashierWebhookController
         $grant->update(['stripe_payment_intent_id' => $paymentIntentId]);
 
         app(ActivatePlanGrantAction::class)->execute($grant);
+
+        $workspace = $grant->workspace;
+
+        if ($workspace !== null) {
+            $dispatcher = app(NotificationDispatcher::class);
+
+            $dispatcher->dispatch(
+                $dispatcher->ownersAndAdmins($workspace),
+                new PlanPurchasedNotification($workspace, $grant->plan?->name, $grant->id),
+            );
+        }
     }
 
     /**
@@ -503,6 +528,38 @@ class StripeWebhookController extends CashierWebhookController
         }
 
         return $response;
+    }
+
+    /**
+     * Tells the workspace's owners and admins a new subscription is live.
+     * Keyed by the Stripe subscription id, so a retried webhook is silent.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function notifyPlanPurchased(array $payload): void
+    {
+        $object = $payload['data']['object'] ?? [];
+        $customerId = $object['customer'] ?? null;
+        $stripeSubscriptionId = $object['id'] ?? null;
+
+        if ($customerId === null || $stripeSubscriptionId === null) {
+            return;
+        }
+
+        $workspace = Cashier::findBillable($customerId);
+
+        if ($workspace === null) {
+            return;
+        }
+
+        $stripePriceId = $object['items']['data'][0]['price']['id'] ?? null;
+        $plan = $stripePriceId !== null ? Plan::findByStripePriceId($stripePriceId) : null;
+        $dispatcher = app(NotificationDispatcher::class);
+
+        $dispatcher->dispatch(
+            $dispatcher->ownersAndAdmins($workspace),
+            new PlanPurchasedNotification($workspace, $plan?->name, $stripeSubscriptionId),
+        );
     }
 
     private function syncPlanAndUsagePeriod(array $payload): void

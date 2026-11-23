@@ -13,6 +13,7 @@ use App\Notifications\Billing\CreditsLowNotification;
 use App\Services\Billing\CreditOverage;
 use App\Services\Billing\CreditRevenue;
 use App\Services\Billing\CreditWallet;
+use App\Services\Billing\UpgradeSuggestion;
 use App\Services\Notifications\AdminAlerts;
 use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Support\Facades\DB;
@@ -185,6 +186,7 @@ class DeductCreditsAction
             throw new InsufficientCreditsException(
                 $credits,
                 max(0, $spent['allowance'] + $spent['carry_over'] + $fromOverage - $debtBefore),
+                (string) $workspace->getKey(),
             );
         }
 
@@ -260,7 +262,7 @@ class DeductCreditsAction
 
         $this->dispatcher->dispatch(
             $this->dispatcher->ownersAndAdmins($workspace),
-            new CreditsLowNotification($workspace, $creditsAfter, $creditsLimit, $percentUsed, max($crossed)),
+            new CreditsLowNotification($workspace, $creditsAfter, $creditsLimit, $percentUsed, max($crossed), app(UpgradeSuggestion::class)->for($workspace)),
         );
     }
 

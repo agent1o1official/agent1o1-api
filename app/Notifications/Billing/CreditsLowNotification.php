@@ -5,6 +5,7 @@ namespace App\Notifications\Billing;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;
+use App\Services\Billing\UpgradeSuggestion;
 
 /**
  * Credit usage notification: an email when usage crosses a
@@ -24,6 +25,7 @@ class CreditsLowNotification extends AppNotification
         int $creditsLimit,
         int $percentUsed,
         ?int $thresholdPercent = null,
+        ?array $upgrade = null,
     ) {
         $thresholdPercent ??= $percentUsed;
 
@@ -31,13 +33,14 @@ class CreditsLowNotification extends AppNotification
             workspace: $workspace,
             type: NotificationType::CreditsLow,
             title: "{$workspace->name} has used {$thresholdPercent}% of its credits",
-            body: "{$creditsUsed} of {$creditsLimit} credits used this period ({$percentUsed}%). Consider a top-up or an upgrade before you run out.",
+            body: "{$creditsUsed} of {$creditsLimit} credits used this period ({$percentUsed}%). Consider a top-up or an upgrade before you run out.".UpgradeSuggestion::sentence($upgrade),
             data: [
                 'workspace_id' => $workspace->id,
                 'credits_used' => $creditsUsed,
                 'credits_limit' => $creditsLimit,
                 'percent_used' => $percentUsed,
                 'threshold_percent' => $thresholdPercent,
+                'upgrade' => $upgrade,
             ],
         );
     }
