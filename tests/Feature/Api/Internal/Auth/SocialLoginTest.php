@@ -3,9 +3,11 @@
 use App\Enums\Auth\AuthEvent;
 use App\Models\Credentials\OAuthConnection;
 use App\Models\User;
+use App\Notifications\Auth\SecurityAlertNotification;
 use App\Services\Auth\AuthService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -177,4 +179,32 @@ it('logs the link when a social account is first connected', function () {
 
     expect($user->authEvents()->pluck('event')->all())
         ->toContain(AuthEvent::SocialAccountLinked);
+});
+
+it('sends no security alert when a social sign-up creates the account', function () {
+    Notification::fake();
+    fakeSocialiteDriver(fakeSocialiteUser('google-1', 'jane@example.com'));
+
+    $redirect = $this->get('/api/v1/auth/social/google/callback');
+    parse_str(parse_url($redirect->headers->get('Location'), PHP_URL_QUERY), $query);
+
+    $this->postJson('/api/v1/auth/social/exchange', ['code' => $query['code']])->assertOk();
+
+    $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
+
+    Notification::assertNotSentTo($user, SecurityAlertNotification::class);
+});
+
+it('alerts the owner when a social account is linked to an existing account', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'jane@example.com']);
+    fakeSocialiteDriver(fakeSocialiteUser('google-1', 'jane@example.com'));
+
+    $this->get('/api/v1/auth/social/google/callback');
+
+    Notification::assertSentTo(
+        $user,
+        SecurityAlertNotification::class,
+        fn (SecurityAlertNotification $n) => $n->authEvent === AuthEvent::SocialAccountLinked,
+    );
 });

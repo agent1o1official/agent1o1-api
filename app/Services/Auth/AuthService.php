@@ -372,6 +372,7 @@ class AuthService
             ->first();
 
         $isNewConnection = $connection === null;
+        $isNewAccount = false;
 
         if ($connection) {
             $user = $connection->user;
@@ -389,6 +390,7 @@ class AuthService
                 // mass-assignable, so it has to be set explicitly. The provider has
                 // already proven the address, so there is nothing to verify.
                 $user->markEmailAsVerified();
+                $isNewAccount = true;
 
                 $this->events->record(AuthEvent::Registered, $user, context: ['provider' => $provider]);
                 $this->analytics->capture((string) $user->getKey(), 'user_signed_up', ['method' => $provider]);
@@ -403,7 +405,14 @@ class AuthService
         }
 
         if ($isNewConnection) {
-            $this->events->record(AuthEvent::SocialAccountLinked, $user, context: ['provider' => $provider]);
+            // Linking to an existing account is worth an alert; the link a
+            // social sign-up makes to its own brand-new account is not.
+            $this->events->record(
+                AuthEvent::SocialAccountLinked,
+                $user,
+                context: ['provider' => $provider],
+                alertOwner: ! $isNewAccount,
+            );
         }
 
         return ['user' => $user, 'provider' => $provider];

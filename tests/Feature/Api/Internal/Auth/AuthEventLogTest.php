@@ -126,3 +126,24 @@ it('records registration', function () {
 
     expect($user->authEvents()->pluck('event')->all())->toContain(AuthEvent::Registered);
 });
+
+it('treats the device an account was registered on as known at its first sign-in', function () {
+    Notification::fake();
+
+    $device = ['REMOTE_ADDR' => '203.0.113.7', 'HTTP_USER_AGENT' => 'Desktop/9.9'];
+
+    $this->withServerVariables($device)->postJson('/api/v1/auth/register', [
+        'name' => 'Jane Doe',
+        'email' => 'jane@example.com',
+        'password' => 'Password1!',
+        'password_confirmation' => 'Password1!',
+    ])->assertCreated();
+
+    $this->withServerVariables($device)
+        ->postJson('/api/v1/auth/login', ['email' => 'jane@example.com', 'password' => 'Password1!'])
+        ->assertOk();
+
+    $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
+
+    Notification::assertNotSentTo($user, SecurityAlertNotification::class);
+});
