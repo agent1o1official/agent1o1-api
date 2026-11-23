@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * A message sent while a turn was still running. It becomes the next turn
  * as soon as the current one finishes, in the order it was sent.
  */
-#[Fillable(['assistant_session_id', 'content', 'consumed_at'])]
+#[Fillable(['assistant_session_id', 'content', 'attachment_ids', 'consumed_at'])]
 class AssistantQueuedInput extends Model
 {
     use HasUuids;
@@ -22,6 +22,7 @@ class AssistantQueuedInput extends Model
     protected function casts(): array
     {
         return [
+            'attachment_ids' => 'array',
             'consumed_at' => 'datetime',
         ];
     }

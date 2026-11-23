@@ -3,12 +3,14 @@
 namespace App\Models\Assistant;
 
 use App\Enums\Assistant\AssistantMessageRole;
+use App\Models\Artifacts\Artifact;
 use Database\Factories\Assistant\AssistantMessageFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
@@ -43,6 +45,19 @@ class AssistantMessage extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(AssistantSession::class, 'assistant_session_id');
+    }
+
+    /**
+     * Files the owner sent along with this (user) message. Stored as
+     * `Artifact`s and handed to the model with the message on every turn:
+     * see `TurnRunner::run()` and `ConversationHistory`. Not named
+     * `attachments`: that is this table's older, unused JSON column.
+     *
+     * @return HasMany<Artifact, $this>
+     */
+    public function uploads(): HasMany
+    {
+        return $this->hasMany(Artifact::class);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Events\Assistant\AssistantToolActivity;
 use App\Events\Assistant\AssistantTurnChanged;
 use App\Events\Assistant\AssistantTurnDelta;
 use App\Exceptions\InsufficientCreditsException;
+use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantAction;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantTurn;
@@ -98,7 +99,14 @@ class TurnRunner
             AssistantTurnChanged::dispatch($turn);
 
             $final = null;
-            $stream = $agent->stream($prompt, provider: $provider, model: $model)
+            // Files only ride along with a fresh user message: a resumed turn's
+            // prompt is the settled tool decisions, and the files were already
+            // part of the conversation the model replays.
+            $attachments = $resuming === null
+                ? ($turn->userMessage?->uploads()->get()->map(fn (Artifact $artifact) => $artifact->toPromptAttachment())->all() ?? [])
+                : [];
+
+            $stream = $agent->stream($prompt, $attachments, provider: $provider, model: $model)
                 ->then(function (StreamedAgentResponse $response) use (&$final): void {
                     $final = $response;
                 });

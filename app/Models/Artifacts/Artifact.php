@@ -6,6 +6,7 @@ use App\Enums\Artifacts\ArtifactGeneralAccess;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
+use App\Models\Assistant\AssistantMessage;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
@@ -23,7 +24,7 @@ use Laravel\Ai\Files\Document;
 use Laravel\Ai\Files\Image;
 
 #[Fillable([
-    'workspace_id', 'agent_id', 'agent_session_id', 'assistant_session_id', 'agent_message_id', 'workflow_builder_message_id', 'run_id', 'created_by',
+    'workspace_id', 'agent_id', 'agent_session_id', 'assistant_session_id', 'assistant_message_id', 'agent_message_id', 'workflow_builder_message_id', 'run_id', 'created_by',
     'group_id', 'version', 'filename', 'mime_type', 'size', 'disk', 'path', 'metadata',
     'general_access',
 ])]
@@ -74,6 +75,17 @@ class Artifact extends Model
     public function agentMessage(): BelongsTo
     {
         return $this->belongsTo(AgentMessage::class);
+    }
+
+    /**
+     * The assistant chat message a member attached this file to, if any: see
+     * `AssistantMessage::uploads()`.
+     *
+     * @return BelongsTo<AssistantMessage, $this>
+     */
+    public function assistantMessage(): BelongsTo
+    {
+        return $this->belongsTo(AssistantMessage::class);
     }
 
     /**

@@ -29,7 +29,7 @@ class AssistantMessageController extends Controller
         $this->requirePermission(Permission::AssistantUse);
         $this->ensureOwnSession($request, $workspace, $session);
 
-        $result = $loop->send($session, $request->validated('content'));
+        $result = $loop->send($session, $request->validated('content'), $request->attachmentFiles());
 
         if ($result instanceof AssistantTurn) {
             return ApiResponse::success([

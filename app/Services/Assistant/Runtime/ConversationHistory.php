@@ -5,9 +5,11 @@ namespace App\Services\Assistant\Runtime;
 use App\Ai\Runtime\PauseState;
 use App\Ai\Runtime\TranscriptReplay;
 use App\Enums\Assistant\AssistantMessageRole;
+use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantSession;
 use Laravel\Ai\Messages\Message;
+use Laravel\Ai\Messages\UserMessage;
 
 /**
  * The transcript as the model is shown it: the latest user/assistant
@@ -35,6 +37,7 @@ final class ConversationHistory
         $limit = (int) config('assistant.runtime.history_limit');
 
         $history = $this->session->messages()
+            ->with('uploads')
             ->whereIn('role', [AssistantMessageRole::User, AssistantMessageRole::Assistant])
             ->whereNull('compacted_into_id')
             ->when($this->excludeMessageId !== null, fn ($query) => $query->whereKeyNot($this->excludeMessageId))
@@ -49,6 +52,9 @@ final class ConversationHistory
             ->flatMap(fn (AssistantMessage $message): array => match (true) {
                 $message->id === $this->resumingMessageId && $message->paused_state !== null => PauseState::replay($message->content, $message->tool_calls, $message->tool_results, $message->paused_state),
                 $message->role === AssistantMessageRole::Assistant => TranscriptReplay::assistantTurn($message->content, $message->tool_calls, $message->tool_results, (int) config('assistant.runtime.replayed_result_chars')),
+                $message->uploads->isNotEmpty() => [
+                    new UserMessage((string) $message->content, $message->uploads->map(fn (Artifact $artifact) => $artifact->toPromptAttachment())),
+                ],
                 default => [new Message('user', (string) $message->content)],
             })
             ->values()

@@ -2,17 +2,20 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use App\Actions\Artifacts\StoreArtifactAction;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Events\Assistant\AssistantTurnChanged;
 use App\Exceptions\RunStateException;
 use App\Jobs\Assistant\RunAssistantTurnJob;
+use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantAction;
 use App\Models\Assistant\AssistantQueuedInput;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantTurn;
 use App\Services\Billing\CreditGate;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -28,25 +31,35 @@ class AssistantLoop
 {
     private const int TITLE_LENGTH = 60;
 
-    public function __construct(private readonly CreditGate $creditGate) {}
+    public function __construct(
+        private readonly CreditGate $creditGate,
+        private readonly StoreArtifactAction $storeArtifact,
+    ) {}
 
     /**
      * A message while a turn is running is queued and becomes the next turn
      * when it ends. A message while one is waiting on approvals means the
      * owner moved on: the waiting calls are expired and the turn closed.
+     *
+     * `$attachments` are the files sent with the message. They are stored first,
+     * so a queued message can keep them until its turn comes.
+     *
+     * @param  array<int, UploadedFile>  $attachments
      */
-    public function send(AssistantSession $session, string $content): AssistantTurn|AssistantQueuedInput
+    public function send(AssistantSession $session, string $content, array $attachments = []): AssistantTurn|AssistantQueuedInput
     {
         $this->creditGate->assertCanStartRun($session->assistant->workspace);
 
-        $result = Cache::lock("assistant-session:{$session->id}:turn", 10)->block(5, function () use ($session, $content): AssistantTurn|AssistantQueuedInput {
+        $artifactIds = $this->storeAttachments($session, $attachments);
+
+        $result = Cache::lock("assistant-session:{$session->id}:turn", 10)->block(5, function () use ($session, $content, $artifactIds): AssistantTurn|AssistantQueuedInput {
             if ($this->inFlightTurn($session) !== null) {
-                return $session->queuedInputs()->create(['content' => $content]);
+                return $session->queuedInputs()->create(['content' => $content, 'attachment_ids' => $artifactIds ?: null]);
             }
 
             $this->abandonPausedTurns($session);
 
-            return $this->openTurn($session, $content);
+            return $this->openTurn($session, $content, $artifactIds);
         });
 
         return $result instanceof AssistantTurn ? $this->dispatch($result) : $result;
@@ -70,7 +83,7 @@ class AssistantLoop
 
             $next->forceFill(['consumed_at' => now()])->save();
 
-            return $this->openTurn($session, $next->content);
+            return $this->openTurn($session, $next->content, $next->attachment_ids ?? []);
         });
 
         return $turn !== null ? $this->dispatch($turn) : null;
@@ -168,14 +181,49 @@ class AssistantLoop
     }
 
     /**
-     * The user message and its queued turn: the session is now held.
+     * Stores each attached file as an `Artifact` in the assistant's workspace,
+     * the same way an agent chat does: every file starts its own group and
+     * none is searchable. They are tied to the message by `openTurn()`.
+     *
+     * @param  array<int, UploadedFile>  $files
+     * @return list<string> The stored artifacts' ids.
      */
-    private function openTurn(AssistantSession $session, string $content): AssistantTurn
+    private function storeAttachments(AssistantSession $session, array $files): array
+    {
+        $assistant = $session->assistant;
+
+        return collect($files)
+            ->map(fn (UploadedFile $file): string => $this->storeArtifact->execute(
+                workspace: $assistant->workspace,
+                filename: $file->getClientOriginalName(),
+                mimeType: $file->getMimeType() ?? 'application/octet-stream',
+                contents: $file,
+                createdBy: (string) $assistant->user_id,
+                groupId: (string) Str::uuid(),
+                searchable: false,
+                assistantSession: $session,
+            )->id)
+            ->all();
+    }
+
+    /**
+     * The user message and its queued turn: the session is now held.
+     *
+     * @param  list<string>  $artifactIds  Files that came with the message.
+     */
+    private function openTurn(AssistantSession $session, string $content, array $artifactIds = []): AssistantTurn
     {
         $userMessage = $session->messages()->create([
             'role' => AssistantMessageRole::User,
             'content' => $content,
         ]);
+
+        if ($artifactIds !== []) {
+            Artifact::query()
+                ->whereKey($artifactIds)
+                ->where('assistant_session_id', $session->id)
+                ->update(['assistant_message_id' => $userMessage->id]);
+        }
 
         $turn = $session->turns()->create([
             'user_message_id' => $userMessage->id,

@@ -115,7 +115,7 @@ class AssistantSessionController extends Controller
         return ApiResponse::paginated(
             AssistantMessageResource::collection(
                 $session->messages()
-                    ->with('feedback')
+                    ->with(['feedback', 'uploads'])
                     ->whereIn('role', [AssistantMessageRole::User, AssistantMessageRole::Assistant])
                     ->oldest()
                     ->oldest('id')

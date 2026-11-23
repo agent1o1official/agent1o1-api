@@ -4,6 +4,7 @@ namespace App\Http\Resources\Api\Internal\V1\Assistant;
 
 use App\Ai\Tools\Assistant\ExportFileTool;
 use App\Ai\Tools\Assistant\RunCodeTool;
+use App\Http\Resources\Api\Internal\V1\Artifacts\ArtifactResource;
 use App\Models\Assistant\AssistantMessage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,7 +29,8 @@ class AssistantMessageResource extends JsonResource
                 'name' => $call['name'] ?? null,
             ])->values(),
             'tool_call_id' => $this->tool_call_id,
-            'attachments' => $this->attachments ?? [],
+            // Files the owner sent with this message.
+            'attachments' => $this->relationLoaded('uploads') ? ArtifactResource::collection($this->uploads) : ($this->attachments ?? []),
             // Files the assistant handed over in this reply (`export_file`).
             'files' => collect($this->tool_results ?? [])
                 ->filter(fn (array $result): bool => ($result['name'] ?? null) === ExportFileTool::NAME)
