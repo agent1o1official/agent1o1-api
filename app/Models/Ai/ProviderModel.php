@@ -139,7 +139,7 @@ class ProviderModel extends Model
             $this->missing_since !== null => 'missing',
             $this->model_catalog_id !== null => 'linked',
             $this->ignored_at !== null => 'ignored',
-            $this->first_seen_at !== null && $this->first_seen_at->gte(now()->subDays($newWindowDays)) => 'new',
+            $this->first_seen_at->gte(now()->subDays($newWindowDays)) => 'new',
             default => 'available',
         };
     }

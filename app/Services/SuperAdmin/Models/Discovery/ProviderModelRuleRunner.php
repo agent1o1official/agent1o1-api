@@ -73,7 +73,7 @@ class ProviderModelRuleRunner
         $rule->forceFill([
             'last_run_at' => now(),
             'last_imported' => count($ids),
-            'last_import_id' => $import?->id ?? $rule->last_import_id,
+            'last_import_id' => $import !== null ? $import->id : $rule->last_import_id,
         ])->save();
 
         return $import;

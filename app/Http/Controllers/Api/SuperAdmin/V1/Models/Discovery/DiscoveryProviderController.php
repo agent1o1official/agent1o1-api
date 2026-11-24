@@ -28,20 +28,21 @@ class DiscoveryProviderController extends Controller
     public function index(Request $request): JsonResponse
     {
         $newWindow = (int) config('model_discovery.new_window_days', 7);
-        $count = fn (?callable $scope = null): array => ProviderModel::query()
-            ->when($scope, fn (Builder $query) => $scope($query))
+        /** @param Builder<ProviderModel> $query */
+        $count = fn (Builder $query): array => $query
+            ->toBase()
             ->selectRaw('provider, count(*) as aggregate')
             ->groupBy('provider')
             ->pluck('aggregate', 'provider')
             ->all();
 
         $counts = [
-            'total' => $count(),
-            'available' => $count(fn (Builder $query) => $query->available()),
-            'new' => $count(fn (Builder $query) => $query->available()->recentlyAdded($newWindow)),
-            'linked' => $count(fn (Builder $query) => $query->linked()),
-            'ignored' => $count(fn (Builder $query) => $query->ignored()),
-            'missing' => $count(fn (Builder $query) => $query->missing()),
+            'total' => $count(ProviderModel::query()),
+            'available' => $count(ProviderModel::query()->available()),
+            'new' => $count(ProviderModel::query()->available()->recentlyAdded($newWindow)),
+            'linked' => $count(ProviderModel::query()->linked()),
+            'ignored' => $count(ProviderModel::query()->ignored()),
+            'missing' => $count(ProviderModel::query()->missing()),
         ];
 
         $paused = $this->pauses->all();

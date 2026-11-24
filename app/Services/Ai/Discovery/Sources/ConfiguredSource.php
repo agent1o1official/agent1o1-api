@@ -17,7 +17,7 @@ abstract class ConfiguredSource implements ProviderModelSource
     use BuildsProviderRequests, NormalizesModels;
 
     /**
-     * @param  array{driver: string, url?: string, key?: string|null, needs_key?: bool, brand?: string, enabled?: bool}  $config
+     * @param  array{driver: string, url?: string, key?: string|null, needs_key?: bool, brand?: string, enabled?: bool, region?: string, api_version?: string}  $config
      */
     public function __construct(protected readonly string $provider, protected readonly array $config) {}
 
@@ -47,7 +47,9 @@ abstract class ConfiguredSource implements ProviderModelSource
 
     public function secrets(): array
     {
-        return array_values(array_filter([$this->key()], fn (?string $key): bool => is_string($key) && strlen($key) >= 4));
+        $key = $this->key();
+
+        return $key !== null && strlen($key) >= 4 ? [$key] : [];
     }
 
     protected function key(): ?string

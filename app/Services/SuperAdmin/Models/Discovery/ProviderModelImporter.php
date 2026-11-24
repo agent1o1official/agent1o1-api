@@ -391,7 +391,7 @@ class ProviderModelImporter
      */
     private function takenSlugs(): array
     {
-        return $this->takenSlugs ??= ModelCatalog::query()->pluck('slug')->mapWithKeys(fn (string $slug): array => [$slug => true])->all();
+        return $this->takenSlugs ??= array_fill_keys(ModelCatalog::query()->pluck('slug')->all(), true);
     }
 
     /**

@@ -55,7 +55,7 @@ class DiscoveryPriceChangeController extends Controller
                 'new_pricing' => $change->new_pricing,
                 'change_pct' => round($change->change_ratio * 100, 1),
                 'our_price' => ($price = $prices->get("{$change->provider}:{$change->model_id}")) === null ? null : [
-                    'id' => $price->id, 'input' => $price->input_per_mtok, 'output' => $price->output_per_mtok, 'status' => $price->status?->value,
+                    'id' => $price->id, 'input' => $price->input_per_mtok, 'output' => $price->output_per_mtok, 'status' => $price->status->value,
                 ],
                 'detected_at' => $change->detected_at,
                 'acknowledged_at' => $change->acknowledged_at,

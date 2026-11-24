@@ -33,8 +33,9 @@ class ProviderModelComparison
     public function compare(string $canonicalKey): array
     {
         $rows = ProviderModel::query()->with('modelCatalog')->where('canonical_key', $canonicalKey)->orderBy('provider')->get();
-        $catalog = $rows->first(fn (ProviderModel $row): bool => $row->model_catalog_id !== null)?->modelCatalog
-            ?? ($rows->isEmpty() ? null : $this->matcher->suggestionFor($rows->first()));
+        $linked = $rows->first(fn (ProviderModel $row): bool => $row->model_catalog_id !== null);
+        $first = $rows->first();
+        $catalog = $linked !== null ? $linked->modelCatalog : ($first === null ? null : $this->matcher->suggestionFor($first));
 
         $routes = $catalog === null ? collect() : $catalog->routes()->get()->keyBy(fn (ModelRoute $route): string => "{$route->execution_provider}:{$route->execution_model_id}");
         $positions = $routes->values()->pluck('id')->flip();
@@ -44,7 +45,9 @@ class ProviderModelComparison
             ->get()
             ->keyBy(fn (ModelPrice $price): string => "{$price->provider}:{$price->model_id}");
 
-        $compared = $rows->map(function (ProviderModel $row) use ($routes, $positions, $prices): array {
+        $compared = [];
+
+        foreach ($rows as $row) {
             $key = "{$row->provider}:{$row->model_id}";
             $route = $routes->get($key);
             $ourPrice = $prices->get($key);
@@ -55,7 +58,7 @@ class ProviderModelComparison
             };
             $margin = $price === null ? null : $this->margins->preview($price);
 
-            return [
+            $compared[] = [
                 'id' => $row->id,
                 'provider' => $row->provider,
                 'model_id' => $row->model_id,
@@ -65,7 +68,7 @@ class ProviderModelComparison
                 'capabilities' => $row->capabilities,
                 'is_free' => $row->is_free,
                 'route' => $route === null ? null : ['id' => $route->id, 'position' => $positions[$route->id] + 1, 'is_enabled' => $route->is_enabled],
-                'our_price' => $ourPrice === null ? null : ['input' => $ourPrice->input_per_mtok, 'output' => $ourPrice->output_per_mtok, 'status' => $ourPrice->status?->value],
+                'our_price' => $ourPrice === null ? null : ['input' => $ourPrice->input_per_mtok, 'output' => $ourPrice->output_per_mtok, 'status' => $ourPrice->status->value],
                 'price' => $price === null ? null : ['input' => (float) $price['input'], 'output' => (float) $price['output'], 'source' => $source],
                 'cost_per_message_usd' => $margin['provider_cost_usd'] ?? null,
                 'margin' => $margin === null ? null : [
@@ -75,13 +78,23 @@ class ProviderModelComparison
                 ],
                 'cheapest' => false,
             ];
-        });
+        }
 
-        $cheapest = $compared
-            ->filter(fn (array $row): bool => $row['cost_per_message_usd'] !== null && $row['status'] !== 'missing' && $row['status'] !== 'ignored')
-            ->sortBy('cost_per_message_usd')
-            ->keys()
-            ->first();
+        $cheapest = null;
+
+        foreach ($compared as $index => $row) {
+            if ($row['cost_per_message_usd'] === null || in_array($row['status'], ['missing', 'ignored'], true)) {
+                continue;
+            }
+
+            if ($cheapest === null || $row['cost_per_message_usd'] < $compared[$cheapest]['cost_per_message_usd']) {
+                $cheapest = $index;
+            }
+        }
+
+        foreach ($compared as $index => $row) {
+            $compared[$index]['cheapest'] = $index === $cheapest;
+        }
 
         return [
             'canonical_key' => $canonicalKey,
@@ -92,7 +105,7 @@ class ProviderModelComparison
                 'is_active' => $catalog->is_active,
                 'is_internal' => $catalog->is_internal,
             ],
-            'rows' => $compared->map(fn (array $row, int $index): array => [...$row, 'cheapest' => $index === $cheapest])->values()->all(),
+            'rows' => $compared,
         ];
     }
 

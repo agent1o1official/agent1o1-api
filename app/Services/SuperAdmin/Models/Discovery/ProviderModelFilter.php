@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
  * endpoint and "import all matching" both go through here, so what an
  * operator sees is exactly what gets imported.
  *
- * @phpstan-type Filters array{provider?: list<string>, brand?: list<string>, kind?: list<string>, status?: string, q?: string, tool_use?: bool, vision?: bool, reasoning?: bool, free?: bool, min_context?: int, max_input_price?: float, max_output_price?: float, canonical_key?: string, sort?: string, direction?: string}
+ * @phpstan-type Filters array{provider?: list<string>, brand?: list<string>, kind?: list<string>, status?: string, q?: string, tool_use?: bool|null, vision?: bool|null, reasoning?: bool|null, free?: bool|null, min_context?: int, max_input_price?: float, max_output_price?: float, canonical_key?: string, sort?: string, direction?: string}
  */
 class ProviderModelFilter
 {
@@ -120,6 +120,7 @@ class ProviderModelFilter
     public function facets(array $filters): array
     {
         $count = fn (string $column): array => $this->query($filters, [$column])
+            ->toBase()
             ->selectRaw("{$column} as facet, count(*) as aggregate")
             ->groupBy($column)
             ->orderBy($column)
@@ -149,7 +150,7 @@ class ProviderModelFilter
     public function withDefaults(array $filters): array
     {
         $filters['status'] = isset($filters['status']) && in_array($filters['status'], self::STATUSES, true) ? $filters['status'] : self::DEFAULTS['status'];
-        $filters['kind'] = isset($filters['kind']) && $filters['kind'] !== [] ? array_values((array) $filters['kind']) : self::DEFAULTS['kind'];
+        $filters['kind'] = isset($filters['kind']) && $filters['kind'] !== [] ? $filters['kind'] : self::DEFAULTS['kind'];
 
         return $filters;
     }
@@ -175,10 +176,10 @@ class ProviderModelFilter
      */
     private function number(string $path): string
     {
-        $query = ProviderModel::query()->getQuery();
-        $column = $query->getGrammar()->wrap($path);
+        $model = new ProviderModel;
+        $column = $model->newQuery()->getQuery()->getGrammar()->wrap($path);
 
-        return match ($query->getConnection()->getDriverName()) {
+        return match ($model->getConnection()->getDriverName()) {
             'pgsql' => "cast({$column} as double precision)",
             'mysql', 'mariadb' => "cast({$column} as decimal(20, 6))",
             default => "cast({$column} as real)",

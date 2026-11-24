@@ -4,7 +4,6 @@ namespace App\Services\SuperAdmin\Models\Discovery;
 
 use App\Enums\Ai\ProviderModelKind;
 use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Models\SuperAdminModelService;
@@ -101,7 +100,7 @@ class ProviderModelGoLive
                 $route = $catalog->routes()->where('execution_provider', $model->provider)->where('execution_model_id', $model->model_id)->first()
                     ?? $this->models->addRoute($actor, $catalog, ['execution_provider' => $model->provider, 'execution_model_id' => $model->model_id, 'is_enabled' => true], $reason);
 
-                if ($route instanceof ModelRoute && ! $route->is_enabled) {
+                if (! $route->is_enabled) {
                     $this->models->updateRoute($actor, $catalog, $route, ['is_enabled' => true], $reason);
                 }
 

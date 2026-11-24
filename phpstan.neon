@@ -6,4 +6,8 @@ parameters:
     paths:
         - app
     level: 5
+    # Read each model's casts() body, so enum, date and array casts get their
+    # real types. Without it Larastan sees every cast as the column's raw type
+    # (an enum or date as string), because casts() declares array<string, string>.
+    parseModelCastsMethod: true
     tmpDir: .phpstan.cache
