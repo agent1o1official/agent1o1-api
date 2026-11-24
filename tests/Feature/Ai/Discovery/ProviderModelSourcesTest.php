@@ -152,3 +152,38 @@ it('is not available without a platform key', function () {
 
     expect(app(ProviderModelSources::class)->for('mistral')->isAvailable())->toBeFalse();
 });
+
+it('reads Bedrock with its API key, leaving out retired models', function () {
+    config(['ai.providers.bedrock.key' => 'bedrock-api-key', 'ai.providers.bedrock.region' => 'eu-west-1']);
+    Http::fake(['https://bedrock.eu-west-1.amazonaws.com/foundation-models' => Http::response(['modelSummaries' => [
+        ['modelId' => 'anthropic.claude-haiku-4-5-20251001-v1:0', 'modelName' => 'Claude Haiku 4.5', 'providerName' => 'Anthropic', 'inputModalities' => ['TEXT', 'IMAGE'], 'outputModalities' => ['TEXT'], 'modelLifecycle' => ['status' => 'ACTIVE']],
+        ['modelId' => 'amazon.titan-embed-text-v2:0', 'modelName' => 'Titan Embeddings', 'providerName' => 'Amazon', 'inputModalities' => ['TEXT'], 'outputModalities' => ['EMBEDDING'], 'modelLifecycle' => ['status' => 'ACTIVE']],
+        ['modelId' => 'anthropic.claude-v2', 'providerName' => 'Anthropic', 'outputModalities' => ['TEXT'], 'modelLifecycle' => ['status' => 'LEGACY']],
+    ]])]);
+
+    $models = fetchModels('bedrock');
+
+    expect(array_keys($models))->toBe(['anthropic.claude-haiku-4-5-20251001-v1:0', 'amazon.titan-embed-text-v2:0'])
+        ->and($models['anthropic.claude-haiku-4-5-20251001-v1:0']->brand)->toBe('anthropic')
+        ->and($models['anthropic.claude-haiku-4-5-20251001-v1:0']->capabilities)->toBe(['vision' => true])
+        ->and($models['amazon.titan-embed-text-v2:0']->kind)->toBe(ProviderModelKind::Embedding);
+
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer bedrock-api-key'));
+});
+
+it('reads an Azure OpenAI resource with its api-key header', function () {
+    config(['ai.providers.azure.key' => 'azure-secret', 'ai.providers.azure.url' => 'https://acme.openai.azure.com']);
+    Http::fake(['https://acme.openai.azure.com/openai/models?api-version=2024-10-21' => Http::response(['data' => [
+        ['id' => 'gpt-4.1', 'capabilities' => ['chat_completion' => true, 'embeddings' => false], 'lifecycle_status' => 'generally-available'],
+        ['id' => 'text-embedding-3-large', 'capabilities' => ['chat_completion' => false, 'embeddings' => true], 'lifecycle_status' => 'generally-available'],
+        ['id' => 'gpt-35-turbo-0301', 'capabilities' => ['chat_completion' => true], 'lifecycle_status' => 'deprecated'],
+    ]])]);
+
+    $models = fetchModels('azure');
+
+    expect(array_keys($models))->toBe(['gpt-4.1', 'text-embedding-3-large'])
+        ->and($models['gpt-4.1']->kind)->toBe(ProviderModelKind::Chat)
+        ->and($models['text-embedding-3-large']->kind)->toBe(ProviderModelKind::Embedding);
+
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('api-key', 'azure-secret'));
+});

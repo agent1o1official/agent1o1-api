@@ -14,7 +14,8 @@
 | class that reads the list:
 |  - `openrouter`: OpenRouter's public list, with prices and capabilities;
 |  - `openai_compatible`: any OpenAI-style `GET /models`;
-|  - `anthropic`, `gemini`, `ollama`: those providers' own list formats.
+|  - `anthropic`, `gemini`, `ollama`, `bedrock`, `azure`: those providers'
+|    own list formats.
 | `key` defaults to `config("ai.providers.{provider}.key")`; `needs_key`
 | false lists a provider without one. `brand` names the maker of every model
 | a direct provider lists. `enabled` false leaves a source out. The
@@ -63,6 +64,10 @@ return [
         'together' => ['driver' => 'openai_compatible', 'url' => 'https://api.together.xyz/v1/models'],
         // A local Ollama is rarely reachable from production, so it is opt-in. Its URL is `ai.providers.ollama.url`.
         'ollama' => ['driver' => 'ollama', 'needs_key' => false, 'enabled' => (bool) env('MODEL_DISCOVERY_OLLAMA', false)],
+        // Needs a Bedrock API key (AWS_BEARER_TOKEN_BEDROCK); the region is ai.providers.bedrock.region.
+        'bedrock' => ['driver' => 'bedrock'],
+        // The resource is ai.providers.azure.url; models must still be deployed there before a route can use them.
+        'azure' => ['driver' => 'azure', 'brand' => 'openai'],
     ],
 
     // Model ids matching these are not chat models (when the provider does not say).

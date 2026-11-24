@@ -5,6 +5,8 @@ namespace App\Services\Ai\Discovery;
 use App\Contracts\Ai\ProviderModelSource;
 use App\Models\Ai\AiEndpoint;
 use App\Services\Ai\Discovery\Sources\AnthropicSource;
+use App\Services\Ai\Discovery\Sources\AzureSource;
+use App\Services\Ai\Discovery\Sources\BedrockSource;
 use App\Services\Ai\Discovery\Sources\EndpointSource;
 use App\Services\Ai\Discovery\Sources\GeminiSource;
 use App\Services\Ai\Discovery\Sources\OllamaSource;
@@ -72,6 +74,8 @@ class ProviderModelSources
             'anthropic' => new AnthropicSource($provider, $config),
             'gemini' => new GeminiSource($provider, $config),
             'ollama' => new OllamaSource($provider, $config),
+            'bedrock' => new BedrockSource($provider, $config),
+            'azure' => new AzureSource($provider, $config),
             default => null,
         };
     }

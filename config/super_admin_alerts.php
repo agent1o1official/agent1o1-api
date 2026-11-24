@@ -58,6 +58,8 @@ return [
         'provider_models_new' => true,
         'provider_model_missing' => true,
         'provider_sync_failed' => true,
+        'provider_model_price_changed' => true,
+        'provider_models_digest' => true,
         'audit_tampering' => true,
         'lockdown' => true,
     ],

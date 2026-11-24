@@ -5,6 +5,7 @@ namespace App\Services\Ai\Discovery;
 use App\Enums\Ai\ProviderModelSyncStatus;
 use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
+use App\Models\Ai\ProviderModelPriceChange;
 use App\Models\Ai\ProviderModelSync;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
@@ -86,8 +87,11 @@ class ProviderModelSyncer
             'new_count' => $counts['new'],
             'changed_count' => $counts['changed'],
             'missing_count' => $counts['missing'],
+            'price_changed_count' => count($counts['price_changes']),
             'finished_at' => now(),
         ])->save();
+
+        $this->alertPriceChanges($run, $counts['price_changes']);
 
         return $run;
     }
@@ -139,7 +143,7 @@ class ProviderModelSyncer
 
     /**
      * @param  list<DiscoveredModel>  $models
-     * @return array{new: int, changed: int, missing: int}
+     * @return array{new: int, changed: int, missing: int, price_changes: list<ProviderModelPriceChange>}
      */
     private function store(string $provider, array $models): array
     {
@@ -169,6 +173,8 @@ class ProviderModelSyncer
             $rows[] = $this->row($model, $fingerprint, $now);
         }
 
+        $before = $this->pricesBefore($provider, $rows, $existing);
+
         foreach (array_chunk($rows, max(1, (int) config('model_discovery.upsert_chunk', 200))) as $chunk) {
             ProviderModel::query()->upsert($chunk, ['provider', 'model_id'], [
                 'canonical_key', 'display_name', 'brand', 'kind', 'context_window', 'max_output_tokens',
@@ -187,7 +193,93 @@ class ProviderModelSyncer
             $missing += ProviderModel::query()->where('provider', $provider)->whereIn('model_id', $chunk)->whereNull('missing_since')->toBase()->update(['missing_since' => $now]);
         }
 
-        return ['new' => $new, 'changed' => $changed, 'missing' => $missing];
+        return ['new' => $new, 'changed' => $changed, 'missing' => $missing, 'price_changes' => $this->recordPriceChanges($provider, $before, $now)];
+    }
+
+    /**
+     * The price each changed row carried before this sync, when it was the
+     * provider's own (not one borrowed by enrichment).
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @param  array<string, string>  $existing  model id => fingerprint
+     * @return array<string, array{pricing: array<string, mixed>}>
+     */
+    private function pricesBefore(string $provider, array $rows, array $existing): array
+    {
+        $changedIds = array_values(array_filter(array_column($rows, 'model_id'), fn (string $id): bool => array_key_exists($id, $existing)));
+        $before = [];
+
+        foreach (array_chunk($changedIds, 500) as $chunk) {
+            foreach (ProviderModel::query()->where('provider', $provider)->whereIn('model_id', $chunk)->get(['model_id', 'pricing', 'enriched_from']) as $row) {
+                if ($row->pricing !== null && ! isset($row->enriched_from['pricing'])) {
+                    $before[$row->model_id] = ['pricing' => $row->pricing];
+                }
+            }
+        }
+
+        return $before;
+    }
+
+    /**
+     * Keeps a record of every provider-reported price that moved.
+     *
+     * @param  array<string, array{pricing: array<string, mixed>}>  $before
+     * @return list<ProviderModelPriceChange>
+     */
+    private function recordPriceChanges(string $provider, array $before, Carbon $now): array
+    {
+        if ($before === []) {
+            return [];
+        }
+
+        $changes = [];
+
+        foreach (ProviderModel::query()->where('provider', $provider)->whereIn('model_id', array_keys($before))->get() as $row) {
+            $ratio = ProviderModelPriceChange::ratio($before[$row->model_id]['pricing'], $row->pricing);
+
+            if ($ratio === null) {
+                continue;
+            }
+
+            $changes[] = ProviderModelPriceChange::query()->create([
+                'provider_model_id' => $row->id,
+                'provider' => $provider,
+                'model_id' => $row->model_id,
+                'model_catalog_id' => $row->model_catalog_id,
+                'old_pricing' => $before[$row->model_id]['pricing'],
+                'new_pricing' => $row->pricing,
+                'change_ratio' => round($ratio, 6),
+                'detected_at' => $now,
+            ]);
+        }
+
+        return $changes;
+    }
+
+    /**
+     * A price change matters most on a model the catalog sells: what members
+     * are billed may no longer cover what it costs.
+     *
+     * @param  list<ProviderModelPriceChange>  $changes
+     */
+    private function alertPriceChanges(ProviderModelSync $run, array $changes): void
+    {
+        $sold = array_values(array_filter($changes, fn (ProviderModelPriceChange $change): bool => $change->model_catalog_id !== null));
+
+        if ($sold === []) {
+            return;
+        }
+
+        $this->alerter->raise('provider_model_price_changed', sprintf(
+            '%s changed the list price of %d model(s) the catalog sells.',
+            $run->provider,
+            count($sold),
+        ), ['changes' => array_map(fn (ProviderModelPriceChange $change): array => [
+            'model' => "{$change->provider}:{$change->model_id}",
+            'old' => ['input' => $change->old_pricing['input'] ?? null, 'output' => $change->old_pricing['output'] ?? null],
+            'new' => ['input' => $change->new_pricing['input'] ?? null, 'output' => $change->new_pricing['output'] ?? null],
+            'change_pct' => round($change->change_ratio * 100, 1),
+        ], array_slice($sold, 0, 50))]);
     }
 
     /**

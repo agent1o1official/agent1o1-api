@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One attempt to read a provider's model list, with what it found. A failed
  * attempt keeps a trimmed error that never contains a key.
  */
-#[Fillable(['provider', 'status', 'trigger', 'super_admin_id', 'found_count', 'new_count', 'changed_count', 'missing_count', 'error', 'started_at', 'finished_at'])]
+#[Fillable(['provider', 'status', 'trigger', 'super_admin_id', 'found_count', 'new_count', 'changed_count', 'missing_count', 'price_changed_count', 'error', 'started_at', 'finished_at'])]
 class ProviderModelSync extends Model
 {
     /** @use HasFactory<ProviderModelSyncFactory> */
@@ -32,6 +32,7 @@ class ProviderModelSync extends Model
             'new_count' => 'integer',
             'changed_count' => 'integer',
             'missing_count' => 'integer',
+            'price_changed_count' => 'integer',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Compare
+  type: http
+  seq: 63
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/compare?canonical_key=qwen3-32b
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  One model across every provider: price (price book, provider list or borrowed), margin per plan for a typical message, its route position in the catalog entry, and the cheapest.
+}

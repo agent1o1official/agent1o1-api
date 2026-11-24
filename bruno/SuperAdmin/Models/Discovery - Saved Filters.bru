@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Saved Filters
+  type: http
+  seq: 71
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/saved-filters
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  The team's saved filters, each with how many models match now.
+}

@@ -26,6 +26,7 @@ return new class extends Migration
             $table->unsignedInteger('new_count')->default(0);
             $table->unsignedInteger('changed_count')->default(0);
             $table->unsignedInteger('missing_count')->default(0);
+            $table->unsignedInteger('price_changed_count')->default(0);
             $table->string('error', 1000)->nullable();
             $table->timestamp('started_at')->nullable();
             $table->timestamp('finished_at')->nullable();

@@ -234,6 +234,27 @@ class CreditMeter
     }
 
     /**
+     * What a typical chat message would be billed if the model's price were
+     * `$price`: the same formula as `estimateChatMessage()`, for a model that
+     * is not in the price book yet (the margin preview on model discovery).
+     *
+     * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
+     */
+    public function estimateChatMessageAt(array $price): int
+    {
+        $tokens = TokenUsage::fromArray(['input_tokens' => self::TYPICAL_PROMPT_TOKENS, 'output_tokens' => self::TYPICAL_COMPLETION_TOKENS]);
+        $reasoning = $this->dollarsToCredits($this->pricer->dollars($tokens, [
+            'input' => (float) $price['input'],
+            'output' => (float) $price['output'],
+            'cache_read' => $price['cache_read'] ?? null,
+            'cache_write' => $price['cache_write'] ?? null,
+        ]));
+        $subtotal = $reasoning + $this->computeCost(null);
+
+        return $subtotal + $this->orchestrationFee($subtotal);
+    }
+
+    /**
      * The agent-chat formula: Chat & Reasoning + Tool Calls + Compute,
      * then an Orchestration Fee on top of that subtotal. Unlike a workflow
      * node run, a chat turn has no separate flat base credit: Compute's own

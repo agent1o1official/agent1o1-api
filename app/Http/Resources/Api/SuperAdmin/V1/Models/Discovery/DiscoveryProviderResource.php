@@ -36,6 +36,7 @@ class DiscoveryProviderResource extends JsonResource
                 'new' => $sync->new_count,
                 'changed' => $sync->changed_count,
                 'missing' => $sync->missing_count,
+                'price_changed' => $sync->price_changed_count,
                 'error' => $sync->error,
             ],
             'counts' => $this->resource['counts'],

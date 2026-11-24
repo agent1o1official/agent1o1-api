@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 trait BuildsProviderRequests
 {
     /**
-     * @param  'bearer'|'anthropic'|'gemini'|'none'  $auth
+     * @param  'bearer'|'anthropic'|'gemini'|'api-key'|'none'  $auth
      */
     protected function request(string $auth, ?string $key): PendingRequest
     {
@@ -27,6 +27,7 @@ trait BuildsProviderRequests
         return match ($auth) {
             'anthropic' => $request->withHeaders(['x-api-key' => $key, 'anthropic-version' => '2023-06-01']),
             'gemini' => $request->withHeaders(['x-goog-api-key' => $key]),
+            'api-key' => $request->withHeaders(['api-key' => $key]),
             'none' => $request,
             default => $request->withToken($key),
         };

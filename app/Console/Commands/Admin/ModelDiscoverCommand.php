@@ -8,6 +8,7 @@ use App\Services\Ai\Discovery\ProviderModelAlerts;
 use App\Services\Ai\Discovery\ProviderModelDiscovery;
 use App\Services\Ai\Discovery\ProviderModelSources;
 use App\Services\Ai\Discovery\ProviderModelSyncer;
+use App\Services\SuperAdmin\Models\Discovery\ProviderModelRuleRunner;
 use Illuminate\Console\Command;
 
 /**
@@ -25,7 +26,7 @@ class ModelDiscoverCommand extends Command
 
     protected $description = 'Reads every AI provider\'s model list into the model discovery staging area.';
 
-    public function handle(ProviderModelSources $sources, ProviderModelSyncer $syncer, ProviderModelDiscovery $discovery, ProviderModelAlerts $alerts): int
+    public function handle(ProviderModelSources $sources, ProviderModelSyncer $syncer, ProviderModelDiscovery $discovery, ProviderModelAlerts $alerts, ProviderModelRuleRunner $rules): int
     {
         $provider = $this->argument('provider');
         $trigger = in_array($this->option('trigger'), ['schedule', 'manual', 'command'], true) ? (string) $this->option('trigger') : 'command';
@@ -62,6 +63,7 @@ class ModelDiscoverCommand extends Command
         $syncer->enrich();
 
         if ($trigger === 'schedule') {
+            $rules->runAll($started);
             $alerts->afterRun($started);
         }
 

@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Replace Gone Model
+  type: http
+  seq: 67
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/models/{{saProviderModelId}}/replace
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Provider dropped the model",
+    "replacement_id": ""
+  }
+}
+
+docs {
+  Adds the replacement as an enabled route where the gone one was, then switches the gone route off. 409 unless the model is linked and missing. Needs `models.manage`.
+}

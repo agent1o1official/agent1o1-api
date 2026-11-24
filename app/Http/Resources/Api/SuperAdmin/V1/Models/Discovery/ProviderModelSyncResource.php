@@ -26,6 +26,7 @@ class ProviderModelSyncResource extends JsonResource
             'new' => $this->new_count,
             'changed' => $this->changed_count,
             'missing' => $this->missing_count,
+            'price_changed' => $this->price_changed_count,
             'error' => $this->error,
             'started_at' => $this->started_at,
             'finished_at' => $this->finished_at,
