@@ -20,6 +20,7 @@ arch('member-facing notifications extend AppNotification, so their channels come
         'App\Notifications\Intelligence',
         'App\Notifications\Auth\ConfirmEmailChangeNotification',
         'App\Notifications\Workflows\PublishRequestLink',
+        'App\Notifications\Onboarding\FinishOnboardingReminderNotification',
     ]);
 
 test('every event is filed under a category the settings page lists', function (NotificationType $event) {

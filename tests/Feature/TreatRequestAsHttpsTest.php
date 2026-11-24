@@ -7,8 +7,11 @@ beforeEach(function () {
     Route::get('/treat-as-https/signed', fn () => 'ok')->middleware('signed')->name('treat-as-https.signed');
     Route::getRoutes()->refreshNameLookups();
 
+    // The forced root keeps the scheme of the current request (http in tests) unless the scheme is forced too.
     URL::forceRootUrl('https://api.example.test');
+    URL::forceScheme('https');
     $this->httpsSignedUrl = URL::signedRoute('treat-as-https.signed');
+    URL::forceScheme(null);
     URL::forceRootUrl(null);
 
     // Through the proxy in front the request reaches the app looking like plain http.
