@@ -39,11 +39,19 @@ docs {
   `is_default`, `credits_per_message`. Without it (or for a workspace
   the caller isn't in) the platform view is used.
 
+  `sources[]` lists where each model can run, as members see it:
+  Automatic first, then the platform's sources under the operator's
+  labels (never the supplier), then the workspace's own keys
+  (`Your {Provider} key`). Each is `{ id, kind, label, is_available,
+  unavailable_reason, credits_per_message }`. `selected_source` (`auto`
+  or a source id) and `strict` are the workspace's choice, set with
+  `Model Source - Set`; `can_choose_source` says whether the caller may.
+
   `id` is what `Agents - Update`'s `model_catalog_id` and
   `Model Settings - Update` expect; `slug` is what an `ask_ai` node and
   `Model Catalog - Try` expect. Stores the first entry's as
   `modelCatalogId` / `modelCatalogSlug`.
 
   Response is wrapped:
-  `{ success, statusCode, message, data: { model_catalog: [{ id, slug, display_name, brand, description, strengths, speed, cost_tier, capabilities, retires_at, replacement_slug, ... }] } }`.
+  `{ success, statusCode, message, data: { model_catalog: [{ id, slug, display_name, brand, description, strengths, speed, cost_tier, capabilities, retires_at, replacement_slug, sources, selected_source, strict, can_choose_source, ... }] } }`.
 }

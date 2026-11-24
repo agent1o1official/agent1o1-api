@@ -17,6 +17,8 @@ class StoreRouteRequest extends ModelChangeRequest
             'execution_model_id' => ['required', 'string', 'max:200'],
             'priority' => ['sometimes', 'integer', 'between:0,1000'],
             'is_enabled' => ['sometimes', 'boolean'],
+            'member_label' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'member_selectable' => ['sometimes', 'boolean'],
         ];
     }
 

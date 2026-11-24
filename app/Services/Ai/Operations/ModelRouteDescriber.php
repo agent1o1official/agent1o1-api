@@ -5,6 +5,7 @@ namespace App\Services\Ai\Operations;
 use App\Models\Ai\AiEndpoint;
 use App\Models\Ai\ModelPrice;
 use App\Models\Ai\ModelRoute;
+use App\Services\Ai\Access\CatalogIndex;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\ModelPrices;
 use Illuminate\Support\Carbon;
@@ -26,9 +27,11 @@ class ModelRouteDescriber
     public function __construct(private readonly ModelPrices $prices) {}
 
     /**
+     * `$brand` is the route's model's maker, when the caller already has it.
+     *
      * @return array<string, mixed>
      */
-    public function describe(ModelRoute $route): array
+    public function describe(ModelRoute $route, ?string $brand = null): array
     {
         $provider = $route->execution_provider;
         $configured = ModelCatalogResolver::providerIsConfigured($provider);
@@ -40,6 +43,10 @@ class ModelRouteDescriber
             'model_id' => $route->execution_model_id,
             'priority' => $route->priority,
             'is_enabled' => $route->is_enabled,
+            'member_label' => $route->member_label,
+            // What members see it as: the label, else the model's maker.
+            'members_see' => CatalogIndex::labelFor($route->member_label, $brand ?? $route->modelCatalog?->brand),
+            'member_selectable' => $route->member_selectable,
             'kind' => match (true) {
                 in_array($provider, $this->endpointSlugs(), true) => 'endpoint',
                 $configured => 'platform',

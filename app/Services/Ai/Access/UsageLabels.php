@@ -29,6 +29,7 @@ final class UsageLabels
         $rows = is_array($rows) ? $rows : iterator_to_array($rows);
         $keyProviders = $this->keyProviders($rows);
         $index = $this->catalog->get();
+        /** @var array<string, array<string, mixed>> $grouped */
         $grouped = [];
 
         foreach ($rows as $row) {

@@ -35,7 +35,8 @@ trait ValidatesModelSource
     }
 
     /**
-     * @return array<string, mixed>
+     * @param  array-key|null  $key
+     * @return ($key is null ? array<string, mixed> : mixed)
      */
     public function validated($key = null, $default = null): mixed
     {

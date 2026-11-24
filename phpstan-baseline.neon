@@ -1777,24 +1777,6 @@ parameters:
 			path: app/Services/Billing/CreditWallet.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\AiCallEvent\:\:\$calls\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Billing/RunCostBreakdown.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\AiCallEvent\:\:\$input\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Billing/RunCostBreakdown.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\AiCallEvent\:\:\$output\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Billing/RunCostBreakdown.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>credits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
