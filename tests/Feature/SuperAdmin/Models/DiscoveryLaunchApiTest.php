@@ -56,7 +56,7 @@ it('reports a launched model\'s first week of calls, speed, cost and margin', fu
         ->and($launch['cost_usd'])->toEqual(0.008)
         ->and($launch['credits'])->toBeGreaterThan(0)
         ->and($launch['verdict'])->toBe('failing')
-        ->and(array_column($launch['daily'], 'calls'))->toBe([0, 3, 2, 0, 0, 0, 0]);
+        ->and(array_column($launch['daily'], 'calls'))->toBe([0, 3, 2, 0]);
 });
 
 it('shows a model nobody has used yet as having no traffic', function () {

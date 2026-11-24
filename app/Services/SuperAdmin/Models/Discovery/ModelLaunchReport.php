@@ -88,6 +88,7 @@ class ModelLaunchReport
     private function forModel(ModelCatalog $model, CarbonInterface $launchedAt, ?array $earning): array
     {
         $windowEnd = $launchedAt->copy()->addDays(self::FIRST_WEEK_DAYS);
+        $day = min(self::FIRST_WEEK_DAYS, (int) floor($launchedAt->diffInDays(now())) + 1);
         $until = $windowEnd->isFuture() ? now() : $windowEnd;
         $routes = $model->routes->map(fn (ModelRoute $route): array => [$route->execution_provider, $route->execution_model_id])->all();
 
@@ -118,7 +119,7 @@ class ModelLaunchReport
             'brand' => $model->brand,
             'is_active' => $model->is_active,
             'launched_at' => $launchedAt->toIso8601String(),
-            'day' => min(self::FIRST_WEEK_DAYS, (int) floor($launchedAt->diffInDays(now())) + 1),
+            'day' => $day,
             'complete' => ! $windowEnd->isFuture(),
             'calls' => $calls,
             'own_key_calls' => $ok->where('is_byok', true)->count(),
@@ -132,7 +133,7 @@ class ModelLaunchReport
             'margin_usd' => $margin,
             'margin_pct' => $revenue !== null && $revenue > 0 ? round($margin / $revenue, 4) : null,
             'earning_basis' => $earning === null ? null : ['plan' => $earning['plan'], 'interval' => $earning['interval']],
-            'daily' => $this->daily($events, $launchedAt),
+            'daily' => $this->daily($events, $launchedAt, $day),
             'verdict' => match (true) {
                 $calls === 0 => 'no_traffic',
                 $successRate !== null && $successRate < 0.95 => 'failing',
@@ -177,12 +178,13 @@ class ModelLaunchReport
     }
 
     /**
-     * Calls per day of the first week, day 1 first.
+     * Calls per day of the first week so far, day 1 first (days still to
+     * come are left out, so a week in progress does not look like a drop).
      *
      * @param  Collection<int, AiCallEvent>  $events
      * @return list<array{day: int, date: string, calls: int}>
      */
-    private function daily(Collection $events, CarbonInterface $launchedAt): array
+    private function daily(Collection $events, CarbonInterface $launchedAt, int $days): array
     {
         $byDay = $events->countBy(fn (AiCallEvent $event): int => (int) floor($launchedAt->diffInDays($event->occurred_at)));
 
@@ -190,7 +192,7 @@ class ModelLaunchReport
             'day' => $day + 1,
             'date' => $launchedAt->copy()->addDays($day)->toDateString(),
             'calls' => (int) ($byDay[$day] ?? 0),
-        ], range(0, self::FIRST_WEEK_DAYS - 1));
+        ], range(0, max(1, $days) - 1));
     }
 
     /**
