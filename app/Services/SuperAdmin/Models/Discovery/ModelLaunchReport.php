@@ -6,6 +6,7 @@ use App\Models\Ai\AiCallEvent;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
+use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelPrices;
 use App\Services\Ai\Operations\ModelMargins;
 use App\Services\Billing\CreditMeter;
@@ -19,10 +20,11 @@ use Illuminate\Support\Collection;
  * it earned at the least profitable plan's credit value. A model's launch is
  * the first time its catalog entry was switched on (from the audit log).
  *
- * Cost is the provider cost the call ledger recorded. Revenue is an
+ * Cost is the provider cost the call ledger recorded (nothing for a call on
+ * a workspace's own key: the workspace pays its provider). Revenue is an
  * estimate: the credits a call of the week's average size is billed at the
- * route's current price, times the calls on the platform's key. Calls on a
- * workspace's own key cost and earn nothing here.
+ * route's current price, times the calls. A call on a workspace's own key
+ * still earns its (own-key) orchestration fee and compute.
  */
 class ModelLaunchReport
 {
@@ -92,15 +94,7 @@ class ModelLaunchReport
         $until = $windowEnd->isFuture() ? now() : $windowEnd;
         $routes = $model->routes->map(fn (ModelRoute $route): array => [$route->execution_provider, $route->execution_model_id])->all();
 
-        $events = $routes === [] ? collect() : AiCallEvent::query()
-            ->where('occurred_at', '>=', $launchedAt)
-            ->where('occurred_at', '<', $until)
-            ->where(function ($query) use ($routes): void {
-                foreach ($routes as [$provider, $modelId]) {
-                    $query->orWhere(fn ($inner) => $inner->where('provider', $provider)->where('model', $modelId));
-                }
-            })
-            ->get(['occurred_at', 'workspace_id', 'provider', 'model', 'is_byok', 'status', 'latency_ms', 'input_tokens', 'output_tokens', 'provider_cost_usd']);
+        $events = $this->events($routes, $launchedAt, $until);
 
         $calls = $events->count();
         $failed = $events->where('status', AiCallEvent::STATUS_FAILED)->count();
@@ -108,7 +102,7 @@ class ModelLaunchReport
         $latencies = $ok->pluck('latency_ms')->filter()->sort()->values();
         $platform = $ok->where('is_byok', false);
         $cost = round((float) $platform->sum('provider_cost_usd'), 6);
-        [$credits, $revenue] = $this->revenue($platform, $earning);
+        [$credits, $revenue] = $this->revenue($ok, $earning);
         $margin = $revenue === null ? null : round($revenue - $cost, 6);
         $successRate = $calls === 0 ? null : round(($calls - $failed) / $calls, 4);
 
@@ -139,38 +133,72 @@ class ModelLaunchReport
                 $successRate !== null && $successRate < 0.95 => 'failing',
                 $margin !== null && $margin < 0 => 'loss',
                 $revenue !== null && $revenue > 0 && $margin / $revenue < ModelMargins::THIN_MARGIN => 'thin',
-                $revenue === null && $platform->isNotEmpty() => 'unpriced',
+                $revenue === null && $ok->isNotEmpty() => 'unpriced',
                 default => 'healthy',
             },
         ];
     }
 
     /**
-     * Credits billed and what they earn at the least profitable plan, for the
-     * calls on the platform's key, priced per route at the week's average
-     * call size. Null when a route used has no price.
+     * The calls of the window on any of the entry's routes: on the platform's
+     * key (logged under the provider's name) and on a workspace's own key
+     * (logged as `byok-{credential}`, standing in for that provider). Each
+     * event's `provider` is set to the route's provider.
      *
-     * @param  Collection<int, AiCallEvent>  $platform
+     * @param  list<array{0: string, 1: string}>  $routes
+     * @return Collection<int, AiCallEvent>
+     */
+    private function events(array $routes, CarbonInterface $from, CarbonInterface $until): Collection
+    {
+        if ($routes === []) {
+            return collect();
+        }
+
+        $wanted = collect($routes)->mapWithKeys(fn (array $route): array => ["{$route[0]}\n{$route[1]}" => true]);
+
+        return AiCallEvent::query()
+            ->where('occurred_at', '>=', $from)
+            ->where('occurred_at', '<', $until)
+            ->whereIn('model', array_values(array_unique(array_column($routes, 1))))
+            ->where(fn ($query) => $query->whereIn('provider', array_values(array_unique(array_column($routes, 0))))->orWhere('is_byok', true))
+            ->get(['occurred_at', 'workspace_id', 'provider', 'model', 'is_byok', 'status', 'latency_ms', 'input_tokens', 'output_tokens', 'provider_cost_usd'])
+            ->map(function (AiCallEvent $event): AiCallEvent {
+                if ($event->is_byok) {
+                    $event->provider = (string) ByokProviderRegistrar::underlyingProvider($event->provider);
+                }
+
+                return $event;
+            })
+            ->filter(fn (AiCallEvent $event): bool => $wanted->has("{$event->provider}\n{$event->model}"))
+            ->values();
+    }
+
+    /**
+     * Credits billed and what they earn at the least profitable plan,
+     * priced per route (and whose key) at the week's average call size.
+     * Null when a route used has no price.
+     *
+     * @param  Collection<int, AiCallEvent>  $calls
      * @param  array{plan: string, interval: string, usd_per_credit: float}|null  $earning
      * @return array{0: int|null, 1: float|null}
      */
-    private function revenue(Collection $platform, ?array $earning): array
+    private function revenue(Collection $calls, ?array $earning): array
     {
-        if ($platform->isEmpty()) {
+        if ($calls->isEmpty()) {
             return [0, 0.0];
         }
 
         $credits = 0;
 
-        foreach ($platform->groupBy(fn (AiCallEvent $event): string => "{$event->provider}\n{$event->model}") as $key => $group) {
-            [$provider, $modelId] = explode("\n", $key, 2);
+        foreach ($calls->groupBy(fn (AiCallEvent $event): string => $event->provider."\n".$event->model."\n".($event->is_byok ? 1 : 0)) as $key => $group) {
+            [$provider, $modelId, $ownKey] = explode("\n", $key, 3);
             $price = $this->prices->for($provider, $modelId);
 
             if ($price === null) {
                 return [null, null];
             }
 
-            $perCall = $this->meter->estimateCallAt($price, (int) round($group->avg('input_tokens')), (int) round($group->avg('output_tokens')));
+            $perCall = $this->meter->estimateCallAt($price, (int) round($group->avg('input_tokens')), (int) round($group->avg('output_tokens')), $ownKey === '1');
             $credits += $perCall * $group->count();
         }
 

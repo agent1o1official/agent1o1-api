@@ -2,6 +2,7 @@
 
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Ai\AiCallEvent;
+use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelPrice;
 use App\Models\Ai\ModelRoute;
@@ -72,14 +73,18 @@ it('leaves out models switched on before the window', function () {
     expect(array_keys(launches()))->toBe(['new-model']);
 });
 
-it('counts calls on a workspace\'s own key without cost or revenue', function () {
+it('counts calls on a workspace\'s own key, with no provider cost but their orchestration fee', function () {
     launchedModel('byok-model', 2);
-    AiCallEvent::factory()->count(2)->create(['provider' => 'openrouter', 'model' => 'qwen/qwen3-32b', 'is_byok' => true, 'provider_cost_usd' => 0, 'occurred_at' => now()->subDay()]);
+    ModelPrice::factory()->priced(1, 2)->create(['provider' => 'openrouter', 'model_id' => 'qwen/qwen3-32b']);
+    Plan::factory()->create(['is_active' => true]);
+    $credential = AiProviderCredential::factory()->create(['execution_provider' => 'openrouter']);
+    AiCallEvent::factory()->count(2)->create(['provider' => 'byok-'.$credential->id, 'model' => 'qwen/qwen3-32b', 'is_byok' => true, 'provider_cost_usd' => 0, 'occurred_at' => now()->subDay()]);
+    AiCallEvent::factory()->create(['provider' => 'byok-'.$credential->id, 'model' => 'some-other-model', 'is_byok' => true, 'occurred_at' => now()->subDay()]);
 
     $launch = launches()['byok-model'];
 
     expect($launch['calls'])->toBe(2)
         ->and($launch['own_key_calls'])->toBe(2)
         ->and($launch['cost_usd'])->toEqual(0)
-        ->and($launch['revenue_usd'])->toEqual(0);
+        ->and($launch['credits'])->toBeGreaterThan(0);
 });

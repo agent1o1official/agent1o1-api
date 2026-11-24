@@ -246,13 +246,15 @@ class CreditMeter
     }
 
     /**
-     * What one chat call of this size is billed at `$price`: the same
-     * formula as a chat turn on the platform's key (reasoning, compute floor,
-     * orchestration fee), without recording anything.
+     * What one chat call of this size is billed at `$price`, without
+     * recording anything: the same formula as a chat turn. On the platform's
+     * key that is reasoning, the compute floor and the orchestration fee; on
+     * a workspace's own key the reasoning is waived and the own-key
+     * orchestration fee is charged on what it would have been worth.
      *
      * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
      */
-    public function estimateCallAt(array $price, int $inputTokens, int $outputTokens): int
+    public function estimateCallAt(array $price, int $inputTokens, int $outputTokens, bool $ownKey = false): int
     {
         $tokens = TokenUsage::fromArray(['input_tokens' => $inputTokens, 'output_tokens' => $outputTokens]);
         $reasoning = $this->dollarsToCredits($this->pricer->dollars($tokens, [
@@ -261,7 +263,15 @@ class CreditMeter
             'cache_read' => $price['cache_read'] ?? null,
             'cache_write' => $price['cache_write'] ?? null,
         ]));
-        $subtotal = $reasoning + $this->computeCost(null);
+        $compute = $this->computeCost(null);
+
+        if ($ownKey) {
+            $rate = (float) config('billing.byok_orchestration_fee_rate', config('billing.orchestration_fee_rate'));
+
+            return $compute + (int) ceil(($reasoning + $compute) * $rate);
+        }
+
+        $subtotal = $reasoning + $compute;
 
         return $subtotal + $this->orchestrationFee($subtotal);
     }
