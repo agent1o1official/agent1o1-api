@@ -21,6 +21,8 @@ class ConnectorCredentialResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            // The OAuth return page sits outside any workspace and needs it to send the member back.
+            'workspace_id' => $this->workspace_id,
             'connector' => ConnectorResource::make($this->whenLoaded('connector')),
             'connector_id' => $this->connector_id,
             'scope' => $this->scope->value,
