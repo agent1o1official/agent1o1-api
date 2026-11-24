@@ -79,6 +79,7 @@ it('exchanges the callback code for tokens and stores a connector credential', f
         && $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded')
         && $request['code'] === 'auth-code-123');
     expect($response->json('data.connector_credential'))->not->toHaveKey('data');
+    expect($response->json('data.connector_credential.workspace_id'))->toBe($workspace->id);
 
     $credential = ConnectorCredential::query()->where('workspace_id', $workspace->id)->firstOrFail();
     expect($credential->name)->toBe('My GitHub');
