@@ -6,6 +6,7 @@ use App\Enums\Workspaces\AuditAction;
 use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
+use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Auth\ApiKey;
 use App\Models\Connectors\ConnectorCredential;
@@ -14,6 +15,8 @@ use App\Models\Secrets\Secret;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceInvitation;
 use App\Models\Workspaces\WorkspaceMember;
+use App\Services\Ai\Access\SourcePreference;
+use App\Services\Ai\WorkspaceModelView;
 use App\Services\Workspaces\AuditLogger;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Model;
@@ -165,6 +168,7 @@ class AuditObserver
             $model instanceof WorkspaceAgentPolicy => $updated ? AuditAction::AgentPolicyUpdated : null,
             $model instanceof WorkspaceAiKeyPolicy => $updated ? AuditAction::AiKeyPolicyUpdated : null,
             $model instanceof WorkspaceModelSettings => $updated ? AuditAction::ModelSettingsUpdated : null,
+            $model instanceof WorkspaceModelPreference => $event === 'updated' && $changed === [] ? null : AuditAction::ModelSourceChanged,
             default => null,
         };
     }
@@ -188,6 +192,12 @@ class AuditObserver
             $model instanceof AiProviderCredential => ['name' => $model->name, 'execution_provider' => $model->execution_provider, 'scope' => $this->scalar($model->scope)],
             $model instanceof NotificationChannel => ['type' => $model->type, 'name' => $model->name],
             $model instanceof WorkspaceModelSettings => ['default_model_catalog_id' => $model->default_model_catalog_id, 'allowed_model_catalog_ids' => $model->allowed_model_catalog_ids],
+            // The source id members see, never the route or supplier behind it.
+            $model instanceof WorkspaceModelPreference => [
+                'model_catalog_id' => $model->model_catalog_id,
+                'source' => $event === 'deleted' ? 'auto' : WorkspaceModelView::sourceIdFor($model->toPreference() ?? SourcePreference::automatic()),
+                'strict' => $event === 'deleted' ? false : $model->strict,
+            ],
             $model instanceof WorkspaceAiKeyPolicy => ['platform_usage' => $this->scalar($model->platform_usage), 'allow_personal_keys' => $model->allow_personal_keys],
             default => [],
         };

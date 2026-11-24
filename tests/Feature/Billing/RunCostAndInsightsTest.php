@@ -4,6 +4,8 @@ use App\Enums\Billing\CreditTransactionType;
 use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
 use App\Models\Ai\AiCallEvent;
+use App\Models\Ai\ModelCatalog;
+use App\Models\Ai\ModelRoute;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
@@ -16,6 +18,9 @@ beforeEach(function () {
     $this->owner = User::factory()->create();
     $this->workspace = app(WorkspaceService::class)->create($this->owner, ['name' => 'Acme']);
     Passport::actingAs($this->owner);
+
+    $catalog = ModelCatalog::factory()->create(['display_name' => 'Smart Model', 'brand' => 'openai']);
+    ModelRoute::factory()->forCatalog($catalog)->create(['execution_provider' => 'openai', 'execution_model_id' => 'gpt-x']);
 });
 
 it('breaks a workflow run\'s cost down by step, and lists the models that served it', function () {
@@ -31,7 +36,22 @@ it('breaks a workflow run\'s cost down by step, and lists the models that served
         ->assertJsonPath('data.charged_credits', 1)
         ->assertJsonPath('data.in_progress', false)
         ->assertJsonPath('data.steps.0.key', 'a')
-        ->assertJsonPath('data.models.0.model', 'gpt-x');
+        ->assertJsonPath('data.models.0.model', 'Smart Model')
+        ->assertJsonPath('data.models.0.source', 'Openai')
+        ->assertJsonMissingPath('data.models.0.provider');
+});
+
+it('shows a call on the workspace\'s own key under its key, never the backend model id', function () {
+    $run = Run::factory()->forWorkspace($this->workspace)->create();
+    AiCallEvent::factory()->create(['run_id' => $run->id, 'workspace_id' => $this->workspace->id, 'provider' => 'byok-missing', 'is_byok' => true, 'model' => 'gpt-x']);
+
+    $response = $this->getJson("/api/v1/workspaces/{$this->workspace->id}/runs/{$run->id}/cost")
+        ->assertOk()
+        ->assertJsonPath('data.models.0.model', 'Smart Model')
+        ->assertJsonPath('data.models.0.source', 'Your key')
+        ->assertJsonPath('data.models.0.own_key', true);
+
+    expect($response->getContent())->not->toContain('gpt-x')->not->toContain('byok-');
 });
 
 it('never shows a customer another workspace\'s run', function () {
@@ -49,8 +69,8 @@ it('shows where the workspace\'s credits went, without provider costs', function
         ->assertOk()
         ->assertJsonPath('data.total_credits', 7)
         ->assertJsonPath('data.by_kind.0.kind', 'agent_step')
-        ->assertJsonPath('data.models.0.model', 'gpt-x')
+        ->assertJsonPath('data.models.0.model', 'Smart Model')
         ->assertJsonCount(7, 'data.daily');
 
-    expect($response->getContent())->not->toContain('3.21');
+    expect($response->getContent())->not->toContain('3.21')->not->toContain('gpt-x');
 });

@@ -28,7 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * (not `AgentModel`) per project convention; registered in
  * `AppServiceProvider::configureMorphMap()` as `TriggerTargetType::Agent`.
  */
-#[Fillable(['workspace_id', 'folder_id', 'name', 'slug', 'description', 'icon', 'color', 'instructions', 'provider', 'model', 'model_catalog_id', 'temperature', 'settings', 'allow_self_updates', 'allow_skill_editing', 'allow_self_clone', 'autonomy_mode', 'test_mode', 'allow_web_fetch', 'created_by'])]
+#[Fillable(['workspace_id', 'folder_id', 'name', 'slug', 'description', 'icon', 'color', 'instructions', 'provider', 'model', 'model_catalog_id', 'model_source', 'temperature', 'settings', 'allow_self_updates', 'allow_skill_editing', 'allow_self_clone', 'autonomy_mode', 'test_mode', 'allow_web_fetch', 'created_by'])]
 class Agent extends Model
 {
     /** @use HasFactory<AgentFactory> */
@@ -62,6 +62,7 @@ class Agent extends Model
         return [
             'temperature' => 'decimal:2',
             'settings' => 'array',
+            'model_source' => 'array',
             'allow_self_updates' => 'boolean',
             'allow_skill_editing' => 'boolean',
             'allow_self_clone' => 'boolean',

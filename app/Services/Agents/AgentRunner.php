@@ -32,6 +32,8 @@ use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\Resumption;
+use App\Services\Ai\Access\MemberErrorMessage;
+use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
@@ -348,7 +350,8 @@ class AgentRunner
 
         [$provider, $model] = $this->modelCatalog->forAgent($agent);
 
-        return $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by);
+        // The agent's own choice of source, else the workspace's (null).
+        return $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by, preference: SourcePreference::fromArray($agent->model_source));
     }
 
     /**
@@ -820,7 +823,8 @@ class AgentRunner
 
         $run->forceFill([
             'status' => RunStatus::Failed,
-            'error' => app(PlatformSecrets::class)->redact($e->getMessage()),
+            // An SDK error names the supplier: members get a plain reason.
+            'error' => app(PlatformSecrets::class)->redact(MemberErrorMessage::for($e)),
             'finished_at' => now(),
         ])->save();
 

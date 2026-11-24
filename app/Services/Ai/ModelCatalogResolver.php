@@ -4,6 +4,7 @@ namespace App\Services\Ai;
 
 use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
+use App\Services\Ai\Access\CatalogIndexRepository;
 use Illuminate\Support\Facades\Cache;
 use RuntimeException;
 
@@ -130,6 +131,9 @@ class ModelCatalogResolver
     public function forget(string $catalogSlug): void
     {
         Cache::forget($this->cacheKey($catalogSlug));
+
+        // Route order can change without a model event (a reorder is one query per route).
+        app(CatalogIndexRepository::class)->bump();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\Internal\V1\Agents;
 
 use App\Enums\Agents\AutonomyMode;
 use App\Enums\Triggers\TriggerTargetType;
+use App\Http\Requests\Api\Internal\V1\Agents\Concerns\ValidatesModelSource;
 use App\Http\Requests\Api\Internal\V1\Workflows\Concerns\ValidatesWorkspaceFolder;
 use App\Models\Agents\Agent;
 use App\Rules\AllowedModel;
@@ -13,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class StoreAgentRequest extends FormRequest
 {
-    use ValidatesWorkspaceFolder;
+    use ValidatesModelSource, ValidatesWorkspaceFolder;
 
     public function authorize(): bool
     {
@@ -47,6 +48,7 @@ class StoreAgentRequest extends FormRequest
             'autonomy_mode' => ['sometimes', Rule::enum(AutonomyMode::class)],
             'test_mode' => ['sometimes', 'boolean'],
             'allow_web_fetch' => ['sometimes', 'boolean'],
+            ...$this->modelSourceRules(),
         ];
     }
 }

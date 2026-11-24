@@ -43,6 +43,8 @@ class AskAiNode extends AbstractAiNode implements HasIcon
             'required' => ['prompt'],
             'properties' => [
                 'model_catalog_slug' => $this->modelFields()['model_catalog_slug'],
+                'model_source' => $this->modelFields()['model_source'],
+                'model_source_strict' => $this->modelFields()['model_source_strict'],
                 'instructions' => Field::advanced(Field::textarea('Instructions', 'How the AI should behave (system prompt).', 'You are a helpful assistant.')),
                 'prompt' => Field::textarea('Prompt', 'What to ask. Use {{templates}} to include data from earlier steps.'),
                 'response_format' => Field::advanced(Field::select('Reply as', ['text' => 'Text', 'json' => 'JSON object'], 'Pick JSON to get the reply as fields later steps can use, such as {{ nodes.ask.json.email }}. Describe the fields you want in the prompt.', 'text')),

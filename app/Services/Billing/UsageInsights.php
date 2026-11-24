@@ -3,6 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Models\Workspaces\Workspace;
+use App\Services\Ai\Access\UsageLabels;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -99,19 +100,24 @@ class UsageInsights
     }
 
     /**
-     * @return list<array{model: string, calls: int, own_key_calls: int, input_tokens: int, output_tokens: int}>
+     * @return list<array{model: string, source: string, own_key: bool, calls: int, own_key_calls: int, input_tokens: int, output_tokens: int}>
      */
     private function models(Workspace $workspace, CarbonImmutable $from): array
     {
-        return DB::table('ai_call_events')
+        $rows = DB::table('ai_call_events')
             ->where('workspace_id', $workspace->id)
             ->where('occurred_at', '>=', $from)
-            ->selectRaw('model, count(*) as calls, sum(case when is_byok then 1 else 0 end) as own_key, sum(input_tokens) as input, sum(output_tokens) as output')
-            ->groupBy('model')
-            ->orderByDesc('calls')
-            ->limit(15)
-            ->get()
-            ->map(fn ($row): array => ['model' => $row->model, 'calls' => (int) $row->calls, 'own_key_calls' => (int) $row->own_key, 'input_tokens' => (int) $row->input, 'output_tokens' => (int) $row->output])
+            ->selectRaw('provider, model, is_byok, count(*) as calls, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens')
+            ->groupBy('provider', 'model', 'is_byok')
+            ->get();
+
+        // Under the model's catalog name and the source it ran on: never the
+        // supplier or backend model id behind it.
+        return collect(app(UsageLabels::class)->group($rows, ['calls', 'input_tokens', 'output_tokens']))
+            ->sortByDesc('calls')
+            ->take(15)
+            ->map(fn (array $row): array => [...$row, 'own_key_calls' => $row['own_key'] ? $row['calls'] : 0])
+            ->values()
             ->all();
     }
 }

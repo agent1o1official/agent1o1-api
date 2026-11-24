@@ -10,6 +10,7 @@ use App\Models\Ai\AiCallEvent;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
+use App\Services\Ai\Access\UsageLabels;
 use App\Services\Workflows\NodeRegistry;
 
 /**
@@ -112,23 +113,19 @@ class RunCostBreakdown
     }
 
     /**
-     * @return list<array{provider: string, model: string, calls: int, input_tokens: int, output_tokens: int, own_key: bool}>
+     * @return list<array{model: string, source: string, own_key: bool, calls: int, input_tokens: int, output_tokens: int}>
      */
     private function models(Run $run): array
     {
-        return AiCallEvent::query()
+        $rows = AiCallEvent::query()
+            ->toBase()
             ->where('run_id', $run->id)
-            ->selectRaw('provider, model, is_byok, count(*) as calls, sum(input_tokens) as input, sum(output_tokens) as output')
+            ->selectRaw('provider, model, is_byok, count(*) as calls, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens')
             ->groupBy('provider', 'model', 'is_byok')
-            ->get()
-            ->map(fn ($row): array => [
-                'provider' => str_starts_with($row->provider, 'byok-') ? 'your key' : $row->provider,
-                'model' => $row->model,
-                'calls' => (int) $row->calls,
-                'input_tokens' => (int) $row->input,
-                'output_tokens' => (int) $row->output,
-                'own_key' => (bool) $row->is_byok,
-            ])
-            ->all();
+            ->get();
+
+        // Under the model's catalog name and the source it ran on: never the
+        // supplier or backend model id behind it.
+        return app(UsageLabels::class)->group($rows, ['calls', 'input_tokens', 'output_tokens']);
     }
 }
