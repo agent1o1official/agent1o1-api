@@ -1,0 +1,23 @@
+meta {
+  name: Discovery - Launches
+  type: http
+  seq: 73
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/launches?days=30
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+params:query {
+  days: 30
+}
+
+docs {
+  Models switched on in the last `days` days (1-90, default 30) and how each is doing in its first 7 days: calls, failures, success rate, workspaces, p50/p95 latency, provider cost, estimated credits and revenue at the least profitable plan, margin, calls per day, and a verdict (healthy, thin, loss, failing, unpriced, no_traffic).
+}

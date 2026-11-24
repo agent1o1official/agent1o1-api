@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryCompareController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryGoLiveController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryImportController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryLaunchController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryModelController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryPriceChangeController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryProviderController;
@@ -49,6 +50,7 @@ Route::prefix('models')->as('models.')->group(function () use ($base) {
             Route::get('price-changes', [DiscoveryPriceChangeController::class, 'index'])->name('price-changes.index');
             Route::get('compare', [DiscoveryCompareController::class, 'show'])->name('compare');
             Route::get('models/{providerModel}/replacements', [DiscoveryGoLiveController::class, 'replacements'])->whereUuid('providerModel')->name('replacements');
+            Route::get('launches', [DiscoveryLaunchController::class, 'index'])->name('launches');
             Route::get('rules', [DiscoveryRuleController::class, 'index'])->name('rules.index');
             Route::get('saved-filters', [DiscoveryRuleController::class, 'filters'])->name('saved-filters.index');
             Route::post('saved-filters', [DiscoveryRuleController::class, 'saveFilter'])->middleware('throttle:super-admin-sensitive')->name('saved-filters.store');

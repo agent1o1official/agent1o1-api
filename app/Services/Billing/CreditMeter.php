@@ -242,7 +242,19 @@ class CreditMeter
      */
     public function estimateChatMessageAt(array $price): int
     {
-        $tokens = TokenUsage::fromArray(['input_tokens' => self::TYPICAL_PROMPT_TOKENS, 'output_tokens' => self::TYPICAL_COMPLETION_TOKENS]);
+        return $this->estimateCallAt($price, self::TYPICAL_PROMPT_TOKENS, self::TYPICAL_COMPLETION_TOKENS);
+    }
+
+    /**
+     * What one chat call of this size is billed at `$price`: the same
+     * formula as a chat turn on the platform's key (reasoning, compute floor,
+     * orchestration fee), without recording anything.
+     *
+     * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
+     */
+    public function estimateCallAt(array $price, int $inputTokens, int $outputTokens): int
+    {
+        $tokens = TokenUsage::fromArray(['input_tokens' => $inputTokens, 'output_tokens' => $outputTokens]);
         $reasoning = $this->dollarsToCredits($this->pricer->dollars($tokens, [
             'input' => (float) $price['input'],
             'output' => (float) $price['output'],

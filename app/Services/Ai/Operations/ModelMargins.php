@@ -101,6 +101,17 @@ class ModelMargins
     }
 
     /**
+     * The plan and interval on which a credit earns the least: the
+     * conservative rate to judge a model's margin by.
+     *
+     * @return array{plan: string, interval: string, usd_per_credit: float}|null
+     */
+    public function lowestEarning(int $lifetimeMonths = 36): ?array
+    {
+        return collect($this->earnings($lifetimeMonths))->sortBy('usd_per_credit')->first();
+    }
+
+    /**
      * What one credit earns, per paid plan and interval that is on sale.
      *
      * @return list<array{plan: string, interval: string, usd_per_credit: float}>

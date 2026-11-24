@@ -129,14 +129,16 @@ class ProviderModel extends Model
     }
 
     /**
-     * The status the dashboard shows: what an operator would do with the row next.
+     * The status the dashboard shows: what an operator would do with the row
+     * next. A model its provider stopped listing shows as gone even when the
+     * catalog routes to it, since that is the one that needs attention.
      */
     public function status(int $newWindowDays): string
     {
         return match (true) {
+            $this->missing_since !== null => 'missing',
             $this->model_catalog_id !== null => 'linked',
             $this->ignored_at !== null => 'ignored',
-            $this->missing_since !== null => 'missing',
             $this->first_seen_at !== null && $this->first_seen_at->gte(now()->subDays($newWindowDays)) => 'new',
             default => 'available',
         };
