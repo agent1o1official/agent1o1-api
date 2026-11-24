@@ -6,6 +6,7 @@ use App\Enums\Ai\ModelPriceSource;
 use App\Enums\Ai\ModelPriceStatus;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelPrice;
+use App\Services\Ai\OpenRouterPrices;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
 use Illuminate\Support\Facades\Http;
 
@@ -111,18 +112,13 @@ class ModelPriceSync
         $feed = [];
 
         foreach ((array) $models as $model) {
-            $pricing = $model['pricing'] ?? null;
+            $rates = OpenRouterPrices::perMillion(is_array($model['pricing'] ?? null) ? $model['pricing'] : null);
 
-            if (! isset($model['id'], $pricing['prompt'], $pricing['completion']) || ! is_numeric($pricing['prompt']) || ! is_numeric($pricing['completion'])) {
+            if (! isset($model['id']) || $rates === null) {
                 continue;
             }
 
-            $feed[(string) $model['id']] = [
-                'input' => round((float) $pricing['prompt'] * 1_000_000, 6),
-                'output' => round((float) $pricing['completion'] * 1_000_000, 6),
-                'cache_read' => is_numeric($pricing['input_cache_read'] ?? null) ? round((float) $pricing['input_cache_read'] * 1_000_000, 6) : null,
-                'cache_write' => is_numeric($pricing['input_cache_write'] ?? null) ? round((float) $pricing['input_cache_write'] * 1_000_000, 6) : null,
-            ];
+            $feed[(string) $model['id']] = $rates;
         }
 
         return $feed;

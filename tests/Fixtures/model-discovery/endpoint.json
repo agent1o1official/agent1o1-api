@@ -1,0 +1,1 @@
+{"object": "list", "data": [{"id": "my-org/qwen3-32b", "object": "model", "owned_by": "vllm", "max_model_len": 32768}]}

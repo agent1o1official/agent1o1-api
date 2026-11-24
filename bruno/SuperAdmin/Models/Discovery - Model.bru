@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Model
+  type: http
+  seq: 43
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/models/{{saProviderModelId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  One staged model in full: the provider's `raw` listing, `siblings` (the same model at other providers), `suggested_catalog`, and the linked catalog entry with its routes.
+}

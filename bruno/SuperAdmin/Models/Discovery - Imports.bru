@@ -1,0 +1,24 @@
+meta {
+  name: Discovery - Imports
+  type: http
+  seq: 46
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/imports
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+script:post-response {
+  const v = res.body.data?.[0]?.id;
+  if (v) bru.setVar("saImportId", v);
+}
+
+docs {
+  Import runs, newest first, without their per-model results. Stores the first id.
+}

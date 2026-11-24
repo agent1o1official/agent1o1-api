@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Resources\Api\SuperAdmin\V1\Models\Discovery;
+
+use App\Models\Ai\ProviderModelSync;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin ProviderModelSync
+ */
+class ProviderModelSyncResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'provider' => $this->provider,
+            'status' => $this->status->value,
+            'trigger' => $this->trigger,
+            'super_admin_id' => $this->super_admin_id,
+            'found' => $this->found_count,
+            'new' => $this->new_count,
+            'changed' => $this->changed_count,
+            'missing' => $this->missing_count,
+            'error' => $this->error,
+            'started_at' => $this->started_at,
+            'finished_at' => $this->finished_at,
+            'created_at' => $this->created_at,
+        ];
+    }
+}

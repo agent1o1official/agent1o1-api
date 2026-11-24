@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Unignore
+  type: http
+  seq: 53
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/unignore
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Wanted after all",
+    "filter": { "status": "ignored" }
+  }
+}
+
+docs {
+  Brings ignored models back. `ids` or `filter`. One audit entry. Needs `models.manage`.
+}

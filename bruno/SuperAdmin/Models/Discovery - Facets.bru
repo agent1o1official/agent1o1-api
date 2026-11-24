@@ -1,0 +1,23 @@
+meta {
+  name: Discovery - Facets
+  type: http
+  seq: 44
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/facets?status=available
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+params:query {
+  status: available
+}
+
+docs {
+  Counts per provider, brand, kind and status for the filter sidebar. Takes the same filters as the list; each dimension is counted without its own filter.
+}
