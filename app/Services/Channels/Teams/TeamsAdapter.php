@@ -73,10 +73,16 @@ class TeamsAdapter implements ChannelAdapter
     }
 
     /**
-     * Teams accounts usually match by email; when one doesn't, they link it.
+     * Teams accounts usually match by email; when one doesn't, they link it,
+     * from a 1:1 chat only: a link posted in a channel could be opened by
+     * someone else, who would then be the one linked.
      */
     public function accountLinkUrl(InboundMessage $message): ?string
     {
+        if (! $message->isDirect) {
+            return null;
+        }
+
         return $this->links->url(Channel::Teams, $message->connection, $message->externalUserId, $message->context['sender_name'] ?? null);
     }
 

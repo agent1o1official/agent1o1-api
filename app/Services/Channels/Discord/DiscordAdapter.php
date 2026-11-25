@@ -1,0 +1,209 @@
+<?php
+
+namespace App\Services\Channels\Discord;
+
+use App\Contracts\Channels\ChannelAdapter;
+use App\Enums\Channels\Channel;
+use App\Models\Agents\AgentAction;
+use App\Models\Channels\ChannelConversation;
+use App\Services\Agents\Approvals\ChatApprovalLinks;
+use App\Services\Channels\ChannelAccountLinks;
+use App\Services\Channels\ChannelReply;
+use App\Services\Channels\InboundMessage;
+use App\Services\Channels\SealedValues;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
+
+/**
+ * Agents in Discord, through the platform's Discord app and its `/ask`
+ * command. Discord shows "thinking…" for the deferred command; the first
+ * post fills in that reply (`@original`) and, in a channel, starts a thread
+ * on it, which becomes the conversation: `/ask` in the thread carries on.
+ * Later posts go into the thread as the bot. A reply can be edited through
+ * the command's own webhook for 15 minutes; after that it is posted anew.
+ *
+ * Buttons carry a short id (`discord:…`, Discord allows 100 characters)
+ * standing for the sealed value, kept for a week.
+ *
+ * Discord has no email to match people on: they link their account once
+ * (`ChannelAccountLinks`).
+ *
+ * A conversation's `context` holds `interaction_token`, `token_expires`,
+ * `channel_id`, `thread_id` (once started) and `original_used`.
+ */
+class DiscordAdapter implements ChannelAdapter
+{
+    private const int BUTTON_DAYS = 7;
+
+    public function __construct(
+        private readonly DiscordApi $discord,
+        private readonly ChatApprovalLinks $approvalLinks,
+        private readonly SealedValues $sealed,
+        private readonly ChannelAccountLinks $links,
+    ) {}
+
+    public function channel(): Channel
+    {
+        return Channel::Discord;
+    }
+
+    public function canEdit(): bool
+    {
+        return true;
+    }
+
+    public function canShowButtons(): bool
+    {
+        return true;
+    }
+
+    public function answersStrangers(): bool
+    {
+        return true;
+    }
+
+    public function sender(Model $connection, string $externalUserId): ?array
+    {
+        return null;
+    }
+
+    public function accountLinkUrl(InboundMessage $message): ?string
+    {
+        return $this->links->url(Channel::Discord, $message->connection, $message->externalUserId, $message->context['sender_name'] ?? null);
+    }
+
+    public function acknowledge(InboundMessage $message): void
+    {
+        // The deferred command already shows "thinking…".
+    }
+
+    public function threadHistory(InboundMessage $message): array
+    {
+        return [];
+    }
+
+    public function respond(InboundMessage $message, ChannelReply $reply): string
+    {
+        return $this->discord->editInteractionReply($message->context['interaction_token'], $this->message($reply));
+    }
+
+    public function post(ChannelConversation $conversation, ChannelReply $reply): string
+    {
+        $context = $conversation->context ?? [];
+
+        if (! ($context['original_used'] ?? false) && $this->tokenValid($context)) {
+            $messageId = $this->discord->editInteractionReply((string) $context['interaction_token'], $this->message($reply));
+            $context['original_used'] = true;
+
+            // In a channel, the reply starts the conversation's thread.
+            if (empty($context['thread_id']) && ($context['start_thread'] ?? false)) {
+                $context['thread_id'] = $this->discord->startThread((string) $context['channel_id'], $messageId, (string) ($context['thread_name'] ?? 'Conversation'));
+                $conversation->thread_key = $context['thread_id'];
+            }
+
+            $conversation->forceFill(['context' => $context])->save();
+
+            return $messageId;
+        }
+
+        return $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $this->message($reply));
+    }
+
+    public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
+    {
+        $context = $conversation->context ?? [];
+
+        if ($this->tokenValid($context)) {
+            $this->discord->editInteractionReply((string) $context['interaction_token'], $this->message($reply), $messageId);
+
+            return;
+        }
+
+        $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $this->message($reply));
+    }
+
+    public function permalink(ChannelConversation $conversation): ?string
+    {
+        $context = $conversation->context ?? [];
+
+        return isset($context['guild_id'], $context['channel_id'])
+            ? "https://discord.com/channels/{$context['guild_id']}/".($context['thread_id'] ?? $context['channel_id'])
+            : null;
+    }
+
+    /**
+     * The sealed value a short button id stands for.
+     */
+    public function buttonValue(string $customId): ?string
+    {
+        $value = Cache::get($this->buttonKey($customId));
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function message(ChannelReply $reply): array
+    {
+        $content = $reply->footer === null ? $reply->text : "{$reply->text}\n\n-# {$reply->footer}";
+        $rows = [];
+
+        foreach ($reply->approvals ?? [] as $action) {
+            /** @var AgentAction $action */
+            $content .= "\n\n**{$action->tool_name}**";
+
+            if ($action->hasNamedApprovers()) {
+                $content .= ' (only its named approvers can decide this one, in the app)';
+
+                continue;
+            }
+
+            $rows[] = [
+                $this->button('Approve', 3, $this->approvalLinks->value($action, ChatApprovalLinks::APPROVE)),
+                $this->button('Reject', 4, $this->approvalLinks->value($action, ChatApprovalLinks::REJECT)),
+            ];
+        }
+
+        $options = array_map(fn (string $option): array => $this->button($option, 2, $this->sealed->seal([
+            'kind' => 'answer', 'action_id' => (string) $reply->question['action_id'], 'answer' => $option,
+        ])), $reply->question['options'] ?? []);
+
+        $choices = array_map(fn (array $choice): array => $this->button($choice['label'], 2, $choice['value']), $reply->choices);
+
+        foreach (array_chunk([...$options, ...$choices], 5) as $row) {
+            $rows[] = $row;
+        }
+
+        return [
+            'content' => Str::limit($content, DiscordApi::MAX_CONTENT - 3),
+            'components' => array_map(fn (array $row): array => ['type' => 1, 'components' => $row], array_slice($rows, 0, 5)),
+            'allowed_mentions' => ['parse' => []],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function button(string $label, int $style, string $sealedValue): array
+    {
+        $customId = 'discord:'.Str::random(32);
+        Cache::put($this->buttonKey($customId), $sealedValue, now()->addDays(self::BUTTON_DAYS));
+
+        return ['type' => 2, 'style' => $style, 'label' => Str::limit($label, 75), 'custom_id' => $customId];
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function tokenValid(array $context): bool
+    {
+        return filled($context['interaction_token'] ?? null) && (int) ($context['token_expires'] ?? 0) > time() + 30;
+    }
+
+    private function buttonKey(string $customId): string
+    {
+        return "discord-button:{$customId}";
+    }
+}

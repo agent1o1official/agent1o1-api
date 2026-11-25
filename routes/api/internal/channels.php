@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentSlackAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelAccountLinkController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelOptionsController;
+use App\Http\Controllers\Api\Internal\V1\Channels\DiscordConnectionController;
 use App\Http\Controllers\Api\Internal\V1\Channels\SlackConnectionController;
 use App\Http\Controllers\Api\Internal\V1\Channels\TeamsConnectionController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,14 @@ Route::middleware(['auth:api', 'workspace.context'])
             Route::get('/', [SlackConnectionController::class, 'show'])->name('show');
             Route::post('install', [SlackConnectionController::class, 'install'])->name('install');
             Route::get('channels', [SlackConnectionController::class, 'channels'])->middleware('throttle:30,1')->name('channels');
+        });
+
+        Route::prefix('channels/discord')->as('channels.discord.')->group(function () {
+            Route::get('/', [DiscordConnectionController::class, 'show'])->name('show');
+            Route::post('install', [DiscordConnectionController::class, 'install'])->name('install');
+            // The controller checks the server is this workspace's.
+            Route::get('guilds/{guild}/channels', [DiscordConnectionController::class, 'channels'])->withoutScopedBindings()->middleware('throttle:30,1')->name('guilds.channels');
+            Route::delete('guilds/{guild}', [DiscordConnectionController::class, 'destroy'])->withoutScopedBindings()->name('guilds.destroy');
         });
 
         Route::prefix('channels/teams')->as('channels.teams.')->group(function () {

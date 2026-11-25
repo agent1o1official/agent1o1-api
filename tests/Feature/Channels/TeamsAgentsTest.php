@@ -143,13 +143,14 @@ it('sends 1:1 chats to the default agent', function () {
     expect(ChannelConversation::query()->sole()->session->agent_id)->toBe($this->agent->id);
 });
 
-it('offers someone whose email doesn\'t match a link to their account, which then works', function () {
+it('offers someone whose email doesn\'t match a link to their account in a 1:1 chat, which then works', function () {
     WorkspaceAgent::fake(['Now I know you.']);
     $tenant = ($this->tenant)();
     ChannelDeployment::factory()->on($tenant, $this->agent)->create(['channel' => Channel::Teams]);
     $this->memberEmail = 'owner@acme-corp.example';
+    $personal = ['conversation' => ['id' => 'a:personal-1', 'conversationType' => 'personal'], 'channelData' => ['channel' => null], 'text' => 'hello'];
 
-    ($this->send)(($this->activity)())->assertStatus(202);
+    ($this->send)(($this->activity)($personal))->assertStatus(202);
 
     $reply = ($this->posted)()[0]['text'];
     expect($reply)->toContain('Link your account')
@@ -165,9 +166,19 @@ it('offers someone whose email doesn\'t match a link to their account, which the
         ->assertJsonPath('data.workspace_name', 'Acme');
     $this->postJson('/api/v1/channels/account-links', ['token' => $token])->assertOk();
 
-    ($this->send)(($this->activity)(['id' => 'act-2', 'conversation' => ['id' => '19:sales@thread.tacv2;messageid=act-2']]))->assertStatus(202);
+    ($this->send)(($this->activity)([...$personal, 'id' => 'act-2']))->assertStatus(202);
 
     expect(ChannelConversation::query()->sole()->session->user_id)->toBe($this->owner->id);
+});
+
+it('never posts an account link in a channel, where someone else could open it', function () {
+    $tenant = ($this->tenant)();
+    ChannelDeployment::factory()->on($tenant, $this->agent)->create(['channel' => Channel::Teams]);
+    $this->memberEmail = 'owner@acme-corp.example';
+
+    ($this->send)(($this->activity)())->assertStatus(202);
+
+    expect(($this->posted)()[0]['text'])->not->toContain('link-account');
 });
 
 it('won\'t link an account to someone outside the workspace', function () {
@@ -175,7 +186,7 @@ it('won\'t link an account to someone outside the workspace', function () {
     ChannelDeployment::factory()->on($tenant, $this->agent)->create(['channel' => Channel::Teams]);
     $this->memberEmail = 'nobody@elsewhere.example';
 
-    ($this->send)(($this->activity)())->assertStatus(202);
+    ($this->send)(($this->activity)(['conversation' => ['id' => 'a:personal-1', 'conversationType' => 'personal'], 'channelData' => ['channel' => null], 'text' => 'hello']))->assertStatus(202);
     preg_match('#link-account\?token=(\S+)#', ($this->posted)()[0]['text'], $match);
 
     Passport::actingAs(User::factory()->create());

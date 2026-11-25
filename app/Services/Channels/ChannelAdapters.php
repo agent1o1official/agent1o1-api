@@ -4,6 +4,7 @@ namespace App\Services\Channels;
 
 use App\Contracts\Channels\ChannelAdapter;
 use App\Enums\Channels\Channel;
+use App\Services\Channels\Discord\DiscordAdapter;
 use App\Services\Channels\Email\EmailAdapter;
 use App\Services\Channels\Slack\SlackAdapter;
 use App\Services\Channels\Teams\TeamsAdapter;
@@ -20,6 +21,7 @@ class ChannelAdapters
             Channel::Slack => app(SlackAdapter::class),
             Channel::Email => app(EmailAdapter::class),
             Channel::Teams => app(TeamsAdapter::class),
+            Channel::Discord => app(DiscordAdapter::class),
             default => throw new InvalidArgumentException("Agents can't be reached on {$channel->label()} yet."),
         };
     }

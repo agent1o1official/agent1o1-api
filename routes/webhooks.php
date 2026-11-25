@@ -5,6 +5,8 @@ use App\Http\Controllers\Webhooks\AssistantSlackEventsController;
 use App\Http\Controllers\Webhooks\AssistantSlackOAuthController;
 use App\Http\Controllers\Webhooks\AssistantSmsWebhookController;
 use App\Http\Controllers\Webhooks\AssistantWebhookController;
+use App\Http\Controllers\Webhooks\DiscordInteractionsController;
+use App\Http\Controllers\Webhooks\DiscordOAuthController;
 use App\Http\Controllers\Webhooks\ProviderIngressController;
 use App\Http\Controllers\Webhooks\SlackAgentActionController;
 use App\Http\Controllers\Webhooks\SlackAppWebhookController;
@@ -88,6 +90,15 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
     Route::post('channels/teams', TeamsMessagesController::class)
         ->middleware('throttle:600,1')
         ->name('channels.teams');
+
+    // The platform's Discord app: its interactions endpoint, and where
+    // "Add to Discord" comes back to.
+    Route::post('channels/discord', DiscordInteractionsController::class)
+        ->middleware('throttle:600,1')
+        ->name('channels.discord');
+
+    Route::get('channels/discord/oauth', DiscordOAuthController::class)
+        ->name('channels.discord.oauth');
 
     // An agent's own Slack app: its Events and Interactivity URLs, by
     // connection id, verified with that app's signing secret.
