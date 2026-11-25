@@ -202,6 +202,30 @@ it('stays silent when a charge succeeds with no dunning cycle open', function ()
     Notification::assertNothingSent();
 });
 
+/**
+ * A credit pack bought mid-dunning is paid on its own Checkout invoice; that
+ * says nothing about the subscription's failed renewal, which is still owed.
+ */
+it('keeps a dunning cycle open when a one-off checkout invoice is paid', function () {
+    Notification::fake();
+    $workspace = subscribedWorkspace();
+
+    $this->postJson('/api/stripe/webhook', invoiceEventPayload(
+        'evt_fail_1', 'invoice.payment_failed', 'cus_dunning',
+    ))->assertOk();
+
+    $this->postJson('/api/stripe/webhook', invoiceEventPayload(
+        'evt_paid_1', 'invoice.payment_succeeded', 'cus_dunning', [
+            'billing_reason' => 'manual',
+            'metadata' => ['type' => 'credit_pack', 'credit_pack_id' => 'pack_1'],
+        ],
+    ))->assertOk();
+
+    expect($workspace->subscription('default')->fresh()->inDunning())->toBeTrue();
+
+    Notification::assertNotSentTo(User::first(), PaymentRecoveredNotification::class);
+});
+
 /*
 |--------------------------------------------------------------------------
 | Ordinary renewals

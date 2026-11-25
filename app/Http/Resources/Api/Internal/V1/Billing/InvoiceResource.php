@@ -21,15 +21,22 @@ class InvoiceResource extends JsonResource
      * PDF locally would mean adding `dompdf/dompdf` for a document Stripe
      * already generates, brands, and keeps correct.
      *
+     * `description` is what the invoice was for, so a list can say more than
+     * its number: the invoice's own memo when one was set, else its first
+     * line item (the plan, the credit pack, the overage).
+     *
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
     {
+        $stripeInvoice = $this->resource->asStripeInvoice();
+
         return [
             'id' => $this->id,
             'number' => $this->number,
             'status' => $this->status,
             'currency' => $this->currency,
+            'description' => ($stripeInvoice->description ?? null) ?: ($stripeInvoice->lines->data[0]->description ?? null),
 
             'total' => $this->total(),
             'total_raw' => $this->rawTotal(),

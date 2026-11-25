@@ -148,6 +148,24 @@ it('lists invoices with money in both raw and formatted form', function () {
         ->assertJsonPath('data.0.invoice_pdf', 'https://invoice.stripe.com/in_1.pdf');
 });
 
+it('describes each invoice by its memo, else its first line item', function () {
+    $workspace = billableWorkspace();
+    stubStripeInvoices([
+        stripeInvoice('in_memo', 'cus_acme', ['description' => 'Annual agreement']),
+        stripeInvoice('in_pack', 'cus_acme', [
+            'description' => null,
+            'lines' => ['object' => 'list', 'data' => [['id' => 'il_1', 'description' => '5,000 credits']]],
+        ]),
+        stripeInvoice('in_bare', 'cus_acme'),
+    ]);
+
+    $this->getJson("/api/v1/workspaces/{$workspace->id}/billing/invoices")
+        ->assertOk()
+        ->assertJsonPath('data.0.description', 'Annual agreement')
+        ->assertJsonPath('data.1.description', '5,000 credits')
+        ->assertJsonPath('data.2.description', null);
+});
+
 /**
  * An unpaid invoice is exactly what a customer needs to see when a charge has
  * failed, so the list must not filter down to paid ones: Cashier's default
