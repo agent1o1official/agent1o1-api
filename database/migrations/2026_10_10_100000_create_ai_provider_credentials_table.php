@@ -21,6 +21,8 @@ return new class extends Migration
             $table->boolean('is_default')->default(false);
             $table->string('name')->nullable();
             $table->text('data');
+            $table->string('auth_method')->default('api_key');
+            $table->timestamp('token_expires_at')->nullable();
             $table->string('key_hint', 32)->nullable();
             $table->string('validation_status')->default('unvalidated');
             $table->string('validation_message', 500)->nullable();

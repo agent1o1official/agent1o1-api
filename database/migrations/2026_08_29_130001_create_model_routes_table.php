@@ -20,6 +20,8 @@ return new class extends Migration
             // (fireworks, together, ...).
             $table->string('execution_provider');
             $table->string('execution_model_id');
+            $table->string('member_label', 60)->nullable();
+            $table->boolean('member_selectable')->default(true);
             // Lower runs first: resolved into an ordered `provider` array
             // that `laravel/ai` fails over across on a transient error.
             $table->unsignedInteger('priority')->default(0);

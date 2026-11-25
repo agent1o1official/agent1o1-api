@@ -28,6 +28,8 @@ return new class extends Migration
             $table->unsignedInteger('topup_credits')->default(0);
             $table->string('reason')->nullable();
             $table->unsignedInteger('overage_credits')->default(0);
+            $table->unsignedInteger('debt_credits')->default(0);
+            $table->decimal('revenue_usd', 14, 6)->default(0);
             $table->timestamps();
 
             $table->index(['workspace_id', 'created_at']);

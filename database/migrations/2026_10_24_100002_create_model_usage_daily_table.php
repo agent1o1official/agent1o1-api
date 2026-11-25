@@ -27,6 +27,11 @@ return new class extends Migration
             $table->string('model');
             $table->boolean('own_key')->default(false);
             $table->unsignedInteger('calls')->default(0);
+            $table->unsignedBigInteger('input_tokens')->default(0);
+            $table->unsignedBigInteger('output_tokens')->default(0);
+            $table->unsignedBigInteger('cache_read_tokens')->default(0);
+            $table->unsignedBigInteger('cache_write_tokens')->default(0);
+            $table->unsignedBigInteger('reasoning_tokens')->default(0);
             $table->unsignedBigInteger('prompt_tokens')->default(0);
             $table->unsignedBigInteger('completion_tokens')->default(0);
             $table->decimal('estimated_cost_usd', 14, 6)->nullable();

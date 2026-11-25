@@ -49,6 +49,7 @@ return new class extends Migration
             $table->string('share_title', 120)->nullable();
             $table->string('share_description', 300)->nullable();
             $table->string('share_image_url', 2048)->nullable();
+            $table->boolean('hide_from_search')->default(false);
             // Bumped whenever either draft changes, so a builder saving over
             // a draft someone else changed since it loaded is refused.
             $table->unsignedInteger('draft_revision')->default(0);

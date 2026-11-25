@@ -16,8 +16,9 @@ return new class extends Migration
         Schema::create('workspace_ai_key_policies', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->unique()->constrained()->cascadeOnDelete();
-            $table->string('platform_usage')->default('fallback');
+            $table->string('platform_usage')->default('when_no_key');
             $table->boolean('allow_personal_keys')->default(true);
+            $table->boolean('team_keys_cover_personal_assistants')->default(false);
             $table->timestamps();
         });
     }

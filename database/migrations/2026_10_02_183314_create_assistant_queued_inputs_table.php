@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('assistant_session_id')->constrained()->cascadeOnDelete();
             $table->text('content');
+            $table->json('attachment_ids')->nullable();
             $table->timestamp('consumed_at')->nullable();
             $table->timestamps();
 

@@ -22,6 +22,10 @@ return new class extends Migration
             $table->json('usage')->nullable();
             $table->json('tool_results')->nullable();
             $table->json('paused_state')->nullable();
+            $table->string('stop_reason')->nullable();
+            $table->text('reasoning')->nullable();
+            $table->json('origin')->nullable();
+            $table->json('citations')->nullable();
             $table->timestamps();
 
             $table->index(['agent_session_id', 'created_at']);

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedInteger('price_monthly')->default(0);
             $table->unsignedInteger('price_yearly')->default(0);
             $table->unsignedInteger('credits_monthly')->default(0);
+            $table->unsignedSmallInteger('tier')->nullable();
             $table->json('limits');
             $table->json('features');
             $table->string('stripe_product_id')->nullable();

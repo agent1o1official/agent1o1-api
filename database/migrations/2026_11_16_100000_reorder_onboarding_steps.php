@@ -1,9 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * The wizard now opens on the workspace step and ends on the profile picture
@@ -19,20 +17,13 @@ return new class extends Migration
     {
         DB::table('users')->where('onboarding_current_step', 'profile_picture')->update(['onboarding_current_step' => 'create_workspace']);
         DB::table('users')->where('onboarding_current_step', 'invite_team')->update(['onboarding_current_step' => 'role_selection']);
-
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('onboarding_current_step')->nullable()->default('create_workspace')->change();
-        });
     }
 
     /**
-     * Only the default is restored: which rows `up()` moved is not recorded,
-     * and a user left one step early is asked nothing they have not seen.
+     * Which rows `up()` moved is not recorded, so nothing is restored.
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('onboarding_current_step')->nullable()->default('profile_picture')->change();
-        });
+        //
     }
 };
