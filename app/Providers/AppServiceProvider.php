@@ -21,6 +21,7 @@ use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Ai\WorkspaceModelSettings;
+use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Auth\ApiKey;
 use App\Models\Auth\PassportToken;
 use App\Models\Billing\CreditPack;
@@ -415,6 +416,8 @@ class AppServiceProvider extends ServiceProvider
             // `credit_grants.reference_type`: what paid for or earned a grant.
             'credit_pack' => CreditPack::class,
             'referral_reward' => ReferralReward::class,
+            // `channel_*.connection_type`: the account a channel runs on.
+            'slack_install' => AssistantSlackInstall::class,
         ]);
     }
 

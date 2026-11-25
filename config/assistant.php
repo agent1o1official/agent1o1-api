@@ -206,7 +206,16 @@ return [
             'client_id' => env('ASSISTANT_SLACK_CLIENT_ID'),
             'client_secret' => env('ASSISTANT_SLACK_CLIENT_SECRET'),
             'signing_secret' => env('ASSISTANT_SLACK_SIGNING_SECRET'),
-            'scopes' => 'chat:write,im:history,im:read,im:write,users:read,users:read.email',
+            'scopes' => 'app_mentions:read,channels:history,channels:read,chat:write,commands,groups:history,groups:read,im:history,im:read,im:write,reactions:write,users:read,users:read.email',
+
+            // What agents need on top of DMs: @mentions and thread replies in
+            // channels, the channel list for the deploy picker, the
+            // `/agent1o1` command and the "working on it" reaction. Installs
+            // missing any are asked to reinstall.
+            'agent_scopes' => 'app_mentions:read,channels:history,channels:read,commands,groups:history,groups:read,reactions:write',
+
+            // The slash command registered on the Slack app.
+            'command' => env('ASSISTANT_SLACK_COMMAND', '/agent1o1'),
         ],
 
         // Texting the assistant (Twilio). Leave the SID empty to hide SMS.

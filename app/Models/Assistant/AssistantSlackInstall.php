@@ -2,17 +2,21 @@
 
 namespace App\Models\Assistant;
 
+use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * The platform's Slack app installed in one Slack workspace, linked to the
- * agent1o1 workspace whose members it answers in DMs.
+ * agent1o1 workspace whose members it answers: the assistant in DMs, and
+ * the agents deployed on it (`ChannelDeployment`) in channels and threads.
+ * `scopes` is what Slack granted, comma-separated.
  */
-#[Fillable(['slack_team_id', 'team_name', 'bot_token', 'bot_user_id', 'workspace_id', 'installed_by'])]
+#[Fillable(['slack_team_id', 'team_name', 'bot_token', 'bot_user_id', 'workspace_id', 'installed_by', 'scopes'])]
 class AssistantSlackInstall extends Model
 {
     use HasUuids;
@@ -38,5 +42,27 @@ class AssistantSlackInstall extends Model
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
+    }
+
+    /**
+     * @return MorphMany<ChannelDeployment, $this>
+     */
+    public function deployments(): MorphMany
+    {
+        return $this->morphMany(ChannelDeployment::class, 'connection');
+    }
+
+    /**
+     * The scopes agents need that this install wasn't granted: an install
+     * made before agents could answer in Slack has to be reinstalled.
+     *
+     * @return list<string>
+     */
+    public function missingAgentScopes(): array
+    {
+        $granted = array_map('trim', explode(',', (string) $this->scopes));
+        $needed = array_map('trim', explode(',', (string) config('assistant.channels.slack.agent_scopes')));
+
+        return array_values(array_diff(array_filter($needed), $granted));
     }
 }

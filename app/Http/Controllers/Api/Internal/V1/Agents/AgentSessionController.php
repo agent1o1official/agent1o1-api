@@ -32,6 +32,7 @@ class AgentSessionController extends Controller
 
         $sessions = $agent->sessions()
             ->whereNull('parent_session_id')
+            ->with('channelConversation')
             ->withCount(['messages', 'pendingActions'])
             ->latest()
             ->orderByDesc('id')
@@ -58,7 +59,7 @@ class AgentSessionController extends Controller
         abort_if($session->agent_id !== $agent->id, 404);
 
         return ApiResponse::success([
-            'session' => AgentSessionResource::make($session->load('messages.attachments.agent')),
+            'session' => AgentSessionResource::make($session->load(['messages.attachments.agent', 'channelConversation'])),
         ]);
     }
 

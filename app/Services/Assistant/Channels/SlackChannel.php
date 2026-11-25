@@ -7,6 +7,7 @@ use App\Enums\Assistant\AssistantTurnStatus;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Services\Assistant\Runtime\AssistantLoop;
+use App\Services\Channels\Slack\SlackMarkdown;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -75,7 +76,7 @@ class SlackChannel
             return;
         }
 
-        $this->post($install, (string) $context['channel'], (string) $context['thread_ts'], $this->mrkdwn($text));
+        $this->post($install, (string) $context['channel'], (string) $context['thread_ts'], SlackMarkdown::convert($text));
     }
 
     private function command(string $command, AssistantSession $session, AssistantSlackInstall $install, string $channel, string $threadTs): void
@@ -113,17 +114,5 @@ class SlackChannel
         if ($response->json('ok') !== true) {
             throw new RuntimeException('Slack chat.postMessage failed: '.($response->json('error') ?? $response->body()));
         }
-    }
-
-    /**
-     * Markdown → Slack mrkdwn for the common cases: **bold**, [text](url),
-     * and # headings.
-     */
-    private function mrkdwn(string $text): string
-    {
-        $text = preg_replace('/\*\*(.+?)\*\*/s', '*$1*', $text) ?? $text;
-        $text = preg_replace('/\[([^\]]+)\]\((https?:[^)\s]+)\)/', '<$2|$1>', $text) ?? $text;
-
-        return preg_replace('/^#{1,6}\s*(.+)$/m', '*$1*', $text) ?? $text;
     }
 }

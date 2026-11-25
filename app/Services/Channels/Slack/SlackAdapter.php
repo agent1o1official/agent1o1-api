@@ -1,0 +1,211 @@
+<?php
+
+namespace App\Services\Channels\Slack;
+
+use App\Contracts\Channels\ChannelAdapter;
+use App\Enums\Channels\Channel;
+use App\Models\Assistant\AssistantSlackInstall;
+use App\Models\Channels\ChannelConversation;
+use App\Services\Agents\Approvals\ChatApprovalLinks;
+use App\Services\Channels\ChannelReply;
+use App\Services\Channels\InboundMessage;
+use App\Services\Channels\SealedValues;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use InvalidArgumentException;
+
+/**
+ * Agents on Slack, through the platform's Slack app: replies go into the
+ * message's thread as mrkdwn, approvals and question options as buttons
+ * (handled by `SlackInteractionsController`).
+ */
+class SlackAdapter implements ChannelAdapter
+{
+    public const string ACKNOWLEDGE_REACTION = 'eyes';
+
+    /**
+     * Slack allows 25 elements in an actions block.
+     */
+    private const int MAX_BUTTONS = 25;
+
+    public function __construct(
+        private readonly SlackApi $slack,
+        private readonly ChatApprovalLinks $approvalLinks,
+        private readonly SealedValues $sealed,
+    ) {}
+
+    public function channel(): Channel
+    {
+        return Channel::Slack;
+    }
+
+    public function sender(Model $connection, string $externalUserId): ?array
+    {
+        return $this->slack->user($this->install($connection), $externalUserId);
+    }
+
+    public function acknowledge(InboundMessage $message): void
+    {
+        $this->slack->addReaction($this->install($message->connection), $message->context['channel'], $message->messageRef, self::ACKNOWLEDGE_REACTION);
+    }
+
+    public function threadHistory(InboundMessage $message): array
+    {
+        if ($message->startsThread) {
+            return [];
+        }
+
+        $install = $this->install($message->connection);
+
+        try {
+            $messages = $this->slack->threadMessages($install, $message->context['channel'], $message->context['thread_ts'], $message->messageRef);
+        } catch (SlackApiException $e) {
+            report($e);
+
+            return [];
+        }
+
+        return array_map(fn (array $entry): array => [
+            'author' => $entry['user'] === null ? 'a bot' : "<@{$entry['user']}>",
+            'text' => $entry['text'],
+        ], $messages);
+    }
+
+    public function respond(InboundMessage $message, ChannelReply $reply): string
+    {
+        return $this->slack->postMessage(
+            $this->install($message->connection),
+            $message->context['channel'],
+            $message->context['thread_ts'],
+            $this->text($reply),
+            $this->blocks($reply),
+        );
+    }
+
+    public function post(ChannelConversation $conversation, ChannelReply $reply): string
+    {
+        $context = $conversation->context ?? [];
+
+        return $this->slack->postMessage(
+            $this->install($conversation->connection),
+            (string) $context['channel'],
+            (string) $context['thread_ts'],
+            $this->text($reply),
+            $this->blocks($reply),
+        );
+    }
+
+    public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
+    {
+        $this->slack->updateMessage(
+            $this->install($conversation->connection),
+            (string) ($conversation->context['channel'] ?? ''),
+            $messageId,
+            $this->text($reply),
+            $this->blocks($reply),
+        );
+    }
+
+    public function permalink(ChannelConversation $conversation): ?string
+    {
+        $context = $conversation->context ?? [];
+
+        if (! isset($context['team_id'], $context['channel'], $context['thread_ts'])) {
+            return null;
+        }
+
+        return "https://app.slack.com/client/{$context['team_id']}/{$context['channel']}/thread/{$context['channel']}-{$context['thread_ts']}";
+    }
+
+    /**
+     * The message's plain text: what notifications and clients without
+     * blocks show.
+     */
+    private function text(ChannelReply $reply): string
+    {
+        $text = SlackMarkdown::convert($reply->text);
+
+        return $reply->footer === null ? $text : "{$text}\n\n_{$reply->footer}_";
+    }
+
+    /**
+     * Blocks only when there is something to click: a plain reply is plain
+     * text, which Slack renders and notifies best.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function blocks(ChannelReply $reply): array
+    {
+        if (($reply->approvals === null || $reply->approvals->isEmpty()) && $reply->question === null && $reply->choices === []) {
+            return [];
+        }
+
+        $blocks = [];
+
+        foreach ($this->sections(SlackMarkdown::convert($reply->text)) as $section) {
+            $blocks[] = ['type' => 'section', 'text' => ['type' => 'mrkdwn', 'text' => $section]];
+        }
+
+        if ($reply->approvals !== null && $reply->approvals->isNotEmpty()) {
+            // The approval card without its header: the reply text above says what it is.
+            $blocks = [...$blocks, ...array_slice($this->approvalLinks->slackBlocks('Approval needed', $reply->approvals), 1)];
+        }
+
+        if ($reply->question !== null && $reply->question['options'] !== []) {
+            $blocks[] = [
+                'type' => 'actions',
+                'block_id' => 'agent_question',
+                'elements' => array_map(fn (string $option): array => [
+                    'type' => 'button',
+                    'text' => ['type' => 'plain_text', 'text' => Str::limit($option, 70)],
+                    'action_id' => 'agent_answer_'.md5($option),
+                    'value' => $this->sealed->seal(['kind' => 'answer', 'action_id' => $reply->question['action_id'], 'answer' => $option]),
+                ], array_slice($reply->question['options'], 0, self::MAX_BUTTONS)),
+            ];
+        }
+
+        if ($reply->choices !== []) {
+            $blocks[] = [
+                'type' => 'actions',
+                'block_id' => 'agent_pick',
+                'elements' => array_map(fn (array $choice): array => [
+                    'type' => 'button',
+                    'text' => ['type' => 'plain_text', 'text' => Str::limit($choice['label'], 70)],
+                    'action_id' => 'agent_pick_'.md5($choice['value']),
+                    'value' => $choice['value'],
+                ], array_slice($reply->choices, 0, self::MAX_BUTTONS)),
+            ];
+        }
+
+        if ($reply->footer !== null) {
+            $blocks[] = ['type' => 'context', 'elements' => [['type' => 'mrkdwn', 'text' => Str::limit($reply->footer, 2900)]]];
+        }
+
+        return $blocks;
+    }
+
+    /**
+     * A section's text is capped at 3,000 characters by Slack.
+     *
+     * @return list<string>
+     */
+    private function sections(string $text): array
+    {
+        $text = trim($text);
+
+        if ($text === '') {
+            return [];
+        }
+
+        return array_values(array_filter(mb_str_split(Str::limit($text, 2900 * 10), 2900)));
+    }
+
+    private function install(Model $connection): AssistantSlackInstall
+    {
+        if (! $connection instanceof AssistantSlackInstall) {
+            throw new InvalidArgumentException('Slack messages need a Slack install.');
+        }
+
+        return $connection;
+    }
+}

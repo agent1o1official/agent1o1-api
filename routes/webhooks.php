@@ -7,6 +7,8 @@ use App\Http\Controllers\Webhooks\AssistantSmsWebhookController;
 use App\Http\Controllers\Webhooks\AssistantWebhookController;
 use App\Http\Controllers\Webhooks\ProviderIngressController;
 use App\Http\Controllers\Webhooks\SlackAgentActionController;
+use App\Http\Controllers\Webhooks\SlackCommandController;
+use App\Http\Controllers\Webhooks\SlackInteractionsController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Controllers\Webhooks\WaitCallbackController;
 use App\Http\Controllers\Webhooks\WebhookController;
@@ -70,6 +72,14 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
 
         Route::get('slack/oauth', AssistantSlackOAuthController::class)
             ->name('slack.oauth');
+
+        // The same Slack app's buttons (Interactivity Request URL) and its
+        // `/agent1o1` command, for agents answering in Slack.
+        Route::post('slack/interactions', SlackInteractionsController::class)
+            ->name('slack.interactions');
+
+        Route::post('slack/commands', SlackCommandController::class)
+            ->name('slack.commands');
     });
 
     // A personal assistant's webhook trigger: the token in the URL is the

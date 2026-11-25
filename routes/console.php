@@ -3,6 +3,7 @@
 use App\Jobs\System\ExpireStaleWaitsJob;
 use App\Jobs\System\FailStuckAgentTurnsJob;
 use App\Jobs\System\FailStuckNodeRunsJob;
+use App\Models\Channels\ChannelMessage;
 use App\Models\Notifications\InboxNotification;
 use App\Models\Notifications\NotificationDelivery;
 use Illuminate\Support\Facades\Schedule;
@@ -70,6 +71,9 @@ Schedule::onOneServer()->withoutOverlapping()->group(function (): void {
     // Notifications
     Schedule::command('notifications:send-digests')->dailyAt((string) config('notifications.digest.send_at'));
     Schedule::command('model:prune', ['--model' => [InboxNotification::class, NotificationDelivery::class]])->dailyAt('04:50');
+
+    // Channels: the outbox and inbound dedupe keys, after 90 days.
+    Schedule::command('model:prune', ['--model' => [ChannelMessage::class]])->dailyAt('04:55');
 
     // Account
     Schedule::command('account:prune-data-exports')->hourly();
