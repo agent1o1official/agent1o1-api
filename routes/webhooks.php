@@ -14,8 +14,10 @@ use App\Http\Controllers\Webhooks\SlackCommandController;
 use App\Http\Controllers\Webhooks\SlackInteractionsController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Controllers\Webhooks\TeamsMessagesController;
+use App\Http\Controllers\Webhooks\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\WaitCallbackController;
 use App\Http\Controllers\Webhooks\WebhookController;
+use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -99,6 +101,20 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
 
     Route::get('channels/discord/oauth', DiscordOAuthController::class)
         ->name('channels.discord.oauth');
+
+    // An agent's own Telegram bot and WhatsApp number, by id: each checks
+    // its own secret or signature.
+    Route::post('channels/telegram/{bot}', TelegramWebhookController::class)
+        ->middleware('throttle:600,1')
+        ->name('channels.telegram');
+
+    Route::get('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'verify'])
+        ->middleware('throttle:60,1')
+        ->name('channels.whatsapp.verify');
+
+    Route::post('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'receive'])
+        ->middleware('throttle:600,1')
+        ->name('channels.whatsapp');
 
     // An agent's own Slack app: its Events and Interactivity URLs, by
     // connection id, verified with that app's signing secret.

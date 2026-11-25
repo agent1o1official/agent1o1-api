@@ -7,12 +7,12 @@ use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
+use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 /**
@@ -23,8 +23,8 @@ use Illuminate\Support\Str;
  * Later posts go into the thread as the bot. A reply can be edited through
  * the command's own webhook for 15 minutes; after that it is posted anew.
  *
- * Buttons carry a short id (`discord:…`, Discord allows 100 characters)
- * standing for the sealed value, kept for a week.
+ * Buttons carry a short id (`ButtonIds`: Discord allows 100 characters)
+ * standing for the sealed value.
  *
  * Discord has no email to match people on: they link their account once
  * (`ChannelAccountLinks`).
@@ -34,13 +34,12 @@ use Illuminate\Support\Str;
  */
 class DiscordAdapter implements ChannelAdapter
 {
-    private const int BUTTON_DAYS = 7;
-
     public function __construct(
         private readonly DiscordApi $discord,
         private readonly ChatApprovalLinks $approvalLinks,
         private readonly SealedValues $sealed,
         private readonly ChannelAccountLinks $links,
+        private readonly ButtonIds $buttonIds,
     ) {}
 
     public function channel(): Channel
@@ -137,9 +136,7 @@ class DiscordAdapter implements ChannelAdapter
      */
     public function buttonValue(string $customId): ?string
     {
-        $value = Cache::get($this->buttonKey($customId));
-
-        return is_string($value) ? $value : null;
+        return $this->buttonIds->resolve($customId);
     }
 
     /**
@@ -188,10 +185,7 @@ class DiscordAdapter implements ChannelAdapter
      */
     private function button(string $label, int $style, string $sealedValue): array
     {
-        $customId = 'discord:'.Str::random(32);
-        Cache::put($this->buttonKey($customId), $sealedValue, now()->addDays(self::BUTTON_DAYS));
-
-        return ['type' => 2, 'style' => $style, 'label' => Str::limit($label, 75), 'custom_id' => $customId];
+        return ['type' => 2, 'style' => $style, 'label' => Str::limit($label, 75), 'custom_id' => $this->buttonIds->for($sealedValue, 'discord')];
     }
 
     /**
@@ -200,10 +194,5 @@ class DiscordAdapter implements ChannelAdapter
     private function tokenValid(array $context): bool
     {
         return filled($context['interaction_token'] ?? null) && (int) ($context['token_expires'] ?? 0) > time() + 30;
-    }
-
-    private function buttonKey(string $customId): string
-    {
-        return "discord-button:{$customId}";
     }
 }

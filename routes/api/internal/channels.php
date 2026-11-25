@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentSlackAppController;
+use App\Http\Controllers\Api\Internal\V1\Channels\AgentTelegramController;
+use App\Http\Controllers\Api\Internal\V1\Channels\AgentWhatsAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelAccountLinkController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelOptionsController;
 use App\Http\Controllers\Api\Internal\V1\Channels\DiscordConnectionController;
@@ -48,6 +50,15 @@ Route::middleware(['auth:api', 'workspace.context'])
 
         Route::prefix('agents/{agent}/channels')->as('agents.channels.')->group(function () {
             // The agent's own Slack app; before `{deployment}` so `slack-app` isn't read as one.
+            Route::get('telegram', [AgentTelegramController::class, 'show'])->name('telegram.show');
+            Route::put('telegram', [AgentTelegramController::class, 'update'])->middleware('throttle:10,1')->name('telegram.update');
+            Route::delete('telegram', [AgentTelegramController::class, 'destroy'])->name('telegram.destroy');
+
+            Route::get('whatsapp', [AgentWhatsAppController::class, 'show'])->name('whatsapp.show');
+            Route::post('whatsapp', [AgentWhatsAppController::class, 'store'])->name('whatsapp.store');
+            Route::put('whatsapp', [AgentWhatsAppController::class, 'update'])->middleware('throttle:10,1')->name('whatsapp.update');
+            Route::delete('whatsapp', [AgentWhatsAppController::class, 'destroy'])->name('whatsapp.destroy');
+
             Route::get('slack-app', [AgentSlackAppController::class, 'show'])->name('slack-app.show');
             Route::post('slack-app', [AgentSlackAppController::class, 'store'])->name('slack-app.store');
             Route::put('slack-app', [AgentSlackAppController::class, 'update'])->middleware('throttle:10,1')->name('slack-app.update');

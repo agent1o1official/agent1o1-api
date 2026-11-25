@@ -8,6 +8,8 @@ use App\Services\Channels\Discord\DiscordAdapter;
 use App\Services\Channels\Email\EmailAdapter;
 use App\Services\Channels\Slack\SlackAdapter;
 use App\Services\Channels\Teams\TeamsAdapter;
+use App\Services\Channels\Telegram\TelegramAdapter;
+use App\Services\Channels\WhatsApp\WhatsAppAdapter;
 use InvalidArgumentException;
 
 /**
@@ -22,6 +24,8 @@ class ChannelAdapters
             Channel::Email => app(EmailAdapter::class),
             Channel::Teams => app(TeamsAdapter::class),
             Channel::Discord => app(DiscordAdapter::class),
+            Channel::Telegram => app(TelegramAdapter::class),
+            Channel::Whatsapp => app(WhatsAppAdapter::class),
             default => throw new InvalidArgumentException("Agents can't be reached on {$channel->label()} yet."),
         };
     }
@@ -32,6 +36,6 @@ class ChannelAdapters
      */
     public function tryFor(Channel $channel): ?ChannelAdapter
     {
-        return in_array($channel, [Channel::Slack, Channel::Email, Channel::Teams, Channel::Discord], true) ? $this->for($channel) : null;
+        return in_array($channel, [Channel::Slack, Channel::Email, Channel::Teams, Channel::Discord, Channel::Telegram, Channel::Whatsapp], true) ? $this->for($channel) : null;
     }
 }

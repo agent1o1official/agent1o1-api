@@ -30,6 +30,8 @@ use App\Models\Billing\SubscriptionItem as BillingSubscriptionItem;
 use App\Models\Channels\DiscordGuild;
 use App\Models\Channels\SlackAppConnection;
 use App\Models\Channels\TeamsTenant;
+use App\Models\Channels\TelegramBot;
+use App\Models\Channels\WhatsAppNumber;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Notifications\NotificationChannel;
 use App\Models\Referrals\ReferralReward;
@@ -440,6 +442,8 @@ class AppServiceProvider extends ServiceProvider
             'slack_app' => SlackAppConnection::class,
             'teams_tenant' => TeamsTenant::class,
             'discord_guild' => DiscordGuild::class,
+            'telegram_bot' => TelegramBot::class,
+            'whatsapp_number' => WhatsAppNumber::class,
         ]);
     }
 

@@ -19,6 +19,7 @@ enum Channel: string
     case Sms = 'sms';
     case Whatsapp = 'whatsapp';
     case Discord = 'discord';
+    case Telegram = 'telegram';
 
     public function label(): string
     {
@@ -33,6 +34,7 @@ enum Channel: string
             self::Sms => 'SMS',
             self::Whatsapp => 'WhatsApp',
             self::Discord => 'Discord',
+            self::Telegram => 'Telegram',
         };
     }
 }

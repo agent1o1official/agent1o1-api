@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services\Channels\Telegram;
+
+use App\Services\Channels\ChannelApiException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+/**
+ * The Telegram Bot API calls agents need, with a bot's token.
+ */
+class TelegramApi
+{
+    public const int MAX_TEXT = 4096;
+
+    /**
+     * Who the token belongs to; throws when Telegram doesn't know it.
+     *
+     * @return array{id: string, username: string}
+     */
+    public function getMe(string $token): array
+    {
+        $bot = $this->call($token, 'getMe')->json('result');
+
+        return ['id' => (string) $bot['id'], 'username' => (string) ($bot['username'] ?? '')];
+    }
+
+    /**
+     * Points the bot's updates at `$url`; Telegram sends `$secret` back in
+     * every request's `X-Telegram-Bot-Api-Secret-Token`.
+     */
+    public function setWebhook(string $token, string $url, string $secret): void
+    {
+        $this->call($token, 'setWebhook', [
+            'url' => $url,
+            'secret_token' => $secret,
+            'allowed_updates' => ['message', 'callback_query'],
+            'drop_pending_updates' => true,
+        ]);
+    }
+
+    public function deleteWebhook(string $token): void
+    {
+        $this->call($token, 'deleteWebhook');
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra  `reply_markup`, `reply_parameters`, …
+     * @return string the sent message's id
+     */
+    public function sendMessage(string $token, string $chatId, string $text, array $extra = []): string
+    {
+        return (string) $this->call($token, 'sendMessage', [
+            'chat_id' => $chatId,
+            'text' => Str::limit($text, self::MAX_TEXT - 3),
+            'link_preview_options' => ['is_disabled' => true],
+            ...$extra,
+        ])->json('result.message_id');
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     */
+    public function editMessageText(string $token, string $chatId, string $messageId, string $text, array $extra = []): void
+    {
+        $this->call($token, 'editMessageText', [
+            'chat_id' => $chatId,
+            'message_id' => (int) $messageId,
+            'text' => Str::limit($text, self::MAX_TEXT - 3),
+            'link_preview_options' => ['is_disabled' => true],
+            ...$extra,
+        ]);
+    }
+
+    public function sendTyping(string $token, string $chatId): void
+    {
+        $this->call($token, 'sendChatAction', ['chat_id' => $chatId, 'action' => 'typing']);
+    }
+
+    public function answerCallback(string $token, string $callbackId, ?string $text = null, bool $alert = false): void
+    {
+        $this->call($token, 'answerCallbackQuery', array_filter([
+            'callback_query_id' => $callbackId,
+            'text' => $text === null ? null : Str::limit($text, 190),
+            'show_alert' => $alert,
+        ], fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     */
+    private function call(string $token, string $method, array $parameters = []): Response
+    {
+        $response = Http::timeout(15)->asJson()->post("https://api.telegram.org/bot{$token}/{$method}", $parameters);
+
+        if ($response->status() === 429) {
+            throw new ChannelApiException('telegram', $method, 'ratelimited', max(1, (int) $response->json('parameters.retry_after', 1)));
+        }
+
+        if ($response->json('ok') !== true) {
+            throw new ChannelApiException('telegram', $method, (string) ($response->json('description') ?? "http_{$response->status()}"));
+        }
+
+        return $response;
+    }
+}
