@@ -28,8 +28,12 @@ class CheckoutSubscriptionAction
      * purchase with no subscription behind it, so it goes through
      * `CheckoutLifetimePlanAction`: guarded here rather than left to fail
      * deeper in Cashier with an unrecurring price.
+     *
+     * A checkout started from the onboarding wizard returns there, so the
+     * buyer carries on with the steps after the plan instead of leaving
+     * onboarding half done.
      */
-    public function execute(Workspace $workspace, Plan $plan, BillingInterval $interval, ?User $buyer = null): ?string
+    public function execute(Workspace $workspace, Plan $plan, BillingInterval $interval, ?User $buyer = null, bool $returnToOnboarding = false): ?string
     {
         abort_if(
             ! $interval->isRecurring(),
@@ -67,8 +71,8 @@ class CheckoutSubscriptionAction
         // customer actually completes checkout, so the displayed and actual
         // trial length always match.
         $sessionOptions = [
-            'success_url' => $this->successUrl($workspace),
-            'cancel_url' => $this->cancelUrl($workspace),
+            'success_url' => $returnToOnboarding ? $this->onboardingUrl('success') : $this->successUrl($workspace),
+            'cancel_url' => $returnToOnboarding ? $this->onboardingUrl('cancel') : $this->cancelUrl($workspace),
         ];
 
         // Show Stripe's promo-code field only once an admin has created a code.
@@ -97,6 +101,11 @@ class CheckoutSubscriptionAction
     private function successUrl(Workspace $workspace): string
     {
         return rtrim((string) config('app.frontend_url'), '/')."/workspaces/{$workspace->slug}/billing?checkout=success";
+    }
+
+    private function onboardingUrl(string $outcome): string
+    {
+        return rtrim((string) config('app.frontend_url'), '/')."/onboarding?step=choose_plan&checkout={$outcome}";
     }
 
     private function cancelUrl(Workspace $workspace): string

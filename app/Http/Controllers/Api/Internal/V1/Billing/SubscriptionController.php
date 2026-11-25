@@ -65,7 +65,13 @@ class SubscriptionController extends Controller
             ], 'Checkout session created.');
         }
 
-        $checkoutUrl = $checkout->execute($workspace, $plan, $interval, $request->user());
+        $checkoutUrl = $checkout->execute(
+            $workspace,
+            $plan,
+            $interval,
+            $request->user(),
+            returnToOnboarding: $request->validated('return_to') === 'onboarding',
+        );
 
         if ($checkoutUrl === null) {
             return ApiResponse::success(['subscription' => SubscriptionResource::make($workspace->subscription('default')?->load('plan'))], 'Subscription updated.');

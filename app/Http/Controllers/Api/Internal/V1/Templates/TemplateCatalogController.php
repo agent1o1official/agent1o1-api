@@ -26,6 +26,7 @@ class TemplateCatalogController extends Controller
             $request->types(),
             $request->validated('search'),
             (int) $request->validated('per_page', 12),
+            $request->recommendedCategories(),
         );
 
         return ApiResponse::paginated(TemplateCatalogItemResource::collection($templates));

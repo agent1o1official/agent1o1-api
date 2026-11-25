@@ -124,3 +124,35 @@ it('rejects an unknown type', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors('type.0');
 });
+
+it('lists the templates for a job role first and marks them recommended', function () {
+    [$workspace, $owner] = catalogWorkspace();
+    WorkflowTemplate::factory()->global()->create(['name' => 'Aaa ticket triage', 'category' => 'Support & Success', 'is_featured' => true]);
+    AgentTemplate::factory()->global()->create(['name' => 'Zzz lead scorer', 'category' => 'Sales & Outreach']);
+    Passport::actingAs($owner);
+
+    $this->getJson("/api/v1/workspaces/{$workspace->id}/templates?role=sales")
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('data.0.name', 'Zzz lead scorer')
+        ->assertJsonPath('data.0.is_recommended', true)
+        ->assertJsonPath('data.1.is_recommended', false);
+});
+
+it('recommends nothing when no job role is given', function () {
+    [$workspace, $owner] = catalogWorkspace();
+    WorkflowTemplate::factory()->global()->create(['category' => 'Sales & Outreach']);
+    Passport::actingAs($owner);
+
+    $this->getJson("/api/v1/workspaces/{$workspace->id}/templates")
+        ->assertOk()
+        ->assertJsonPath('data.0.is_recommended', false);
+});
+
+it('rejects a job role it does not know', function () {
+    [$workspace, $owner] = catalogWorkspace();
+    Passport::actingAs($owner);
+
+    $this->getJson("/api/v1/workspaces/{$workspace->id}/templates?role=astronaut")
+        ->assertUnprocessable();
+});
