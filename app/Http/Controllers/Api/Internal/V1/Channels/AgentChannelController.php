@@ -15,15 +15,26 @@ use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelDeployments;
+use App\Services\Channels\Email\AgentEmailAddresses;
+use App\Services\Channels\Hosted\HostedPages;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Where an agent answers outside the app (Slack today): its deployments,
- * added, switched on and off, and removed.
+ * Where an agent answers outside the app: in Slack, at its own email
+ * address, on its public page. Its deployments, added, changed, switched
+ * on and off, and removed.
  */
 class AgentChannelController extends Controller
 {
+    public function __construct(
+        private readonly AgentEmailAddresses $addresses,
+        private readonly HostedPages $pages,
+    ) {}
+
     public function index(Workspace $workspace, Agent $agent): JsonResponse
     {
         $this->requirePermission(Permission::AgentView);
@@ -44,21 +55,40 @@ class AgentChannelController extends Controller
         $this->requirePermission(Permission::AgentManage);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
-        $install = AssistantSlackInstall::query()->where('workspace_id', $workspace->id)->first();
+        $channel = Channel::from($request->validated('channel'));
 
-        if ($install === null) {
-            return ApiResponse::error('Connect Slack to this workspace first.', 422);
+        if ($channel === Channel::Slack) {
+            $install = AssistantSlackInstall::query()->where('workspace_id', $workspace->id)->first();
+
+            if ($install === null) {
+                return ApiResponse::error('Connect Slack to this workspace first.', 422);
+            }
+
+            $deployment = $deployments->deploy(
+                $agent,
+                $channel,
+                $install,
+                DeploymentScope::from($request->validated('scope')),
+                $request->validated('external_ref'),
+                $request->validated('external_name'),
+                $request->user(),
+                replace: $request->boolean('replace'),
+            );
+
+            return ApiResponse::created(['deployment' => ChannelDeploymentResource::make($deployment)], 'The agent now answers there.');
         }
+
+        $ref = $this->freeRef($channel, $agent, $request->validated('external_ref'));
 
         $deployment = $deployments->deploy(
             $agent,
-            Channel::from($request->validated('channel')),
-            $install,
-            DeploymentScope::from($request->validated('scope')),
-            $request->validated('external_ref'),
-            $request->validated('external_name'),
+            $channel,
+            $workspace,
+            DeploymentScope::Channel,
+            $ref,
+            null,
             $request->user(),
-            replace: $request->boolean('replace'),
+            settings: $channel === Channel::Hosted ? $this->pages->settings([], (array) $request->validated('settings', [])) : null,
         );
 
         return ApiResponse::created(['deployment' => ChannelDeploymentResource::make($deployment)], 'The agent now answers there.');
@@ -70,7 +100,23 @@ class AgentChannelController extends Controller
         $this->ensureBelongsToWorkspace($workspace, $agent);
         abort_if($deployment->agent_id !== $agent->id, 404);
 
-        $deployment->update(['enabled' => $request->boolean('enabled')]);
+        if ($request->has('enabled')) {
+            $deployment->enabled = $request->boolean('enabled');
+        }
+
+        if ($request->has('external_ref') && in_array($deployment->channel, [Channel::Email, Channel::Hosted], true)) {
+            $deployment->external_ref = $this->freeRef($deployment->channel, $agent, $request->validated('external_ref'), $deployment->id);
+        }
+
+        if ($request->has('settings') && $deployment->channel === Channel::Hosted) {
+            $deployment->settings = $this->pages->settings($deployment->settings ?? [], (array) $request->validated('settings'));
+        }
+
+        try {
+            $deployment->save();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['external_ref' => 'That is already taken. Pick another.']);
+        }
 
         return ApiResponse::success(['deployment' => ChannelDeploymentResource::make($deployment)]);
     }
@@ -88,5 +134,29 @@ class AgentChannelController extends Controller
         $deployment->delete();
 
         return ApiResponse::noContent();
+    }
+
+    /**
+     * The email address or page link to use: the one asked for when it's
+     * free, else a refusal; one made from the agent's name when none was
+     * asked for.
+     */
+    private function freeRef(Channel $channel, Agent $agent, ?string $asked, ?string $exceptDeploymentId = null): string
+    {
+        $ref = $asked === null || trim($asked) === '' ? null : Str::lower(trim($asked));
+
+        if ($ref === null) {
+            return $channel === Channel::Email ? $this->addresses->suggest($agent) : $this->pages->suggest($agent);
+        }
+
+        $problem = $channel === Channel::Email
+            ? $this->addresses->problemWith($ref, $exceptDeploymentId)
+            : $this->pages->problemWith($ref, $exceptDeploymentId);
+
+        if ($problem !== null) {
+            throw ValidationException::withMessages(['external_ref' => $problem]);
+        }
+
+        return $ref;
     }
 }

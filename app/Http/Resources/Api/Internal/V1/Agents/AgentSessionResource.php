@@ -34,7 +34,7 @@ class AgentSessionResource extends JsonResource
             'origin' => $this->origin?->value ?? Channel::Web->value,
             'channel_url' => $this->whenLoaded('channelConversation', fn (): ?string => $this->channelConversation === null
                 ? null
-                : app(ChannelAdapters::class)->for($this->channelConversation->channel)->permalink($this->channelConversation)),
+                : app(ChannelAdapters::class)->tryFor($this->channelConversation->channel)?->permalink($this->channelConversation)),
             'pending_actions_count' => $this->whenCounted('pendingActions'),
             'last_activity_at' => $this->last_activity_at,
             'messages_count' => $this->whenCounted('messages'),

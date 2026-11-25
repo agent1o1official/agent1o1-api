@@ -8,6 +8,7 @@ use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,7 +19,10 @@ use Illuminate\Validation\ValidationException;
  */
 class ChannelDeployments
 {
-    public function deploy(Agent $agent, Channel $channel, Model $connection, DeploymentScope $scope, ?string $externalRef, ?string $externalName, ?User $by, bool $replace = false): ChannelDeployment
+    /**
+     * @param  array<string, mixed>|null  $settings  replaces the deployment's settings when given
+     */
+    public function deploy(Agent $agent, Channel $channel, Model $connection, DeploymentScope $scope, ?string $externalRef, ?string $externalName, ?User $by, bool $replace = false, ?array $settings = null): ChannelDeployment
     {
         $ref = match ($scope) {
             DeploymentScope::Default => '',
@@ -55,9 +59,17 @@ class ChannelDeployments
             'agent_id' => $agent->id,
             'channel' => $channel,
             'external_name' => $externalName ?? $deployment->external_name,
+            'settings' => $settings ?? $deployment->settings,
             'enabled' => true,
             'created_by' => $by?->id ?? $deployment->created_by,
-        ])->save();
+        ]);
+
+        try {
+            $deployment->save();
+        } catch (UniqueConstraintViolationException) {
+            // An address or page link another workspace took meanwhile.
+            throw ValidationException::withMessages(['external_ref' => 'That is already taken. Pick another.']);
+        }
 
         return $deployment;
     }

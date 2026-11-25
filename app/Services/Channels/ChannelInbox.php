@@ -139,6 +139,12 @@ class ChannelInbox
         $user = $this->identities->resolve($message, $adapter)->user;
         $workspace = $deployment->workspace;
 
+        if ($user === null && ! $adapter->answersStrangers()) {
+            $record->forceFill(['status' => ChannelMessageStatus::Ignored])->save();
+
+            return;
+        }
+
         if ($user === null) {
             $this->refuse($message, $adapter, $record, "I couldn't match your account to a member of *".SlackMarkdown::escape($workspace->name).'*. Sign up, or ask an admin to invite you, with the same email address: '.ChannelLinks::home());
 
@@ -203,8 +209,12 @@ class ChannelInbox
 
         $record->forceFill(['status' => ChannelMessageStatus::Handled, 'payload' => [...($record->payload ?? []), 'run_id' => $run->id]])->save();
 
+        $this->outbox->mark($conversation, ReplyKeys::turn($run->id));
+
         try {
-            $this->outbox->send($conversation, ReplyKeys::placeholder($run->id), ChannelReply::text(self::PLACEHOLDER));
+            if ($adapter->canEdit()) {
+                $this->outbox->send($conversation, ReplyKeys::placeholder($run->id), ChannelReply::text(self::PLACEHOLDER));
+            }
         } catch (SlackApiException $e) {
             // Rate-limited: the turn runs all the same, and its reply is
             // posted new rather than over the placeholder.

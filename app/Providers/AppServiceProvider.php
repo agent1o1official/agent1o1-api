@@ -300,6 +300,20 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('page-reads', fn (Request $request): Limit => Limit::perMinute(120)
             ->by('page-read:'.$request->ip()));
 
+        // Agents' public chat pages: reads are polled while a reply is
+        // written; starting chats and sending messages spend credits.
+        RateLimiter::for('hosted-reads', fn (Request $request): Limit => Limit::perMinute(120)
+            ->by('hosted-read:'.$request->ip()));
+
+        RateLimiter::for('hosted-unlock', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by('hosted-unlock:'.$request->route('slug').'|'.$request->ip()));
+
+        RateLimiter::for('hosted-start', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by('hosted-start:'.$request->route('slug').'|'.$request->ip()));
+
+        RateLimiter::for('hosted-messages', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('hosted-message:'.$request->route('slug').'|'.$request->ip()));
+
         // The public changelog and its feeds: cheap cached reads, capped per address.
         RateLimiter::for('changelog-reads', fn (Request $request): Limit => Limit::perMinute(60)
             ->by('changelog-read:'.$request->ip()));
@@ -418,6 +432,8 @@ class AppServiceProvider extends ServiceProvider
             'referral_reward' => ReferralReward::class,
             // `channel_*.connection_type`: the account a channel runs on.
             'slack_install' => AssistantSlackInstall::class,
+            // Email addresses and hosted pages belong to the workspace itself.
+            'workspace' => Workspace::class,
         ]);
     }
 

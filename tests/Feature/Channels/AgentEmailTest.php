@@ -1,0 +1,146 @@
+<?php
+
+use App\Ai\Agents\Workspace\WorkspaceAgent;
+use App\Enums\Agents\AgentActionStatus;
+use App\Enums\Channels\Channel;
+use App\Mail\Agents\AgentEmailReply;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentAction;
+use App\Models\Agents\AgentSession;
+use App\Models\Channels\ChannelConversation;
+use App\Models\Channels\ChannelDeployment;
+use App\Models\User;
+use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Support\Facades\Mail;
+use Laravel\Ai\Responses\Data\ToolCall;
+
+beforeEach(function () {
+    config([
+        'assistant.channels.email.inbound_token' => 'inbound-secret',
+        'assistant.channels.email.require_authentication' => true,
+        'assistant.brand.inbound_domain' => 'mail.example.test',
+        'channels.email.domain' => 'agents.example.test',
+        'app.frontend_url' => 'https://app.example.test',
+    ]);
+
+    Mail::fake();
+
+    $this->owner = User::factory()->create(['email' => 'owner@example.test']);
+    $this->workspace = app(WorkspaceService::class)->create($this->owner, ['name' => 'Acme']);
+    $this->agent = Agent::factory()->forWorkspace($this->workspace)->create(['name' => 'Sales Bot']);
+    ChannelDeployment::factory()->email($this->agent, 'sales')->create();
+
+    $this->email = fn (array $overrides = []): array => [
+        'FromFull' => ['Email' => 'Owner@Example.test', 'Name' => 'Owner'],
+        'ToFull' => [['Email' => 'sales@agents.example.test']],
+        'Subject' => 'Q3 numbers',
+        'MessageID' => 'm-1',
+        'TextBody' => 'What did Acme order last quarter?',
+        'Headers' => [
+            ['Name' => 'Message-ID', 'Value' => '<m-1@example.test>'],
+            ['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=pass header.d=example.test'],
+        ],
+        ...$overrides,
+    ];
+
+    $this->post = fn (array $payload) => $this->postJson('/api/hooks/assistant/email?token=inbound-secret', $payload);
+});
+
+it('answers mail to the agent\'s address from that address, threaded under it', function () {
+    WorkspaceAgent::fake(['Acme ordered 40 seats.']);
+
+    ($this->post)(($this->email)())->assertOk();
+
+    $session = ChannelConversation::query()->sole()->session;
+    expect($session->origin)->toBe(Channel::Email)
+        ->and($session->agent_id)->toBe($this->agent->id)
+        ->and($session->title)->toBe('Q3 numbers')
+        ->and($session->messages()->oldest('id')->first()->content)->toBe("Subject: Q3 numbers\n\nWhat did Acme order last quarter?");
+
+    Mail::assertSent(AgentEmailReply::class, fn (AgentEmailReply $mail): bool => $mail->hasTo('owner@example.test')
+        && $mail->fromAddress === 'sales@agents.example.test'
+        && $mail->fromName === 'Sales Bot'
+        && $mail->body === 'Acme ordered 40 seats.'
+        && $mail->inReplyTo === '<m-1@example.test>');
+});
+
+it('keeps a reply to the thread in the same conversation', function () {
+    WorkspaceAgent::fake(['First.', 'Second.']);
+
+    ($this->post)(($this->email)())->assertOk();
+    ($this->post)(($this->email)([
+        'MessageID' => 'm-2',
+        'Subject' => 'Re: Q3 numbers',
+        'TextBody' => 'And the quarter before?',
+        'Headers' => [
+            ['Name' => 'Message-ID', 'Value' => '<m-2@example.test>'],
+            ['Name' => 'References', 'Value' => '<m-1@example.test> <reply-1@agents.example.test>'],
+            ['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=pass'],
+        ],
+    ]))->assertOk();
+
+    $session = ChannelConversation::query()->sole()->session;
+    expect($session->messages()->where('role', 'user')->oldest('id')->pluck('content')->last())->toBe('And the quarter before?');
+    Mail::assertSent(AgentEmailReply::class, 2);
+});
+
+it('drops mail from strangers and from senders that fail SPF and DKIM, without replying', function () {
+    ($this->post)(($this->email)(['FromFull' => ['Email' => 'stranger@example.test']]))->assertOk();
+    ($this->post)(($this->email)(['MessageID' => 'm-3', 'Headers' => [['Name' => 'Message-ID', 'Value' => '<m-3@example.test>']]]))->assertOk();
+
+    expect(AgentSession::query()->count())->toBe(0);
+    Mail::assertNothingSent();
+});
+
+it('gives each agent copied on an email its own conversation and reply', function () {
+    WorkspaceAgent::fake(['From sales.', 'From support.']);
+    $support = Agent::factory()->forWorkspace($this->workspace)->create(['name' => 'Support']);
+    ChannelDeployment::factory()->email($support, 'support')->create();
+
+    ($this->post)(($this->email)(['CcFull' => [['Email' => 'support@agents.example.test']]]))->assertOk();
+
+    expect(ChannelConversation::query()->count())->toBe(2);
+    Mail::assertSent(AgentEmailReply::class, fn (AgentEmailReply $mail): bool => $mail->fromAddress === 'support@agents.example.test');
+    Mail::assertSent(AgentEmailReply::class, fn (AgentEmailReply $mail): bool => $mail->fromAddress === 'sales@agents.example.test');
+});
+
+it('ignores mail to an address that is switched off', function () {
+    ChannelDeployment::query()->update(['enabled' => false]);
+
+    ($this->post)(($this->email)())->assertOk();
+
+    expect(AgentSession::query()->count())->toBe(0);
+    Mail::assertNothingSent();
+});
+
+it('spells out a question\'s options and takes the emailed reply as the answer', function () {
+    WorkspaceAgent::fake([
+        new ToolCall('q-1', 'ask_user', ['question' => 'Which region?', 'options' => ['EMEA', 'US']]),
+        'EMEA it is.',
+    ]);
+
+    ($this->post)(($this->email)())->assertOk();
+
+    Mail::assertSent(AgentEmailReply::class, fn (AgentEmailReply $mail): bool => str_contains($mail->body, '*Which region?*')
+        && str_contains($mail->body, 'Reply with one of: EMEA, US')
+        && $mail->footer === 'Reply to answer.');
+
+    ($this->post)(($this->email)([
+        'MessageID' => 'm-2',
+        'TextBody' => 'EMEA',
+        'Headers' => [
+            ['Name' => 'Message-ID', 'Value' => '<m-2@example.test>'],
+            ['Name' => 'In-Reply-To', 'Value' => '<m-1@example.test>'],
+            ['Name' => 'Authentication-Results', 'Value' => 'dkim=pass'],
+        ],
+    ]))->assertOk();
+
+    expect(AgentAction::query()->sole()->status)->not->toBe(AgentActionStatus::Pending);
+    Mail::assertSent(AgentEmailReply::class, fn (AgentEmailReply $mail): bool => $mail->body === 'EMEA it is.');
+});
+
+it('needs the provider\'s token', function () {
+    $this->postJson('/api/hooks/assistant/email?token=wrong', ($this->email)())->assertNotFound();
+
+    expect(AgentSession::query()->count())->toBe(0);
+});

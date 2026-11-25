@@ -31,6 +31,7 @@ class DeploymentRouter
     {
         $live = ChannelDeployment::query()
             ->onConnection($message->connection)
+            ->where('channel', $message->channel)
             ->live()
             ->with('agent')
             ->get();

@@ -9,6 +9,15 @@ namespace App\Services\Channels;
  */
 final class ReplyKeys
 {
+    /**
+     * Marks a turn as started from a channel message, so its reply goes
+     * back there (`DeliverChannelReplies`).
+     */
+    public static function turn(string $runId): string
+    {
+        return "run:{$runId}:turn";
+    }
+
     public static function placeholder(string $runId): string
     {
         return "run:{$runId}:placeholder";

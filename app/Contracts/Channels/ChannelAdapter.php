@@ -19,6 +19,25 @@ interface ChannelAdapter
     public function channel(): Channel;
 
     /**
+     * Whether a posted message can be edited later: a "working on it"
+     * placeholder is only posted where the reply can replace it.
+     */
+    public function canEdit(): bool;
+
+    /**
+     * Whether a message can carry buttons (approve/reject, answers). Where
+     * it can't, approvals link to the app and answers are replied in text.
+     */
+    public function canShowButtons(): bool;
+
+    /**
+     * Whether someone who isn't a member is told how to get access. Email
+     * never is: replying to unknown senders would let anyone bounce mail
+     * off the address.
+     */
+    public function answersStrangers(): bool;
+
+    /**
      * The sender's verified email and display name, or null when the channel
      * doesn't know them.
      *

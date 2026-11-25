@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
+use App\Http\Controllers\Api\Internal\V1\Channels\ChannelOptionsController;
 use App\Http\Controllers\Api\Internal\V1\Channels\SlackConnectionController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,8 @@ Route::middleware(['auth:api', 'workspace.context'])
     ->prefix('workspaces/{workspace}')
     ->scopeBindings()
     ->group(function () {
+        Route::get('channels/options', ChannelOptionsController::class)->name('channels.options');
+
         Route::prefix('channels/slack')->as('channels.slack.')->group(function () {
             Route::get('/', [SlackConnectionController::class, 'show'])->name('show');
             Route::post('install', [SlackConnectionController::class, 'install'])->name('install');

@@ -20,9 +20,11 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /**
  * An agent answering on a channel connection: as the default, in one
  * channel, or by name only. See the `channel_deployments` migration for what
- * `external_ref` holds per scope.
+ * `external_ref` holds per scope. On email it is the agent's address (local
+ * part), on a hosted page its link's slug; both on the workspace itself as
+ * the connection, and unique across all workspaces.
  */
-#[Fillable(['workspace_id', 'agent_id', 'channel', 'connection_type', 'connection_id', 'scope', 'external_ref', 'external_name', 'enabled', 'created_by'])]
+#[Fillable(['workspace_id', 'agent_id', 'channel', 'connection_type', 'connection_id', 'scope', 'external_ref', 'external_name', 'settings', 'enabled', 'created_by'])]
 class ChannelDeployment extends Model
 {
     /** @use HasFactory<ChannelDeploymentFactory> */
@@ -45,6 +47,7 @@ class ChannelDeployment extends Model
             'channel' => Channel::class,
             'scope' => DeploymentScope::class,
             'enabled' => 'boolean',
+            'settings' => 'array',
         ];
     }
 

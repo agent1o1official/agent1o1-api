@@ -25,7 +25,7 @@ class ChannelConversations
     {
         try {
             return DB::transaction(function () use ($deployment, $message, $user): ChannelConversation {
-                $session = $this->createSession->execute($deployment->agent, $user, Str::limit($message->text, self::TITLE_CHARS));
+                $session = $this->createSession->execute($deployment->agent, $user, $this->title($message->text));
                 $session->forceFill(['origin' => $message->channel])->save();
 
                 return ChannelConversation::query()->create([
@@ -46,6 +46,17 @@ class ChannelConversations
                 ->where('thread_key', $message->threadKey)
                 ->sole();
         }
+    }
+
+    /**
+     * The first line of the message (an email's subject), as the
+     * conversation's title.
+     */
+    private function title(string $text): string
+    {
+        $firstLine = trim((string) strtok(trim($text), "\n"));
+
+        return Str::limit((string) preg_replace('/^Subject:\s*/i', '', $firstLine), self::TITLE_CHARS);
     }
 
     /**

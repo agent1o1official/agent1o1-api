@@ -74,6 +74,19 @@ class ChannelOutbox
         return $row;
     }
 
+    /**
+     * Records `$key` without posting anything (a turn's marker: see
+     * `ReplyKeys::turn()`).
+     */
+    public function mark(ChannelConversation $conversation, string $key): void
+    {
+        $row = $this->row($conversation, $key);
+
+        if ($row->status !== ChannelMessageStatus::Sent) {
+            $row->forceFill(['status' => ChannelMessageStatus::Sent])->save();
+        }
+    }
+
     private function row(ChannelConversation $conversation, string $key): ChannelMessage
     {
         ChannelMessage::query()->insertOrIgnore([

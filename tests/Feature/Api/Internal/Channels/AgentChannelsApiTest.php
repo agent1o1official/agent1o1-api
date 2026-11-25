@@ -192,6 +192,73 @@ it('shows where a conversation started and links to its Slack thread', function 
         ->assertJsonPath('data.0.channel_url', "https://app.slack.com/client/T1/C1/thread/C1-{$conversation->context['thread_ts']}");
 });
 
+describe('email and hosted pages', function () {
+    beforeEach(function () {
+        config(['channels.email.domain' => 'agents.example.test', 'assistant.channels.email.inbound_token' => 'inbound-secret']);
+    });
+
+    it('says where agents get addresses and pages', function () {
+        $this->getJson("{$this->base}/channels/options")
+            ->assertOk()
+            ->assertJsonPath('data.email.available', true)
+            ->assertJsonPath('data.email.domain', 'agents.example.test')
+            ->assertJsonPath('data.hosted.base_url', 'https://app.example.test/a/');
+    });
+
+    it('gives an agent an address from its name, or the one asked for', function () {
+        $this->postJson($this->agentChannels, ['channel' => 'email'])
+            ->assertCreated()
+            ->assertJsonPath('data.deployment.address', 'sales-bot@agents.example.test');
+
+        $this->postJson($this->agentChannels, ['channel' => 'email', 'external_ref' => 'Deals'])
+            ->assertCreated()
+            ->assertJsonPath('data.deployment.address', 'deals@agents.example.test');
+
+        // Taken now, so the next suggestion moves on.
+        $this->postJson($this->agentChannels, ['channel' => 'email'])
+            ->assertCreated()
+            ->assertJsonPath('data.deployment.address', 'sales-bot-2@agents.example.test');
+    });
+
+    it('refuses an address that is reserved, malformed or taken in another workspace', function () {
+        config(['assistant.brand.email_local_part' => 'orb']);
+        ChannelDeployment::factory()->email(Agent::factory()->create(), 'deals')->create();
+
+        foreach (['orb' => 'reserved', 'postmaster' => 'reserved', '-bad-' => 'Use lowercase', 'deals' => 'already taken'] as $address => $problem) {
+            $this->postJson($this->agentChannels, ['channel' => 'email', 'external_ref' => $address])
+                ->assertUnprocessable()
+                ->assertJsonPath('errors.external_ref.0', fn (string $message): bool => str_contains($message, $problem));
+        }
+    });
+
+    it('makes a hosted page and never shows its password', function () {
+        $this->postJson($this->agentChannels, ['channel' => 'hosted', 'settings' => ['greeting' => 'Hi there', 'password' => 'secret']])
+            ->assertCreated()
+            ->assertJsonPath('data.deployment.slug', 'sales-bot')
+            ->assertJsonPath('data.deployment.url', 'https://app.example.test/a/sales-bot')
+            ->assertJsonPath('data.deployment.settings.greeting', 'Hi there')
+            ->assertJsonPath('data.deployment.settings.has_password', true)
+            ->assertJsonMissingPath('data.deployment.settings.password_hash');
+
+        expect(ChannelDeployment::query()->sole()->settings['password_hash'])->not->toBe('secret');
+    });
+
+    it('changes a page\'s link and settings, and clears its password', function () {
+        $page = ChannelDeployment::factory()->hosted($this->agent, 'old-link', ['password_hash' => 'x', 'greeting' => 'Hello'])->create();
+
+        $this->patchJson("{$this->agentChannels}/{$page->id}", ['external_ref' => 'new-link', 'settings' => ['password' => '', 'allow_actions' => true]])
+            ->assertOk()
+            ->assertJsonPath('data.deployment.slug', 'new-link')
+            ->assertJsonPath('data.deployment.settings.has_password', false)
+            ->assertJsonPath('data.deployment.settings.allow_actions', true)
+            ->assertJsonPath('data.deployment.settings.greeting', 'Hello');
+
+        $this->patchJson("{$this->agentChannels}/{$page->id}", ['settings' => ['daily_message_limit' => 1_000_000]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['settings.daily_message_limit']);
+    });
+});
+
 describe('the /agent1o1 command', function () {
     beforeEach(function () {
         $this->slackInstall = ($this->install)();

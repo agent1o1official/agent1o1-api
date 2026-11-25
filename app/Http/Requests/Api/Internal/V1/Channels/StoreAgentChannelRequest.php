@@ -15,19 +15,28 @@ class StoreAgentChannelRequest extends FormRequest
     }
 
     /**
-     * `replace` takes over a place another agent holds (the default, or a
-     * channel) instead of refusing.
+     * Slack: a `scope`, and for `channel` the Slack channel's id. `replace`
+     * takes over a place another agent holds instead of refusing.
+     *
+     * Email and hosted pages: `external_ref` is the address (local part) or
+     * the page's link; left out, one is made from the agent's name. A hosted
+     * page also takes its settings.
      *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
+        $isSlack = $this->input('channel') === Channel::Slack->value;
+
         return [
-            'channel' => ['required', Rule::in([Channel::Slack->value])],
-            'scope' => ['required', Rule::enum(DeploymentScope::class)],
-            'external_ref' => ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:64', 'regex:/^[A-Z0-9]+$/'],
+            'channel' => ['required', Rule::in([Channel::Slack->value, Channel::Email->value, Channel::Hosted->value])],
+            'scope' => [Rule::requiredIf($isSlack), Rule::enum(DeploymentScope::class)],
+            'external_ref' => $isSlack
+                ? ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:64', 'regex:/^[A-Z0-9]+$/']
+                : ['nullable', 'string', 'max:64'],
             'external_name' => ['nullable', 'string', 'max:255'],
             'replace' => ['sometimes', 'boolean'],
+            ...HostedPageSettingsRules::rules(),
         ];
     }
 

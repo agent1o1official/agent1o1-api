@@ -12,12 +12,17 @@ class UpdateAgentChannelRequest extends FormRequest
     }
 
     /**
+     * `external_ref` renames an email address or a page's link; `settings`
+     * changes a hosted page.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
         return [
-            'enabled' => ['required', 'boolean'],
+            'enabled' => ['sometimes', 'boolean'],
+            'external_ref' => ['sometimes', 'string', 'max:64'],
+            ...HostedPageSettingsRules::rules(),
         ];
     }
 }

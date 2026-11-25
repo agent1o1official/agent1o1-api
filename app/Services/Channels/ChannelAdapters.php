@@ -4,6 +4,7 @@ namespace App\Services\Channels;
 
 use App\Contracts\Channels\ChannelAdapter;
 use App\Enums\Channels\Channel;
+use App\Services\Channels\Email\EmailAdapter;
 use App\Services\Channels\Slack\SlackAdapter;
 use InvalidArgumentException;
 
@@ -16,7 +17,17 @@ class ChannelAdapters
     {
         return match ($channel) {
             Channel::Slack => app(SlackAdapter::class),
+            Channel::Email => app(EmailAdapter::class),
             default => throw new InvalidArgumentException("Agents can't be reached on {$channel->label()} yet."),
         };
+    }
+
+    /**
+     * The adapter, or null for a channel that has none (a hosted page talks
+     * to its visitors directly).
+     */
+    public function tryFor(Channel $channel): ?ChannelAdapter
+    {
+        return in_array($channel, [Channel::Slack, Channel::Email], true) ? $this->for($channel) : null;
     }
 }

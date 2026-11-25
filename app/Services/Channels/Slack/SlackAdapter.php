@@ -39,6 +39,21 @@ class SlackAdapter implements ChannelAdapter
         return Channel::Slack;
     }
 
+    public function canEdit(): bool
+    {
+        return true;
+    }
+
+    public function canShowButtons(): bool
+    {
+        return true;
+    }
+
+    public function answersStrangers(): bool
+    {
+        return true;
+    }
+
     public function sender(Model $connection, string $externalUserId): ?array
     {
         return $this->slack->user($this->install($connection), $externalUserId);

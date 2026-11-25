@@ -13,6 +13,7 @@ use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\Runs\Run;
+use App\Services\Channels\ChannelAdapters;
 use App\Services\Channels\ChannelLinks;
 use App\Services\Channels\ChannelOutbox;
 use App\Services\Channels\ChannelReply;
@@ -41,17 +42,20 @@ class DeliverChannelReplies implements ShouldQueue
      */
     public array $backoff = [5, 30, 60, 120];
 
-    public function __construct(private readonly ChannelOutbox $outbox) {}
+    public function __construct(
+        private readonly ChannelOutbox $outbox,
+        private readonly ChannelAdapters $adapters,
+    ) {}
 
     /**
-     * Only turns started from a channel message, which posted a placeholder
-     * there: a turn someone started in the app, on a conversation that began
-     * in Slack, is answered in the app only.
+     * Only turns started from a channel message (marked when they start):
+     * a turn someone started in the app, on a conversation that began in
+     * Slack, is answered in the app only.
      */
     public function shouldQueue(RunCompleted|RunFailed|AgentActionsRequested $event): bool
     {
         return $event->run->runnable_type === (new AgentSession)->getMorphClass()
-            && ChannelMessage::query()->where('idempotency_key', ReplyKeys::placeholder($event->run->id))->exists();
+            && ChannelMessage::query()->where('idempotency_key', ReplyKeys::turn($event->run->id))->exists();
     }
 
     public function handleCompleted(RunCompleted $event): void
@@ -106,9 +110,11 @@ class DeliverChannelReplies implements ShouldQueue
         $question = $event->actions->first(fn (AgentAction $action): bool => $action->tool_kind === ActionToolKind::Question);
         $approvals = $event->actions->reject(fn (AgentAction $action): bool => $action->tool_kind === ActionToolKind::Question)->values();
 
+        $buttons = $this->adapters->for($conversation->channel)->canShowButtons();
+
         $reply = $question !== null
-            ? $this->question($soFar, $question)
-            : $this->approvals($soFar, $approvals, $conversation);
+            ? $this->question($soFar, $question, $buttons)
+            : $this->approvals($soFar, $approvals, $conversation, $buttons);
 
         $this->outbox->send(
             $conversation,
@@ -118,7 +124,7 @@ class DeliverChannelReplies implements ShouldQueue
         );
     }
 
-    private function question(string $soFar, AgentAction $question): ChannelReply
+    private function question(string $soFar, AgentAction $question, bool $buttons): ChannelReply
     {
         $asked = (string) ($question->arguments['question'] ?? 'The agent has a question.');
         $options = array_values(array_filter((array) ($question->arguments['options'] ?? []), 'is_string'));
@@ -129,19 +135,23 @@ class DeliverChannelReplies implements ShouldQueue
             question: $hasForm ? null : ['action_id' => $question->id, 'options' => $options],
             footer: $hasForm
                 ? 'This question has a form: answer it in the app: '.ChannelLinks::session($question->session)
-                : ($options === [] ? 'Reply in this thread to answer.' : 'Pick an answer, or reply in this thread.'),
+                : match (true) {
+                    ! $buttons => 'Reply to answer.',
+                    $options === [] => 'Reply in this thread to answer.',
+                    default => 'Pick an answer, or reply in this thread.',
+                },
         );
     }
 
     /**
      * @param  Collection<int, AgentAction>  $approvals
      */
-    private function approvals(string $soFar, $approvals, ChannelConversation $conversation): ChannelReply
+    private function approvals(string $soFar, $approvals, ChannelConversation $conversation, bool $buttons): ChannelReply
     {
         $count = $approvals->count();
         $text = trim($soFar."\n\n".($count === 1 ? 'This needs an approval before I go ahead:' : "These {$count} actions need an approval before I go ahead:"));
 
-        if (! WorkspaceAgentPolicy::forWorkspace($conversation->workspace_id)->allow_chat_approvals) {
+        if (! $buttons || ! WorkspaceAgentPolicy::forWorkspace($conversation->workspace_id)->allow_chat_approvals) {
             $names = $approvals->map(fn (AgentAction $action): string => "• `{$action->tool_name}`")->implode("\n");
 
             return ChannelReply::text("{$text}\n{$names}", footer: 'Approve or decline in the app: '.ChannelLinks::session($conversation->session));
