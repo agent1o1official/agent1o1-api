@@ -3,8 +3,8 @@
 namespace App\Services\Channels\Slack;
 
 use App\Contracts\Channels\ChannelAdapter;
+use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
-use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ChannelReply;
@@ -57,6 +57,11 @@ class SlackAdapter implements ChannelAdapter
     public function sender(Model $connection, string $externalUserId): ?array
     {
         return $this->slack->user($this->install($connection), $externalUserId);
+    }
+
+    public function accountLinkUrl(InboundMessage $message): ?string
+    {
+        return null;
     }
 
     public function acknowledge(InboundMessage $message): void
@@ -215,10 +220,10 @@ class SlackAdapter implements ChannelAdapter
         return array_values(array_filter(mb_str_split(Str::limit($text, 2900 * 10), 2900)));
     }
 
-    private function install(Model $connection): AssistantSlackInstall
+    private function install(Model $connection): SlackWorkspace
     {
-        if (! $connection instanceof AssistantSlackInstall) {
-            throw new InvalidArgumentException('Slack messages need a Slack install.');
+        if (! $connection instanceof SlackWorkspace) {
+            throw new InvalidArgumentException('Slack messages need a Slack app.');
         }
 
         return $connection;

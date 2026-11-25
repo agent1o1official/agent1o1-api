@@ -139,7 +139,7 @@ it('needs Slack connected and a channel to deploy in', function () {
     $this->postJson($this->agentChannels, ['channel' => 'slack', 'scope' => 'channel'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['external_ref']);
-    $this->postJson($this->agentChannels, ['channel' => 'teams', 'scope' => 'default'])
+    $this->postJson($this->agentChannels, ['channel' => 'mcp', 'scope' => 'default'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['channel']);
 });

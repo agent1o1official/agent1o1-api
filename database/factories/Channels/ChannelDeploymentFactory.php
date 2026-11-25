@@ -8,6 +8,7 @@ use App\Models\Agents\Agent;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelDeployment;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * @extends Factory<ChannelDeployment>
@@ -40,7 +41,11 @@ class ChannelDeploymentFactory extends Factory
         ];
     }
 
-    public function on(AssistantSlackInstall $install, Agent $agent): static
+    /**
+     * `$agent` on `$install`: the shared Slack app, an agent's own, a Teams
+     * organisation or a Discord server.
+     */
+    public function on(Model $install, Agent $agent): static
     {
         return $this->state(fn (): array => [
             'workspace_id' => $agent->workspace_id,

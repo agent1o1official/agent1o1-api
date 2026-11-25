@@ -27,6 +27,9 @@ use App\Models\Auth\PassportToken;
 use App\Models\Billing\CreditPack;
 use App\Models\Billing\Subscription as BillingSubscription;
 use App\Models\Billing\SubscriptionItem as BillingSubscriptionItem;
+use App\Models\Channels\DiscordGuild;
+use App\Models\Channels\SlackAppConnection;
+use App\Models\Channels\TeamsTenant;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Notifications\NotificationChannel;
 use App\Models\Referrals\ReferralReward;
@@ -434,6 +437,9 @@ class AppServiceProvider extends ServiceProvider
             'slack_install' => AssistantSlackInstall::class,
             // Email addresses and hosted pages belong to the workspace itself.
             'workspace' => Workspace::class,
+            'slack_app' => SlackAppConnection::class,
+            'teams_tenant' => TeamsTenant::class,
+            'discord_guild' => DiscordGuild::class,
         ]);
     }
 

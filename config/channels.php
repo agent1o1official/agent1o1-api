@@ -47,4 +47,32 @@ return [
         'turnstile_secret' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // The platform's Microsoft Teams bot (an Azure Bot). Leave the app id
+    // empty to hide Teams. Messaging endpoint: /api/hooks/channels/teams.
+    'teams' => [
+        'app_id' => env('TEAMS_APP_ID'),
+        'app_password' => env('TEAMS_APP_PASSWORD'),
+
+        // Where the bot's tokens come from: `botframework.com` for a
+        // multi-tenant bot, the Azure tenant id for a single-tenant one.
+        'token_tenant' => env('TEAMS_TOKEN_TENANT', 'botframework.com'),
+
+        // The name and colour the Teams app package shows.
+        'app_name' => env('TEAMS_APP_NAME', env('APP_NAME', 'agent1o1')),
+        'accent_color' => env('TEAMS_ACCENT_COLOR', '#4F46E5'),
+    ],
+
+    // The platform's Discord app. Leave the application id empty to hide
+    // Discord. Interactions endpoint: /api/hooks/channels/discord.
+    'discord' => [
+        'application_id' => env('DISCORD_APPLICATION_ID'),
+        'public_key' => env('DISCORD_PUBLIC_KEY'),
+        'bot_token' => env('DISCORD_BOT_TOKEN'),
+        'client_secret' => env('DISCORD_CLIENT_SECRET'),
+
+        // View Channels, Send Messages, Send Messages in Threads, Embed
+        // Links, Read Message History, Use Application Commands.
+        'permissions' => env('DISCORD_PERMISSIONS', '277025475584'),
+    ],
+
 ];

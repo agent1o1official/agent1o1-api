@@ -46,6 +46,12 @@ interface ChannelAdapter
     public function sender(Model $connection, string $externalUserId): ?array;
 
     /**
+     * Where someone the channel can't match by email links their account
+     * here (`ChannelAccountLinks`), or null where matching is by email only.
+     */
+    public function accountLinkUrl(InboundMessage $message): ?string;
+
+    /**
      * Marks a message as picked up (Slack: a reaction), best effort.
      */
     public function acknowledge(InboundMessage $message): void;

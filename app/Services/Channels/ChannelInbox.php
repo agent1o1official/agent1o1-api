@@ -21,7 +21,6 @@ use App\Models\Channels\ChannelMessage;
 use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\UntrustedContent;
-use App\Services\Channels\Slack\SlackApiException;
 use App\Services\Channels\Slack\SlackMarkdown;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Str;
@@ -92,7 +91,7 @@ class ChannelInbox
             return 'An agent was already picked for this message.';
         }
 
-        $message = $this->fromRecord($record, $deployment);
+        $message = $this->messageFor($record, $deployment);
 
         if ($message === null || ! $deployment->enabled || $deployment->agent === null) {
             return 'That agent is no longer available here.';
@@ -146,7 +145,11 @@ class ChannelInbox
         }
 
         if ($user === null) {
-            $this->refuse($message, $adapter, $record, "I couldn't match your account to a member of *".SlackMarkdown::escape($workspace->name).'*. Sign up, or ask an admin to invite you, with the same email address: '.ChannelLinks::home());
+            $link = $adapter->accountLinkUrl($message);
+
+            $this->refuse($message, $adapter, $record, $link !== null
+                ? "I don't know who you are in *".SlackMarkdown::escape($workspace->name).'* yet. Link your account (it takes a moment): '.$link
+                : "I couldn't match your account to a member of *".SlackMarkdown::escape($workspace->name).'*. Sign up, or ask an admin to invite you, with the same email address: '.ChannelLinks::home());
 
             return;
         }
@@ -215,7 +218,7 @@ class ChannelInbox
             if ($adapter->canEdit()) {
                 $this->outbox->send($conversation, ReplyKeys::placeholder($run->id), ChannelReply::text(self::PLACEHOLDER));
             }
-        } catch (SlackApiException $e) {
+        } catch (ChannelApiException $e) {
             // Rate-limited: the turn runs all the same, and its reply is
             // posted new rather than over the placeholder.
             report($e);
@@ -340,7 +343,7 @@ class ChannelInbox
     /**
      * The message a picker button was for, rebuilt from its record.
      */
-    private function fromRecord(ChannelMessage $record, ChannelDeployment $deployment): ?InboundMessage
+    public function messageFor(ChannelMessage $record, ChannelDeployment $deployment): ?InboundMessage
     {
         $payload = $record->payload ?? [];
         $connection = $deployment->connection;

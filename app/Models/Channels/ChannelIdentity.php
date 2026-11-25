@@ -12,11 +12,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * A sender on a channel connection and the member they are, when their
- * verified email matches one. `user_id` is null for someone who isn't a
- * member (yet): they are told how to get access.
+ * A sender on a channel connection and the member they are: matched by
+ * verified email, or linked by hand (`linked_at`) where the channel has no
+ * email to match on. `user_id` is null for someone who isn't a member
+ * (yet): they are told how to get access.
  */
-#[Fillable(['channel', 'connection_type', 'connection_id', 'external_user_id', 'user_id', 'email', 'display_name', 'checked_at'])]
+#[Fillable(['channel', 'connection_type', 'connection_id', 'external_user_id', 'user_id', 'email', 'display_name', 'checked_at', 'linked_at'])]
 class ChannelIdentity extends Model
 {
     /** @use HasFactory<ChannelIdentityFactory> */
@@ -30,6 +31,7 @@ class ChannelIdentity extends Model
         return [
             'channel' => Channel::class,
             'checked_at' => 'datetime',
+            'linked_at' => 'datetime',
         ];
     }
 

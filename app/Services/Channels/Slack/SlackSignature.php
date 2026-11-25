@@ -5,17 +5,21 @@ namespace App\Services\Channels\Slack;
 use Illuminate\Http\Request;
 
 /**
- * Verifies that a request came from the platform's Slack app: Slack signs
- * every events, interactivity and slash-command request with the app's
- * signing secret, and a timestamp older than five minutes is a replay.
+ * Verifies that a request came from a Slack app (the platform's, or an
+ * agent's own): Slack signs every events, interactivity and slash-command
+ * request with the app's signing secret, and a timestamp older than five
+ * minutes is a replay.
  */
 class SlackSignature
 {
     private const int MAX_AGE_SECONDS = 300;
 
-    public function verify(Request $request): bool
+    /**
+     * @param  string|null  $secret  the app's signing secret; the platform app's when left out
+     */
+    public function verify(Request $request, ?string $secret = null): bool
     {
-        $secret = (string) config('assistant.channels.slack.signing_secret');
+        $secret ??= (string) config('assistant.channels.slack.signing_secret');
         $timestamp = (string) $request->header('X-Slack-Request-Timestamp');
         $signature = (string) $request->header('X-Slack-Signature');
 

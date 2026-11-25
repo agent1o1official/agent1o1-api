@@ -44,7 +44,7 @@ class AssistantSlackEventsController extends Controller
 
         // Agents dedupe on their own record of the event (`ChannelInbox`).
         if ($install !== null && $events->isForAgents($install, $event)) {
-            HandleSlackAgentEventJob::dispatch($teamId, $eventId, $event);
+            dispatch(HandleSlackAgentEventJob::for($install, $eventId, $event));
 
             return response()->json(['ok' => true]);
         }

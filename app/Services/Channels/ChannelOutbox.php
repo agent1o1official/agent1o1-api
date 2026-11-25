@@ -6,7 +6,6 @@ use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
-use App\Services\Channels\Slack\SlackApiException;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -52,7 +51,7 @@ class ChannelOutbox
             } else {
                 $messageId = $adapter->post($conversation, $reply);
             }
-        } catch (SlackApiException $e) {
+        } catch (ChannelApiException $e) {
             $this->fail($row, $e);
 
             if ($e->isRateLimited()) {

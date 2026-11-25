@@ -13,6 +13,8 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelDeployment;
+use App\Models\Channels\DiscordGuild;
+use App\Models\Channels\TeamsTenant;
 use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\Email\AgentEmailAddresses;
@@ -57,11 +59,15 @@ class AgentChannelController extends Controller
 
         $channel = Channel::from($request->validated('channel'));
 
-        if ($channel === Channel::Slack) {
-            $install = AssistantSlackInstall::query()->where('workspace_id', $workspace->id)->first();
+        if (in_array($channel, [Channel::Slack, Channel::Teams, Channel::Discord], true)) {
+            $install = match ($channel) {
+                Channel::Slack => AssistantSlackInstall::query()->where('workspace_id', $workspace->id)->first(),
+                Channel::Teams => TeamsTenant::query()->where('workspace_id', $workspace->id)->oldest()->first(),
+                default => DiscordGuild::query()->where('workspace_id', $workspace->id)->oldest()->first(),
+            };
 
             if ($install === null) {
-                return ApiResponse::error('Connect Slack to this workspace first.', 422);
+                return ApiResponse::error("Connect {$channel->label()} to this workspace first.", 422);
             }
 
             $deployment = $deployments->deploy(

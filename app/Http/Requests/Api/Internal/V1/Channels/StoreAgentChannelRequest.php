@@ -15,8 +15,8 @@ class StoreAgentChannelRequest extends FormRequest
     }
 
     /**
-     * Slack: a `scope`, and for `channel` the Slack channel's id. `replace`
-     * takes over a place another agent holds instead of refusing.
+     * Slack, Teams, Discord: a `scope`, and for `channel` the channel's id.
+     * `replace` takes over a place another agent holds instead of refusing.
      *
      * Email and hosted pages: `external_ref` is the address (local part) or
      * the page's link; left out, one is made from the agent's name. A hosted
@@ -26,14 +26,18 @@ class StoreAgentChannelRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isSlack = $this->input('channel') === Channel::Slack->value;
+        $channel = $this->input('channel');
+        $isChat = in_array($channel, [Channel::Slack->value, Channel::Teams->value, Channel::Discord->value], true);
 
         return [
-            'channel' => ['required', Rule::in([Channel::Slack->value, Channel::Email->value, Channel::Hosted->value])],
-            'scope' => [Rule::requiredIf($isSlack), Rule::enum(DeploymentScope::class)],
-            'external_ref' => $isSlack
-                ? ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:64', 'regex:/^[A-Z0-9]+$/']
-                : ['nullable', 'string', 'max:64'],
+            'channel' => ['required', Rule::in([Channel::Slack->value, Channel::Email->value, Channel::Hosted->value, Channel::Teams->value, Channel::Discord->value])],
+            'scope' => [Rule::requiredIf($isChat), Rule::enum(DeploymentScope::class)],
+            'external_ref' => match ($channel) {
+                Channel::Slack->value => ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:64', 'regex:/^[A-Z0-9]+$/'],
+                Channel::Discord->value => ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:32', 'regex:/^[0-9]+$/'],
+                Channel::Teams->value => ['required_if:scope,'.DeploymentScope::Channel->value, 'nullable', 'string', 'max:255'],
+                default => ['nullable', 'string', 'max:64'],
+            },
             'external_name' => ['nullable', 'string', 'max:255'],
             'replace' => ['sometimes', 'boolean'],
             ...HostedPageSettingsRules::rules(),
@@ -47,7 +51,7 @@ class StoreAgentChannelRequest extends FormRequest
     {
         return [
             'external_ref.required_if' => 'Pick the channel the agent should answer in.',
-            'external_ref.regex' => 'That is not a Slack channel id.',
+            'external_ref.regex' => 'That is not a channel id.',
         ];
     }
 }

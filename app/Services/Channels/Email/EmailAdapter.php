@@ -54,6 +54,11 @@ class EmailAdapter implements ChannelAdapter
         return ['email' => $externalUserId, 'name' => null];
     }
 
+    public function accountLinkUrl(InboundMessage $message): ?string
+    {
+        return null;
+    }
+
     public function acknowledge(InboundMessage $message): void
     {
         // Email has nothing to mark a message with.

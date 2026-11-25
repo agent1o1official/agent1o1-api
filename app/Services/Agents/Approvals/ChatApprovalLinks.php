@@ -90,7 +90,16 @@ class ChatApprovalLinks
             'text' => ['type' => 'plain_text', 'text' => $label],
             'style' => $style,
             'action_id' => "agent_action_{$decision}",
-            'value' => Crypt::encryptString((string) json_encode(['action_id' => $action->id, 'decision' => $decision])),
+            'value' => $this->value($action, $decision),
         ];
+    }
+
+    /**
+     * The sealed value a chat button carries for `$decision` on `$action`,
+     * for channels that build their own buttons (Teams, Discord).
+     */
+    public function value(AgentAction $action, string $decision): string
+    {
+        return Crypt::encryptString((string) json_encode(['action_id' => $action->id, 'decision' => $decision]));
     }
 }

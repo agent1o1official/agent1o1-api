@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Slack;
 
-use App\Models\Assistant\AssistantSlackInstall;
+use App\Contracts\Channels\SlackWorkspace;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -25,7 +25,7 @@ class SlackApi
      * @param  list<array<string, mixed>>  $blocks
      * @return string the posted message's `ts`
      */
-    public function postMessage(AssistantSlackInstall $install, string $channel, ?string $threadTs, string $text, array $blocks = []): string
+    public function postMessage(SlackWorkspace $install, string $channel, ?string $threadTs, string $text, array $blocks = []): string
     {
         $response = $this->call($install, 'chat.postMessage', array_filter([
             'channel' => $channel,
@@ -41,7 +41,7 @@ class SlackApi
     /**
      * @param  list<array<string, mixed>>  $blocks
      */
-    public function updateMessage(AssistantSlackInstall $install, string $channel, string $ts, string $text, array $blocks = []): void
+    public function updateMessage(SlackWorkspace $install, string $channel, string $ts, string $text, array $blocks = []): void
     {
         $this->call($install, 'chat.update', [
             'channel' => $channel,
@@ -56,7 +56,7 @@ class SlackApi
      * Best effort: a reaction that fails (already added, missing scope)
      * changes nothing about the reply.
      */
-    public function addReaction(AssistantSlackInstall $install, string $channel, string $ts, string $name): void
+    public function addReaction(SlackWorkspace $install, string $channel, string $ts, string $name): void
     {
         try {
             $this->call($install, 'reactions.add', ['channel' => $channel, 'timestamp' => $ts, 'name' => $name]);
@@ -68,7 +68,7 @@ class SlackApi
     /**
      * @return array{email: string|null, name: string|null}|null null when Slack doesn't know the user
      */
-    public function user(AssistantSlackInstall $install, string $userId): ?array
+    public function user(SlackWorkspace $install, string $userId): ?array
     {
         try {
             $response = $this->call($install, 'users.info', ['user' => $userId], get: true);
@@ -92,7 +92,7 @@ class SlackApi
      *
      * @return list<array{user: string|null, text: string}>
      */
-    public function threadMessages(AssistantSlackInstall $install, string $channel, string $threadTs, string $beforeTs, int $limit = 20): array
+    public function threadMessages(SlackWorkspace $install, string $channel, string $threadTs, string $beforeTs, int $limit = 20): array
     {
         $response = $this->call($install, 'conversations.replies', [
             'channel' => $channel,
@@ -116,7 +116,7 @@ class SlackApi
      *
      * @return list<array{id: string, name: string, is_private: bool, is_member: bool}>
      */
-    public function channels(AssistantSlackInstall $install, int $max = 1000): array
+    public function channels(SlackWorkspace $install, int $max = 1000): array
     {
         $channels = [];
         $cursor = null;
@@ -147,11 +147,31 @@ class SlackApi
     }
 
     /**
+     * Who a bot token belongs to: its Slack workspace and bot user.
+     *
+     * @return array{team_id: string, team: string|null, user_id: string|null}
+     */
+    public function whoAmI(string $botToken): array
+    {
+        $response = Http::withToken($botToken)->timeout(15)->asForm()->post(self::BASE.'auth.test');
+
+        if ($response->json('ok') !== true) {
+            throw new SlackApiException('auth.test', (string) ($response->json('error') ?? "http_{$response->status()}"));
+        }
+
+        return [
+            'team_id' => (string) $response->json('team_id'),
+            'team' => $response->json('team'),
+            'user_id' => $response->json('user_id'),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $parameters
      */
-    private function call(AssistantSlackInstall $install, string $method, array $parameters, bool $get = false): Response
+    private function call(SlackWorkspace $install, string $method, array $parameters, bool $get = false): Response
     {
-        $request = Http::withToken($install->bot_token)->timeout(15);
+        $request = Http::withToken($install->slackBotToken())->timeout(15);
 
         $response = $get
             ? $request->get(self::BASE.$method, $parameters)

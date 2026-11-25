@@ -2,6 +2,7 @@
 
 namespace App\Models\Assistant;
 
+use App\Contracts\Channels\SlackWorkspace;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * `scopes` is what Slack granted, comma-separated.
  */
 #[Fillable(['slack_team_id', 'team_name', 'bot_token', 'bot_user_id', 'workspace_id', 'installed_by', 'scopes'])]
-class AssistantSlackInstall extends Model
+class AssistantSlackInstall extends Model implements SlackWorkspace
 {
     use HasUuids;
 
@@ -50,6 +51,39 @@ class AssistantSlackInstall extends Model
     public function deployments(): MorphMany
     {
         return $this->morphMany(ChannelDeployment::class, 'connection');
+    }
+
+    public function workspaceKey(): string
+    {
+        return $this->workspace_id;
+    }
+
+    /**
+     * DMs are the assistant's, except those that name an agent.
+     */
+    public function directMessagesGoToAgents(): bool
+    {
+        return false;
+    }
+
+    public function slackBotToken(): string
+    {
+        return (string) $this->bot_token;
+    }
+
+    public function slackBotUserId(): ?string
+    {
+        return $this->bot_user_id;
+    }
+
+    public function slackTeamId(): string
+    {
+        return $this->slack_team_id;
+    }
+
+    public function slackSigningSecret(): string
+    {
+        return (string) config('assistant.channels.slack.signing_secret');
     }
 
     /**

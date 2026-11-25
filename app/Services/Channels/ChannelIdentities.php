@@ -37,7 +37,8 @@ class ChannelIdentities
             'external_user_id' => $externalUserId,
         ], ['channel' => $adapter->channel()]);
 
-        if (! $this->isStale($identity)) {
+        // Linked by hand: kept as linked, never re-matched by email.
+        if ($identity->linked_at !== null || ! $this->isStale($identity)) {
             return $identity;
         }
 
@@ -65,6 +66,28 @@ class ChannelIdentities
             : now()->subHours(self::REFRESH_HOURS);
 
         return $identity->checked_at->lt($maxAge);
+    }
+
+    /**
+     * Links `$externalUserId` on `$connection` to `$user`, by hand: where
+     * the channel has no email to match on, or the emails differ.
+     */
+    public function link(Model $connection, string $externalUserId, User $user, ChannelAdapter $adapter, ?string $displayName = null): ChannelIdentity
+    {
+        $identity = ChannelIdentity::query()->firstOrNew([
+            'connection_type' => $connection->getMorphClass(),
+            'connection_id' => $connection->getKey(),
+            'external_user_id' => $externalUserId,
+        ], ['channel' => $adapter->channel()]);
+
+        $identity->fill([
+            'user_id' => $user->id,
+            'display_name' => $displayName ?? $identity->display_name,
+            'linked_at' => now(),
+            'checked_at' => now(),
+        ])->save();
+
+        return $identity;
     }
 
     /**

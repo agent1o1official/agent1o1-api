@@ -25,6 +25,10 @@ class ChannelDeploymentResource extends JsonResource
             'agent_id' => $this->agent_id,
             'channel' => $this->channel->value,
             'scope' => $this->scope->value,
+            // Which account it answers on: `slack_install` (the shared Slack
+            // app), `slack_app` (the agent's own), `teams_tenant`,
+            // `discord_guild`, or `workspace` for email and pages.
+            'via' => $this->connection_type,
             // The place: a Slack channel's id (and name), an email address's
             // local part or a page's link; nothing for Slack's other scopes.
             'external_ref' => $this->scope === DeploymentScope::Channel ? $this->external_ref : null,

@@ -315,7 +315,7 @@ it('hands a DM that names no deployed agent back to the assistant', function () 
     Queue::fake([HandleSlackMessageJob::class]);
     ($this->deploy)($this->agent);
 
-    (new HandleSlackAgentEventJob('T1', 'Ev1', ['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D1', 'ts' => '1.1', 'text' => 'ask Sam to call me']))
+    HandleSlackAgentEventJob::for($this->install, 'Ev1', ['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D1', 'ts' => '1.1', 'text' => 'ask Sam to call me'])
         ->handle(app(SlackEvents::class), app(ChannelInbox::class));
 
     Queue::assertPushed(HandleSlackMessageJob::class);

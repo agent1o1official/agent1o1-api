@@ -2,10 +2,11 @@
 
 namespace App\Services\Channels\Slack;
 
+use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
-use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Channels\InboundMessage;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Which Slack events are for agents, and their `InboundMessage`.
@@ -14,8 +15,9 @@ use App\Services\Channels\InboundMessage;
  * - A thread reply in a channel without a mention: only when the thread is
  *   already an agent conversation (a mention also arrives as its own
  *   `app_mention`, so a mentioning `message` is skipped here).
- * - A DM: only when it names an agent (`ask <agent> …`) or continues an
- *   agent's thread. Every other DM stays with the assistant.
+ * - A DM: on an agent's own Slack app, always. On the platform's app,
+ *   only when it names an agent (`ask <agent> …`) or continues an agent's
+ *   thread: every other DM stays with the assistant.
  */
 class SlackEvents
 {
@@ -30,7 +32,7 @@ class SlackEvents
      *
      * @param  array<string, mixed>  $event
      */
-    public function isForAgents(AssistantSlackInstall $install, array $event): bool
+    public function isForAgents(SlackWorkspace&Model $install, array $event): bool
     {
         if (! $this->isPersonMessage($event)) {
             return false;
@@ -47,12 +49,12 @@ class SlackEvents
         $isDirect = ($event['channel_type'] ?? null) === 'im';
         $text = (string) ($event['text'] ?? '');
 
-        if ($isDirect && preg_match(self::ASK_PATTERN, $this->withoutMention($install, $text)) === 1) {
+        if ($isDirect && ($install->directMessagesGoToAgents() || preg_match(self::ASK_PATTERN, $this->withoutMention($install, $text)) === 1)) {
             return true;
         }
 
         // In a channel, a mention is handled as its `app_mention` event.
-        if (! $isDirect && $install->bot_user_id !== null && str_contains($text, "<@{$install->bot_user_id}>")) {
+        if (! $isDirect && $install->slackBotUserId() !== null && str_contains($text, "<@{$install->slackBotUserId()}>")) {
             return false;
         }
 
@@ -63,7 +65,7 @@ class SlackEvents
     /**
      * @param  array<string, mixed>  $event
      */
-    public function toInbound(AssistantSlackInstall $install, string $eventId, array $event): InboundMessage
+    public function toInbound(SlackWorkspace&Model $install, string $eventId, array $event): InboundMessage
     {
         $channel = (string) $event['channel'];
         $threadTs = (string) ($event['thread_ts'] ?? $event['ts']);
@@ -77,7 +79,7 @@ class SlackEvents
             threadKey: "{$channel}:{$threadTs}",
             messageRef: (string) $event['ts'],
             text: $this->withoutMention($install, (string) ($event['text'] ?? '')),
-            context: ['team_id' => $install->slack_team_id, 'channel' => $channel, 'thread_ts' => $threadTs],
+            context: ['team_id' => $install->slackTeamId(), 'channel' => $channel, 'thread_ts' => $threadTs],
             isDirect: ($event['channel_type'] ?? null) === 'im' || str_starts_with($channel, 'D'),
             startsThread: ! isset($event['thread_ts']) || $event['thread_ts'] === $event['ts'],
         );
@@ -107,10 +109,10 @@ class SlackEvents
     /**
      * The text with the app's own mention removed, wherever it is.
      */
-    private function withoutMention(AssistantSlackInstall $install, string $text): string
+    private function withoutMention(SlackWorkspace&Model $install, string $text): string
     {
-        if ($install->bot_user_id !== null) {
-            $text = str_replace("<@{$install->bot_user_id}>", '', $text);
+        if ($install->slackBotUserId() !== null) {
+            $text = str_replace("<@{$install->slackBotUserId()}>", '', $text);
         }
 
         return trim(preg_replace('/[ \t]{2,}/u', ' ', $text) ?? $text);

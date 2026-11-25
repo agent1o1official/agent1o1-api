@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels;
 
+use App\Contracts\Channels\ChannelConnection;
 use App\Enums\Channels\DeploymentScope;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
@@ -17,8 +18,10 @@ use Illuminate\Support\Str;
  * 3. The agent that owns the channel it was posted in.
  * 4. The connection's default agent.
  *
- * DMs only use 1 and 2: every other DM is the assistant's. Anywhere else
- * with no answer, the person is asked which agent they meant.
+ * DMs go to the default agent where the connection's DMs are for agents (an
+ * agent's own Slack app, Teams, Discord); on the platform's Slack app only 1
+ * and 2 apply, and every other DM is the assistant's. Anywhere else with no
+ * answer, the person is asked which agent they meant.
  */
 class DeploymentRouter
 {
@@ -52,7 +55,9 @@ class DeploymentRouter
             return new RoutedMessage(RoutedMessage::ROUTED, $rest, $named);
         }
 
-        if ($message->isDirect) {
+        $connection = $message->connection;
+
+        if ($message->isDirect && ! ($connection instanceof ChannelConnection && $connection->directMessagesGoToAgents())) {
             return new RoutedMessage(RoutedMessage::NOT_FOR_AGENTS, $message->text);
         }
 
