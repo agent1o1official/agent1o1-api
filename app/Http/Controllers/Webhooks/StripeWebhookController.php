@@ -474,6 +474,14 @@ class StripeWebhookController extends CashierWebhookController
             return $response;
         }
 
+        // A credit pack or lifetime plan bought through Checkout gets an
+        // invoice too, but it is not a subscription charge: it neither ends a
+        // dunning cycle nor is a renewal, and `handleCheckoutSessionCompleted`
+        // already hands it to the referral program.
+        if ($this->isOneOffCheckoutInvoice($invoice)) {
+            return $response;
+        }
+
         $workspace = Cashier::findBillable($customerId);
         $recovered = $workspace?->subscription('default')?->clearDunning() ?? false;
 
@@ -616,6 +624,17 @@ class StripeWebhookController extends CashierWebhookController
                 'current_period_starts_at' => Carbon::createFromTimestampUTC((int) $start),
                 'current_period_ends_at' => Carbon::createFromTimestampUTC((int) $end),
             ]);
+    }
+
+    /**
+     * Whether the invoice was issued for a one-off Checkout purchase, which
+     * the checkout actions tag with the same metadata as their session.
+     *
+     * @param  array<string, mixed>  $invoice
+     */
+    private function isOneOffCheckoutInvoice(array $invoice): bool
+    {
+        return in_array($invoice['metadata']['type'] ?? null, ['credit_pack', 'plan_grant'], true);
     }
 
     /**

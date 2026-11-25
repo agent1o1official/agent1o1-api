@@ -19,6 +19,12 @@ use Laravel\Cashier\Checkout;
  * the workspace's non-expiring `topup_credits` pool) once
  * `checkout.session.completed` arrives: see `ActivateCreditPackAction`.
  *
+ * `invoice_creation` makes Stripe issue an invoice for the payment: a
+ * mode=payment session creates none by default, so without it the top-up
+ * would be charged but never appear in the workspace's invoice history. The
+ * invoice carries the session's metadata so the `invoice.payment_succeeded`
+ * webhook can tell it from a subscription charge.
+ *
  * Gated on `Workspace::currentPlan()` rather than the raw subscription, so a
  * lapsed (canceled/`past_due`) subscription no longer keeps the feature
  * unlocked.
@@ -49,14 +55,17 @@ class CheckoutCreditPackAction
             'price_cents' => $packConfig['price_cents'],
         ]);
 
+        $metadata = [
+            'type' => 'credit_pack',
+            'credit_pack_id' => $creditPack->id,
+        ];
+
         /** @var Checkout $checkout */
         $checkout = $workspace->checkoutCharge($packConfig['price_cents'], $packConfig['label'], 1, [
+            'invoice_creation' => ['enabled' => true, 'invoice_data' => ['metadata' => $metadata]],
             'success_url' => $this->successUrl($workspace),
             'cancel_url' => $this->cancelUrl($workspace),
-            'metadata' => [
-                'type' => 'credit_pack',
-                'credit_pack_id' => $creditPack->id,
-            ],
+            'metadata' => $metadata,
         ]);
 
         $stripeSession = $checkout->asStripeCheckoutSession();

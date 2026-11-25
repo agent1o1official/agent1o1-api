@@ -23,6 +23,11 @@ use Laravel\Cashier\Checkout;
  * `checkoutCharge()`'s inline amount (the route credit packs take), so
  * lifetime revenue reports against the same Stripe product as the plan's
  * recurring prices.
+ *
+ * `invoice_creation` makes Stripe issue an invoice for the payment, so the
+ * purchase shows in the workspace's invoice history: a mode=payment session
+ * creates none by default. The invoice carries the session's metadata so the
+ * `invoice.payment_succeeded` webhook can tell it from a subscription charge.
  */
 class CheckoutLifetimePlanAction
 {
@@ -50,16 +55,19 @@ class CheckoutLifetimePlanAction
             'price_cents' => $plan->price_lifetime,
         ]);
 
+        $metadata = [
+            'type' => 'plan_grant',
+            'plan_grant_id' => $grant->id,
+        ];
+
         /** @var Checkout $checkout */
         $checkout = $workspace->checkout([$priceId => 1], [
             'mode' => 'payment',
+            'invoice_creation' => ['enabled' => true, 'invoice_data' => ['metadata' => $metadata]],
             'allow_promotion_codes' => PricingCoupon::query()->where('is_active', true)->exists(),
             'success_url' => $this->successUrl($workspace),
             'cancel_url' => $this->cancelUrl($workspace),
-            'metadata' => [
-                'type' => 'plan_grant',
-                'plan_grant_id' => $grant->id,
-            ],
+            'metadata' => $metadata,
         ]);
 
         $stripeSession = $checkout->asStripeCheckoutSession();
