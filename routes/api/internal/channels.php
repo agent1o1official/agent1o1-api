@@ -35,17 +35,15 @@ Route::middleware(['auth:api', 'workspace.context'])
         Route::prefix('channels/discord')->as('channels.discord.')->group(function () {
             Route::get('/', [DiscordConnectionController::class, 'show'])->name('show');
             Route::post('install', [DiscordConnectionController::class, 'install'])->name('install');
-            // The controller checks the server is this workspace's.
-            Route::get('guilds/{guild}/channels', [DiscordConnectionController::class, 'channels'])->withoutScopedBindings()->middleware('throttle:30,1')->name('guilds.channels');
-            Route::delete('guilds/{guild}', [DiscordConnectionController::class, 'destroy'])->withoutScopedBindings()->name('guilds.destroy');
+            Route::get('guilds/{guild}/channels', [DiscordConnectionController::class, 'channels'])->middleware('throttle:30,1')->name('guilds.channels');
+            Route::delete('guilds/{guild}', [DiscordConnectionController::class, 'destroy'])->name('guilds.destroy');
         });
 
         Route::prefix('channels/teams')->as('channels.teams.')->group(function () {
             Route::get('/', [TeamsConnectionController::class, 'show'])->name('show');
             Route::post('code', [TeamsConnectionController::class, 'code'])->middleware('throttle:10,1')->name('code');
             Route::get('package', [TeamsConnectionController::class, 'package'])->name('package');
-            // The controller checks the organisation is this workspace's.
-            Route::delete('tenants/{tenant}', [TeamsConnectionController::class, 'destroy'])->withoutScopedBindings()->name('tenants.destroy');
+            Route::delete('tenants/{tenant}', [TeamsConnectionController::class, 'destroy'])->name('tenants.destroy');
         });
 
         Route::prefix('agents/{agent}/channels')->as('agents.channels.')->group(function () {
