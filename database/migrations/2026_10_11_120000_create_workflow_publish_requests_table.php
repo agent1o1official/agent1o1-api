@@ -31,10 +31,6 @@ return new class extends Migration
             $table->index(['workflow_id', 'status']);
             $table->index(['workspace_id', 'status']);
         });
-
-        Schema::table('workspaces', function (Blueprint $table) {
-            $table->boolean('require_publish_approval')->default(false);
-        });
     }
 
     /**
@@ -42,10 +38,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('workspaces', function (Blueprint $table) {
-            $table->dropColumn('require_publish_approval');
-        });
-
         Schema::dropIfExists('workflow_publish_requests');
     }
 };

@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('provider')->default('anthropic');
             $table->string('model')->nullable();
             $table->foreignUuid('model_catalog_id')->nullable()->constrained('model_catalog')->nullOnDelete();
+            $table->json('model_source')->nullable();
             $table->decimal('temperature', 3, 2)->nullable();
             $table->json('settings')->nullable();
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();

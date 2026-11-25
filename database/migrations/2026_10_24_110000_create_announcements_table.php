@@ -28,6 +28,7 @@ return new class extends Migration
             $table->string('cta_url', 2048)->nullable();
             $table->boolean('dismissible')->default(true);
             $table->boolean('blocks_writes')->default(false);
+            $table->string('read_only_message', 300)->nullable();
             $table->json('audience')->nullable();
             $table->timestamp('starts_at')->nullable();
             $table->timestamp('ends_at')->nullable();

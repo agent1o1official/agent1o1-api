@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('role');
             $table->foreignUuid('invited_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('joined_at')->nullable();
+            $table->timestamp('getting_started_dismissed_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
 

@@ -38,6 +38,9 @@ return new class extends Migration
             // queries this index instead of parsing every cron each minute,
             // and a tick missed while the scheduler was down is still caught.
             $table->timestamp('next_run_at')->nullable();
+            // When a polling trigger is next due: an indexed claim instead of
+            // reading every polling trigger each minute. Null means due now.
+            $table->timestamp('next_poll_at')->nullable();
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
             // The canvas node that owns this row (`TriggerNodeSync`). Null for a
             // trigger authored directly through the API: agent targets and
@@ -47,6 +50,7 @@ return new class extends Migration
 
             $table->index(['type', 'is_active']);
             $table->index(['type', 'is_active', 'next_run_at']);
+            $table->index(['type', 'is_active', 'next_poll_at']);
             $table->unique(['target_type', 'target_id', 'trigger_node_key']);
         });
     }

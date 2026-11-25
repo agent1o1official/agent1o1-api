@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignUuid('agent_id')->index()->nullable()->constrained()->cascadeOnDelete();
             $table->foreignUuid('agent_session_id')->nullable()->constrained('agent_sessions')->nullOnDelete();
             $table->foreignUuid('assistant_session_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignUuid('assistant_message_id')->nullable()->constrained('assistant_messages')->nullOnDelete();
             $table->foreignUuid('run_id')->index()->nullable()->constrained('runs')->nullOnDelete();
             $table->foreignUuid('created_by')->index()->nullable()->constrained('users')->nullOnDelete();
             $table->uuid('group_id');

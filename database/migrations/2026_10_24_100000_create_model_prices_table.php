@@ -23,7 +23,15 @@ return new class extends Migration
             $table->string('model_id');
             $table->decimal('input_per_mtok', 12, 6);
             $table->decimal('output_per_mtok', 12, 6);
+            $table->decimal('cache_read_per_mtok', 12, 6)->nullable();
+            $table->decimal('cache_write_per_mtok', 12, 6)->nullable();
+            $table->unsignedInteger('long_context_threshold')->nullable();
+            $table->decimal('long_input_per_mtok', 12, 6)->nullable();
+            $table->decimal('long_output_per_mtok', 12, 6)->nullable();
             $table->string('source')->default('estimate');
+            $table->string('status')->default('unverified');
+            $table->timestamp('verified_at')->nullable();
+            $table->string('verified_by')->nullable();
             $table->timestamp('checked_at')->nullable();
             $table->string('notes', 500)->nullable();
             $table->timestamps();

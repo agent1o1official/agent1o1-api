@@ -44,6 +44,7 @@ return new class extends Migration
             // The trigger node a trigger-fired run starts from. Null runs
             // start at every entry node, as they always have.
             $table->string('entry_node_key')->nullable();
+            $table->unsignedBigInteger('credits_accrued')->default(0);
             $table->timestamps();
 
             $table->index(['workspace_id', 'status']);

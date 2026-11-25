@@ -24,10 +24,11 @@ return new class extends Migration
             $table->text('two_factor_secret')->nullable();
             $table->text('two_factor_recovery_codes')->nullable();
             $table->timestamp('two_factor_confirmed_at')->nullable();
-            $table->string('onboarding_current_step')->nullable()->default('profile_picture');
+            $table->string('onboarding_current_step')->nullable()->default('create_workspace');
             $table->json('onboarding_skipped_steps')->nullable();
             $table->timestamp('onboarding_completed_at')->nullable();
             $table->timestamp('onboarding_dismissed_at')->nullable();
+            $table->timestamp('onboarding_reminder_sent_at')->nullable();
             $table->string('job_role')->nullable();
             $table->string('discovery_source')->nullable();
             $table->string('avatar')->nullable();
@@ -35,9 +36,13 @@ return new class extends Migration
             $table->timestamp('pending_email_requested_at')->nullable();
             $table->string('timezone', 64)->nullable();
             $table->uuid('current_workspace_id')->nullable();
+            // Deliberately no foreign key: deleting the workspace must not
+            // free the claim, or deleting and recreating would refill it.
+            $table->uuid('free_workspace_id')->nullable()->index();
             // Set by a super admin: blocks sign-in and ends every session.
             $table->timestamp('suspended_at')->nullable();
             $table->string('suspended_reason')->nullable();
+            $table->timestamp('marketing_opted_out_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

@@ -32,13 +32,6 @@ return new class extends Migration
             $table->index(['provider', 'routing_key', 'status']);
             $table->index('expires_at');
         });
-
-        Schema::table('triggers', function (Blueprint $table) {
-            // When a polling trigger is next due: an indexed claim instead of
-            // reading every polling trigger each minute. Null means due now.
-            $table->timestamp('next_poll_at')->nullable();
-            $table->index(['type', 'is_active', 'next_poll_at']);
-        });
     }
 
     /**
@@ -46,11 +39,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('triggers', function (Blueprint $table) {
-            $table->dropIndex(['type', 'is_active', 'next_poll_at']);
-            $table->dropColumn('next_poll_at');
-        });
-
         Schema::dropIfExists('trigger_subscriptions');
     }
 };
