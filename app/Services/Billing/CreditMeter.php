@@ -234,6 +234,49 @@ class CreditMeter
     }
 
     /**
+     * What a typical chat message would be billed if the model's price were
+     * `$price`: the same formula as `estimateChatMessage()`, for a model that
+     * is not in the price book yet (the margin preview on model discovery).
+     *
+     * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
+     */
+    public function estimateChatMessageAt(array $price): int
+    {
+        return $this->estimateCallAt($price, self::TYPICAL_PROMPT_TOKENS, self::TYPICAL_COMPLETION_TOKENS);
+    }
+
+    /**
+     * What one chat call of this size is billed at `$price`, without
+     * recording anything: the same formula as a chat turn. On the platform's
+     * key that is reasoning, the compute floor and the orchestration fee; on
+     * a workspace's own key the reasoning is waived and the own-key
+     * orchestration fee is charged on what it would have been worth.
+     *
+     * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
+     */
+    public function estimateCallAt(array $price, int $inputTokens, int $outputTokens, bool $ownKey = false): int
+    {
+        $tokens = TokenUsage::fromArray(['input_tokens' => $inputTokens, 'output_tokens' => $outputTokens]);
+        $reasoning = $this->dollarsToCredits($this->pricer->dollars($tokens, [
+            'input' => (float) $price['input'],
+            'output' => (float) $price['output'],
+            'cache_read' => $price['cache_read'] ?? null,
+            'cache_write' => $price['cache_write'] ?? null,
+        ]));
+        $compute = $this->computeCost(null);
+
+        if ($ownKey) {
+            $rate = (float) config('billing.byok_orchestration_fee_rate', config('billing.orchestration_fee_rate'));
+
+            return $compute + (int) ceil(($reasoning + $compute) * $rate);
+        }
+
+        $subtotal = $reasoning + $compute;
+
+        return $subtotal + $this->orchestrationFee($subtotal);
+    }
+
+    /**
      * The agent-chat formula: Chat & Reasoning + Tool Calls + Compute,
      * then an Orchestration Fee on top of that subtotal. Unlike a workflow
      * node run, a chat turn has no separate flat base credit: Compute's own

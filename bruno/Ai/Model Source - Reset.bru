@@ -1,0 +1,24 @@
+meta {
+  name: Model Source - Reset
+  type: http
+  seq: 22
+}
+
+delete {
+  url: {{baseUrl}}/v1/workspaces/:workspace/model-preferences/:modelCatalogId
+  body: none
+  auth: inherit
+}
+
+params:path {
+  workspace: {{workspaceId}}
+  modelCatalogId: {{modelCatalogId}}
+}
+
+docs {
+  Puts one model back on Automatic: the platform's order, switching over
+  when a source is down. Requires `workspace.update`; audited.
+
+  Response is wrapped:
+  `{ success, statusCode, message, data: { preference: { model_catalog_id, selected_source: "auto", strict: false } } }`.
+}

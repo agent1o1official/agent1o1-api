@@ -27,7 +27,7 @@ class SuperAdminModelRouteController extends Controller
         $route = $this->models->addRoute(
             $request->user('super-admin'),
             $model,
-            $request->safe()->only(['execution_provider', 'execution_model_id', 'priority', 'is_enabled']),
+            $request->safe()->only(['execution_provider', 'execution_model_id', 'priority', 'is_enabled', 'member_label', 'member_selectable']),
             $request->validated('reason'),
         );
 
@@ -40,7 +40,7 @@ class SuperAdminModelRouteController extends Controller
             $request->user('super-admin'),
             $model,
             $route,
-            $request->safe()->only(['priority', 'is_enabled', 'options']),
+            $request->safe()->only(['priority', 'is_enabled', 'options', 'member_label', 'member_selectable']),
             $request->validated('reason'),
         );
 

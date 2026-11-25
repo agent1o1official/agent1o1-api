@@ -82,6 +82,8 @@ Schedule::onOneServer()->withoutOverlapping()->group(function (): void {
     Schedule::command('changelog:publish-due')->everyMinute();
 
     // Models
+    Schedule::command('models:discover', ['--trigger' => 'schedule'])->dailyAt((string) config('model_discovery.schedule_at'))->when(fn (): bool => (bool) config('model_discovery.enabled'));
+    Schedule::command('models:discovery-digest')->weeklyOn(1, '07:40')->when(fn (): bool => (bool) config('model_discovery.enabled'));
     Schedule::command('model-catalog:retire-due')->dailyAt('04:00');
     Schedule::command('model-usage:rollup')->hourlyAt(5);
     Schedule::command('model-spend:check')->hourlyAt(15);

@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Import Run
+  type: http
+  seq: 47
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/imports/{{saImportId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  One import run with its counters, `progress` (percent) and per-model `results` (the last 1,000). Poll this every couple of seconds until `finished` is true.
+}

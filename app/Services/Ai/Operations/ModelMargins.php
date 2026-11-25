@@ -60,6 +60,58 @@ class ModelMargins
     }
 
     /**
+     * What one typical message would earn on each plan if a model cost
+     * `$price` (US dollars per million tokens), before it is in the catalog.
+     *
+     * @param  array{input: float, output: float, cache_read?: float|null, cache_write?: float|null}  $price
+     * @return array{credits_per_message: int, provider_cost_usd: float, plans: list<array{plan: string, interval: string, revenue_usd: float, margin_usd: float, margin_pct: float|null}>, worst: array<string, mixed>|null, status: string}
+     */
+    public function preview(array $price, int $lifetimeMonths = 36): array
+    {
+        $tokens = $this->meter->typicalMessageTokens();
+        $credits = $this->meter->estimateChatMessageAt($price);
+        $cost = ($tokens['prompt'] / 1_000_000 * (float) $price['input']) + ($tokens['completion'] / 1_000_000 * (float) $price['output']);
+
+        $plans = array_map(function (array $earning) use ($credits, $cost): array {
+            $revenue = $credits * $earning['usd_per_credit'];
+
+            return [
+                'plan' => $earning['plan'],
+                'interval' => $earning['interval'],
+                'revenue_usd' => round($revenue, 6),
+                'margin_usd' => round($revenue - $cost, 6),
+                'margin_pct' => $revenue > 0 ? round(($revenue - $cost) / $revenue, 4) : null,
+            ];
+        }, $this->earnings($lifetimeMonths));
+
+        $worst = $plans === [] ? null : collect($plans)->sortBy('margin_usd')->first();
+
+        return [
+            'credits_per_message' => $credits,
+            'provider_cost_usd' => round($cost, 6),
+            'plans' => $plans,
+            'worst' => $worst,
+            'status' => match (true) {
+                $worst === null => 'no_paid_plan',
+                $worst['margin_usd'] < 0 => 'loss',
+                $worst['margin_pct'] !== null && $worst['margin_pct'] < self::THIN_MARGIN => 'thin',
+                default => 'ok',
+            },
+        ];
+    }
+
+    /**
+     * The plan and interval on which a credit earns the least: the
+     * conservative rate to judge a model's margin by.
+     *
+     * @return array{plan: string, interval: string, usd_per_credit: float}|null
+     */
+    public function lowestEarning(int $lifetimeMonths = 36): ?array
+    {
+        return collect($this->earnings($lifetimeMonths))->sortBy('usd_per_credit')->first();
+    }
+
+    /**
      * What one credit earns, per paid plan and interval that is on sale.
      *
      * @return list<array{plan: string, interval: string, usd_per_credit: float}>

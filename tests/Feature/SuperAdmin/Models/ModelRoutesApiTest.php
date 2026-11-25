@@ -5,6 +5,7 @@ use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
+use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\ModelCatalogResolver;
 use Database\Factories\Ai\AiEndpointFactory;
 
@@ -214,3 +215,26 @@ it('keeps route changes to operators and owners', function (SuperAdminRole $role
         ->postJson(saUrl("models/{$this->model->id}/routes/{$this->first->id}/test"))
         ->assertForbidden();
 })->with([[SuperAdminRole::Finance], [SuperAdminRole::Support], [SuperAdminRole::Viewer]]);
+
+it('names a route for members, audited, and shows what members see', function () {
+    $this->model->update(['brand' => 'openai']);
+    $second = ModelRoute::factory()->forCatalog($this->model)->create(['execution_provider' => 'anthropic', 'execution_model_id' => 'gpt-a-resold', 'priority' => 1]);
+
+    $this->withHeaders($this->headers)->patchJson(saUrl("models/{$this->model->id}/routes/{$second->id}"), ['reason' => ROUTE_REASON, 'member_label' => ' Economy ', 'member_selectable' => false])
+        ->assertOk()
+        ->assertJsonPath('data.member_label', 'Economy')
+        ->assertJsonPath('data.members_see', 'Economy')
+        ->assertJsonPath('data.member_selectable', false);
+
+    $log = SuperAdminAuditLog::query()->where('action', 'models.route.updated')->latest()->firstOrFail();
+
+    expect(json_encode($log->after))->toContain('Economy')
+        ->and(app(CatalogIndexRepository::class)->get()->route($second->id)->memberLabel)->toBe('Economy');
+
+    $second->refresh()->update(['member_label' => null, 'member_selectable' => true]);
+
+    $this->withHeaders($this->headers)->getJson(saUrl("models/{$this->model->id}"))
+        ->assertOk()
+        ->assertJsonPath('data.members_preview', ['Automatic', 'Openai'])
+        ->assertJsonPath('data.duplicate_member_labels', ['Openai']);
+});

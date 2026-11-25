@@ -38,6 +38,7 @@ enum AuditAction: string
     case AiProviderCredentialDefaultChanged = 'ai_provider_credential.default_changed';
     case AiKeyPolicyUpdated = 'ai_key_policy.updated';
     case ModelSettingsUpdated = 'model_settings.updated';
+    case ModelSourceChanged = 'model_source.changed';
 
     case NotificationChannelCreated = 'notification_channel.created';
     case NotificationChannelUpdated = 'notification_channel.updated';

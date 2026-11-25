@@ -3,20 +3,26 @@
 namespace App\Services\Ai;
 
 use App\Ai\Observability\AiCallContext;
-use App\Enums\Ai\AiProviderCredentialStatus;
+use App\Enums\Ai\ModelSourceKind;
+use App\Enums\Ai\ModelSourceUnavailable;
 use App\Enums\Ai\PlatformKeyUsage;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Exceptions\ModelBusyException;
 use App\Exceptions\ModelPriceUnverifiedException;
+use App\Exceptions\ModelSourceUnavailableException;
 use App\Exceptions\OwnAiKeyRequiredException;
 use App\Exceptions\ProviderPausedException;
 use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
+use App\Services\Ai\Access\CatalogIndexRepository;
+use App\Services\Ai\Access\CredentialRef;
+use App\Services\Ai\Access\RouteData;
+use App\Services\Ai\Access\RoutePlanner;
+use App\Services\Ai\Access\SeatContext;
+use App\Services\Ai\Access\SeatContextRepository;
+use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\Connect\AiProviderConnectors;
 use App\Services\Ai\Connect\AiProviderTokenRefresher;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use Laravel\Ai\AiManager;
 use Throwable;
 
@@ -77,7 +83,12 @@ class ByokProviderRegistrar
      */
     private const array SHARED_CONFIG_KEYS = ['driver', 'url', 'api_version', 'deployment', 'embedding_deployment', 'image_deployment', 'models', 'region'];
 
-    public function __construct(private readonly AiManager $ai) {}
+    public function __construct(
+        private readonly AiManager $ai,
+        private readonly SeatContextRepository $seats,
+        private readonly CatalogIndexRepository $catalog,
+        private readonly RoutePlanner $planner,
+    ) {}
 
     /**
      * `$provider`/`$model` exactly as `ModelCatalogResolver` (or an agent's
@@ -89,7 +100,7 @@ class ByokProviderRegistrar
      * @param  string|array<string, string>|null  $provider
      * @return array{0: string|array<string, string>|null, 1: ?string}
      */
-    public function apply(string|array|null $provider, ?string $model, string $workspaceId, ?string $userId, bool $personal = false): array
+    public function apply(string|array|null $provider, ?string $model, string $workspaceId, ?string $userId, bool $personal = false, ?SourcePreference $preference = null): array
     {
         // Every model call passes through here first, so this is where the
         // call ledger learns who is paying when the caller did not say.
@@ -100,12 +111,11 @@ class ByokProviderRegistrar
         }
 
         $chain = is_array($provider) ? $provider : [$provider => $model];
-        $policy = WorkspaceAiKeyPolicy::forWorkspace($workspaceId);
-        $includeTeamKeys = ! $personal || $policy->team_keys_cover_personal_assistants;
-        $credentials = $this->usable($this->candidates($workspaceId, $policy->allow_personal_keys ? $userId : null, array_keys($chain), $includeTeamKeys));
-        $platformAllowed = match ($policy->platform_usage) {
+        $seat = $this->seats->for($workspaceId, $userId);
+        $credentials = $this->usable($seat->candidates($this->enabled(array_keys($chain)), $personal));
+        $platformAllowed = match ($seat->platformUsage) {
             PlatformKeyUsage::Fallback => true,
-            PlatformKeyUsage::WhenNoKey => $credentials->isEmpty(),
+            PlatformKeyUsage::WhenNoKey => $credentials === [],
             PlatformKeyUsage::Never => false,
         };
         $pauses = app(ProviderPauses::class);
@@ -116,7 +126,7 @@ class ByokProviderRegistrar
         // default, which only a single-provider call can express.
         if (! is_array($provider) && $model === null) {
             return match (true) {
-                $credentials->has($provider) => [$this->register($credentials[$provider], $provider), null],
+                isset($credentials[$provider]) && ($name = $this->registerById($credentials[$provider])) !== null => [$name, null],
                 ! $platformAllowed => throw $this->ownKeyRequired($chain),
                 $pauses->isPaused($provider) => throw ProviderPausedException::forProviders(),
                 $platformAllowed && ModelCatalogResolver::providerIsConfigured($provider)
@@ -125,36 +135,49 @@ class ByokProviderRegistrar
             };
         }
 
+        [$preference, $route] = $this->choiceFor($chain, $seat, $preference);
+
+        $plan = $this->planner->plan(
+            $chain,
+            $credentials,
+            $platformAllowed,
+            fn (string $hop): bool => ModelCatalogResolver::providerIsConfigured($hop),
+            // `billing.price_enforcement` is `enforce` and this model's price
+            // is not verified: never bill a customer on a guess.
+            fn (string $hop, ?string $hopModel): bool => $priceGate->allowsPlatformCall($hop, $hopModel),
+            $preference,
+            $route,
+        );
+
         $result = [];
         $busyFor = 0;
-        $unpricedHops = 0;
 
-        foreach ($chain as $hop => $hopModel) {
-            if ($credentials->has($hop)) {
-                $result[$this->register($credentials[$hop], $hop)] = $hopModel;
-            }
+        foreach ($plan->hops as $hop) {
+            if ($hop['credential'] !== null) {
+                $name = $this->registerById($hop['credential']);
 
-            if ($platformAllowed && ModelCatalogResolver::providerIsConfigured($hop) && ! $priceGate->allowsPlatformCall($hop, $hopModel)) {
-                // `billing.price_enforcement` is `enforce` and this model's
-                // price is not verified: never bill a customer on a guess.
-                $unpricedHops++;
+                if ($name !== null) {
+                    $result[$name] = $hop['model'];
+                }
 
                 continue;
             }
 
-            if ($platformAllowed && ModelCatalogResolver::providerIsConfigured($hop)) {
-                // A hop at its request limit is skipped, so the call fails over to the next one.
-                $wait = $limiter->attempt($hop, $workspaceId);
+            // A hop at its request limit is skipped, so the call fails over to the next one.
+            $wait = $limiter->attempt($hop['provider'], $workspaceId);
 
-                if ($wait === null) {
-                    $result[$hop] = $hopModel;
-                } else {
-                    $busyFor = max($busyFor, $wait);
-                }
+            if ($wait === null) {
+                $result[$hop['provider']] = $hop['model'];
+            } else {
+                $busyFor = max($busyFor, $wait);
             }
         }
 
-        if ($result === [] && $unpricedHops > 0) {
+        if ($result === [] && $plan->strict) {
+            throw $this->chosenSourceUnavailable($preference, $route, $platformAllowed, $plan->unpricedHops, $busyFor);
+        }
+
+        if ($result === [] && $plan->unpricedHops > 0) {
             throw ModelPriceUnverifiedException::forProviders();
         }
 
@@ -179,6 +202,56 @@ class ByokProviderRegistrar
         }
 
         return $result === $chain && ! is_array($provider) ? [$provider, $model] : [$result, null];
+    }
+
+    /**
+     * The source chosen for this call: the one passed in (an agent's or a
+     * workflow step's own choice), else the workspace's choice for the
+     * catalog entry this chain belongs to, else Automatic. A chosen platform
+     * route that is gone or switched off counts as Automatic.
+     *
+     * @param  array<string, string|null>  $chain
+     * @return array{0: ?SourcePreference, 1: ?RouteData}
+     */
+    private function choiceFor(array $chain, SeatContext $seat, ?SourcePreference $preference): array
+    {
+        if ($preference === null) {
+            $catalogId = $this->catalog->get()->entryForChain($chain);
+            $preference = $catalogId === null ? null : $seat->preferenceFor($catalogId);
+        }
+
+        if ($preference === null || $preference->isAutomatic()) {
+            return [null, null];
+        }
+
+        if ($preference->kind !== ModelSourceKind::Platform) {
+            return [$preference, null];
+        }
+
+        $route = $this->catalog->get()->route((string) $preference->routeId);
+
+        return $route !== null && $route->enabled ? [$preference, $route] : [null, null];
+    }
+
+    private function chosenSourceUnavailable(?SourcePreference $preference, ?RouteData $route, bool $platformAllowed, int $unpricedHops, int $busyFor): Throwable
+    {
+        if ($busyFor > 0) {
+            return ModelBusyException::retryIn($busyFor);
+        }
+
+        $label = $route !== null
+            ? $this->catalog->get()->memberLabel($route)
+            : 'Your '.config("byok.providers.{$preference?->provider}.label", $preference?->provider).' key';
+
+        $reason = match (true) {
+            $preference?->kind === ModelSourceKind::OwnKey => ModelSourceUnavailable::NeedsKey,
+            ! $platformAllowed => ModelSourceUnavailable::PolicyNever,
+            $route !== null && app(ProviderPauses::class)->isPaused($route->provider) => ModelSourceUnavailable::Paused,
+            $unpricedHops > 0 => ModelSourceUnavailable::PriceUnverified,
+            default => ModelSourceUnavailable::Gone,
+        };
+
+        return ModelSourceUnavailableException::for($label, $reason);
     }
 
     /**
@@ -259,9 +332,14 @@ class ByokProviderRegistrar
      */
     public function coveredProviders(string $workspaceId, ?string $userId): array
     {
-        $userId = WorkspaceAiKeyPolicy::forWorkspace($workspaceId)->allow_personal_keys ? $userId : null;
+        $seat = $this->seats->for($workspaceId, $userId);
+        $providers = [];
 
-        return $this->credentialsFor($workspaceId, $userId, app(AiProviderSettings::class)->enabledProviders())->keys()->all();
+        foreach ($seat->candidates($this->enabled(app(AiProviderSettings::class)->enabledProviders()), personalCall: false) as $credential) {
+            $providers[$credential->provider] = true;
+        }
+
+        return array_keys($providers);
     }
 
     /**
@@ -280,22 +358,31 @@ class ByokProviderRegistrar
      * connection whose token is about to run out is renewed before it is put
      * in front of a call; one that can't be renewed is passed over (and out
      * of rotation until reconnected when the provider refused), so the next
-     * key for that provider is used instead.
+     * key for that provider is used instead. Only a key about to expire is
+     * read from the database here.
      *
-     * @param  Collection<int, AiProviderCredential>  $candidates
-     * @return Collection<string, AiProviderCredential>
+     * @param  list<CredentialRef>  $candidates
+     * @return array<string, CredentialRef>
      */
-    private function usable(Collection $candidates): Collection
+    private function usable(array $candidates): array
     {
-        $picked = collect();
+        $picked = [];
 
         foreach ($candidates as $credential) {
-            if ($picked->has($credential->execution_provider)) {
+            if (isset($picked[$credential->provider])) {
                 continue;
             }
 
-            if (! $credential->tokenExpiresWithin(60) || app(AiProviderTokenRefresher::class)->refresh($credential)) {
-                $picked->put($credential->execution_provider, $credential);
+            if (! $credential->expiresWithin(60)) {
+                $picked[$credential->provider] = $credential;
+
+                continue;
+            }
+
+            $model = AiProviderCredential::query()->find($credential->id);
+
+            if ($model !== null && (! $model->tokenExpiresWithin(60) || app(AiProviderTokenRefresher::class)->refresh($model))) {
+                $picked[$credential->provider] = $credential;
             }
         }
 
@@ -303,54 +390,27 @@ class ByokProviderRegistrar
     }
 
     /**
-     * The one usable key per provider: the member's personal key before the
-     * team's, a group's default before its other keys, oldest first. With
-     * `$includeTeamKeys` off only the member's personal keys count.
+     * The providers a super admin hasn't switched customers' keys off for:
+     * such a provider keeps its keys, unused.
      *
      * @param  array<int, string>  $providers
-     * @return Collection<string, AiProviderCredential>
+     * @return list<string>
      */
-    private function credentialsFor(string $workspaceId, ?string $userId, array $providers, bool $includeTeamKeys = true): Collection
+    private function enabled(array $providers): array
     {
-        return $this->candidates($workspaceId, $userId, $providers, $includeTeamKeys)
-            ->unique('execution_provider')
-            ->keyBy('execution_provider');
+        return array_values(array_intersect($providers, app(AiProviderSettings::class)->enabledProviders()));
     }
 
     /**
-     * Every working key the member's calls could use for these providers, in
-     * preference order: the member's personal keys before the team's, a
-     * group's default before its other keys, oldest first. With
-     * `$includeTeamKeys` off only the member's personal keys count.
-     *
-     * @param  array<int, string>  $providers
-     * @return Collection<int, AiProviderCredential>
+     * Reads the key a hop uses (the one query a call on a workspace key
+     * costs) and registers it. Null when it was deleted since the seat was
+     * cached, so the hop is skipped.
      */
-    private function candidates(string $workspaceId, ?string $userId, array $providers, bool $includeTeamKeys = true): Collection
+    private function registerById(CredentialRef $credential): ?string
     {
-        // A provider a super admin has switched off keeps its keys, unused.
-        $providers = array_values(array_intersect($providers, app(AiProviderSettings::class)->enabledProviders()));
+        $model = AiProviderCredential::query()->find($credential->id);
 
-        if ($providers === [] || (! $includeTeamKeys && $userId === null)) {
-            return collect();
-        }
-
-        return AiProviderCredential::query()
-            ->where('workspace_id', $workspaceId)
-            ->whereIn('execution_provider', $providers)
-            ->where('validation_status', AiProviderCredentialStatus::Valid->value)
-            ->where(fn ($query) => $query
-                ->when($includeTeamKeys, fn ($query) => $query->where('scope', ConnectorCredentialScope::Team->value))
-                ->when($userId !== null, fn ($query) => $query->orWhere(fn ($query) => $query
-                    ->where('scope', ConnectorCredentialScope::Personal->value)
-                    ->where('created_by', $userId))))
-            ->get()
-            ->sortBy(fn (AiProviderCredential $credential): array => [
-                $credential->scope === ConnectorCredentialScope::Personal ? 0 : 1,
-                $credential->is_default ? 0 : 1,
-                $credential->created_at?->getTimestamp() ?? 0,
-            ])
-            ->values();
+        return $model === null ? null : $this->register($model, $credential->provider);
     }
 
     /**

@@ -107,7 +107,7 @@ class SuperAdminModelService
     }
 
     /**
-     * @param  array{execution_provider: string, execution_model_id: string, priority?: int, is_enabled?: bool}  $data
+     * @param  array{execution_provider: string, execution_model_id: string, priority?: int, is_enabled?: bool, member_label?: ?string, member_selectable?: bool}  $data
      */
     public function addRoute(SuperAdmin $actor, ModelCatalog $model, array $data, string $reason): ModelRoute
     {
@@ -132,6 +132,8 @@ class SuperAdminModelService
                 'execution_model_id' => $data['execution_model_id'],
                 'priority' => $data['priority'] ?? ((int) $model->routes()->max('priority')) + 1,
                 'is_enabled' => $enabled,
+                'member_label' => filled($data['member_label'] ?? null) ? trim((string) $data['member_label']) : null,
+                'member_selectable' => (bool) ($data['member_selectable'] ?? true),
             ]);
 
             $this->audit->record($actor, 'models.route.added', $model, null, [
@@ -151,7 +153,7 @@ class SuperAdminModelService
     }
 
     /**
-     * @param  array{priority?: int, is_enabled?: bool, options?: array<string, mixed>|null}  $data
+     * @param  array{priority?: int, is_enabled?: bool, options?: array<string, mixed>|null, member_label?: ?string, member_selectable?: bool}  $data
      */
     public function updateRoute(SuperAdmin $actor, ModelCatalog $model, ModelRoute $route, array $data, string $reason): ModelRoute
     {
@@ -163,6 +165,10 @@ class SuperAdminModelService
 
         if (array_key_exists('is_enabled', $data) && ! $data['is_enabled'] && $route->is_enabled) {
             $this->assertNotLastEnabled($model, $route, 'switch off');
+        }
+
+        if (array_key_exists('member_label', $data)) {
+            $data['member_label'] = filled($data['member_label']) ? trim((string) $data['member_label']) : null;
         }
 
         $original = $route->getAttributes();

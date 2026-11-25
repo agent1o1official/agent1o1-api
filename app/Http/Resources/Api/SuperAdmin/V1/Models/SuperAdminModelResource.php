@@ -4,9 +4,12 @@ namespace App\Http\Resources\Api\SuperAdmin\V1\Models;
 
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelRoute;
+use App\Services\Ai\Access\CatalogIndex;
+use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelRouteDescriber;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 /**
  * A catalog entry as an operator sees it, routes included: which provider
@@ -47,11 +50,26 @@ class SuperAdminModelResource extends JsonResource
                 'name' => $this->minPlan->name,
             ]),
             'routes' => $this->whenLoaded('routes', fn () => $this->routes
-                ->map(fn (ModelRoute $route): array => $describer->describe($route))
+                ->map(fn (ModelRoute $route): array => $describer->describe($route, $this->brand))
                 ->values()
                 ->all()),
+            // What a member with no keys of their own is offered, and labels
+            // two choosable routes share (members see only the first).
+            'members_preview' => $this->whenLoaded('routes', fn (): array => ['Automatic', ...$this->memberLabels()->unique()->values()->all()]),
+            'duplicate_member_labels' => $this->whenLoaded('routes', fn (): array => $this->memberLabels()->duplicates()->unique()->values()->all()),
             'created_at' => $this->created_at,
         ];
+    }
+
+    /**
+     * @return Collection<int, string>
+     */
+    private function memberLabels(): Collection
+    {
+        return $this->routes
+            ->filter(fn (ModelRoute $route): bool => $route->is_enabled && $route->member_selectable && ModelCatalogResolver::providerIsConfigured($route->execution_provider))
+            ->map(fn (ModelRoute $route): string => CatalogIndex::labelFor($route->member_label, $this->brand))
+            ->values();
     }
 
     /**

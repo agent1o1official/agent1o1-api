@@ -1,0 +1,30 @@
+meta {
+  name: Discovery - Import Preview
+  type: http
+  seq: 50
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/import/preview
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "ids": ["{{saProviderModelId}}"],
+    "options": {
+      "mode": "auto",
+      "enable_routes": false,
+      "include_non_chat": false
+    }
+  }
+}
+
+docs {
+  What an import would do, without writing anything: `create` (with the slug), `attach` (with the catalog entry, `new: true` when another model of the same import creates it) and `skip` (with the reason: already_linked, ignored, missing, not_chat, no_match, slug_taken_by_other_model, route_exists). Send `ids` or `filter` (the list's filters), never both. Needs `models.manage`; `import_prices: true` also needs `models.prices`.
+}

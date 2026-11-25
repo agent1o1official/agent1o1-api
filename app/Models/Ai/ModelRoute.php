@@ -2,6 +2,7 @@
 
 namespace App\Models\Ai;
 
+use App\Services\Ai\Access\CatalogIndexRepository;
 use Database\Factories\Ai\ModelRouteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -20,11 +21,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Routes run on the platform's own keys; a workspace's own key is put in
  * front per call by `ByokProviderRegistrar`.
  */
-#[Fillable(['model_catalog_id', 'execution_provider', 'execution_model_id', 'priority', 'is_enabled', 'options', 'failure_count', 'last_failed_at', 'last_checked_at', 'last_check_ok', 'last_check_latency_ms', 'last_check_message'])]
+#[Fillable(['model_catalog_id', 'execution_provider', 'execution_model_id', 'priority', 'is_enabled', 'member_label', 'member_selectable', 'options', 'failure_count', 'last_failed_at', 'last_checked_at', 'last_check_ok', 'last_check_latency_ms', 'last_check_message'])]
 class ModelRoute extends Model
 {
     /** @use HasFactory<ModelRouteFactory> */
     use HasFactory, HasUuids;
+
+    protected static function booted(): void
+    {
+        // The member-facing model layer caches the catalog: see `CatalogIndexRepository`.
+        static::saved(fn () => app(CatalogIndexRepository::class)->bump());
+        static::deleted(fn () => app(CatalogIndexRepository::class)->bump());
+    }
 
     /**
      * @var array<string, mixed>
@@ -32,6 +40,7 @@ class ModelRoute extends Model
     protected $attributes = [
         'priority' => 0,
         'is_enabled' => true,
+        'member_selectable' => true,
         'failure_count' => 0,
     ];
 
@@ -42,6 +51,7 @@ class ModelRoute extends Model
     {
         return [
             'is_enabled' => 'boolean',
+            'member_selectable' => 'boolean',
             'options' => 'array',
             'failure_count' => 'integer',
             'last_failed_at' => 'datetime',

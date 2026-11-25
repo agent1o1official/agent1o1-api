@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Rules - Run
+  type: http
+  seq: 70
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/rules/{{saRuleId}}/run
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  Applies a rule now to every available model it matches.
+}

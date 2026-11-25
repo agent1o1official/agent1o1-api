@@ -4,6 +4,8 @@ namespace App\Http\Resources\Api\Internal\V1\Agents;
 
 use App\Http\Resources\Api\Internal\V1\Workflows\TagResource;
 use App\Models\Agents\Agent;
+use App\Services\Ai\Access\SourcePreference;
+use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -30,6 +32,11 @@ class AgentResource extends JsonResource
             'provider' => $this->provider,
             'model' => $this->model,
             'model_catalog_id' => $this->model_catalog_id,
+            // The source id the picker uses (never the route or supplier), or null for the workspace's choice.
+            'model_source' => ($source = SourcePreference::fromArray($this->model_source)) === null ? null : [
+                'source' => WorkspaceModelView::sourceIdFor($source),
+                'strict' => $source->strict,
+            ],
             'model_catalog_slug' => $this->whenLoaded('modelCatalog', fn () => $this->modelCatalog?->slug),
             'temperature' => $this->temperature,
             'settings' => $this->settings,

@@ -1,0 +1,42 @@
+meta {
+  name: Model Source - Set
+  type: http
+  seq: 21
+}
+
+put {
+  url: {{baseUrl}}/v1/workspaces/:workspace/model-preferences/:modelCatalogId
+  body: json
+  auth: inherit
+}
+
+params:path {
+  workspace: {{workspaceId}}
+  modelCatalogId: {{modelCatalogId}}
+}
+
+body:json {
+  {
+    "source": "auto",
+    "strict": false
+  }
+}
+
+docs {
+  Where the workspace runs one model. Requires `workspace.update`;
+  audited as `model_source.changed`.
+
+  - `modelCatalogId` (path) — a catalog `id` from `Model Catalog - List`.
+  - `source` — required: an `id` from that model's `sources[]` in
+    `Model Catalog - List` (`auto` for Automatic, `src_…` for a platform
+    source, `key:{provider}` for the workspace's own key). It must be
+    available now.
+  - `strict` — optional: run only there, never switching to another
+    source; a strict source that can't run fails the call with 422.
+
+  422 for a forged id, a source not offered for the model, or one that
+  isn't available right now. `auto` removes the choice.
+
+  Response is wrapped:
+  `{ success, statusCode, message, data: { preference: { model_catalog_id, selected_source, strict } } }`.
+}

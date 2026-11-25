@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Go Live
+  type: http
+  seq: 65
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/go-live
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Launching the new release",
+    "ids": ["{{saProviderModelId}}"]
+  }
+}
+
+docs {
+  Imports (if needed), switches the route on and switches the catalog entry on, for up to 25 models whose price is verified; others are skipped with a reason. Needs `models.manage`.
+}

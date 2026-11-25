@@ -1,0 +1,25 @@
+meta {
+  name: Discovery - Sync All
+  type: http
+  seq: 48
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/sync
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "providers": ["openrouter", "openai"]
+  }
+}
+
+docs {
+  Reads the providers' model lists in the background (all that can be listed when `providers` is left out), then enriches the rows from OpenRouter. 202 with the queued sync rows; 409 when every one asked for is already running. Never changes the catalog. Needs `models.manage`.
+}

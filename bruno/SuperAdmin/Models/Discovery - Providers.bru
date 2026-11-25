@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Providers
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/providers
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  Every provider model discovery can list: whether it can (`available`: a key or address is set), whether it is paused, its last sync and its staged counts (total, available, new, linked, ignored, missing). Never returns a key.
+}

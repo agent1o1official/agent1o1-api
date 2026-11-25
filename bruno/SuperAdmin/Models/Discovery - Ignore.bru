@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Ignore
+  type: http
+  seq: 52
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/ignore
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Old snapshot, nobody will use it",
+    "ids": ["{{saProviderModelId}}"]
+  }
+}
+
+docs {
+  Hides staged models from the available list and the new-model alert. `ids` or `filter`. One audit entry. Needs `models.manage`.
+}

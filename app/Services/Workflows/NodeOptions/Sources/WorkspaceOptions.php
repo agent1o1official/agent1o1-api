@@ -2,10 +2,13 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Enums\Ai\ModelSourceUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Workflows\Workflow;
+use App\Services\Ai\Access\CatalogIndexRepository;
+use App\Services\Ai\WorkspaceModelView;
 use App\Services\Timezones\Timezones;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
@@ -29,6 +32,7 @@ class WorkspaceOptions implements OptionsSource
             'workspace.agents',
             'workspace.workflows',
             'ai.models',
+            'ai.model_sources',
             'workspace.connector_credentials',
             'system.timezones',
         ];
@@ -38,6 +42,7 @@ class WorkspaceOptions implements OptionsSource
     {
         return match ($source) {
             'ai.models' => $this->models($query),
+            'ai.model_sources' => $this->modelSources($query),
             'workspace.connector_credentials' => $this->connectorCredentials($query),
             'system.timezones' => $this->timezones($query),
             'workspace.agents' => $this->named($query, Agent::query()->where('workspace_id', $query->workspace->id)),
@@ -60,6 +65,30 @@ class WorkspaceOptions implements OptionsSource
             $model->display_name,
             $model->brand,
         )));
+    }
+
+    /**
+     * Where the step's chosen model can run, as the model picker lists it:
+     * Automatic, the platform's sources under their labels, and the member's
+     * own keys. Unavailable ones say why.
+     */
+    private function modelSources(NodeOptionsQuery $query): NodeOptionsPage
+    {
+        $slug = $query->config['model_catalog_slug'] ?? null;
+        $catalogId = is_string($slug) ? app(CatalogIndexRepository::class)->get()->entryIdForSlug($slug) : null;
+
+        if ($catalogId === null) {
+            return new NodeOptionsPage(collect());
+        }
+
+        $sources = collect(WorkspaceModelView::forSeat($query->workspace->id, $query->user->id)->sources($catalogId))
+            ->filter(fn (array $source): bool => $query->matches($source['label']));
+
+        return new NodeOptionsPage($sources->map(fn (array $source): NodeOption => new NodeOption(
+            $source['id'],
+            $source['label'],
+            $source['is_available'] ? null : ModelSourceUnavailable::from((string) $source['unavailable_reason'])->message(),
+        ))->values());
     }
 
     /**

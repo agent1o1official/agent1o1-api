@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Saved Filters - Save
+  type: http
+  seq: 72
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/saved-filters
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "name": "Cheap tool-use models",
+    "filters": { "tool_use": true, "max_input_price": 1, "sort": "input_price" }
+  }
+}
+
+docs {
+  Saves the list filters under a name. Any role that can view models.
+}

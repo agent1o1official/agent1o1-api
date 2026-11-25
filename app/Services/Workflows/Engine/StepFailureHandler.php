@@ -12,6 +12,7 @@ use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\WorkflowEdge;
+use App\Services\Ai\Access\MemberErrorMessage;
 use App\Services\Secrets\PlatformSecrets;
 use App\Services\Workflows\StepOptions;
 use Throwable;
@@ -37,7 +38,8 @@ class StepFailureHandler
     public function handle(Run $run, NodeRun $nodeRun, array $nodeDefinition, array $graph, Throwable $e, array $secretValues = []): void
     {
         $options = StepOptions::fromNodeConfig($nodeDefinition['config'] ?? []);
-        $message = $this->redact($e->getMessage(), $secretValues);
+        // An AI SDK error names the supplier: members get a plain reason.
+        $message = $this->redact(MemberErrorMessage::for($e), $secretValues);
 
         // Only a node still `running` can fail or be retried: one cancelled
         // meanwhile stays cancelled, and neither retries nor a failed run

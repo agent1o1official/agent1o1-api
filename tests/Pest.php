@@ -458,3 +458,13 @@ function ownerWorkspaceForConnectors(): array
 
     return [$workspace, $owner];
 }
+
+/**
+ * A provider model list stored under `tests/Fixtures/model-discovery`.
+ *
+ * @return array<mixed>
+ */
+function discoveryFixture(string $name): array
+{
+    return json_decode((string) file_get_contents(__DIR__."/Fixtures/model-discovery/{$name}.json"), true, flags: JSON_THROW_ON_ERROR);
+}

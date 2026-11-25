@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Acknowledge Price Changes
+  type: http
+  seq: 62
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/price-changes/acknowledge
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Reviewed against the provider page",
+    "ids": []
+  }
+}
+
+docs {
+  Marks price changes as reviewed. Needs `models.manage`.
+}

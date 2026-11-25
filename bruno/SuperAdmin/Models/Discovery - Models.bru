@@ -1,0 +1,33 @@
+meta {
+  name: Discovery - Models
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/models?status=available&kind[]=chat&q=&sort=name&direction=asc&per_page=50
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+params:query {
+  status: available
+  kind[]: chat
+  q: 
+  sort: name
+  direction: asc
+  per_page: 50
+}
+
+script:post-response {
+  const v = res.body.data?.[0]?.id;
+  if (v) bru.setVar("saProviderModelId", v);
+}
+
+docs {
+  The staged models, paginated (50 a page, 200 at most). Filters: `provider[]`, `brand[]`, `kind[]` (chat, embedding, image, audio, moderation, other, all; default chat), `status` (available, new, linked, ignored, missing, all; default available), `q`, `tool_use`, `vision`, `reasoning`, `free` (1/0), `min_context`, `max_input_price`, `max_output_price` (USD per 1M tokens), `canonical_key`. Sort: name, newest, context, input_price, output_price, provider, with `direction`. Each row has `suggested_catalog` and `sibling_count`. Stores the first id.
+}

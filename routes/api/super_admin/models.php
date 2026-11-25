@@ -1,5 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryCompareController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryGoLiveController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryImportController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryLaunchController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryModelController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryPriceChangeController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryProviderController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoveryRuleController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery\DiscoverySyncController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\SuperAdminEndpointController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\SuperAdminModelController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Models\SuperAdminModelInsightController;
@@ -18,6 +27,10 @@ use Illuminate\Support\Facades\Route;
 | endpoints needs `models.manage`; prices need `models.prices`. Changes to an
 | internal model, and anything that stores a secret, also need a fresh
 | authenticator code (see the form requests).
+|
+| `discovery/*` is model discovery: every provider's model list staged for
+| browsing, and imported into the catalog on request. It is registered
+| before the `{model}` routes.
 */
 $base = [
     'throttle:super-admin', 'auth:super-admin', 'super-admin.ip:account', 'super-admin.active',
@@ -26,6 +39,24 @@ $base = [
 
 Route::prefix('models')->as('models.')->group(function () use ($base) {
     Route::middleware([...$base, 'super-admin.can:models.view'])->group(function () {
+        Route::prefix('discovery')->as('discovery.')->group(function () {
+            Route::get('providers', [DiscoveryProviderController::class, 'index'])->name('providers');
+            Route::get('models', [DiscoveryModelController::class, 'index'])->name('index');
+            Route::get('models/{providerModel}', [DiscoveryModelController::class, 'show'])->whereUuid('providerModel')->name('show');
+            Route::get('facets', [DiscoveryModelController::class, 'facets'])->name('facets');
+            Route::get('syncs', [DiscoverySyncController::class, 'index'])->name('syncs');
+            Route::get('imports', [DiscoveryImportController::class, 'index'])->name('imports.index');
+            Route::get('imports/{import}', [DiscoveryImportController::class, 'show'])->whereUuid('import')->name('imports.show');
+            Route::get('price-changes', [DiscoveryPriceChangeController::class, 'index'])->name('price-changes.index');
+            Route::get('compare', [DiscoveryCompareController::class, 'show'])->name('compare');
+            Route::get('models/{providerModel}/replacements', [DiscoveryGoLiveController::class, 'replacements'])->whereUuid('providerModel')->name('replacements');
+            Route::get('launches', [DiscoveryLaunchController::class, 'index'])->name('launches');
+            Route::get('rules', [DiscoveryRuleController::class, 'index'])->name('rules.index');
+            Route::get('saved-filters', [DiscoveryRuleController::class, 'filters'])->name('saved-filters.index');
+            Route::post('saved-filters', [DiscoveryRuleController::class, 'saveFilter'])->middleware('throttle:super-admin-sensitive')->name('saved-filters.store');
+            Route::delete('saved-filters/{filter}', [DiscoveryRuleController::class, 'deleteFilter'])->middleware('throttle:super-admin-sensitive')->whereUuid('filter')->name('saved-filters.destroy');
+        });
+
         Route::get('/', [SuperAdminModelController::class, 'index'])->name('index');
         Route::get('health', [SuperAdminModelInsightController::class, 'health'])->name('health');
         Route::get('providers', [SuperAdminModelInsightController::class, 'providers'])->name('providers');
@@ -43,6 +74,23 @@ Route::prefix('models')->as('models.')->group(function () use ($base) {
     });
 
     Route::middleware([...$base, 'super-admin.can:models.manage'])->group(function () {
+        Route::prefix('discovery')->as('discovery.')->middleware('throttle:super-admin-sensitive')->group(function () {
+            Route::post('sync', [DiscoverySyncController::class, 'syncAll'])->name('sync');
+            Route::post('providers/{provider}/sync', [DiscoverySyncController::class, 'syncProvider'])->where('provider', '[A-Za-z0-9._-]+')->name('providers.sync');
+            Route::post('import/preview', [DiscoveryImportController::class, 'preview'])->name('import.preview');
+            Route::post('import', [DiscoveryImportController::class, 'store'])->name('import');
+            Route::post('ignore', [DiscoveryModelController::class, 'ignore'])->name('ignore');
+            Route::post('unignore', [DiscoveryModelController::class, 'unignore'])->name('unignore');
+            Route::post('go-live', [DiscoveryGoLiveController::class, 'goLive'])->name('go-live');
+            Route::post('models/{providerModel}/replace', [DiscoveryGoLiveController::class, 'replace'])->whereUuid('providerModel')->name('replace');
+            Route::post('compare/make-first', [DiscoveryCompareController::class, 'makeFirst'])->name('compare.make-first');
+            Route::post('price-changes/acknowledge', [DiscoveryPriceChangeController::class, 'acknowledge'])->name('price-changes.acknowledge');
+            Route::post('rules', [DiscoveryRuleController::class, 'store'])->name('rules.store');
+            Route::patch('rules/{rule}', [DiscoveryRuleController::class, 'update'])->whereUuid('rule')->name('rules.update');
+            Route::delete('rules/{rule}', [DiscoveryRuleController::class, 'destroy'])->whereUuid('rule')->name('rules.destroy');
+            Route::post('rules/{rule}/run', [DiscoveryRuleController::class, 'run'])->whereUuid('rule')->name('rules.run');
+        });
+
         Route::get('endpoints', [SuperAdminEndpointController::class, 'index'])->name('endpoints.index');
         Route::post('endpoints', [SuperAdminEndpointController::class, 'store'])->middleware('throttle:super-admin-sensitive')->name('endpoints.store');
         Route::patch('endpoints/{endpoint}', [SuperAdminEndpointController::class, 'update'])->middleware('throttle:super-admin-sensitive')->whereUuid('endpoint')->name('endpoints.update');

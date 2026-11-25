@@ -4,6 +4,7 @@ namespace App\Models\Ai;
 
 use App\Enums\Ai\PlatformKeyUsage;
 use App\Models\Workspaces\Workspace;
+use App\Services\Ai\Access\SeatContextRepository;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class WorkspaceAiKeyPolicy extends Model
 {
     use HasUuids;
+
+    protected static function booted(): void
+    {
+        // Members' seats cache their keys and key policy: see `SeatContextRepository`.
+        static::saved(fn (self $model) => app(SeatContextRepository::class)->bump($model->workspace_id));
+        static::deleted(fn (self $model) => app(SeatContextRepository::class)->bump($model->workspace_id));
+    }
 
     /**
      * @var array<string, mixed>

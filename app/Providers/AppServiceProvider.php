@@ -19,6 +19,7 @@ use App\Models\Agents\ReflectionRun;
 use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
+use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Auth\ApiKey;
 use App\Models\Auth\PassportToken;
@@ -47,6 +48,8 @@ use App\Observers\RunObserver;
 use App\Observers\WorkflowObserver;
 use App\Observers\WorkspaceInvitationObserver;
 use App\Observers\WorkspaceMemberObserver;
+use App\Services\Ai\Access\CatalogIndexRepository;
+use App\Services\Ai\Access\SeatContextRepository;
 use App\Services\Ai\AiProviderSettings;
 use App\Services\Ai\OperatorEndpoints;
 use App\Services\Assistant\Branding\BrandRepository;
@@ -92,6 +95,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AiCallContext::class);
         $this->app->scoped(AiProviderSettings::class);
         $this->app->scoped(PreferenceResolver::class);
+        $this->app->scoped(CatalogIndexRepository::class);
+        $this->app->scoped(SeatContextRepository::class);
         $this->app->bind(BrandRepository::class, ConfigBrandRepository::class);
         $this->app->bind(SandboxDriver::class, E2BSandboxDriver::class);
         $this->app->tag([ConnectorToolProvider::class, KnowledgeToolProvider::class, ComputerToolProvider::class], ToolCatalog::TAG);
@@ -358,6 +363,7 @@ class AppServiceProvider extends ServiceProvider
             WorkspaceAgentPolicy::class,
             WorkspaceAiKeyPolicy::class,
             WorkspaceModelSettings::class,
+            WorkspaceModelPreference::class,
         ] as $audited) {
             $audited::observe(AuditObserver::class);
         }

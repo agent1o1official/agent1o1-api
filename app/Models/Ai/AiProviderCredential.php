@@ -8,6 +8,7 @@ use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Concerns\HasScopedVisibility;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
+use App\Services\Ai\Access\SeatContextRepository;
 use Database\Factories\Ai\AiProviderCredentialFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -39,6 +40,13 @@ class AiProviderCredential extends Model
 {
     /** @use HasFactory<AiProviderCredentialFactory> */
     use HasFactory, HasScopedVisibility, HasUuids, SoftDeletes;
+
+    protected static function booted(): void
+    {
+        // Members' seats cache their keys and key policy: see `SeatContextRepository`.
+        static::saved(fn (self $model) => app(SeatContextRepository::class)->bump($model->workspace_id));
+        static::deleted(fn (self $model) => app(SeatContextRepository::class)->bump($model->workspace_id));
+    }
 
     /**
      * @var array<string, mixed>

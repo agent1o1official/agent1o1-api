@@ -1,0 +1,26 @@
+meta {
+  name: Discovery - Make Route First
+  type: http
+  seq: 64
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/compare/make-first
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Cheaper provider for the same model",
+    "route_id": ""
+  }
+}
+
+docs {
+  Puts one route of a catalog entry first, keeping the others in order. 409 for an internal model. Needs `models.manage`.
+}

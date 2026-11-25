@@ -1,0 +1,28 @@
+meta {
+  name: Discovery - Rules - Create
+  type: http
+  seq: 69
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/rules
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Import every new Anthropic model",
+    "name": "New Anthropic models",
+    "filter": { "brand": ["anthropic"] },
+    "options": { "mode": "auto" }
+  }
+}
+
+docs {
+  Applied after each nightly run to models found for the first time, as you, always switched off. `options.import_prices` needs `models.prices`. Needs `models.manage`.
+}

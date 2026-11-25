@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Price Changes
+  type: http
+  seq: 61
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/price-changes?status=open&scope=all
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  Provider list-price changes found by syncs, newest first. `status` open (default) or all; `scope=catalog` for models the catalog sells. Each shows the price book's current price.
+}

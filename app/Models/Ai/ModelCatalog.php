@@ -5,6 +5,7 @@ namespace App\Models\Ai;
 use App\Enums\Ai\ModelSpeed;
 use App\Models\Agents\Agent;
 use App\Models\Billing\Plan;
+use App\Services\Ai\Access\CatalogIndexRepository;
 use Database\Factories\Ai\ModelCatalogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -26,6 +27,13 @@ class ModelCatalog extends Model
 {
     /** @use HasFactory<ModelCatalogFactory> */
     use HasFactory, HasUuids;
+
+    protected static function booted(): void
+    {
+        // The member-facing model layer caches the catalog: see `CatalogIndexRepository`.
+        static::saved(fn () => app(CatalogIndexRepository::class)->bump());
+        static::deleted(fn () => app(CatalogIndexRepository::class)->bump());
+    }
 
     protected $table = 'model_catalog';
 

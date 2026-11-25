@@ -186,7 +186,7 @@ class ModelLifecycle
     private function moveUsers(ModelCatalog $from, ModelCatalog $to): void
     {
         Agent::query()->where('model_catalog_id', $from->id)->get()
-            ->each(fn (Agent $agent) => $agent->update(['model_catalog_id' => $to->id]));
+            ->each(fn (Agent $agent) => $agent->update(['model_catalog_id' => $to->id, 'model_source' => null]));
 
         Assistant::query()->where('model_catalog_id', $from->id)->get()
             ->each(fn (Assistant $assistant) => $assistant->update(['model_catalog_id' => $to->id]));

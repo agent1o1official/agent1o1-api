@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Sync Provider
+  type: http
+  seq: 49
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/providers/openrouter/sync
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  Reads one provider's list in the background. 202 with the sync row; 409 if it is already running; 422 if the platform has no key for it; 404 if there is no such source. Needs `models.manage`.
+}

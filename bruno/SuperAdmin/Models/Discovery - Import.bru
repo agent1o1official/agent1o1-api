@@ -1,0 +1,42 @@
+meta {
+  name: Discovery - Import
+  type: http
+  seq: 51
+}
+
+post {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/import
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+body:json {
+  {
+    "reason": "Adding the new releases to the catalog",
+    "ids": ["{{saProviderModelId}}"],
+    "options": {
+      "mode": "auto",
+      "attach_to": null,
+      "enable_routes": false,
+      "route_priority": null,
+      "import_prices": true,
+      "min_plan_id": null,
+      "include_non_chat": false,
+      "slug_prefix": null,
+      "slugs": {}
+    }
+  }
+}
+
+script:post-response {
+  const v = res.body.data?.id;
+  if (v) bru.setVar("saImportId", v);
+}
+
+docs {
+  Imports the models into the catalog through the catalog's own rules: created entries are switched off, routes are switched on only if `enable_routes` and the platform can run them, and a price is added (unverified, `provider_list`) only where none exists. `mode`: auto (attach to the matching entry, else create), create, attach (needs `attach_to`). `slugs` overrides the slug per staged model id. Up to 25 models: 201 with the finished run; more: 202, poll the run. At most 1,000 per request. Every change is audited with `[import {id}]` before the reason. Needs `models.manage` (and `models.prices` for `import_prices`; it defaults to on only for admins who hold it).
+}

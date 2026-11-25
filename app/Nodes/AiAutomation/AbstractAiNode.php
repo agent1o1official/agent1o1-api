@@ -10,6 +10,9 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
 use App\Nodes\Support\Field;
+use App\Services\Ai\Access\CatalogIndexRepository;
+use App\Services\Ai\Access\SourceId;
+use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
@@ -58,9 +61,32 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
     {
         return [
             'model_catalog_slug' => Field::dynamic('Model', 'ai.models', 'Leave empty to use the workspace default model.', allowCustom: false),
+            'model_source' => Field::advanced(Field::dynamic('Runs on', 'ai.model_sources', "Leave empty to use the workspace's choice for this model.", dependsOn: ['model_catalog_slug'], allowCustom: false)),
+            'model_source_strict' => Field::advanced(Field::boolean('Only this source', 'Fail instead of switching to another source when this one is unavailable.')),
             'provider' => Field::hidden('Legacy provider override; use Model instead.'),
             'model' => Field::hidden('Legacy model override; use Model instead.'),
         ];
+    }
+
+    /**
+     * The step's own choice of source for its model, or null for the
+     * workspace's choice. An id that no longer names a source of this model
+     * (the model changed, or the route was removed) is ignored.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function sourceFor(array $config, ?string $slug): ?SourcePreference
+    {
+        $source = $config['model_source'] ?? null;
+
+        if (! is_string($source) || $source === '' || $slug === null) {
+            return null;
+        }
+
+        $index = app(CatalogIndexRepository::class)->get();
+        $catalogId = $index->entryIdForSlug($slug);
+
+        return $catalogId === null ? null : SourceId::resolve($source, $index->enabledRoutes($catalogId), (bool) ($config['model_source_strict'] ?? false));
     }
 
     /**
@@ -91,7 +117,7 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
             $model = $config['model'] ?? null;
         }
 
-        [$provider, $model] = $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by);
+        [$provider, $model] = $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by, preference: $this->sourceFor($config, $slug));
 
         $response = $agent->prompt($prompt, attachments: $attachments, provider: $provider, model: $model);
 

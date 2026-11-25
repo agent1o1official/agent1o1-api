@@ -1,0 +1,23 @@
+meta {
+  name: Discovery - Syncs
+  type: http
+  seq: 45
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/syncs?provider=
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+params:query {
+  provider: 
+}
+
+docs {
+  Sync history, newest first, optionally for one `provider`.
+}

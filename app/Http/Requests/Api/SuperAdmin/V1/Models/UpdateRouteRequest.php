@@ -18,6 +18,9 @@ class UpdateRouteRequest extends ModelChangeRequest
             'priority' => ['sometimes', 'integer', 'between:0,1000'],
             'is_enabled' => ['sometimes', 'boolean'],
             'options' => ['sometimes', 'nullable', 'array'],
+            // What members see this route as; empty means the model's maker.
+            'member_label' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'member_selectable' => ['sometimes', 'boolean'],
         ];
     }
 }

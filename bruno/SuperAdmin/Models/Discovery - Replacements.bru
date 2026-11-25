@@ -1,0 +1,19 @@
+meta {
+  name: Discovery - Replacements
+  type: http
+  seq: 66
+}
+
+get {
+  url: {{baseUrl}}/super-admin/v1/models/discovery/models/{{saProviderModelId}}/replacements
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{superAdminToken}}
+}
+
+docs {
+  For a model its provider stopped listing: the same model at providers that still list it, verified price first, then cheapest.
+}
