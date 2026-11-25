@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * One card in the combined template catalog: a plain row from
  * `TemplateCatalog`, not a model.
  *
- * @property object{id: string, type: string, workspace_id: ?string, name: string, description: ?string, category: ?string, icon: ?string, color: ?string, is_featured: int|bool, usage_count: int, items_count: int, created_at: ?string} $resource
+ * @property object{id: string, type: string, workspace_id: ?string, name: string, description: ?string, category: ?string, icon: ?string, color: ?string, is_featured: int|bool, is_recommended: int|bool, usage_count: int, items_count: int, created_at: ?string} $resource
  */
 class TemplateCatalogItemResource extends JsonResource
 {
@@ -31,6 +31,7 @@ class TemplateCatalogItemResource extends JsonResource
             'icon' => $this->resource->icon,
             'color' => $this->resource->color,
             'is_featured' => (bool) $this->resource->is_featured,
+            'is_recommended' => (bool) $this->resource->is_recommended,
             'is_own' => $this->resource->workspace_id !== null,
             'usage_count' => (int) $this->resource->usage_count,
             'items_count' => (int) $this->resource->items_count,

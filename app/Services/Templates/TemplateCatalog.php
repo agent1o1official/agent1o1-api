@@ -22,9 +22,14 @@ use Illuminate\Support\Facades\DB;
 class TemplateCatalog
 {
     /**
+     * Templates in `$recommendedCategories` (a job role's, say) are marked
+     * `is_recommended` and listed first. They are sorted ahead rather than
+     * filtered on, so a role with few templates never sees an empty list.
+     *
      * @param  array<int, TemplateType>  $types  Empty means every type.
+     * @param  array<int, string>  $recommendedCategories
      */
-    public function paginate(Workspace $workspace, array $types = [], ?string $search = null, int $perPage = 12): LengthAwarePaginator
+    public function paginate(Workspace $workspace, array $types = [], ?string $search = null, int $perPage = 12, array $recommendedCategories = []): LengthAwarePaginator
     {
         $types = $types === [] ? TemplateType::cases() : $types;
 
@@ -37,6 +42,12 @@ class TemplateCatalog
 
         return DB::query()
             ->fromSub($union, 'templates')
+            ->select('*')
+            ->when(
+                $recommendedCategories !== [],
+                fn (Builder $query) => $query->selectRaw($this->recommendedCase($recommendedCategories).' as is_recommended', $recommendedCategories),
+                fn (Builder $query) => $query->selectRaw('0 as is_recommended'),
+            )
             ->when(filled($search), fn (Builder $query) => $query->where(function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes((string) $search, '\\%_').'%';
 
@@ -44,6 +55,7 @@ class TemplateCatalog
                     ->orWhereLike('description', $pattern)
                     ->orWhereLike('category', $pattern);
             }))
+            ->when($recommendedCategories !== [], fn (Builder $query) => $query->orderByRaw($this->recommendedCase($recommendedCategories).' desc', $recommendedCategories))
             ->orderByDesc('is_featured')
             ->orderBy('sort_order')
             ->orderBy('name')
@@ -78,5 +90,15 @@ class TemplateCatalog
                     'items_count',
                 ),
         };
+    }
+
+    /**
+     * @param  array<int, string>  $categories
+     */
+    private function recommendedCase(array $categories): string
+    {
+        $placeholders = implode(', ', array_fill(0, count($categories), '?'));
+
+        return "case when category in ({$placeholders}) then 1 else 0 end";
     }
 }

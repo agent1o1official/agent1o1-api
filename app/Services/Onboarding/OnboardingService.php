@@ -17,6 +17,7 @@ use App\Services\Ai\AiProviderSettings;
 use App\Services\Analytics\ProductAnalytics;
 use App\Services\Workspaces\WorkspaceInvitationService;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Support\Str;
 
 class OnboardingService
 {
@@ -361,8 +362,11 @@ class OnboardingService
      */
     private function meta(User $user): array
     {
+        $workspaceName = $this->suggestWorkspaceName($user);
+
         return [
-            'workspace_slug_suggestion' => $this->workspaces->suggestSlug($user->name),
+            'workspace_name_suggestion' => $workspaceName,
+            'workspace_slug_suggestion' => $this->workspaces->suggestSlug($workspaceName),
             'plans' => PlanResource::collection(Plan::query()->where('is_active', true)->orderBy('sort_order')->get()),
             'job_roles' => collect(JobRole::cases())->map(fn (JobRole $role) => [
                 'value' => $role->value,
@@ -375,5 +379,17 @@ class OnboardingService
             ])->all(),
             'credential_types' => [],
         ];
+    }
+
+    /**
+     * What the workspace step's name field starts with, "Ada's Workspace",
+     * so a new user can just press Continue. The slug suggestion is made from
+     * it, since the workspace's slug is derived from its name on create.
+     */
+    private function suggestWorkspaceName(User $user): string
+    {
+        $firstName = Str::of((string) $user->name)->squish()->before(' ')->toString();
+
+        return $firstName === '' ? 'My Workspace' : "{$firstName}'s Workspace";
     }
 }

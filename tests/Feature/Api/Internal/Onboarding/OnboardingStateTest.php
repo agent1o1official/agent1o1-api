@@ -31,6 +31,7 @@ it('returns the onboarding state shape with meta', function () {
                     '*' => ['key', 'label', 'description', 'completed'],
                 ],
                 'meta' => [
+                    'workspace_name_suggestion',
                     'workspace_slug_suggestion',
                     'plans',
                     'job_roles',
@@ -64,4 +65,15 @@ it('computes percent as completed steps accumulate', function () {
         ->and($steps->pluck('key'))->not->toContain('discovery_survey');
     expect($steps->firstWhere('key', 'role_selection')['completed'])->toBeTrue();
     expect($steps->firstWhere('key', 'create_workspace')['completed'])->toBeFalse();
+});
+
+it('suggests a workspace name from the first name, with the slug made from it', function () {
+    $user = User::factory()->create(['name' => 'Ada Lovelace', 'password' => 'Password1!']);
+    $tokens = onboardingTokens($user->email, 'Password1!');
+
+    $this->withToken($tokens['access_token'])
+        ->getJson('/api/v1/user/onboarding')
+        ->assertOk()
+        ->assertJsonPath('data.meta.workspace_name_suggestion', "Ada's Workspace")
+        ->assertJsonPath('data.meta.workspace_slug_suggestion', 'adas-workspace');
 });
