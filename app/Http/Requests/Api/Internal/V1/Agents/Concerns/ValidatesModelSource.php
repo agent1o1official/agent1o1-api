@@ -6,6 +6,7 @@ use App\Models\Agents\Agent;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;
+use App\Services\Ai\WorkspaceModelView;
 use Closure;
 
 /**
@@ -63,8 +64,29 @@ trait ValidatesModelSource
             return SourcePreference::automatic();
         }
 
-        return is_string($catalogId)
-            ? SourceId::resolve($source, app(CatalogIndexRepository::class)->get()->enabledRoutes($catalogId), $this->boolean('model_source.strict'))
+        if (! is_string($catalogId)) {
+            return null;
+        }
+
+        return SourceId::resolve($source, app(CatalogIndexRepository::class)->get()->enabledRoutes($catalogId), $this->boolean('model_source.strict'))
+            ?? $this->unchangedModelSource($agent, $source, $catalogId);
+    }
+
+    /**
+     * The agent's saved choice when it is sent back as it was, on the same
+     * model: a route removed since then must not stop the agent being saved
+     * (it runs as Automatic until someone picks again).
+     */
+    private function unchangedModelSource(mixed $agent, string $source, string $catalogId): ?SourcePreference
+    {
+        if (! $agent instanceof Agent || $agent->model_catalog_id !== $catalogId) {
+            return null;
+        }
+
+        $saved = SourcePreference::fromArray($agent->model_source);
+
+        return $saved !== null && WorkspaceModelView::sourceIdFor($saved) === $source
+            ? SourcePreference::fromArray([...$saved->toArray(), 'strict' => $this->boolean('model_source.strict')])
             : null;
     }
 }

@@ -167,3 +167,18 @@ it('offers a workflow step the model\'s sources', function () {
         ->assertJsonPath('data.options.1.label', 'Fast lane')
         ->assertJsonPath('data.options.2.value', SourceId::forRoute($this->resold->id));
 });
+
+it('still saves an agent whose chosen source was removed, sent back unchanged', function () {
+    $agent = Agent::factory()->forWorkspace($this->workspace)->create([
+        'model_catalog_id' => $this->claude->id,
+        'model_source' => SourcePreference::platform($this->resold->id)->toArray(),
+    ]);
+    $staleId = SourceId::forRoute($this->resold->id);
+    $this->resold->delete();
+
+    $this->patchJson("{$this->base}/agents/{$agent->id}", ['name' => 'Renamed', 'model_source' => ['source' => $staleId, 'strict' => false]])
+        ->assertOk();
+
+    expect(chainFor())->toBe([['anthropic' => 'claude-x'], null]);
+    $this->patchJson("{$this->base}/agents/{$agent->id}", ['model_source' => ['source' => SourceId::forRoute(fake()->uuid())]])->assertUnprocessable();
+});
