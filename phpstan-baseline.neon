@@ -385,36 +385,6 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/Agents/AgentWorkflowToolController.php
 
 		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\Agents\\SkillSourceController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Agents/SkillSourceController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\Assistant\\AssistantFollowUpController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Assistant/AssistantFollowUpController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\Assistant\\AssistantMemoryController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Assistant/AssistantMemoryController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\Assistant\\AssistantSessionController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Assistant/AssistantSessionController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\Assistant\\AssistantTriggerController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Assistant/AssistantTriggerController.php
-
-		-
 			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
 			identifier: method.notFound
 			count: 2
@@ -477,12 +447,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$title\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
-
-		-
-			message: '#^Method App\\Http\\Controllers\\Api\\Internal\\V1\\KnowledgeBase\\KnowledgeSourceController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\Response\.$#'
-			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
 

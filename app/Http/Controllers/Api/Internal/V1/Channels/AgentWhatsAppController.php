@@ -15,10 +15,10 @@ use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\WhatsApp\WhatsAppApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An agent's own WhatsApp Business number (Meta's Cloud API), set up in two

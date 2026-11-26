@@ -11,9 +11,9 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\Discord\DiscordApi;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The workspace's Discord servers: whether Discord is set up on this
