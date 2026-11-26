@@ -310,11 +310,22 @@ class ChannelInbox
     }
 
     /**
-     * Kept to answer after the turn in progress, rather than refused. If
-     * that turn finished meanwhile, it's answered straight away.
+     * Kept to answer after the turn in progress, rather than refused, when
+     * that turn came from the channel. If it finished meanwhile, the
+     * message is answered straight away.
      */
     private function queue(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
     {
+        $running = $this->runningTurn($conversation);
+
+        // Only a turn from this channel tells the queue when it's done
+        // (`DeliverChannelReplies`); one started in the app doesn't.
+        if ($running !== null && ! ChannelMessage::query()->where('idempotency_key', ReplyKeys::turn($running->id))->exists()) {
+            $this->refuse($message, $adapter, $record, "I'm answering a message sent in the app in this conversation. Send this again once I've replied there.");
+
+            return;
+        }
+
         $queued = DB::transaction(function () use ($conversation, $text, $record): bool {
             $locked = ChannelConversation::query()->lockForUpdate()->findOrFail($conversation->id);
             $queue = $locked->queued_messages ?? [];
@@ -390,7 +401,7 @@ class ChannelInbox
         }
 
         try {
-            $this->resolveActions->execute($user, [['action_id' => $question->id, 'decision' => 'answer', 'answer' => $message->text]], 'slack');
+            $this->resolveActions->execute($user, [['action_id' => $question->id, 'decision' => 'answer', 'answer' => $message->text]], $message->channel->value);
         } catch (ValidationException $e) {
             $this->refuse($message, $adapter, $record, collect($e->errors())->flatten()->first() ?? 'That answer doesn\'t fit the question.');
 
@@ -462,7 +473,9 @@ class ChannelInbox
      */
     private function record(InboundMessage $message): ?ChannelMessage
     {
-        $key = "{$message->channel->value}:event:{$message->eventId}";
+        // Scoped to the connection: Telegram's update ids count per bot, and
+        // two bots (or Teams tenants) can send the same one.
+        $key = "{$message->channel->value}:{$message->connection->getMorphClass()}:{$message->connection->getKey()}:event:{$message->eventId}";
 
         $inserted = ChannelMessage::query()->insertOrIgnore([
             'id' => (string) Str::uuid7(),

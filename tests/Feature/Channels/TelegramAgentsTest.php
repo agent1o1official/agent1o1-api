@@ -211,3 +211,18 @@ it('hands a document sent to the bot to the agent, with its caption', function (
         ->and($message->attachments()->sole())->filename->toBe('notes.txt')->mime_type->toBe('text/plain')
         ->and(($this->calls)('getFile')[0]['file_id'])->toBe('doc-1');
 });
+
+it('answers two bots that get the same update id', function () {
+    WorkspaceAgent::fake(['From the first.', 'From the second.']);
+    $first = ($this->connected)();
+    ($this->link)($first);
+    $otherAgent = Agent::factory()->forWorkspace($this->workspace)->create(['name' => 'Support Bot']);
+    $second = TelegramBot::factory()->forAgent($otherAgent)->create(['bot_id' => '888']);
+    ChannelDeployment::factory()->on($second, $otherAgent)->create(['channel' => Channel::Telegram]);
+    ($this->link)($second);
+
+    ($this->update)($first, ($this->message)('hello'))->assertOk();
+    ($this->update)($second, ($this->message)('hello'))->assertOk();
+
+    expect(ChannelConversation::query()->count())->toBe(2);
+});

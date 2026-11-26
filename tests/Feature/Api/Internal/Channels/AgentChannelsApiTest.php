@@ -231,6 +231,13 @@ describe('email and hosted pages', function () {
         }
     });
 
+    it('gives an agent an email address and a page with the same name, each kept', function () {
+        $this->postJson($this->agentChannels, ['channel' => 'email', 'external_ref' => 'sales'])->assertCreated();
+        $this->postJson($this->agentChannels, ['channel' => 'hosted', 'external_ref' => 'sales'])->assertCreated();
+
+        expect(ChannelDeployment::query()->where('agent_id', $this->agent->id)->pluck('channel')->map->value->sort()->values()->all())->toBe(['email', 'hosted']);
+    });
+
     it('makes a hosted page and never shows its password', function () {
         $this->postJson($this->agentChannels, ['channel' => 'hosted', 'settings' => ['greeting' => 'Hi there', 'password' => 'secret']])
             ->assertCreated()

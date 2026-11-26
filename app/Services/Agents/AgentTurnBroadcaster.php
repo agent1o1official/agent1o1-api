@@ -81,6 +81,7 @@ class AgentTurnBroadcaster
         $lastFlush = microtime(true);
         $markup = new ToolCallMarkup;
         $sentText = '';
+        $written = '';
         $needsBreak = false;
 
         $flush = function (bool $final = false) use ($session, $turn, &$buffer, &$reasoning, &$lastFlush, $markup): void {
@@ -115,7 +116,7 @@ class AgentTurnBroadcaster
                     if ($this->stops->requested($turn->run->id)) {
                         $flush(final: true);
                         $this->stops->forget($turn->run->id);
-                        $this->runner->stopTurn($turn->run);
+                        $this->runner->stopTurn($turn->run, $written);
                         AgentTurnChanged::dispatch($session, $turn->run->fresh());
 
                         return;
@@ -148,6 +149,7 @@ class AgentTurnBroadcaster
                     }
 
                     $buffer .= $visible;
+                    $written .= $visible;
                     $sentText = $visible !== '' ? $visible : $sentText;
 
                     if (mb_strlen($buffer) >= self::DELTA_FLUSH_CHARS || microtime(true) - $lastFlush >= self::DELTA_FLUSH_SECONDS) {

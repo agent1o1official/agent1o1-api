@@ -134,6 +134,12 @@ class ChannelButtons
             return ButtonOutcome::refused('That agent is no longer available here.');
         }
 
+        // Checked before the picker is settled, so someone else's click
+        // doesn't take the buttons away from the person who asked.
+        if ((string) ($record->payload['external_user_id'] ?? '') !== $externalUserId) {
+            return ButtonOutcome::refused('Only the person who asked can pick the agent.');
+        }
+
         HandleAgentChoiceJob::dispatch($record->id, $deployment->id, $externalUserId);
 
         return ButtonOutcome::settled("Asking *{$deployment->agent->name}*", keepMessage: false);

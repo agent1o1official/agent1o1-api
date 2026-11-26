@@ -94,6 +94,17 @@ it('rejects activities without a valid Bot Framework token', function () {
     expect(ChannelConversation::query()->count())->toBe(0);
 });
 
+it('fetches Microsoft\'s keys for an unknown key id at most once per cooldown', function () {
+    ($this->tenant)();
+    $encode = fn (array $part): string => rtrim(strtr(base64_encode((string) json_encode($part)), '+/', '-_'), '=');
+
+    foreach (range(1, 5) as $attempt) {
+        ($this->send)(($this->activity)(['id' => "act-{$attempt}"]), $encode(['alg' => 'RS256', 'kid' => "made-up-{$attempt}"]).'.'.$encode(['aud' => 'teams-app-id']).'.sig')->assertUnauthorized();
+    }
+
+    expect(collect(Http::recorded())->filter(fn (array $pair): bool => str_contains($pair[0]->url(), 'openidconfiguration')))->toHaveCount(1);
+});
+
 it('links an organisation with a code from the app, and tells others how', function () {
     ($this->send)(($this->activity)(['text' => '<at>Acme Agents</at> hello']))->assertStatus(202);
 

@@ -36,6 +36,7 @@ class ChannelDeployments
 
         $existing = ChannelDeployment::query()
             ->onConnection($connection)
+            ->where('channel', $channel)
             ->where('scope', $scope)
             ->where('external_ref', $ref)
             ->with('agent')

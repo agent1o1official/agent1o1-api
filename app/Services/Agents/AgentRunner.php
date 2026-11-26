@@ -812,18 +812,28 @@ class AgentRunner
     }
 
     /**
-     * Closes out a turn someone stopped (`TurnStops`) as cancelled. Like a
-     * failed turn, it has no stored reply. Idempotent.
+     * Closes out a turn someone stopped (`TurnStops`) as cancelled. What it
+     * had written so far is kept as its reply, marked as stopped, so the
+     * conversation reads on from there and the turn is charged
+     * (`RecordRunCreditUsage`). Idempotent.
      */
-    public function stopTurn(Run $run, ?User $stoppedBy = null): void
+    public function stopTurn(Run $run, string $partialText = '', ?User $stoppedBy = null): void
     {
-        if ($run->fresh()?->status->isTerminal()) {
+        if ($run->fresh()?->status->isTerminal() || ! ($session = $run->runnable) instanceof AgentSession) {
             return;
         }
+
+        $partialText = trim(ToolCallMarkup::strip($partialText));
+
+        $message = $session->messages()->create([
+            'role' => AgentMessageRole::Assistant,
+            'content' => $partialText === '' ? '_(Stopped before answering.)_' : "{$partialText}\n\n_(Stopped.)_",
+        ]);
 
         $run->forceFill([
             'status' => RunStatus::Cancelled,
             'error' => 'Stopped.',
+            'output' => [...($run->output ?? []), 'message_id' => $message->id, 'text' => $partialText, 'stopped' => true],
             'finished_at' => now(),
         ])->save();
 

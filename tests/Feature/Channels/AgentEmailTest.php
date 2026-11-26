@@ -76,7 +76,7 @@ it('keeps a reply to the thread in the same conversation', function () {
         'Headers' => [
             ['Name' => 'Message-ID', 'Value' => '<m-2@example.test>'],
             ['Name' => 'References', 'Value' => '<m-1@example.test> <reply-1@agents.example.test>'],
-            ['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=pass'],
+            ['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=pass smtp.mailfrom=owner@example.test'],
         ],
     ]))->assertOk();
 
@@ -92,6 +92,24 @@ it('drops mail from strangers and from senders that fail SPF and DKIM, without r
     expect(AgentSession::query()->count())->toBe(0);
     Mail::assertNothingSent();
 });
+
+it('only trusts the receiving server\'s results for the From domain itself', function (array $headers, bool $answered) {
+    WorkspaceAgent::fake(['Hello.']);
+
+    ($this->post)(($this->email)(['Headers' => [['Name' => 'Message-ID', 'Value' => '<m-9@example.test>'], ...$headers]]))->assertOk();
+
+    expect(AgentSession::query()->count())->toBe($answered ? 1 : 0);
+})->with([
+    'DKIM for the From domain' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=pass header.d=example.test']], true],
+    'DMARC pass' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=fail; dmarc=pass header.from=example.test']], true],
+    'SPF for a subdomain envelope' => [[['Name' => 'Received-SPF', 'Value' => 'Pass (sender SPF authorized) envelope-from=bounces@mail.example.test']], true],
+    'DKIM for another domain' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=pass header.d=attacker.test']], false],
+    'SPF for another domain' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=pass smtp.mailfrom=me@attacker.test']], false],
+    'a pass the sender wrote below the server\'s fail' => [[
+        ['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=none; spf=fail smtp.mailfrom=attacker.test'],
+        ['Name' => 'Authentication-Results', 'Value' => 'forged; dkim=pass header.d=example.test'],
+    ], false],
+]);
 
 it('gives each agent copied on an email its own conversation and reply', function () {
     WorkspaceAgent::fake(['From sales.', 'From support.']);
@@ -132,7 +150,7 @@ it('spells out a question\'s options and takes the emailed reply as the answer',
         'Headers' => [
             ['Name' => 'Message-ID', 'Value' => '<m-2@example.test>'],
             ['Name' => 'In-Reply-To', 'Value' => '<m-1@example.test>'],
-            ['Name' => 'Authentication-Results', 'Value' => 'dkim=pass'],
+            ['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=pass header.d=example.test'],
         ],
     ]))->assertOk();
 

@@ -118,7 +118,7 @@ class DeliverChannelReplies implements ShouldQueue
 
         $this->reply($event->run, $conversation,
             ReplyKeys::final($event->run->id),
-            ChannelReply::text('_Stopped._'),
+            ChannelReply::text(trim(trim((string) ($event->run->output['text'] ?? ''))."\n\n_Stopped._")),
             replacing: ReplyKeys::placeholder($event->run->id),
         );
 
@@ -172,7 +172,7 @@ class DeliverChannelReplies implements ShouldQueue
     /**
      * @param  Collection<int, AgentAction>  $approvals
      */
-    private function approvals(string $soFar, $approvals, ChannelConversation $conversation, bool $buttons): ChannelReply
+    private function approvals(string $soFar, Collection $approvals, ChannelConversation $conversation, bool $buttons): ChannelReply
     {
         $count = $approvals->count();
         $text = trim($soFar."\n\n".($count === 1 ? 'This needs an approval before I go ahead:' : "These {$count} actions need an approval before I go ahead:"));

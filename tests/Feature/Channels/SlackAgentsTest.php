@@ -88,11 +88,11 @@ beforeEach(function () {
         'type' => 'app_mention', 'user' => 'U1', 'channel' => $channel, 'ts' => $ts, 'text' => "<@UBOT> {$text}", ...$extra,
     ];
 
-    $this->click = function (string $value) {
+    $this->click = function (string $value, string $userId = 'U1') {
         $payload = json_encode([
             'type' => 'block_actions',
             'team' => ['id' => 'T1'],
-            'user' => ['id' => 'U1'],
+            'user' => ['id' => $userId],
             'response_url' => 'https://hooks.slack.com/actions/T1/1/abc',
             'message' => ['blocks' => [['type' => 'section', 'text' => ['type' => 'mrkdwn', 'text' => 'Card']], ['type' => 'actions', 'elements' => []]]],
             'actions' => [['value' => $value]],
@@ -233,6 +233,11 @@ it('asks which agent should answer when none is set, and starts the turn with th
     expect(ChannelConversation::query()->count())->toBe(0);
     $choices = ($this->buttonValues)('agent_pick_');
     expect($choices)->toHaveCount(2);
+
+    // Someone else's click leaves the picker to the person who asked.
+    ($this->click)($choices[0], 'U2')->assertOk();
+    expect(ChannelConversation::query()->count())->toBe(0)
+        ->and(collect(Http::recorded())->contains(fn (array $pair): bool => str_contains($pair[0]->url(), 'hooks.slack.com') && ($pair[0]['replace_original'] ?? false) === true))->toBeFalse();
 
     // Sorted by name: Sales Bot, then Support.
     ($this->click)($choices[0])->assertOk();

@@ -1,10 +1,12 @@
 <?php
 
 use App\Ai\Agents\Workspace\WorkspaceAgent;
+use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Channels\Channel;
 use App\Enums\RunStatus;
 use App\Events\Runs\RunCompleted;
 use App\Models\Agents\Agent;
+use App\Models\Billing\CreditTransaction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelIdentity;
@@ -14,6 +16,7 @@ use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
 use App\Services\Agents\TurnStops;
+use App\Services\Billing\CreditReservations;
 use App\Services\Channels\ChannelOutbox;
 use App\Services\Channels\ReplyKeys;
 use App\Services\Workspaces\WorkspaceService;
@@ -110,7 +113,12 @@ it('closes a stopped turn out as cancelled and tells the chat', function () {
 
     app(AgentTurnBroadcaster::class)->broadcast(app(AgentRunner::class)->streamBegun($run));
 
-    expect($run->fresh())->status->toBe(RunStatus::Cancelled)->error->toBe('Stopped.')
+    $run->refresh();
+    $charge = CreditTransaction::query()->where('source_type', CreditTransactionType::AgentStep)->where('source_id', $run->output['message_id'])->sole();
+
+    expect($run)->status->toBe(RunStatus::Cancelled)->error->toBe('Stopped.')
+        ->and($session->messages()->where('role', 'assistant')->latest('id')->first()->content)->toBe('_(Stopped before answering.)_')
+        ->and($charge->credits)->toBe(app(CreditReservations::class)->agentTurnCredits())
         ->and(app(TurnStops::class)->requested($run->id))->toBeFalse()
         ->and(($this->texts)())->toContain('_Stopped._');
 });
@@ -142,4 +150,17 @@ it('doesn\'t stream when it is switched off', function () {
     $edits = collect(Http::recorded())->filter(fn (array $pair): bool => str_ends_with($pair[0]->url(), '/editMessageText'));
 
     expect($edits)->toHaveCount(1);
+});
+
+it('doesn\'t queue behind a turn started in the app, which wouldn\'t pick the message up', function () {
+    WorkspaceAgent::fake(['First.']);
+    ($this->say)('hello', 1);
+    $session = ChannelConversation::query()->sole()->session;
+    $run = $session->runs()->create(['workspace_id' => $this->workspace->id, 'trigger_type' => 'manual', 'input' => ['message' => 'from the app'], 'triggered_by' => $this->owner->id]);
+    $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
+
+    ($this->say)('meanwhile', 2);
+
+    expect(ChannelConversation::query()->sole()->queued_messages)->toBeNull()
+        ->and(($this->texts)())->toContain("I'm answering a message sent in the app in this conversation. Send this again once I've replied there.");
 });

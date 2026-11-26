@@ -13,6 +13,9 @@ return new class extends Migration
      *   agent was still answering, taken in order once it has.
      * - `whatsapp_numbers.template_*`: the approved message template a
      *   reply is sent as when the person's 24-hour window has closed.
+     * - The place a deployment answers is unique per channel too: an
+     *   agent's email address and its page share the workspace as their
+     *   connection, and may share a name (`sales-bot`).
      */
     public function up(): void
     {
@@ -35,6 +38,11 @@ return new class extends Migration
             $table->string('template_name')->nullable();
             $table->string('template_language')->nullable();
         });
+
+        Schema::table('channel_deployments', function (Blueprint $table) {
+            $table->dropUnique('channel_deployments_place_unique');
+            $table->unique(['connection_type', 'connection_id', 'channel', 'scope', 'external_ref'], 'channel_deployments_place_unique');
+        });
     }
 
     /**
@@ -42,6 +50,11 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('channel_deployments', function (Blueprint $table) {
+            $table->dropUnique('channel_deployments_place_unique');
+            $table->unique(['connection_type', 'connection_id', 'scope', 'external_ref'], 'channel_deployments_place_unique');
+        });
+
         Schema::table('whatsapp_numbers', function (Blueprint $table) {
             $table->dropColumn(['template_name', 'template_language']);
         });

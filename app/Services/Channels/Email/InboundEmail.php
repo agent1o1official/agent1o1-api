@@ -19,6 +19,7 @@ final readonly class InboundEmail
      * @param  array<string, string>  $headers  lower-cased names
      * @param  list<string>  $recipients  lower-cased To and Cc addresses
      * @param  list<ChannelFile>  $attachments  with their content inline
+     * @param  array<string, string>  $receivedHeaders  the first (topmost) of each header: the ones the receiving server added
      */
     public function __construct(
         public string $from,
@@ -29,6 +30,7 @@ final readonly class InboundEmail
         public array $headers,
         public string $messageId,
         public array $attachments = [],
+        public array $receivedHeaders = [],
     ) {}
 
     /**
@@ -38,6 +40,12 @@ final readonly class InboundEmail
     {
         $headers = Collection::make($payload['Headers'] ?? [])
             ->filter(fn (mixed $header): bool => is_array($header))
+            ->mapWithKeys(fn (array $header): array => [Str::lower((string) ($header['Name'] ?? '')) => (string) ($header['Value'] ?? '')])
+            ->all();
+
+        $receivedHeaders = Collection::make($payload['Headers'] ?? [])
+            ->filter(fn (mixed $header): bool => is_array($header))
+            ->reverse()
             ->mapWithKeys(fn (array $header): array => [Str::lower((string) ($header['Name'] ?? '')) => (string) ($header['Value'] ?? '')])
             ->all();
 
@@ -60,6 +68,7 @@ final readonly class InboundEmail
             headers: $headers,
             messageId: $headers['message-id'] ?? '<'.($messageId !== '' ? $messageId : (string) Str::uuid()).'>',
             attachments: self::attachments($payload),
+            receivedHeaders: $receivedHeaders,
         );
     }
 
@@ -86,14 +95,61 @@ final readonly class InboundEmail
     }
 
     /**
-     * Either check passing is enough: SPF proves the sending server, DKIM the
-     * signing domain.
+     * Whether the From address is proven: by the results the receiving
+     * server added on top (never a header further down, which the sender
+     * could have written), a DMARC pass, or a DKIM or SPF pass for the From
+     * domain itself (or a parent or subdomain of it). A pass for some other
+     * domain proves nothing about From. With `channels.email.authserv_id`
+     * set, only results from that server count.
      */
     public function isAuthenticated(): bool
     {
-        $results = Str::lower(($this->headers['authentication-results'] ?? '').' '.($this->headers['received-spf'] ?? ''));
+        $domain = Str::lower(Str::after($this->from, '@'));
 
-        return Str::contains($results, ['dkim=pass', 'spf=pass']) || Str::startsWith(Str::lower($this->headers['received-spf'] ?? ''), 'pass');
+        if ($domain === '' || $domain === $this->from) {
+            return false;
+        }
+
+        $results = $this->receivedHeaders['authentication-results'] ?? null;
+        $trustedId = config('channels.email.authserv_id');
+
+        if ($results !== null && (blank($trustedId) || Str::lower(trim(Str::before($results, ';'))) === Str::lower((string) $trustedId))) {
+            $results = Str::lower($results);
+
+            if (preg_match('/\bdmarc=pass\b/', $results) === 1) {
+                return true;
+            }
+
+            if (preg_match_all('/\bdkim=pass\b[^;]*?\bheader\.(?:d|i)=@?([a-z0-9.-]+)/', $results, $dkim) > 0
+                && collect($dkim[1])->contains(fn (string $signer): bool => self::aligned($signer, $domain))) {
+                return true;
+            }
+
+            if (preg_match('/\bspf=pass\b[^;]*?\bsmtp\.mailfrom=(?:[^@\s;]*@)?([a-z0-9.-]+)/', $results, $spf) === 1 && self::aligned($spf[1], $domain)) {
+                return true;
+            }
+        }
+
+        $receivedSpf = Str::lower($this->receivedHeaders['received-spf'] ?? '');
+
+        return Str::startsWith($receivedSpf, 'pass')
+            && preg_match('/envelope-from=["<]?(?:[^@\s;"]*@)?([a-z0-9.-]+)/', $receivedSpf, $envelope) === 1
+            && self::aligned($envelope[1], $domain);
+    }
+
+    /**
+     * Relaxed alignment: the authenticated domain and the From domain are the
+     * same, or one is a subdomain of the other.
+     */
+    private static function aligned(string $authenticated, string $from): bool
+    {
+        $authenticated = rtrim(Str::lower($authenticated), '.');
+
+        if (! str_contains($authenticated, '.')) {
+            return false;
+        }
+
+        return $authenticated === $from || Str::endsWith($from, '.'.$authenticated) || Str::endsWith($authenticated, '.'.$from);
     }
 
     /**

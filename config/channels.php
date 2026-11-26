@@ -35,6 +35,10 @@ return [
 
         // Longest message body handed to the agent.
         'max_body_chars' => 20_000,
+
+        // The receiving server's id in Authentication-Results (the part
+        // before the first `;`). When set, only its results prove a sender.
+        'authserv_id' => env('AGENT_EMAIL_AUTHSERV_ID'),
     ],
 
     'hosted' => [

@@ -22,6 +22,10 @@ class BotFrameworkAuth
 
     public const string ISSUER = 'https://api.botframework.com';
 
+    private const string KEYS_COOLDOWN_CACHE = 'channels:teams:jwks:cooldown';
+
+    private const int KEYS_COOLDOWN_SECONDS = 300;
+
     private const int LEEWAY_SECONDS = 300;
 
     private const string KEYS_CACHE = 'teams:botframework-keys';
@@ -69,13 +73,19 @@ class BotFrameworkAuth
     {
         $keys = Cache::get(self::KEYS_CACHE);
 
-        if (! is_array($keys) || ! isset($keys[$kid])) {
-            $keys = $this->fetchKeys();
+        // An unknown key id refetches Microsoft's keys (they rotate), but at
+        // most once per cooldown: made-up key ids can't make every request
+        // call out.
+        if ((! is_array($keys) || ! isset($keys[$kid])) && Cache::add(self::KEYS_COOLDOWN_CACHE, true, self::KEYS_COOLDOWN_SECONDS)) {
+            $fetched = $this->fetchKeys();
 
-            if ($keys !== []) {
+            if ($fetched !== []) {
+                $keys = $fetched;
                 Cache::put(self::KEYS_CACHE, $keys, now()->addDay());
             }
         }
+
+        $keys = is_array($keys) ? $keys : [];
 
         $x5c = $keys[$kid] ?? null;
 
