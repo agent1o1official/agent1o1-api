@@ -95,6 +95,7 @@ class AgentRunner
         private readonly SubagentTaskTracker $subagentTasks,
         private readonly KnowledgeCitations $citations,
         private readonly WorkspaceModels $workspaceModels,
+        private readonly RecentConversations $recentConversations,
     ) {}
 
     /**
@@ -297,6 +298,24 @@ class AgentRunner
     }
 
     /**
+     * A conversation turn's instructions: the agent's own, the autonomy note,
+     * and what it last talked about with this person on any channel
+     * (`RecentConversations`), so a conversation started on WhatsApp can
+     * pick up one from Slack. Only for a turn a person started: a trigger's
+     * turn may post where others read it (`TriggerChannelPosts`), and must
+     * not volunteer the member's own chats there.
+     */
+    private function conversationInstructions(AgentModel $agent, AgentSession $session, Run $run): string
+    {
+        $instructions = $this->autonomy->withNote($this->skillInjector->instructionsFor($agent, $run->triggered_by), $agent, $session);
+        $recent = $run->trigger_type === 'manual'
+            ? $this->recentConversations->sectionFor($agent, $session, $run->triggered_by)
+            : null;
+
+        return $recent === null ? $instructions : $instructions."\n\n".$recent;
+    }
+
+    /**
      * The SDK agent for a turn whose `Run`, user message and attachments
      * already exist: instructions, tools and model from the pinned version.
      * Doesn't fail the run on an exception; the caller does.
@@ -309,7 +328,7 @@ class AgentRunner
         // agent looks like right now: see `AgentSession::pinnedAgent()`.
         $agent = $session->pinnedAgent();
 
-        $instructions = $this->autonomy->withNote($this->skillInjector->instructionsFor($agent, $run->triggered_by), $agent, $session);
+        $instructions = $this->conversationInstructions($agent, $session, $run);
 
         if ($skill !== null) {
             $instructions .= "\n\n".$this->skillInjector->chosenSkillSection($skill);
@@ -610,7 +629,7 @@ class AgentRunner
         $tools = $this->tools->toolsFor($agent, $run, $session);
         $settled = $this->executor->settle($actions, $tools);
 
-        $instructions = $this->autonomy->withNote($this->skillInjector->instructionsFor($agent, $run->triggered_by), $agent, $session);
+        $instructions = $this->conversationInstructions($agent, $session, $run);
         [$provider, $model] = $this->modelFor($agent, $run);
 
         return new Resumption(

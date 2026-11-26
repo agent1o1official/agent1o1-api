@@ -14,6 +14,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentFollowUps;
+use App\Services\Channels\TriggerChannelPosts;
 use App\Services\Workflows\TemplateResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +38,7 @@ class TargetRunStarter implements RunStarter
         private readonly SendAgentMessageAction $sendAgentMessage,
         private readonly TemplateResolver $templates,
         private readonly AgentFollowUps $followUps,
+        private readonly TriggerChannelPosts $channelPosts,
     ) {}
 
     /**
@@ -133,7 +135,8 @@ class TargetRunStarter implements RunStarter
      * Start the agent in a fresh session with one message.
      *
      * A new session per event, so one event's conversation never leaks into
-     * the next one's context.
+     * the next one's context. With `config.post_to`, the reply is posted on
+     * that channel too: see `TriggerChannelPosts`.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -155,6 +158,14 @@ class TargetRunStarter implements RunStarter
             'autonomy_mode' => AutonomyMode::tryFrom((string) ($trigger->config['autonomy_mode'] ?? '')),
             'test_mode' => isset($trigger->config['test_mode']) ? (bool) $trigger->config['test_mode'] : null,
         ])->save();
+
+        // Posting its reply on a channel ("…and post it to #ops"): the turn
+        // is that channel's conversation, run from the queue like one.
+        $destination = $this->channelPosts->destinationFor($trigger, $agent);
+
+        if ($destination !== null) {
+            return $this->channelPosts->start($trigger, $session, $destination, $this->messageFor($trigger, $payload))->id;
+        }
 
         $this->sendAgentMessage->execute($session, $this->messageFor($trigger, $payload), $trigger->type->value);
 

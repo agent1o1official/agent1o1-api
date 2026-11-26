@@ -104,17 +104,33 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         );
     }
 
+    /**
+     * Into the conversation's thread. A conversation nobody wrote in yet (a
+     * triggered agent posting its reply: `TriggerChannelPosts`) has none:
+     * its first post goes in the channel and starts the thread, which then
+     * becomes the conversation's, so a reply there carries it on.
+     */
     public function post(ChannelConversation $conversation, ChannelReply $reply): string
     {
         $context = $conversation->context ?? [];
+        $threadTs = filled($context['thread_ts'] ?? null) ? (string) $context['thread_ts'] : null;
 
-        return $this->slack->postMessage(
+        $ts = $this->slack->postMessage(
             $this->install($conversation->connection),
             (string) $context['channel'],
-            (string) $context['thread_ts'],
+            $threadTs,
             $this->text($reply),
             $this->blocks($reply),
         );
+
+        if ($threadTs === null && $ts !== '') {
+            $conversation->forceFill([
+                'context' => [...$context, 'thread_ts' => $ts],
+                'thread_key' => "{$context['channel']}:{$ts}",
+            ])->save();
+        }
+
+        return $ts;
     }
 
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void

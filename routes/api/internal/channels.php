@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelLimitController;
+use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelPlacesController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentSlackAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentTelegramController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentWhatsAppController;
@@ -72,6 +73,8 @@ Route::middleware(['auth:api', 'workspace.context'])
             Route::get('/', [AgentChannelController::class, 'index'])->name('index');
             Route::post('/', [AgentChannelController::class, 'store'])->name('store');
             Route::patch('{deployment}', [AgentChannelController::class, 'update'])->name('update');
+            // The Slack channels a scheduled agent can post its reply in, through this deployment.
+            Route::get('{deployment}/slack-channels', AgentChannelPlacesController::class)->middleware('throttle:30,1')->name('slack-channels');
             Route::delete('{deployment}', [AgentChannelController::class, 'destroy'])->name('destroy');
         });
     });
