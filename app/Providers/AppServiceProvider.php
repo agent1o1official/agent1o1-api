@@ -250,6 +250,7 @@ class AppServiceProvider extends ServiceProvider
             $brand = config('mail.brand.name');
             $broker = config('auth.defaults.passwords');
             $expiresInMinutes = config("auth.passwords.{$broker}.expire", 60);
+
             return (new MailMessage)
                 ->subject("Reset your {$brand} password")
                 ->greeting('Reset your password')
