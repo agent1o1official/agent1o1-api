@@ -21,6 +21,22 @@ enum Channel: string
     case Discord = 'discord';
     case Telegram = 'telegram';
 
+    /**
+     * The channels an agent is deployed to outside the app: every case but
+     * `Web` and `Api`. Only these can be managed from the super admin.
+     *
+     * @return list<self>
+     */
+    public static function external(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $channel): bool => $channel->isExternal()));
+    }
+
+    public function isExternal(): bool
+    {
+        return $this !== self::Web && $this !== self::Api;
+    }
+
     public function label(): string
     {
         return match ($this) {

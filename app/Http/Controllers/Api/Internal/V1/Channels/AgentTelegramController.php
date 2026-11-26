@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Internal\V1\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
@@ -28,6 +29,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentTelegramController extends Controller
 {
+    use ChecksChannelAvailability;
+
     /**
      * The columns a failed reconnect puts back, so the bot keeps answering
      * with the token and secret Telegram still holds.
@@ -49,6 +52,7 @@ class AgentTelegramController extends Controller
     public function update(Request $request, Workspace $workspace, Agent $agent, TelegramApi $telegram, ChannelDeployments $deployments): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
+        $this->ensureChannelAvailable($workspace, Channel::Telegram);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $token = (string) $request->validate([

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Internal\V1\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
@@ -30,6 +31,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentWhatsAppController extends Controller
 {
+    use ChecksChannelAvailability;
+
     /**
      * The verify token is shown only to whoever may set the webhook up at Meta.
      */
@@ -48,6 +51,7 @@ class AgentWhatsAppController extends Controller
     public function store(Request $request, Workspace $workspace, Agent $agent): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
+        $this->ensureChannelAvailable($workspace, Channel::Whatsapp);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $number = WhatsAppNumber::query()->firstOrCreate(['agent_id' => $agent->id], [
@@ -62,6 +66,7 @@ class AgentWhatsAppController extends Controller
     public function update(Request $request, Workspace $workspace, Agent $agent, WhatsAppApi $whatsapp, ChannelDeployments $deployments): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
+        $this->ensureChannelAvailable($workspace, Channel::Whatsapp);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $validated = $request->validate([

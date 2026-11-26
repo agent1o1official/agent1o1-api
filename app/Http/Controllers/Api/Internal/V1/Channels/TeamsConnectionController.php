@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Channels;
 
+use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Channels\TeamsTenant;
@@ -21,6 +23,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class TeamsConnectionController extends Controller
 {
+    use ChecksChannelAvailability;
+
     public function show(Workspace $workspace): JsonResponse
     {
         $this->requirePermission(Permission::AgentView);
@@ -43,6 +47,7 @@ class TeamsConnectionController extends Controller
     public function code(Request $request, Workspace $workspace, TeamsConnectCodes $codes): JsonResponse
     {
         $this->requirePermission(Permission::ConnectorManage);
+        $this->ensureChannelAvailable($workspace, Channel::Teams);
         abort_unless($this->configured(), 404, 'Teams is not set up on this server.');
 
         return ApiResponse::success([

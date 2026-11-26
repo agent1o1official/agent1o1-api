@@ -21,12 +21,23 @@ class ChannelLimits
      */
     public function reached(Agent $agent, Channel $channel): bool
     {
-        $limit = AgentChannelLimit::query()
+        $limit = $this->limitFor($agent, $channel);
+
+        return $limit !== null && $this->spent($agent, $channel) >= $limit;
+    }
+
+    /**
+     * The agent's monthly credit limit on the channel: its own, else the
+     * platform's default for the channel (`ChannelSettings`), else none.
+     */
+    public function limitFor(Agent $agent, Channel $channel): ?int
+    {
+        $own = AgentChannelLimit::query()
             ->where('agent_id', $agent->id)
             ->where('channel', $channel)
             ->value('monthly_credits');
 
-        return $limit !== null && $this->spent($agent, $channel) >= $limit;
+        return $own !== null ? (int) $own : app(ChannelSettings::class)->limit($channel, 'default_monthly_credits');
     }
 
     /**

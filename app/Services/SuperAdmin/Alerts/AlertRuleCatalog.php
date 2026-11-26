@@ -6,6 +6,7 @@ use App\Enums\Notifications\AlertSeverity;
 use App\Models\SuperAdmin\AlertRule;
 use App\Services\SuperAdmin\Alerts\Evaluators\AdminSecurity;
 use App\Services\SuperAdmin\Alerts\Evaluators\AuditChainBroken;
+use App\Services\SuperAdmin\Alerts\Evaluators\ChannelFailureRate;
 use App\Services\SuperAdmin\Alerts\Evaluators\FailedJobsGrowth;
 use App\Services\SuperAdmin\Alerts\Evaluators\FailedRunsSpike;
 use App\Services\SuperAdmin\Alerts\Evaluators\PaymentFailures;
@@ -41,6 +42,7 @@ class AlertRuleCatalog
         AdminSecurity::class,
         AuditChainBroken::class,
         ProviderPaused::class,
+        ChannelFailureRate::class,
     ];
 
     /**
@@ -61,6 +63,7 @@ class AlertRuleCatalog
         'admin_security' => ['name' => 'Super Admin sign-in trouble', 'severity' => AlertSeverity::Warning, 'cooldown' => 60],
         'audit_chain_broken' => ['name' => 'Audit log integrity', 'severity' => AlertSeverity::Critical, 'cooldown' => 720],
         'provider_paused' => ['name' => 'Provider paused', 'severity' => AlertSeverity::Info, 'cooldown' => 1440],
+        'channel_failure_rate' => ['name' => 'Channel replies failing', 'severity' => AlertSeverity::Warning, 'cooldown' => 60],
     ];
 
     /**

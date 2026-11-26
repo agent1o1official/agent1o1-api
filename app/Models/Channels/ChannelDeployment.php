@@ -7,6 +7,7 @@ use App\Enums\Channels\DeploymentScope;
 use App\Models\Agents\Agent;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
+use App\Services\Channels\ChannelAvailability;
 use Database\Factories\Channels\ChannelDeploymentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -102,12 +103,17 @@ class ChannelDeployment extends Model
     }
 
     /**
-     * Enabled, on an agent that still exists and isn't archived.
+     * Enabled, on an agent that still exists and isn't archived, on a
+     * channel the platform hasn't paused for its workspace (coming soon,
+     * disabled, or in beta without it). Plan rules are checked per message
+     * (`ChannelAvailability::canReceive`).
      *
      * @param  Builder<self>  $query
      */
     public function scopeLive(Builder $query): void
     {
         $query->where('enabled', true)->whereHas('agent');
+
+        app(ChannelAvailability::class)->constrainReceiving($query);
     }
 }

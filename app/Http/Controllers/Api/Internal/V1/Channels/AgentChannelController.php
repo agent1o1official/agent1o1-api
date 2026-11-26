@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Internal\V1\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Channels\StoreAgentChannelRequest;
 use App\Http\Requests\Api\Internal\V1\Channels\UpdateAgentChannelRequest;
@@ -33,6 +34,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentChannelController extends Controller
 {
+    use ChecksChannelAvailability;
+
     public function __construct(
         private readonly AgentEmailAddresses $addresses,
         private readonly HostedPages $pages,
@@ -63,6 +66,7 @@ class AgentChannelController extends Controller
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $channel = Channel::from($request->validated('channel'));
+        $this->ensureChannelAvailable($workspace, $channel);
 
         if (in_array($channel, [Channel::Slack, Channel::Teams, Channel::Discord], true)) {
             $connectionId = $channel === Channel::Slack ? null : $request->validated('connection_id');
@@ -124,6 +128,10 @@ class AgentChannelController extends Controller
         abort_if($deployment->agent_id !== $agent->id, 404);
 
         if ($request->has('enabled')) {
+            if ($request->boolean('enabled') && ! $deployment->enabled) {
+                $this->ensureChannelAvailable($workspace, $deployment->channel);
+            }
+
             $deployment->enabled = $request->boolean('enabled');
         }
 

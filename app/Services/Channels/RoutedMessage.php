@@ -26,6 +26,9 @@ final readonly class RoutedMessage
     /** The thread is with one agent and the message named another. */
     public const string THREAD_TAKEN = 'thread_taken';
 
+    /** Agents are deployed here, but the platform has paused the channel for them. */
+    public const string PAUSED = 'paused';
+
     /** A DM that isn't for an agent: it stays with the assistant. */
     public const string NOT_FOR_AGENTS = 'not_for_agents';
 

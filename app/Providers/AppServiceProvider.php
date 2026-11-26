@@ -67,6 +67,8 @@ use App\Services\Assistant\Tools\ConnectorToolProvider;
 use App\Services\Assistant\Tools\KnowledgeToolProvider;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Auth\Grants\SocialExchangeGrant;
+use App\Services\Channels\ChannelAvailability;
+use App\Services\Channels\ChannelSettings;
 use App\Services\Notifications\PreferenceResolver;
 use App\Services\SuperAdmin\System\ScheduledCommandRecorder;
 use App\Services\Triggers\TargetRunStarter;
@@ -102,6 +104,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OperatorEndpoints::class);
         $this->app->scoped(AiCallContext::class);
         $this->app->scoped(AiProviderSettings::class);
+        $this->app->scoped(ChannelSettings::class);
+        $this->app->scoped(ChannelAvailability::class);
         $this->app->scoped(PreferenceResolver::class);
         $this->app->scoped(CatalogIndexRepository::class);
         $this->app->scoped(SeatContextRepository::class);

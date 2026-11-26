@@ -28,6 +28,12 @@ class ChannelMessage extends Model
     public const int KEEP_DAYS = 90;
 
     /**
+     * The `error` of an inbound message left unanswered because the
+     * platform paused its channel (`ChannelAvailability`).
+     */
+    public const string PLATFORM_PAUSED = 'platform_paused';
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

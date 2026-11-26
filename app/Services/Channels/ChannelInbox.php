@@ -67,6 +67,7 @@ class ChannelInbox
         private readonly ChannelLimits $limits,
         private readonly TurnStops $stops,
         private readonly ChannelAttachments $attachments,
+        private readonly ChannelAvailability $availability,
     ) {}
 
     /**
@@ -162,6 +163,15 @@ class ChannelInbox
         return null;
     }
 
+    /**
+     * The platform paused the channel for this workspace (`ChannelAvailability`):
+     * the message is kept, marked as ignored, and nobody is answered.
+     */
+    private function ignorePaused(ChannelMessage $record): void
+    {
+        $record->forceFill(['status' => ChannelMessageStatus::Ignored, 'error' => ChannelMessage::PLATFORM_PAUSED])->save();
+    }
+
     private function handleRouted(InboundMessage $message, RoutedMessage $routed, ChannelMessage $record): void
     {
         $adapter = $this->adapters->for($message->channel);
@@ -169,6 +179,7 @@ class ChannelInbox
         match ($routed->outcome) {
             RoutedMessage::ROUTED => $this->deliver($message->withText($routed->text), $routed->deployment, $routed->conversation, $adapter, $record),
             RoutedMessage::CHOOSE => $this->askWhichAgent($message, $routed, $adapter, $record),
+            RoutedMessage::PAUSED => $this->ignorePaused($record),
             RoutedMessage::NO_AGENTS => $this->refuse($message, $adapter, $record, 'No agents are set up to answer here yet. An admin can deploy one from the agent\'s Channels panel: '.ChannelLinks::agents($this->workspaceId($message))),
             RoutedMessage::UNAVAILABLE => $this->refuse($message, $adapter, $record, 'The agent in this thread is no longer available here. Start a new message to reach another agent.'),
             RoutedMessage::THREAD_TAKEN => $this->refuse($message, $adapter, $record, 'This thread is with *'.SlackMarkdown::escape($routed->conversation->session->agent->name ?? 'another agent').'*. Start a new message to ask *'.SlackMarkdown::escape($routed->deployment->agent->name ?? 'that agent').'*.'),
@@ -183,6 +194,12 @@ class ChannelInbox
      */
     private function deliver(InboundMessage $message, ChannelDeployment $deployment, ?ChannelConversation $conversation, ChannelAdapter $adapter, ChannelMessage $record): void
     {
+        if (! $this->availability->canReceive($deployment)) {
+            $this->ignorePaused($record);
+
+            return;
+        }
+
         $user = $this->identities->resolve($message, $adapter)->user;
         $workspace = $deployment->workspace;
 
@@ -376,6 +393,12 @@ class ChannelInbox
 
         if ($deployment->agent === null || ! $deployment->enabled) {
             $this->refuse($message, $adapter, $record, 'The agent in this thread is no longer available here, so this one goes unanswered. Start a new message to reach another agent.');
+
+            return;
+        }
+
+        if (! $this->availability->canReceive($deployment)) {
+            $this->ignorePaused($record);
 
             return;
         }

@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api\Internal\V1\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Models\Channels\ChannelDeployment;
+use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\Email\AgentEmailAddresses;
 use App\Services\Channels\Hosted\HostedPages;
 use Illuminate\Http\Request;
@@ -43,6 +44,9 @@ class ChannelDeploymentResource extends JsonResource
             // badge shows whatever `settings.show_branding` says.
             'branding' => $this->channel === Channel::Hosted ? ['can_remove' => app(HostedPages::class)->canRemoveBranding($this->resource)] : null,
             'enabled' => $this->enabled,
+            // The platform has paused the channel for this workspace (coming
+            // soon, disabled, beta, or not on its plan): kept, but silent.
+            'platform_paused' => ! app(ChannelAvailability::class)->canReceive($this->resource),
             'conversations_count' => $this->whenCounted('conversations'),
             'last_conversation_at' => $this->whenAggregated('conversations', 'last_inbound_at', 'max'),
             'created_at' => $this->created_at,

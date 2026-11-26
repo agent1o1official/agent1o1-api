@@ -69,7 +69,7 @@ class DeploymentRouter
         }
 
         if ($live->isEmpty()) {
-            return new RoutedMessage(RoutedMessage::NO_AGENTS, $message->text);
+            return new RoutedMessage($this->pausedHere($message) ? RoutedMessage::PAUSED : RoutedMessage::NO_AGENTS, $message->text);
         }
 
         $choices = $live->unique('agent_id')->sortBy(fn (ChannelDeployment $d): string => Str::lower($d->agent->name))->take(self::MAX_CHOICES)->values();
@@ -108,10 +108,25 @@ class DeploymentRouter
             : $this->preferredFor($live, $agentId, $message->place);
 
         if ($deployment === null) {
-            return new RoutedMessage(RoutedMessage::UNAVAILABLE, $message->text, conversation: $conversation);
+            return new RoutedMessage($this->pausedHere($message) ? RoutedMessage::PAUSED : RoutedMessage::UNAVAILABLE, $message->text, conversation: $conversation);
         }
 
         return new RoutedMessage(RoutedMessage::ROUTED, $named !== null ? $rest : $message->text, $deployment, $conversation);
+    }
+
+    /**
+     * Whether agents are deployed on the message's connection but the
+     * platform has paused the channel for them, so the message is left
+     * unanswered instead of being told no agent is set up.
+     */
+    private function pausedHere(InboundMessage $message): bool
+    {
+        return ChannelDeployment::query()
+            ->onConnection($message->connection)
+            ->where('channel', $message->channel)
+            ->where('enabled', true)
+            ->whereHas('agent')
+            ->exists();
     }
 
     /**
