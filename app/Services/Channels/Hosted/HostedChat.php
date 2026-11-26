@@ -80,6 +80,10 @@ class HostedChat
      * message of files alone is sent to the agent as a short note, so the
      * model always has text to answer.
      *
+     * The page's daily share is counted before the turn starts, and given
+     * back if it doesn't: checking first and counting after would let
+     * messages sent at the same moment all pass on the day's last one.
+     *
      * @param  list<UploadedFile>  $files
      *
      * @throws HostedChatLimitReached when the page or the conversation has had its share for now
@@ -107,9 +111,6 @@ class HostedChat
             $text = count($files) === 1 ? 'I\'ve attached a file.' : 'I\'ve attached some files.';
         }
 
-        // Counted before the turn starts, and given back if it doesn't:
-        // checking first and counting after would let messages sent at the
-        // same moment all pass on the day's last one.
         $dailyKey = "hosted-page:{$page->id}:".now()->toDateString();
 
         if (RateLimiter::hit($dailyKey, 86_400) > $this->pages->dailyLimit($page)) {

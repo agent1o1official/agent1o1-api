@@ -12,11 +12,15 @@ return new class extends Migration
      * sent to it is for that agent.
      *
      * - `telegram_bots`: the bot's token (from @BotFather) and the secret
-     *   Telegram sends back with every update to its webhook.
+     *   Telegram sends back with every update to its webhook. A bot answers
+     *   for one agent only, so two agents connecting it at once can't both
+     *   succeed.
      * - `whatsapp_numbers`: a WhatsApp Cloud API number: its phone number id,
      *   access token and app secret (which signs Meta's webhook calls), and
      *   the verify token Meta checks the webhook with. Created pending, so
      *   the webhook URL and verify token exist before Meta asks for them.
+     *   `template_*` is the approved message template a reply is sent as
+     *   when the person's 24-hour window has closed.
      */
     public function up(): void
     {
@@ -43,6 +47,8 @@ return new class extends Migration
             $table->text('access_token')->nullable();
             $table->text('app_secret')->nullable();
             $table->string('verify_token');
+            $table->string('template_name')->nullable();
+            $table->string('template_language')->nullable();
             $table->timestamp('connected_at')->nullable();
             $table->foreignUuid('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();

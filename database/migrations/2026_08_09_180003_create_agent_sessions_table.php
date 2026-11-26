@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * `origin`: where a conversation started (`web`, `api`, `slack`, …), so
+     * the app can badge and filter it.
      */
     public function up(): void
     {
@@ -23,7 +24,10 @@ return new class extends Migration
             $table->foreignUuid('parent_session_id')->nullable();
             $table->string('autonomy_mode')->nullable();
             $table->boolean('test_mode')->nullable();
+            $table->string('origin')->default('web');
             $table->timestamps();
+
+            $table->index(['agent_id', 'origin']);
         });
     }
 

@@ -69,7 +69,9 @@ class BotFrameworkAuth
     }
 
     /**
-     * The signing certificate (PEM) for `$kid`.
+     * The signing certificate (PEM) for `$kid`. When fetching the keys
+     * fails, the fetch is tried again shortly, rather than every Teams
+     * message being refused until the full cooldown has passed.
      */
     private function certificate(string $kid): ?string
     {
@@ -85,8 +87,6 @@ class BotFrameworkAuth
                 $keys = $fetched;
                 Cache::put(self::KEYS_CACHE, $keys, now()->addDay());
             } else {
-                // The fetch failed: tried again shortly, rather than every
-                // Teams message refused until the full cooldown has passed.
                 Cache::put(self::KEYS_COOLDOWN_CACHE, true, self::KEYS_RETRY_SECONDS);
             }
         }

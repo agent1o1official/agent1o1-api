@@ -103,21 +103,27 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
         return $this->send($conversation->connection, $conversation->context ?? [], $reply);
     }
 
+    /**
+     * Edits the placeholder into the reply's first part and sends the rest
+     * after it.
+     */
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
-        $context = $conversation->context ?? [];
+        $chatId = (string) ($conversation->context ?? [])['chat_id'];
+        $token = $this->token($conversation->connection);
         $parts = ChannelText::parts($this->text($reply), self::PART_CHARS);
         $keyboard = $this->keyboard($reply);
+        $last = array_key_last($parts);
 
-        $this->telegram->editMessageText(
-            $this->token($conversation->connection),
-            (string) $context['chat_id'],
-            $this->messageIdOf($messageId),
-            array_shift($parts),
-            ['reply_markup' => $parts === [] ? $keyboard : null],
-        );
+        $reply->sentParts()->each($parts, function (string $part, int $index) use ($token, $chatId, $messageId, $keyboard, $last): string {
+            if ($index === 0) {
+                $this->telegram->editMessageText($token, $chatId, $this->messageIdOf($messageId), $part, ['reply_markup' => $last === 0 ? $keyboard : null]);
 
-        $this->sendParts($conversation->connection, (string) $context['chat_id'], $parts, $keyboard);
+                return $messageId;
+            }
+
+            return $this->sendPart($token, $chatId, $part, $index === $last ? $keyboard : null);
+        });
     }
 
     public function permalink(ChannelConversation $conversation): ?string
@@ -151,40 +157,35 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
     private function send(Model $connection, array $context, ChannelReply $reply): string
     {
         $chatId = (string) $context['chat_id'];
+        $token = $this->token($connection);
+        $parts = ChannelText::parts($this->text($reply), self::PART_CHARS);
+        $keyboard = $this->keyboard($reply);
+        $replyTo = isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null;
+        $last = array_key_last($parts);
 
-        $messageId = $this->sendParts(
-            $connection,
+        return (string) $reply->sentParts()->each($parts, fn (string $part, int $index): string => "{$chatId}:".$this->sendPart(
+            $token,
             $chatId,
-            ChannelText::parts($this->text($reply), self::PART_CHARS),
-            $this->keyboard($reply),
-            isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null,
-        );
-
-        return "{$chatId}:{$messageId}";
+            $part,
+            $index === $last ? $keyboard : null,
+            $index === 0 ? $replyTo : null,
+        ));
     }
 
     /**
-     * Sends a reply's parts in order: the first as the reply to the message
-     * it answers, the last with the buttons.
+     * Sends one message of a reply: the first answers the message it
+     * replies to, the last carries the buttons.
      *
-     * @param  list<string>  $parts
      * @param  array{inline_keyboard: list<list<array{text: string, callback_data: string}>>}|null  $keyboard
      * @param  array{message_id: int, allow_sending_without_reply: bool}|null  $replyTo
-     * @return string|null the last message's id, null when there was nothing to send
+     * @return string the message's id
      */
-    private function sendParts(Model $connection, string $chatId, array $parts, ?array $keyboard, ?array $replyTo = null): ?string
+    private function sendPart(string $token, string $chatId, string $part, ?array $keyboard, ?array $replyTo = null): string
     {
-        $messageId = null;
-        $last = array_key_last($parts);
-
-        foreach ($parts as $index => $part) {
-            $messageId = $this->telegram->sendMessage($this->token($connection), $chatId, $part, array_filter([
-                'reply_markup' => $index === $last ? $keyboard : null,
-                'reply_parameters' => $index === 0 ? $replyTo : null,
-            ]));
-        }
-
-        return $messageId;
+        return $this->telegram->sendMessage($token, $chatId, $part, array_filter([
+            'reply_markup' => $keyboard,
+            'reply_parameters' => $replyTo,
+        ]));
     }
 
     /**

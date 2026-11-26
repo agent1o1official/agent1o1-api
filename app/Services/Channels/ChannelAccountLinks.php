@@ -41,7 +41,21 @@ class ChannelAccountLinks
      */
     public function claim(string $token): bool
     {
-        return Cache::add('channel-account-link:'.hash('sha256', $token), true, now()->addMinutes(self::VALID_MINUTES + 1));
+        return Cache::add($this->claimKey($token), true, now()->addMinutes(self::VALID_MINUTES + 1));
+    }
+
+    /**
+     * Gives a claimed link back when it couldn't link anything, so it can
+     * be confirmed again once whatever stood in the way is sorted out.
+     */
+    public function release(string $token): void
+    {
+        Cache::forget($this->claimKey($token));
+    }
+
+    private function claimKey(string $token): string
+    {
+        return 'channel-account-link:'.hash('sha256', $token);
     }
 
     /**

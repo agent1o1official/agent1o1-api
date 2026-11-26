@@ -10,6 +10,9 @@ return new class extends Migration
      * One thread on a channel (a Slack thread) and the agent conversation
      * it continues. A thread belongs to one agent: replies in it go to that
      * agent without naming it again.
+     *
+     * `queued_messages`: messages sent while the agent was still answering,
+     * taken in order once it has.
      */
     public function up(): void
     {
@@ -24,6 +27,7 @@ return new class extends Migration
             $table->string('thread_key');
             $table->json('context')->nullable();
             $table->timestamp('last_inbound_at')->nullable();
+            $table->json('queued_messages')->nullable();
             $table->timestamps();
 
             $table->unique(['connection_type', 'connection_id', 'thread_key'], 'channel_conversations_thread_unique');

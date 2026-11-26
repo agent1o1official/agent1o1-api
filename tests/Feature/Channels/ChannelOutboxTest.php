@@ -93,6 +93,46 @@ it('sends a reply longer than one message as several, losing none of it', functi
         ->and(implode("\n\n", $parts))->toBe($paragraphs->implode("\n\n"));
 });
 
+it('sends only the parts still missing when a long reply is tried again', function () {
+    Http::fake(['api.telegram.org/*' => Http::sequence()
+        ->push(['ok' => true, 'result' => ['message_id' => 7]])
+        ->push('Bad Gateway', 502)
+        ->push(['ok' => true, 'result' => ['message_id' => 8]])]);
+
+    $long = ChannelReply::text(str_repeat('a', 3000)."\n\n".str_repeat('b', 3000));
+
+    expect(fn () => $this->outbox->send($this->conversation, 'run:5:final', $long))->toThrow(ChannelApiException::class);
+
+    $row = $this->outbox->send($this->conversation, 'run:5:final', $long);
+
+    expect($row->status)->toBe(ChannelMessageStatus::Sent)
+        ->and($row->external_message_id)->toBe('42:8')
+        ->and(array_map(fn (string $text): string => $text[0], ($this->sentTexts)()))->toBe(['a', 'b', 'b']);
+});
+
+it('never posts a long reply again whole once its placeholder holds the first part', function () {
+    Http::fake([
+        'api.telegram.org/bot*/editMessageText' => Http::response(['ok' => true, 'result' => true]),
+        'api.telegram.org/bot*/sendMessage' => Http::sequence()
+            ->push(['ok' => true, 'result' => ['message_id' => 7]])
+            ->push(['ok' => false, 'description' => 'Bad Request: message is too long'], 400),
+    ]);
+
+    $this->outbox->send($this->conversation, 'run:6:placeholder', ChannelReply::text('Working on it'));
+    $row = $this->outbox->send($this->conversation, 'run:6:final', ChannelReply::text(str_repeat('a', 3000)."\n\n".str_repeat('b', 3000)), replacing: 'run:6:placeholder');
+
+    expect($row->status)->toBe(ChannelMessageStatus::Failed)
+        ->and(($this->sentTexts)())->toHaveCount(2);
+});
+
+it('keeps a Chinese reply that fits in one message whole', function () {
+    Http::fake(['api.telegram.org/*' => Http::response(['ok' => true, 'result' => ['message_id' => 7]])]);
+
+    $this->outbox->send($this->conversation, 'run:7:final', ChannelReply::text(str_repeat('中', 3000)));
+
+    expect(($this->sentTexts)())->toBe([str_repeat('中', 3000)]);
+});
+
 it('sends an email reply as written, under a message id no mail server would accept', function () {
     Mail::to('owner@example.test')->send(new AgentEmailReply('sales@agents.example.test', 'Sales Bot', 'Q3', "I can't: a < b & c", null, '<not an address>', '<not an address>'));
 

@@ -34,6 +34,11 @@ class AgentEmailReply extends Mailable
         public ?string $messageId = null,
     ) {}
 
+    /**
+     * `In-Reply-To` is the id the sender wrote, and not every sender writes
+     * a valid one: an id header refuses those, so they go as plain text
+     * rather than losing the whole reply.
+     */
     public function envelope(): Envelope
     {
         $subject = $this->originalSubject === '' ? $this->fromName : $this->originalSubject;
@@ -48,8 +53,6 @@ class AgentEmailReply extends Mailable
 
                 $id = trim($this->inReplyTo, '<> ');
 
-                // Senders write this id, and not all write a valid one: an
-                // id header refuses those, which would lose the whole reply.
                 try {
                     $message->getHeaders()->addIdHeader('In-Reply-To', $id);
                 } catch (RfcComplianceException) {

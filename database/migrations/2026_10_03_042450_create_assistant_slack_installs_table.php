@@ -7,7 +7,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * `scopes`: what the Slack app was granted, so the app can ask installs
+     * made before agents existed to reinstall.
      */
     public function up(): void
     {
@@ -19,6 +20,7 @@ return new class extends Migration
             $table->string('bot_user_id')->nullable();
             $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('installed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->text('scopes')->nullable();
             $table->timestamps();
         });
     }
