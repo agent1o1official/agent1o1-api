@@ -52,6 +52,15 @@ return [
         // Longest message a visitor can send.
         'max_message_chars' => 4_000,
 
+        // Files a visitor can send with a message, on pages that accept
+        // them: the same types as chat attachments in the app
+        // (`artifacts.message_attachments`), but fewer and smaller, as
+        // anyone with the link can send them.
+        'attachments' => [
+            'max_files' => (int) env('AGENT_PAGE_ATTACHMENTS_MAX_FILES', 4),
+            'max_kilobytes' => (int) env('AGENT_PAGE_ATTACHMENTS_MAX_KILOBYTES', 10_240),
+        ],
+
         // How long an unlocked password-protected page stays unlocked.
         'access_hours' => 12,
 

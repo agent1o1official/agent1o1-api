@@ -19,6 +19,7 @@ final class HostedPageSettingsRules
             'settings.greeting' => ['nullable', 'string', 'max:500'],
             'settings.password' => ['nullable', 'string', 'max:200'],
             'settings.allow_actions' => ['sometimes', 'boolean'],
+            'settings.allow_attachments' => ['sometimes', 'boolean'],
             'settings.daily_message_limit' => ['nullable', 'integer', 'min:1', 'max:'.(int) config('channels.hosted.daily_message_limit')],
             'settings.show_branding' => ['sometimes', 'boolean'],
         ];

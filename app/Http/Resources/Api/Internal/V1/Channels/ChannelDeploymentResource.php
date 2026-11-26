@@ -58,6 +58,7 @@ class ChannelDeploymentResource extends JsonResource
             'greeting' => $settings['greeting'] ?? null,
             'has_password' => filled($settings['password_hash'] ?? null),
             'allow_actions' => (bool) ($settings['allow_actions'] ?? false),
+            'allow_attachments' => (bool) ($settings['allow_attachments'] ?? true),
             'daily_message_limit' => $settings['daily_message_limit'] ?? null,
             'show_branding' => (bool) ($settings['show_branding'] ?? true),
         ];

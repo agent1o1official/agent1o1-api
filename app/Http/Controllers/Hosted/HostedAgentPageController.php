@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Hosted;
 
+use App\Enums\Agents\AgentMessageRole;
 use App\Exceptions\RunStateException;
 use App\Exceptions\UsageBlockedException;
 use App\Exceptions\WorkspaceSuspendedException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Hosted\SendHostedMessageRequest;
 use App\Http\Responses\ApiResponse;
+use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Services\Channels\Hosted\HostedChat;
@@ -15,6 +18,8 @@ use App\Services\Channels\Hosted\HostedPages;
 use App\Services\Channels\Hosted\TurnstileVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * An agent's public chat page, for anyone with the link: no account, no
@@ -25,6 +30,8 @@ use Illuminate\Http\Request;
  *   (`X-Page-Access`) for everything but reading its name.
  * - A conversation is reached only with the visitor token it was started
  *   with (`X-Visitor-Token`): visitors never see each other's chats.
+ * - Files a visitor sends are theirs to see again, through the same
+ *   visitor token; the page's owner can stop the page taking files.
  * - Starting a conversation passes Turnstile when it is configured; every
  *   route is rate-limited per address, and messages per page per day.
  */
@@ -50,6 +57,16 @@ class HostedAgentPageController extends Controller
             'needs_password' => $this->pages->needsPassword($page),
             'branding' => ['show' => $branding, 'url' => $branding ? $this->pages->brandingUrl() : null],
             'max_message_chars' => (int) config('channels.hosted.max_message_chars'),
+            'attachments' => [
+                'enabled' => $this->pages->allowsAttachments($page),
+                'max_files' => (int) config('channels.hosted.attachments.max_files'),
+                'max_kilobytes' => (int) config('channels.hosted.attachments.max_kilobytes'),
+                'mime_types' => [
+                    ...config('artifacts.message_attachments.image_mime_types'),
+                    ...config('artifacts.message_attachments.document_mime_types'),
+                    ...config('artifacts.message_attachments.text_mime_types'),
+                ],
+            ],
         ]]);
     }
 
@@ -93,15 +110,22 @@ class HostedAgentPageController extends Controller
         return ApiResponse::success($this->chat->transcript($this->conversation($request, $page, $conversation)));
     }
 
-    public function send(Request $request, string $slug, string $conversation): JsonResponse
+    public function send(SendHostedMessageRequest $request, string $slug, string $conversation): JsonResponse
     {
         $page = $this->unlockedPage($request, $slug);
         $chat = $this->conversation($request, $page, $conversation);
+        $files = $request->attachmentFiles();
 
-        $validated = $request->validate(['message' => ['required', 'string', 'max:'.(int) config('channels.hosted.max_message_chars')]]);
+        if ($files !== [] && ! $this->pages->allowsAttachments($page)) {
+            return ApiResponse::validationError(['attachments' => ['This page doesn\'t take files.']]);
+        }
+
+        if ($request->text() === '' && $files === []) {
+            return ApiResponse::validationError(['message' => ['Type a message or attach a file.']]);
+        }
 
         try {
-            $this->chat->send($page, $chat, trim($validated['message']));
+            $this->chat->send($page, $chat, $request->text(), $files);
         } catch (HostedChatLimitReached $e) {
             return ApiResponse::error($e->getMessage(), 429);
         } catch (RunStateException) {
@@ -111,6 +135,28 @@ class HostedAgentPageController extends Controller
         }
 
         return ApiResponse::success($this->chat->transcript($chat), 'Message sent.', 202);
+    }
+
+    /**
+     * A file the visitor sent in this conversation, shown back to them.
+     * Served sandboxed, as the bytes are a stranger's.
+     */
+    public function attachment(Request $request, string $slug, string $conversation, string $attachment): StreamedResponse
+    {
+        $page = $this->unlockedPage($request, $slug);
+        $chat = $this->conversation($request, $page, $conversation);
+
+        $file = Artifact::query()
+            ->where('agent_session_id', $chat->agent_session_id)
+            ->whereHas('agentMessage', fn ($message) => $message->where('role', AgentMessageRole::User))
+            ->findOrFail($attachment);
+
+        return Storage::disk($file->disk)->response($file->path, $file->filename, [
+            'Content-Type' => $file->mime_type,
+            'Content-Security-Policy' => 'sandbox',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
     }
 
     private function page(string $slug): ChannelDeployment

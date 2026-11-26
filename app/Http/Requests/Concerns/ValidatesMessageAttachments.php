@@ -15,16 +15,18 @@ trait ValidatesMessageAttachments
     /**
      * `$documents: false` refuses PDFs, for a chat whose model is only ever
      * sent images and inlined text (see `App\Ai\Support\InlinedAttachments`).
+     * `$maxFiles` and `$maxKilobytes` narrow the app-wide limits, for a chat
+     * open to strangers.
      *
      * @return array<string, mixed>
      */
-    protected function attachmentRules(bool $documents = true): array
+    protected function attachmentRules(bool $documents = true, ?int $maxFiles = null, ?int $maxKilobytes = null): array
     {
         return [
-            'attachments' => ['nullable', 'array', 'max:'.config('artifacts.message_attachments.max_files')],
+            'attachments' => ['nullable', 'array', 'max:'.($maxFiles ?? config('artifacts.message_attachments.max_files'))],
             'attachments.*' => [
                 'file',
-                'max:'.config('artifacts.max_upload_kilobytes'),
+                'max:'.($maxKilobytes ?? config('artifacts.max_upload_kilobytes')),
                 function (string $attribute, mixed $value, Closure $fail) use ($documents): void {
                     if (! $value instanceof UploadedFile) {
                         return; // `file` above already rejected it.

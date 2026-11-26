@@ -20,4 +20,5 @@ Route::prefix('v1/a/{slug}')->name('hosted-agents.')->group(function (): void {
     Route::post('conversations', [HostedAgentPageController::class, 'start'])->middleware('throttle:hosted-start')->name('conversations.store');
     Route::get('conversations/{conversation}', [HostedAgentPageController::class, 'transcript'])->middleware('throttle:hosted-reads')->name('conversations.show');
     Route::post('conversations/{conversation}/messages', [HostedAgentPageController::class, 'send'])->middleware('throttle:hosted-messages')->name('conversations.messages.store');
+    Route::get('conversations/{conversation}/attachments/{attachment}', [HostedAgentPageController::class, 'attachment'])->middleware('throttle:hosted-reads')->name('conversations.attachments.show');
 });

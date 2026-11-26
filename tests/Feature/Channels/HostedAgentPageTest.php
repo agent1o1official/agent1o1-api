@@ -8,8 +8,10 @@ use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     config(['app.frontend_url' => 'https://app.example.test']);
@@ -149,4 +151,73 @@ it('needs a passed Turnstile check to start a chat when Turnstile is set up', fu
     ($this->start)()->assertUnprocessable();
     ($this->start)([], ['turnstile_token' => 'bad'])->assertUnprocessable();
     ($this->start)([], ['turnstile_token' => 'good'])->assertCreated();
+});
+
+it('takes files from visitors and shows them back only to the visitor who sent them', function () {
+    Storage::fake(config('artifacts.disk'));
+    WorkspaceAgent::fake(['Thanks, I have read your notes.']);
+    ($this->page)();
+
+    [$id, $headers] = ($this->visit)();
+
+    $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", [
+        'message' => 'Here are my notes.',
+        'attachments' => [UploadedFile::fake()->createWithContent('notes.txt', 'Order 1042 never arrived.')],
+    ], ['Accept' => 'application/json', ...$headers])->assertAccepted();
+
+    $transcript = $this->getJson("/api/v1/a/acme-help/conversations/{$id}", $headers)
+        ->assertOk()
+        ->assertJsonPath('data.messages.0.attachments.0.name', 'notes.txt')
+        ->assertJsonPath('data.messages.0.attachments.0.mime_type', 'text/plain');
+
+    $file = $transcript->json('data.messages.0.attachments.0.id');
+
+    $this->get("/api/v1/a/acme-help/conversations/{$id}/attachments/{$file}", $headers)
+        ->assertOk()
+        ->assertHeader('Content-Security-Policy', 'sandbox');
+
+    [$theirs, $theirHeaders] = ($this->visit)();
+    $this->getJson("/api/v1/a/acme-help/conversations/{$id}/attachments/{$file}", $theirHeaders)->assertNotFound();
+    $this->getJson("/api/v1/a/acme-help/conversations/{$theirs}/attachments/{$file}", $theirHeaders)->assertNotFound();
+});
+
+it('answers a message of files alone', function () {
+    Storage::fake(config('artifacts.disk'));
+    WorkspaceAgent::fake(['Got it.']);
+    ($this->page)();
+
+    [$id, $headers] = ($this->visit)();
+
+    $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", [
+        'attachments' => [UploadedFile::fake()->createWithContent('receipt.txt', 'Total: $42')],
+    ], ['Accept' => 'application/json', ...$headers])->assertAccepted();
+
+    $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", [], ['Accept' => 'application/json', ...$headers])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['message']);
+});
+
+it('refuses files on a page that does not take them, and files it cannot read', function () {
+    Storage::fake(config('artifacts.disk'));
+    ($this->page)(['allow_attachments' => false]);
+
+    [$id, $headers] = ($this->visit)();
+
+    $this->getJson('/api/v1/a/acme-help')->assertJsonPath('data.page.attachments.enabled', false);
+
+    $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", [
+        'message' => 'See attached.',
+        'attachments' => [UploadedFile::fake()->createWithContent('notes.txt', 'hello')],
+    ], ['Accept' => 'application/json', ...$headers])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['attachments']);
+
+    ChannelDeployment::query()->sole()->update(['settings' => []]);
+
+    $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", [
+        'message' => 'See attached.',
+        'attachments' => [UploadedFile::fake()->create('setup.exe', 10, 'application/x-msdownload')],
+    ], ['Accept' => 'application/json', ...$headers])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['attachments.0']);
 });
