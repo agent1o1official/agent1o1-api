@@ -24,11 +24,11 @@ class SlackResponseUrl
      * The message keeps its text (`$blocks`, its buttons removed) and shows
      * the outcome where the buttons were.
      *
-     * @param  list<array<string, mixed>>  $blocks  the clicked message's blocks
+     * @param  array<mixed>  $blocks  the clicked message's blocks, as Slack sent them
      */
     public function settle(string $url, string $outcome, array $blocks = []): void
     {
-        $kept = array_values(array_filter($blocks, fn (array $block): bool => ($block['type'] ?? null) !== 'actions'));
+        $kept = array_values(array_filter($blocks, fn (mixed $block): bool => is_array($block) && ($block['type'] ?? null) !== 'actions'));
 
         $this->send($url, [
             'replace_original' => true,
