@@ -48,7 +48,7 @@ class SuperAdminAuthService
         }
 
         // Always spend a hash check, so a missing account costs the same time as a wrong password.
-        $passwordMatches = Hash::check($password, $admin?->password ?? $this->dummyHash());
+        $passwordMatches = Hash::check($password, $admin->password ?? $this->dummyHash());
 
         if ($admin === null || $admin->isDisabled() || ! $passwordMatches) {
             $this->failLogin($admin, $email);

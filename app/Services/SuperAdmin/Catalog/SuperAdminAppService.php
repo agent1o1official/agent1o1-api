@@ -13,6 +13,7 @@ use App\Services\Workflows\CatalogTaxonomy;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * One integration as an admin sees it: its place in the editor's Apps panel
@@ -248,7 +249,7 @@ class SuperAdminAppService
                 'before' => $log->before,
                 'after' => $log->after,
                 'reason' => $log->reason,
-                'actor' => $log->admin?->name ?? $log->actor_label,
+                'actor' => $log->admin->name ?? $log->actor_label,
                 'created_at' => $log->created_at,
             ])
             ->all();
@@ -286,6 +287,7 @@ class SuperAdminAppService
             'set_featured' => ['is_featured' => (bool) $value],
             'switch_on' => ['is_active' => true],
             'switch_off' => ['is_active' => false],
+            default => throw new InvalidArgumentException("Unknown bulk action [{$action}]."),
         };
 
         $updated = $unchanged = 0;
@@ -397,7 +399,7 @@ class SuperAdminAppService
             'status' => $category->status,
             'status_note' => $category->status_note,
             'nodes_count' => $nodeCount,
-            'edited_fields' => array_values(array_unique([...($category->admin_edited_fields ?? []), ...($connector?->admin_edited_fields ?? [])])),
+            'edited_fields' => array_values(array_unique([...($category->admin_edited_fields ?? []), ...($connector->admin_edited_fields ?? [])])),
             'connector' => $connector === null ? null : [
                 'id' => $connector->id,
                 'is_active' => $connector->is_active,

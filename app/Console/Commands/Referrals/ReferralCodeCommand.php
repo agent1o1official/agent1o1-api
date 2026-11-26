@@ -72,7 +72,7 @@ class ReferralCodeCommand extends Command
         $this->table(['Field', 'Value'], [
             ['Code', $code->code],
             ['Owner', "{$code->user?->name} <{$code->user?->email}>"],
-            ['Program', $code->program?->slug ?? 'default'],
+            ['Program', $code->program->slug ?? 'default'],
             ['Multiplier', "×{$code->rule_multiplier}"],
             ['Signups / limit', $code->referrals_count.' / '.($code->max_uses ?? 'no limit')],
             ['Link visits', $code->visits_count],

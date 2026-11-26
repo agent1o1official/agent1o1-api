@@ -75,9 +75,9 @@ class SlackListNewChannelsNode extends AbstractSlackNode implements SupportsTrig
                 }
             }
 
-            $cursor = $response['response_metadata']['next_cursor'] ?? '';
+            $cursor = (string) ($response['response_metadata']['next_cursor'] ?? '');
 
-            if ($cursor === '' || $cursor === null) {
+            if ($cursor === '') {
                 break;
             }
         }

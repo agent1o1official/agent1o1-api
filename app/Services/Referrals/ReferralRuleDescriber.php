@@ -33,10 +33,10 @@ class ReferralRuleDescriber
     {
         return match ($type) {
             ReferralRewardType::Credits => number_format((int) $credits).' bonus credits',
-            ReferralRewardType::PlanTime => $this->days((int) $days).' of '.($plan?->name ?? 'a paid plan').' free',
+            ReferralRewardType::PlanTime => $this->days((int) $days).' of '.($plan->name ?? 'a paid plan').' free',
             ReferralRewardType::StripeBalanceCredit => $amountCents !== null
                 ? $this->dollars($amountCents).' off the next invoice'
-                : "{$percentOfPlan}% of a month of ".($plan?->name ?? 'the plan').' off the next invoice',
+                : "{$percentOfPlan}% of a month of ".($plan->name ?? 'the plan').' off the next invoice',
             ReferralRewardType::TrialExtension => $this->days((int) $trialDays).' of extra free trial',
         };
     }

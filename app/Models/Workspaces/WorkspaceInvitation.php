@@ -29,6 +29,9 @@ class WorkspaceInvitation extends Model
         ];
     }
 
+    /**
+     * @return Attribute<string, string>
+     */
     protected function email(): Attribute
     {
         return Attribute::make(set: fn (string $value): string => User::normalizeEmail($value));

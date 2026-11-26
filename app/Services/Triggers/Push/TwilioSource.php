@@ -94,7 +94,7 @@ class TwilioSource extends AbstractWatchedSource implements ItemPushSource
 
         $current = (string) ($record['sms_url'] ?? '');
 
-        if (($record['sms_application_sid'] ?? '') !== '' && $record['sms_application_sid'] !== null) {
+        if (($record['sms_application_sid'] ?? '') !== '') {
             throw new WatchRefusedException("The number {$number} answers texts with a TwiML app, and a number can have only one. Remove the app from the number to get instant delivery.");
         }
 

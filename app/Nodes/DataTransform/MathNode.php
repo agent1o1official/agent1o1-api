@@ -133,6 +133,7 @@ class MathNode extends PureDataNode
             'average' => array_sum($numbers) / count($numbers),
             'min' => min($numbers),
             'max' => max($numbers),
+            default => throw new InvalidArgumentException("Unsupported list operation [{$operation}]."),
         });
     }
 

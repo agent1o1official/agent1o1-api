@@ -398,7 +398,7 @@ class BroadcastCampaignService
         return new BroadcastCampaignMail(
             campaignSubject: $campaign->subject,
             bodyMarkdown: (string) $campaign->body_markdown,
-            recipientName: $user?->name ?? '',
+            recipientName: $user->name ?? '',
             recipientEmail: $recipient->email,
             unsubscribeUrl: $marketing && $user ? $this->preferences->pageUrl($user) : null,
             oneClickUrl: $marketing && $user ? $this->preferences->oneClickUrl($user) : null,

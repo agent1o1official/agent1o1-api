@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 class SuperAdminTaxonomyService
 {
-    /** @var array<string, class-string<Model>> */
+    /** @var array<string, class-string<CatalogFunction|CatalogVendor>> */
     public const KINDS = ['functions' => CatalogFunction::class, 'vendors' => CatalogVendor::class];
 
     public function __construct(
@@ -45,6 +45,7 @@ class SuperAdminTaxonomyService
 
     /**
      * @param  array{slug: string, label: string, sort_order?: int}  $attributes
+     * @return CatalogFunction|CatalogVendor
      */
     public function create(SuperAdmin $actor, string $kind, array $attributes, string $reason): Model
     {
@@ -66,6 +67,7 @@ class SuperAdminTaxonomyService
 
     /**
      * @param  array{label?: string, sort_order?: int}  $changes  the slug never changes: apps refer to it
+     * @return CatalogFunction|CatalogVendor
      */
     public function update(SuperAdmin $actor, string $kind, string $id, array $changes, string $reason): Model
     {
@@ -109,6 +111,7 @@ class SuperAdminTaxonomyService
     }
 
     /**
+     * @param  CatalogFunction|CatalogVendor  $model
      * @return array<string, mixed>
      */
     public function item(Model $model): array

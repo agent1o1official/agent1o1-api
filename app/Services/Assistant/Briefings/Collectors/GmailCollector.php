@@ -41,7 +41,7 @@ class GmailCollector implements SourceCollector
                     'detail' => html_entity_decode((string) ($message['snippet'] ?? ''), ENT_QUOTES),
                     'at' => isset($message['internalDate']) ? now()->setTimestamp((int) ($message['internalDate'] / 1000))->toIso8601String() : null,
                     'url' => "https://mail.google.com/mail/u/0/#all/{$listedMessage['id']}",
-                    'people' => array_values(array_filter([(string) ($headers['from'] ?? '')])),
+                    'people' => array_filter([(string) ($headers['from'] ?? '')]),
                 ];
             })
             ->values()

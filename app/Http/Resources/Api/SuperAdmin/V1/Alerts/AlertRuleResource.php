@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin AlertRule
+ *
+ * @property-read int|null $open_events_count
  */
 class AlertRuleResource extends JsonResource
 {

@@ -36,7 +36,7 @@ class CreditTransactionResource extends JsonResource
                 ->sortBy(fn (CreditGrantAllocation $allocation): array => [
                     $allocation->grant?->expires_at === null ? 1 : 0,
                     $allocation->grant?->expires_at?->getTimestamp() ?? 0,
-                    $allocation->grant?->priority ?? 0,
+                    $allocation->grant->priority ?? 0,
                 ])
                 ->map(fn (CreditGrantAllocation $allocation): array => [
                     'source' => $allocation->grant?->source,

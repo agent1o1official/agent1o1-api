@@ -74,7 +74,7 @@ class RunController extends Controller
         $run->load(['nodeRuns.creditTransaction', ...Run::withOwnerNames()]);
 
         if ($run->runnable instanceof AgentSession) {
-            $run->setRelation('agentReply', $this->agentReplyFor($run));
+            $run->setRelation('agentReply', $this->agentReplyFor($run, $run->runnable));
         }
 
         return ApiResponse::success(['run' => RunResource::make($run)]);
@@ -84,12 +84,12 @@ class RunController extends Controller
      * A chat turn's `Run` records the reply it produced in `output.message_id`:
      * see `AgentRunner::completeTurn()`. A turn that failed has none.
      */
-    private function agentReplyFor(Run $run): ?AgentMessage
+    private function agentReplyFor(Run $run, AgentSession $session): ?AgentMessage
     {
         $messageId = $run->output['message_id'] ?? null;
 
         return $messageId
-            ? $run->runnable->messages()->with('attachments.agent')->find($messageId)
+            ? $session->messages()->with('attachments.agent')->find($messageId)
             : null;
     }
 

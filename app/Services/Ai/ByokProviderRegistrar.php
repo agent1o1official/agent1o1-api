@@ -97,8 +97,8 @@ class ByokProviderRegistrar
      * member's private data, which runs on the team's keys only when the
      * workspace's policy says they cover personal assistants.
      *
-     * @param  string|array<string, string>|null  $provider
-     * @return array{0: string|array<string, string>|null, 1: ?string}
+     * @param  string|array<string, string|null>|null  $provider
+     * @return array{0: string|array<string, string|null>|null, 1: ?string}
      */
     public function apply(string|array|null $provider, ?string $model, string $workspaceId, ?string $userId, bool $personal = false, ?SourcePreference $preference = null): array
     {
@@ -282,7 +282,7 @@ class ByokProviderRegistrar
      */
     public function rejectedKey(Throwable $exception, string|array|null $provider): ?AiProviderCredential
     {
-        $status = $exception instanceof RequestException ? $exception->response?->status() : null;
+        $status = $exception instanceof RequestException ? $exception->response->status() : null;
         $lead = is_array($provider) ? array_key_first($provider) : $provider;
 
         if (! in_array($status, [401, 403], true) || ! self::isByok($lead)) {

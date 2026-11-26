@@ -58,7 +58,7 @@ class OAuthConnectorFlowService
             'connector_id' => $connector->id,
             'connector_credential_id' => $reconnecting?->id,
             'state' => $state,
-            'name' => $reconnecting?->name ?? $name,
+            'name' => $reconnecting->name ?? $name,
             'redirect_uri' => $redirectUri,
             'scope' => $reconnecting?->scope->value ?? $scope ?? ConnectorCredentialScope::Team->value,
             'expires_at' => now()->addMinutes(self::STATE_TTL_MINUTES),

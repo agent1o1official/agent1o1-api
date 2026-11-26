@@ -10,6 +10,7 @@ use App\Models\Channels\TeamsTenant;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -143,7 +144,7 @@ class TeamsAdapter implements ChannelAdapter
         if (! $hasButtons) {
             $text = $reply->footer === null ? $reply->text : "{$reply->text}\n\n_{$reply->footer}_";
 
-            return ['type' => 'message', 'textFormat' => 'markdown', 'text' => Str::limit($text, 28_000)];
+            return ['type' => 'message', 'textFormat' => 'markdown', 'text' => ChannelText::cap($text, 28_000)];
         }
 
         return [
@@ -160,7 +161,7 @@ class TeamsAdapter implements ChannelAdapter
      */
     private function card(ChannelReply $reply): array
     {
-        $body = [['type' => 'TextBlock', 'text' => Str::limit($reply->text, 20_000), 'wrap' => true]];
+        $body = [['type' => 'TextBlock', 'text' => ChannelText::cap($reply->text, 20_000), 'wrap' => true]];
         $actions = [];
 
         foreach ($reply->approvals ?? [] as $action) {

@@ -229,7 +229,7 @@ class RssReadNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, Node
 
         $node = dom_import_simplexml($element);
 
-        return $node === null ? (string) $element : $node->textContent;
+        return $node->textContent;
     }
 
     private function clean(string $html): string

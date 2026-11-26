@@ -26,7 +26,7 @@ abstract class Controller
      */
     protected function ensureBelongsToWorkspace(Workspace $workspace, Model $model): void
     {
-        abort_if($model->workspace_id !== $workspace->id, 404);
+        abort_if($model->getAttribute('workspace_id') !== $workspace->id, 404);
     }
 
     /**

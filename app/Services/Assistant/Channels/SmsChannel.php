@@ -81,7 +81,7 @@ class SmsChannel
         $this->inbox->receive(
             $assistant,
             AssistantSessionOrigin::Sms,
-            $session?->external_thread_ref ?? "sms:{$from}:".Str::uuid(),
+            $session->external_thread_ref ?? "sms:{$from}:".Str::uuid(),
             $text,
             ['phone' => $from],
             title: $session === null ? Str::limit($text, 60) : null,

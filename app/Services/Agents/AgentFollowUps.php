@@ -4,6 +4,7 @@ namespace App\Services\Agents;
 
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Triggers\TriggerType;
+use App\Exceptions\PlanLimitExceededException;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Triggers\Trigger;
@@ -44,6 +45,7 @@ class AgentFollowUps
      * @param  array{task?: mixed, title?: mixed, run_at?: mixed, cron?: mixed, timezone?: mixed}  $input
      *
      * @throws ValidationException when the follow-up can't be scheduled as asked
+     * @throws PlanLimitExceededException when the plan has no room for another active trigger
      */
     public function schedule(Agent $agent, AgentSession $session, ?string $userId, array $input): Trigger
     {
@@ -135,7 +137,7 @@ class AgentFollowUps
      */
     public function describe(Trigger $trigger): array
     {
-        $timezone = Timezones::resolve($trigger->config['timezone'] ?? null, $trigger->workspace?->timezone ?? Timezones::DEFAULT);
+        $timezone = Timezones::resolve($trigger->config['timezone'] ?? null, $trigger->workspace->timezone ?? Timezones::DEFAULT);
 
         return [
             'id' => $trigger->id,
@@ -157,7 +159,7 @@ class AgentFollowUps
     public function messageFor(Trigger $trigger): string
     {
         $followUp = $trigger->config['follow_up'] ?? [];
-        $timezone = Timezones::resolve($trigger->config['timezone'] ?? null, $trigger->workspace?->timezone ?? Timezones::DEFAULT);
+        $timezone = Timezones::resolve($trigger->config['timezone'] ?? null, $trigger->workspace->timezone ?? Timezones::DEFAULT);
 
         try {
             $setOn = filled($followUp['scheduled_at'] ?? null) ? Carbon::parse($followUp['scheduled_at'])->tz($timezone)->format('l, F j, Y') : null;
@@ -201,7 +203,7 @@ class AgentFollowUps
     private function timezone(Agent $agent, ?string $userId, mixed $requested): string
     {
         $default = ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace?->timezone
+            ?? $agent->workspace->timezone
             ?? Timezones::DEFAULT;
 
         return Timezones::resolve(Timezones::canonical($requested), $default);

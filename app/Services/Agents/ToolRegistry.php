@@ -285,7 +285,7 @@ class ToolRegistry
     private function timezoneFor(Agent $agent, ?string $userId): string
     {
         return ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace?->timezone
+            ?? $agent->workspace->timezone
             ?? Timezones::DEFAULT;
     }
 

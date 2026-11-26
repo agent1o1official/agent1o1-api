@@ -51,7 +51,7 @@ class ModelProviderOverview
 
             return [
                 'key' => $name,
-                'label' => $endpoint?->name ?? ($byok['label'] ?? $name),
+                'label' => $endpoint->name ?? ($byok['label'] ?? $name),
                 'source' => match (true) {
                     $endpoint !== null => 'endpoint',
                     config("ai.providers.{$name}") !== null => 'platform',
@@ -61,7 +61,7 @@ class ModelProviderOverview
                 'paused' => isset($pauses[$name]),
                 'paused_reason' => $pauses[$name] ?? null,
                 'byok_capable' => $byok !== null,
-                'is_enabled' => $endpoint?->is_enabled ?? true,
+                'is_enabled' => $endpoint->is_enabled ?? true,
                 'routes' => $own->count(),
                 'enabled_routes' => $own->where('is_enabled', true)->count(),
                 // Customers' own keys (`AiProviderSettings`); null for a provider they can't bring a key for.

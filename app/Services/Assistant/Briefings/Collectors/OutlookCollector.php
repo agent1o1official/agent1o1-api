@@ -32,7 +32,7 @@ class OutlookCollector implements SourceCollector
                 'detail' => (string) ($message['bodyPreview'] ?? ''),
                 'at' => $message['receivedDateTime'] ?? null,
                 'url' => $message['webLink'] ?? null,
-                'people' => array_values(array_filter([(string) ($message['from']['emailAddress']['address'] ?? '')])),
+                'people' => array_filter([(string) ($message['from']['emailAddress']['address'] ?? '')]),
             ]);
 
         $events = collect($this->reader->read('outlook_list_events', $assistant, $credential, [

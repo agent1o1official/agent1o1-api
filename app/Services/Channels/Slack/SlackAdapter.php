@@ -10,6 +10,7 @@ use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -216,7 +217,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         }
 
         if ($reply->footer !== null) {
-            $blocks[] = ['type' => 'context', 'elements' => [['type' => 'mrkdwn', 'text' => Str::limit($reply->footer, 2900)]]];
+            $blocks[] = ['type' => 'context', 'elements' => [['type' => 'mrkdwn', 'text' => ChannelText::cap($reply->footer, 2900)]]];
         }
 
         return $blocks;
@@ -235,7 +236,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
             return [];
         }
 
-        return array_values(array_filter(mb_str_split(Str::limit($text, 2900 * 10), 2900)));
+        return array_values(array_filter(mb_str_split(ChannelText::cap($text, 2900 * 10), 2900)));
     }
 
     private function install(Model $connection): SlackWorkspace

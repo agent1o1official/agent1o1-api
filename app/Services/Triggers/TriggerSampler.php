@@ -3,6 +3,7 @@
 namespace App\Services\Triggers;
 
 use App\Enums\Triggers\TriggerType;
+use App\Exceptions\ConnectorException;
 use App\Models\Triggers\Trigger;
 use InvalidArgumentException;
 
@@ -24,6 +25,7 @@ class TriggerSampler
      * @return list<array{id: string, payload: array<string, mixed>}>
      *
      * @throws InvalidArgumentException when the trigger starts by hand
+     * @throws ConnectorException when the account can't be used
      */
     public function sample(Trigger $trigger, int $limit = 5): array
     {

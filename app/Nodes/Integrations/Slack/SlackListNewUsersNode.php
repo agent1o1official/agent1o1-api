@@ -69,9 +69,9 @@ class SlackListNewUsersNode extends AbstractSlackNode implements SupportsTrigger
                 $people[] = $member;
             }
 
-            $cursor = $response['response_metadata']['next_cursor'] ?? '';
+            $cursor = (string) ($response['response_metadata']['next_cursor'] ?? '');
 
-            if ($cursor === '' || $cursor === null) {
+            if ($cursor === '') {
                 break;
             }
         }

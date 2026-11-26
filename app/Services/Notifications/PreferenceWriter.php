@@ -113,7 +113,7 @@ class PreferenceWriter
 
         foreach (['in_app', 'email', 'email_digest'] as $field) {
             if (array_key_exists($field, $change)) {
-                $preference->{$field} = (bool) $change[$field];
+                $preference->setAttribute($field, (bool) $change[$field]);
             }
         }
 

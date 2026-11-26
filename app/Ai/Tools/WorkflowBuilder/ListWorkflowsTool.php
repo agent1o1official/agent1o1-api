@@ -73,7 +73,7 @@ class ListWorkflowsTool implements Tool
             ),
             'outputs' => array_values(array_filter(array_map(
                 fn (array $node): string => (string) ($node['config']['name'] ?? ''),
-                WorkflowIo::outputNodes($workflow->currentVersion?->graph ?? []),
+                WorkflowIo::outputNodes($workflow->currentVersion->graph ?? []),
             ))),
         ], fn ($value) => $value !== null && $value !== []))->all(), JSON_THROW_ON_ERROR);
     }

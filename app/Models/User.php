@@ -94,11 +94,17 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
         return static::query()->where('email', self::normalizeEmail($username))->first();
     }
 
+    /**
+     * @return Attribute<string, string|null>
+     */
     protected function email(): Attribute
     {
         return Attribute::make(set: fn (?string $value): ?string => $value === null ? null : self::normalizeEmail($value));
     }
 
+    /**
+     * @return Attribute<string|null, string|null>
+     */
     protected function pendingEmail(): Attribute
     {
         return Attribute::make(set: fn (?string $value): ?string => $value === null ? null : self::normalizeEmail($value));
@@ -149,7 +155,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
      */
     public function timezoneIn(?Workspace $workspace): string
     {
-        return $this->timezone ?? $workspace?->timezone ?? Timezones::DEFAULT;
+        return $this->timezone ?? $workspace->timezone ?? Timezones::DEFAULT;
     }
 
     public function hasPendingEmailChange(): bool

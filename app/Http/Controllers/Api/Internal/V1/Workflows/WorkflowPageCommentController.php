@@ -55,7 +55,7 @@ class WorkflowPageCommentController extends Controller
             'body' => trim($validated['body']),
         ]);
 
-        PageActivity::dispatch($page, 'comments', ['thread_id' => $parent?->id ?? $comment->id]);
+        PageActivity::dispatch($page, 'comments', ['thread_id' => $parent->id ?? $comment->id]);
 
         return ApiResponse::created(['comment' => WorkflowPageCommentResource::make($comment->load('author:id,name'))]);
     }

@@ -3,8 +3,10 @@
 namespace App\Contracts\Triggers;
 
 use App\Exceptions\ConnectorException;
+use App\Exceptions\WatchRefusedException;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
+use Illuminate\Http\Client\RequestException;
 
 /**
  * A push source that registers a watch with the provider, which then tells us
@@ -26,12 +28,18 @@ interface WatchedTriggerSource extends PushTriggerSource
      * `external_id`, `secret`, `meta`, `expires_at` and `renew_at`.
      *
      * @throws ConnectorException when the account can't be used
+     * @throws WatchRefusedException when the provider refuses the watch in words (a filter it doesn't support)
+     * @throws RequestException when the provider answers with an error status
      */
     public function createWatch(ProviderWatch $watch, Trigger $trigger): void;
 
     /**
      * Extend the watch before it expires, or replace it. May change
      * `external_id`, which is what events are routed on.
+     *
+     * @throws ConnectorException when the account can't be used
+     * @throws WatchRefusedException when the provider refuses the watch in words
+     * @throws RequestException when the provider answers with an error status
      */
     public function renewWatch(ProviderWatch $watch): void;
 

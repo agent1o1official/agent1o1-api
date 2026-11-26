@@ -6,9 +6,13 @@ use App\Models\Connectors\Connector;
 use App\Models\Nodes\CustomNode;
 use App\Models\Nodes\NodeCategory;
 use App\Models\SuperAdmin\SuperAdmin;
+use App\Models\Templates\AgentTemplate;
+use App\Models\Templates\PageTemplate;
+use App\Models\Templates\WorkflowTemplate;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * Switching catalog items on and off: connectors, custom nodes, and the
@@ -72,6 +76,11 @@ class SuperAdminCatalogService
      * Publishing is limited to platform templates (no workspace): a workspace's
      * private template is not the platform's to make public. Unpublishing is
      * allowed for any.
+     *
+     * @template TTemplate of WorkflowTemplate|AgentTemplate|PageTemplate
+     *
+     * @param  TTemplate  $template
+     * @return TTemplate
      */
     public function setTemplateVisibility(SuperAdmin $actor, Model $template, string $visibility, string $reason): Model
     {
@@ -106,7 +115,11 @@ class SuperAdminCatalogService
     /**
      * Sets whether a template is featured and where it sits among the others.
      *
+     * @template TTemplate of WorkflowTemplate|AgentTemplate|PageTemplate
+     *
+     * @param  TTemplate  $template
      * @param  array{is_featured?: bool, sort_order?: int}  $changes
+     * @return TTemplate
      */
     public function setTemplateCuration(SuperAdmin $actor, Model $template, array $changes, string $reason): Model
     {
@@ -131,7 +144,7 @@ class SuperAdminCatalogService
      * Runs one action over many templates. A template that cannot take it
      * (publishing a workspace's private one) is left alone and counted as skipped.
      *
-     * @param  class-string<Model>  $model
+     * @param  class-string<WorkflowTemplate|AgentTemplate|PageTemplate>  $model
      * @param  list<string>  $ids
      * @return array{updated: int, skipped: int}
      */
@@ -153,6 +166,7 @@ class SuperAdminCatalogService
                 'unpublish' => $this->setTemplateVisibility($actor, $template, 'private', $reason),
                 'feature' => $this->setTemplateCuration($actor, $template, ['is_featured' => true], $reason),
                 'unfeature' => $this->setTemplateCuration($actor, $template, ['is_featured' => false], $reason),
+                default => throw new InvalidArgumentException("Unknown bulk action [{$action}]."),
             };
 
             [$template->visibility, $template->is_featured] === $before ? $skipped++ : $updated++;
@@ -161,6 +175,12 @@ class SuperAdminCatalogService
         return ['updated' => $updated, 'skipped' => $skipped];
     }
 
+    /**
+     * @template TItem of Connector|CustomNode
+     *
+     * @param  TItem  $item
+     * @return TItem
+     */
     private function setActive(SuperAdmin $actor, Model $item, string $actionPrefix, bool $active, string $reason): Model
     {
         if ((bool) $item->is_active === $active) {

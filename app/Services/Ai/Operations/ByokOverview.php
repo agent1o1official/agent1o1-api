@@ -30,7 +30,7 @@ class ByokOverview
             ->groupBy('execution_provider');
 
         $providers = $byProvider->map(function ($rows, string $provider): array {
-            $count = fn (AiProviderCredentialStatus $status): int => (int) ($rows->firstWhere('validation_status', $status->value)?->total ?? 0);
+            $count = fn (AiProviderCredentialStatus $status): int => (int) ($rows->firstWhere('validation_status', $status->value)->total ?? 0);
 
             return [
                 'provider' => $provider,

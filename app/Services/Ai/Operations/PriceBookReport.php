@@ -57,7 +57,7 @@ class PriceBookReport
                     'priority' => $route->priority,
                     'platform_pays' => $platformRuns,
                     'price_id' => $stored[$key]->id ?? null,
-                    'price_status' => $status?->value ?? 'unpriced',
+                    'price_status' => $status->value ?? 'unpriced',
                     'input_per_mtok' => $price['input'] ?? null,
                     'output_per_mtok' => $price['output'] ?? null,
                     'checked_at' => $stored[$key]->checked_at ?? null,

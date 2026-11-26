@@ -426,7 +426,7 @@ class ActionGate
     }
 
     /**
-     * @param  array<string, mixed>  $decision
+     * @param  array{verdict: ActionVerdict, reason: array<string, mixed>, plan_id?: string|null, risk?: mixed, review?: mixed}  $decision
      */
     private function record(ActionContext $context, ToolCall $call, array $decision): AgentAction
     {

@@ -121,7 +121,7 @@ class ReferralRuleEngine
         }
 
         $workspace = $this->workspaces->for($referral, $rule->recipient);
-        $values = $this->calculator->calculate($program, $rule, $recipient, $workspace, $referral->code?->rule_multiplier ?? 1.0);
+        $values = $this->calculator->calculate($program, $rule, $recipient, $workspace, $referral->code->rule_multiplier ?? 1.0);
 
         if ($values === null) {
             return null;

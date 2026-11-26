@@ -38,7 +38,7 @@ abstract class AbstractSetupDataset implements SetupDataset
      */
     protected function duplicates(array $values): array
     {
-        return array_values(array_keys(array_filter(array_count_values($values), fn (int $count): bool => $count > 1)));
+        return array_keys(array_filter(array_count_values($values), fn (int $count): bool => $count > 1));
     }
 
     /**

@@ -26,7 +26,7 @@ class SuperAdminCatalogController extends Controller
     /**
      * The template kinds, as they appear in the URL.
      *
-     * @var array<string, class-string<Model>>
+     * @var array<string, class-string<WorkflowTemplate|AgentTemplate|PageTemplate>>
      */
     private const TEMPLATES = [
         'workflow' => WorkflowTemplate::class,
@@ -134,7 +134,7 @@ class SuperAdminCatalogController extends Controller
             ->limit(200)
             ->get();
 
-        return ApiResponse::success($templates->map(fn (Model $template): array => $this->template($template, $type))->all());
+        return ApiResponse::success($templates->map(fn (WorkflowTemplate|AgentTemplate|PageTemplate $template): array => $this->template($template, $type))->all());
     }
 
     public function publishTemplate(ReasonRequest $request, string $type, string $template)
@@ -174,7 +174,7 @@ class SuperAdminCatalogController extends Controller
     }
 
     /**
-     * @return class-string<Model>
+     * @return class-string<WorkflowTemplate|AgentTemplate|PageTemplate>
      */
     private function templateModel(string $type): string
     {
@@ -236,6 +236,7 @@ class SuperAdminCatalogController extends Controller
     }
 
     /**
+     * @param  WorkflowTemplate|AgentTemplate|PageTemplate  $template
      * @return array<string, mixed>
      */
     private function template(Model $template, string $type): array

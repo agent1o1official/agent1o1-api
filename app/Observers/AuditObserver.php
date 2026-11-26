@@ -106,7 +106,7 @@ class AuditObserver
             return;
         }
 
-        $workspaceId = $model instanceof Workspace ? $model->id : $model->workspace_id;
+        $workspaceId = $model instanceof Workspace ? $model->id : $model->getAttribute('workspace_id');
 
         $this->audit->record($workspaceId, $action, $model, $this->metadataFor($model, $event, $changed));
     }

@@ -153,7 +153,7 @@ class WorkflowRunner
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config: array<string, mixed>, pinned_data?: mixed}  $nodeDefinition
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @param  array<string, mixed>  $context
      */

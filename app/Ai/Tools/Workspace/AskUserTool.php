@@ -169,7 +169,7 @@ class AskUserTool implements Approvable, Tool
             ->update(['status' => AgentActionStatus::Running, 'updated_at' => now()]);
 
         if ($claimed === 0) {
-            return (string) ($action->fresh()?->result ?? '');
+            return (string) ($action->fresh()->result ?? '');
         }
 
         $result = $this->questions->resultText($action->effectiveArguments()['answer'] ?? '');

@@ -3,9 +3,9 @@
 namespace App\Services\Channels\Slack;
 
 use App\Contracts\Channels\SlackWorkspace;
+use App\Services\Channels\ChannelText;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Str;
 
 /**
  * The Slack Web API calls agents need, with the install's bot token.
@@ -30,7 +30,7 @@ class SlackApi
         $response = $this->call($install, 'chat.postMessage', array_filter([
             'channel' => $channel,
             'thread_ts' => $threadTs,
-            'text' => Str::limit($text, self::MAX_TEXT),
+            'text' => ChannelText::cap($text, self::MAX_TEXT),
             'blocks' => $blocks === [] ? null : $blocks,
             'unfurl_links' => false,
         ], fn (mixed $value): bool => $value !== null));
@@ -46,7 +46,7 @@ class SlackApi
         $this->call($install, 'chat.update', [
             'channel' => $channel,
             'ts' => $ts,
-            'text' => Str::limit($text, self::MAX_TEXT),
+            'text' => ChannelText::cap($text, self::MAX_TEXT),
             // An empty list clears blocks a placeholder may have had.
             'blocks' => $blocks,
         ]);

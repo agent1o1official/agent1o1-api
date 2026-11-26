@@ -25,7 +25,7 @@ class WorkflowPageSubmissionResource extends JsonResource
             'id' => $this->id,
             'is_test' => $this->is_test,
             'variant' => $this->variant,
-            'input' => (object) ($this->input ?? $this->run?->input ?? []),
+            'input' => (object) ($this->input ?? $this->run->input ?? []),
             'outputs' => $this->whenLoaded('page', fn () => (object) $this->shownOutputs()),
             'duration_seconds' => $this->run?->started_at && $this->run->finished_at
                 ? $this->run->started_at->diffInSeconds($this->run->finished_at)
@@ -46,7 +46,7 @@ class WorkflowPageSubmissionResource extends JsonResource
      */
     private function shownOutputs(): array
     {
-        $output = $this->run?->output ?? [];
+        $output = $this->run->output ?? [];
         $content = $this->page->contentFor($this->variant, published: ! $this->is_test) ?? $this->page->content;
 
         return array_intersect_key($output, array_flip(PageSchema::shownOutputs($content)));

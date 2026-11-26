@@ -154,7 +154,7 @@ class GrowthMetrics
     {
         $signups = $this->signups($from, $to);
 
-        $sources = (clone $signups)->get(['id', 'discovery_source'])->groupBy(fn (User $user): string => $user->discovery_source?->value ?? 'unknown');
+        $sources = (clone $signups)->get(['id', 'discovery_source'])->groupBy(fn (User $user): string => $user->discovery_source->value ?? 'unknown');
 
         $activated = (clone $signups)->whereExists($this->ownedWorkspaceHas('runs', fn (QueryBuilder $query) => $query->where('runs.status', RunStatus::Completed->value)))->pluck('id')->flip();
         $paid = (clone $signups)->whereExists($this->ownedWorkspaceHas('subscriptions', fn (QueryBuilder $query) => $query->whereIn('subscriptions.stripe_status', ['active', 'past_due', 'canceled'])))->pluck('id')->flip();

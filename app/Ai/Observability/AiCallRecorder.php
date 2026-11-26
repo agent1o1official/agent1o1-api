@@ -232,10 +232,10 @@ class AiCallRecorder
         $values = $usage?->toArray() ?? [];
 
         return [
-            'input_tokens' => (int) ($usage?->inputTokens ?? 0),
+            'input_tokens' => (int) ($usage->inputTokens ?? 0),
             'cache_read_tokens' => (int) ($values['cache_read_input_tokens'] ?? 0),
             'cache_write_tokens' => (int) ($values['cache_write_input_tokens'] ?? 0),
-            'output_tokens' => (int) ($usage?->outputTokens ?? 0),
+            'output_tokens' => (int) ($usage->outputTokens ?? 0),
             'reasoning_tokens' => (int) ($values['reasoning_tokens'] ?? 0),
         ];
     }

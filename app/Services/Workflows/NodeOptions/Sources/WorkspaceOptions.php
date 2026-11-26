@@ -108,7 +108,7 @@ class WorkspaceOptions implements OptionsSource
         return new NodeOptionsPage($credentials->map(fn (ConnectorCredential $credential): NodeOption => new NodeOption(
             (string) $credential->id,
             $credential->name,
-            trim(($credential->connector?->name ?? '').' '.($credential->account_label ?? '')) ?: null,
+            trim(($credential->connector->name ?? '').' '.($credential->account_label ?? '')) ?: null,
         ))->values());
     }
 

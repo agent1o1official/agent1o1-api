@@ -54,7 +54,7 @@ class PollReader
      */
     public function read(Trigger $trigger, bool $forSample = false): array
     {
-        $config = array_merge((array) ($trigger->preset?->config ?? []), (array) $trigger->config);
+        $config = array_merge((array) ($trigger->preset->config ?? []), (array) $trigger->config);
 
         return isset($config['node_type'])
             ? $this->readerItems($trigger, $config, $forSample)

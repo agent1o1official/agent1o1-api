@@ -104,7 +104,7 @@ class Experiments
         }
 
         $experiment = Experiment::query()->where('key', $key)->first();
-        $match = collect($experiment?->variants ?? [])->firstWhere('key', $variant);
+        $match = collect($experiment->variants ?? [])->firstWhere('key', $variant);
 
         return $match['settings'][$setting] ?? $default;
     }

@@ -250,7 +250,7 @@ class OutlookMailbox implements Mailbox
      */
     private function recipients(array $addresses): array
     {
-        return array_map(fn (string $address): array => ['emailAddress' => ['address' => MailAddress::bare($address)]], array_values($addresses));
+        return array_map(fn (string $address): array => ['emailAddress' => ['address' => MailAddress::bare($address)]], $addresses);
     }
 
     /**

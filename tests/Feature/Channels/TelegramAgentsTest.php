@@ -4,6 +4,7 @@ use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
+use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
@@ -11,7 +12,6 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelIdentity;
 use App\Models\Channels\TelegramBot;
 use App\Models\User;
-use App\Enums\Workspaces\Role;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -36,8 +36,12 @@ beforeEach(function () {
         'api.telegram.org/bot*/sendMessage' => fn () => Http::response(['ok' => true, 'result' => ['message_id' => ++$this->sent]]),
         'api.telegram.org/bot*/getFile' => Http::response(['ok' => true, 'result' => ['file_id' => 'doc-1', 'file_path' => 'documents/notes.txt']]),
         'api.telegram.org/file/*' => Http::response("Q3 targets: EMEA 1.2M, US 2.0M\n"),
+        'api.telegram.org/bot*/setWebhook' => fn () => $this->webhookRefused
+            ? Http::response(['ok' => false, 'description' => 'Internal Server Error'], 500)
+            : Http::response(['ok' => true, 'result' => true]),
         'api.telegram.org/*' => Http::response(['ok' => true, 'result' => true]),
     ]);
+    $this->webhookRefused = false;
 
     $this->connected = function (): TelegramBot {
         $bot = TelegramBot::factory()->forAgent($this->agent)->create();
@@ -100,7 +104,7 @@ it('keeps a connected bot answering when Telegram refuses the webhook on reconne
     $bot = ($this->connected)();
     $before = $bot->only(['bot_token', 'webhook_secret']);
 
-    Http::fake(['api.telegram.org/bot*/setWebhook' => Http::response(['ok' => false, 'description' => 'Internal Server Error'], 500)]);
+    $this->webhookRefused = true;
 
     $this->putJson($this->url, ['bot_token' => '777:'.str_repeat('c', 35)])->assertUnprocessable()->assertJsonValidationErrors(['bot_token']);
 
@@ -110,7 +114,7 @@ it('keeps a connected bot answering when Telegram refuses the webhook on reconne
 it('stores nothing when Telegram refuses the webhook of a new bot', function () {
     Passport::actingAs($this->owner);
 
-    Http::fake(['api.telegram.org/bot*/setWebhook' => Http::response(['ok' => false, 'description' => 'Internal Server Error'], 500)]);
+    $this->webhookRefused = true;
 
     $this->putJson($this->url, ['bot_token' => '777:'.str_repeat('c', 35)])->assertUnprocessable();
 

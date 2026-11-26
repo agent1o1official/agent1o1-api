@@ -43,7 +43,7 @@ class SlackCollector implements SourceCollector
                     'detail' => mb_substr((string) $message['text'], 0, 500),
                     'at' => isset($message['ts']) ? now()->setTimestamp((int) $message['ts'])->toIso8601String() : null,
                     'url' => null,
-                    'people' => array_values(array_filter([(string) ($message['user'] ?? '')])),
+                    'people' => array_filter([(string) ($message['user'] ?? '')]),
                 ])
                 ->all())
             ->take($limit)

@@ -85,7 +85,7 @@ class RunCostBreakdown
         $steps = [];
 
         foreach ($nodeRuns as $nodeRun) {
-            $credits = $nodeRun->creditTransaction?->credits ?? $this->meter->costForNodeRun($nodeRun);
+            $credits = $nodeRun->creditTransaction->credits ?? $this->meter->costForNodeRun($nodeRun);
             $isAi = $this->registry->descriptor($nodeRun->type)?->category === NodeCategory::AiAutomation->value;
 
             $groups['base'] += min(1, $credits);

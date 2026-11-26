@@ -84,13 +84,13 @@ class WorkflowPageSubmissionController extends Controller
 
             $query->lazy(500)->each(function (WorkflowPageSubmission $submission) use ($out, $fields, $outputs): void {
                 $run = $submission->run;
-                $input = $submission->input ?? $run?->input ?? [];
-                $output = $run?->output ?? [];
+                $input = $submission->input ?? $run->input ?? [];
+                $output = $run->output ?? [];
 
                 fputcsv($out, [
                     $submission->created_at?->toIso8601String(),
                     $run?->status->value ?? 'failed',
-                    $submission->user?->name ?? 'Visitor',
+                    $submission->user->name ?? 'Visitor',
                     strtoupper($submission->variant),
                     $submission->is_test ? 'yes' : 'no',
                     $run?->started_at && $run->finished_at ? $run->started_at->diffInSeconds($run->finished_at) : '',

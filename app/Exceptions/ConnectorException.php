@@ -35,7 +35,7 @@ class ConnectorException extends RuntimeException
      */
     public static function needsReconnect(ConnectorCredential $credential): self
     {
-        $app = $credential->connector?->name ?? 'This app';
+        $app = $credential->connector->name ?? 'This app';
 
         return new self("The {$app} connection \"{$credential->name}\" has expired. Reconnect it in Apps.");
     }

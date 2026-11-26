@@ -66,7 +66,7 @@ class CreditNotificationController extends Controller
 
         sort($thresholds);
 
-        return array_values($thresholds);
+        return $thresholds;
     }
 
     /**

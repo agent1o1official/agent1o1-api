@@ -179,7 +179,7 @@ class SkillInjector
     private function aboutSection(Agent $agent, ?string $userId): string
     {
         $timezone = ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace?->timezone
+            ?? $agent->workspace->timezone
             ?? Timezones::DEFAULT;
 
         $lines = [

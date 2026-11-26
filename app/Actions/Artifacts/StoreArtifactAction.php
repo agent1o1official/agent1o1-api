@@ -180,7 +180,7 @@ class StoreArtifactAction
                 Artifact::withTrashed()->where('group_id', $previous->group_id)->restore();
             }
 
-            $resolvedGroupId = $previous?->group_id ?? $groupId ?? (string) Str::uuid();
+            $resolvedGroupId = $previous->group_id ?? $groupId ?? (string) Str::uuid();
             $version = $previous ? $previous->version + 1 : 1;
 
             try {
@@ -204,7 +204,7 @@ class StoreArtifactAction
                     'metadata' => $metadata,
                     // A new version keeps the group's existing sharing tier rather
                     // than resetting to restricted.
-                    'general_access' => $previous?->general_access?->value ?? ArtifactGeneralAccess::Restricted->value,
+                    'general_access' => $previous?->general_access->value ?? ArtifactGeneralAccess::Restricted->value,
                 ]);
             } catch (UniqueConstraintViolationException $exception) {
                 if ($attempt >= self::VERSION_ATTEMPTS) {

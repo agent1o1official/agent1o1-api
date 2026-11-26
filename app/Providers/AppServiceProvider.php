@@ -286,7 +286,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-api', function ($request) {
             $key = $request->attributes->get('api_key');
 
-            return Limit::perMinute(60)->by($key?->id ?? $request->ip());
+            return Limit::perMinute(60)->by($key->id ?? $request->ip());
         });
 
         // Keyed by token rather than IP: one noisy provider must not rate-limit
@@ -304,22 +304,22 @@ class AppServiceProvider extends ServiceProvider
         // cap how fast one member can spend a workspace's credits by
         // accident (a stuck retry loop in the client, a held-down Enter).
         RateLimiter::for('workflow-builder-messages', fn (Request $request): Limit => Limit::perMinute(10)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         // Each check calls the provider's API, so a member can't hammer it.
         RateLimiter::for('connector-tests', fn (Request $request): Limit => Limit::perMinute(10)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         // Each trial runs a real (billed) model call.
         RateLimiter::for('model-trials', fn (Request $request): Limit => Limit::perMinute(6)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         // Adding, replacing or re-checking an AI provider key calls the provider.
         RateLimiter::for('ai-credential-checks', fn (Request $request): Limit => Limit::perMinute(10)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         RateLimiter::for('workflow-builder-assist', fn (Request $request): Limit => Limit::perMinute(20)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         // Super Admin email campaigns: one platform-wide budget for the mail provider.
         RateLimiter::for('broadcast-emails', fn (): Limit => Limit::perSecond(max(1, (int) config('broadcasts.rate_per_second'))));
@@ -329,7 +329,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('referral-visits', fn (Request $request): Limit => Limit::perMinute(30)->by($request->ip()));
 
         RateLimiter::for('referral-claims', fn (Request $request): Limit => Limit::perMinute(5)
-            ->by($request->user()?->id ?? $request->ip()));
+            ->by($request->user()->id ?? $request->ip()));
 
         // Workflow pages at their public link. Every submission is a paid
         // run on the owner's credits, so one visitor gets a handful a minute

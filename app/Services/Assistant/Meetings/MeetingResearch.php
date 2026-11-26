@@ -83,7 +83,7 @@ class MeetingResearch
                     'title' => (string) ($headers['subject'] ?? '(no subject)'),
                     'detail' => html_entity_decode((string) ($message['snippet'] ?? ''), ENT_QUOTES),
                     'at' => (string) ($headers['date'] ?? ''),
-                    'people' => array_values(array_filter([(string) ($headers['from'] ?? '')])),
+                    'people' => array_filter([(string) ($headers['from'] ?? '')]),
                 ];
             })
             ->values()
@@ -115,7 +115,7 @@ class MeetingResearch
                 'title' => (string) ($message['subject'] ?? '') ?: '(no subject)',
                 'detail' => (string) ($message['bodyPreview'] ?? ''),
                 'at' => (string) $message['receivedDateTime'],
-                'people' => array_values(array_filter([(string) ($message['from']['emailAddress']['address'] ?? '')])),
+                'people' => array_filter([(string) ($message['from']['emailAddress']['address'] ?? '')]),
             ])
             ->values()
             ->all();

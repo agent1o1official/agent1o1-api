@@ -97,7 +97,7 @@ class PageSubmissions
     {
         $run = $submission->run;
         $state = $this->state($run);
-        $output = $run?->output ?? [];
+        $output = $run->output ?? [];
 
         $outputs = [];
 

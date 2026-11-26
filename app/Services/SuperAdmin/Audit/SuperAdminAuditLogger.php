@@ -76,7 +76,7 @@ class SuperAdminAuditLogger
 
             $entry = new SuperAdminAuditLog($attributes);
             $entry->forceFill([
-                'sequence' => ($last?->sequence ?? 0) + 1,
+                'sequence' => ($last->sequence ?? 0) + 1,
                 'previous_hash' => $last?->hash,
                 // Whole seconds, because that is what the database keeps and the hash must match it.
                 'created_at' => now()->startOfSecond(),

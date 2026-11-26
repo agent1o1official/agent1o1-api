@@ -300,7 +300,7 @@ class CreditWallet
 
         // A period that has ended keeps whatever grant it had: an allowance is
         // never created or resized after the fact.
-        if ($period->ends_at !== null && $period->ends_at->lte(now())) {
+        if ($period->ends_at->lte(now())) {
             return $current;
         }
 

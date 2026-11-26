@@ -17,7 +17,7 @@ class PublishReviewRequestedNotification extends AppNotification
     public function __construct(private readonly WorkflowPublishRequest $publishRequest)
     {
         $workflow = $publishRequest->workflow;
-        $requester = $publishRequest->requester?->name ?? 'Someone';
+        $requester = $publishRequest->requester->name ?? 'Someone';
 
         parent::__construct(
             workspace: $publishRequest->workspace,

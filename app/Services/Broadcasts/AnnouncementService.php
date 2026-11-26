@@ -121,7 +121,7 @@ class AnnouncementService
         $type = AnnouncementType::from((string) ($data['type'] ?? $existing?->type->value ?? 'banner'));
         $startsAt = array_key_exists('starts_at', $data) ? $data['starts_at'] : $existing?->starts_at;
         $endsAt = array_key_exists('ends_at', $data) ? $data['ends_at'] : $existing?->ends_at;
-        $blocks = (bool) ($data['blocks_writes'] ?? $existing?->blocks_writes ?? false);
+        $blocks = (bool) ($data['blocks_writes'] ?? $existing->blocks_writes ?? false);
 
         if ($type === AnnouncementType::Maintenance) {
             abort_if($startsAt === null || $endsAt === null, 422, 'A maintenance notice needs a start and an end time.');

@@ -203,6 +203,7 @@ class TableNode extends PureDataNode
                     'avg' => $values === [] ? null : round(array_sum($values) / count($values), 4),
                     'min' => $values === [] ? null : min($values),
                     'max' => $values === [] ? null : max($values),
+                    default => throw new InvalidArgumentException("Unsupported total function [{$function}]."),
                 };
             }
 

@@ -106,7 +106,7 @@ class CustomerOverview
         foreach ($rows as $row) {
             $day = (string) $row->day;
             $perDay[$day] = ($perDay[$day] ?? 0) + (int) $row->total;
-            $failed = $row->status === RunStatus::Failed || $row->status === RunStatus::Failed->value;
+            $failed = $row->status === RunStatus::Failed;
 
             if ($day >= $weekStart) {
                 $last7 += (int) $row->total;
@@ -152,7 +152,7 @@ class CustomerOverview
 
         return $entry === null ? null : [
             'at' => $entry->created_at,
-            'by' => $entry->admin?->name ?? $entry->admin?->email ?? $entry->actor_label,
+            'by' => $entry->admin->name ?? $entry->admin->email ?? $entry->actor_label,
             'action' => $entry->action,
             'reason' => $entry->reason,
         ];

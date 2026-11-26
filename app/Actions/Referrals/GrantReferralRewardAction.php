@@ -33,7 +33,7 @@ class GrantReferralRewardAction
             $locked->forceFill([
                 'status' => ReferralRewardStatus::Granted,
                 'granted_at' => now(),
-                'granted_by' => $grantedBy?->id ?? $locked->granted_by,
+                'granted_by' => $grantedBy->id ?? $locked->granted_by,
             ])->save();
 
             return $locked;

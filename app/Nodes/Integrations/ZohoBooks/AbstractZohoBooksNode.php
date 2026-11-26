@@ -273,7 +273,7 @@ abstract class AbstractZohoBooksNode implements DeclaresEffect, NodeContract
             }
         }
 
-        return array_values($lines);
+        return $lines;
     }
 
     /**

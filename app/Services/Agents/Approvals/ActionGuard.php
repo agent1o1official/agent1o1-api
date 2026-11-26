@@ -148,7 +148,7 @@ class ActionGuard
                 ->update(['status' => AgentActionStatus::Running, 'updated_at' => now()]);
 
             if ($claimed === 0) {
-                return (string) ($action->fresh()?->result ?? ActionMessages::pending($action));
+                return (string) ($action->fresh()->result ?? ActionMessages::pending($action));
             }
         }
 

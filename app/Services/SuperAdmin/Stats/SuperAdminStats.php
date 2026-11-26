@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
  * The numbers on the Super Admin dashboard: counts and sums read from this
@@ -81,6 +82,7 @@ class SuperAdminStats
             'runs' => [Run::query(), 'count(*)'],
             'failed_runs' => [Run::query()->where('status', RunStatus::Failed->value), 'count(*)'],
             'credits' => [CreditTransaction::query(), 'sum(credits)'],
+            default => throw new InvalidArgumentException("Unknown metric [{$metric}]."),
         };
 
         $totals = $this->perDay($query, $aggregate, $from, $to);

@@ -157,7 +157,7 @@ class CustomerTimeline
                 'at' => $entry->created_at,
                 'action' => $entry->action,
                 'reason' => $entry->reason,
-                'actor' => $entry->admin?->name ?? $entry->admin?->email ?? $entry->actor_label,
+                'actor' => $entry->admin->name ?? $entry->admin->email ?? $entry->actor_label,
             ]);
     }
 }

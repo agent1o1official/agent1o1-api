@@ -7,76 +7,10 @@ parameters:
 			path: app/Actions/Agents/DuplicateAgentAction.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>group_id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/Artifacts/StoreArtifactAction.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/Artifacts/StoreArtifactAction.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Cashier\\Subscription\:\:\$plan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Billing/AcceptCancellationOfferAction.php
-
-		-
-			message: '#^Parameter \#1 \$subscription of method App\\Services\\Billing\\CancellationOffers\:\:intervalOf\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Billing/AcceptCancellationOfferAction.php
-
-		-
-			message: '#^Parameter \#1 \$subscription of method App\\Services\\Billing\\RetentionDiscount\:\:apply\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Billing/AcceptCancellationOfferAction.php
-
-		-
 			message: '#^Ternary operator condition is always true\.$#'
 			identifier: ternary.alwaysTrue
 			count: 1
 			path: app/Actions/Billing/BillOverageCreditsAction.php
-
-		-
-			message: '#^Method App\\Actions\\Billing\\CancelSubscriptionAction\:\:execute\(\) should return App\\Models\\Billing\\Subscription but returns Laravel\\Cashier\\Subscription\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Actions/Billing/CancelSubscriptionAction.php
-
-		-
-			message: '#^Parameter \#1 \$subscription of method App\\Services\\Billing\\CancellationOffers\:\:intervalOf\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Billing/CancelSubscriptionAction.php
-
-		-
-			message: '#^Parameter \#3 \$subscription of method App\\Services\\Billing\\UsagePeriods\:\:syncSubscription\(\) expects App\\Models\\Billing\\Subscription\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Billing/OpenUsagePeriodForSubscriptionAction.php
-
-		-
-			message: '#^Method App\\Actions\\Billing\\ResumeSubscriptionAction\:\:execute\(\) should return App\\Models\\Billing\\Subscription but returns Laravel\\Cashier\\Subscription\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Actions/Billing/ResumeSubscriptionAction.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/Referrals/GrantReferralRewardAction.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Actions/Workflows/Builder/CreateWorkflowBuilderSessionAction.php
 
 		-
 			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
@@ -175,36 +109,6 @@ parameters:
 			path: app/Ai/Observability/AiActivityCard.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>inputTokens" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Observability/AiCallRecorder.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>outputTokens" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Observability/AiCallRecorder.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>replayBlocks" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Runtime/PauseState.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>toolCalls" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Runtime/PauseState.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>key" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Support/BuilderMessageReferences.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\NumberType\|Illuminate\\JsonSchema\\Types\\ObjectType\|Illuminate\\JsonSchema\\Types\\StringType and ''description'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -215,18 +119,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Ai/Tools/Assistant/ConnectorNodeTool.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Tools/Assistant/TrackFollowUpTool.php
-
-		-
-			message: '#^Dead catch \- App\\Exceptions\\PlanLimitExceededException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Ai/Tools/FollowUps/ScheduleFollowUpTool.php
 
 		-
 			message: '#^Method App\\Ai\\Tools\\Skills\\CreateSkillTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
@@ -253,18 +145,6 @@ parameters:
 			path: app/Ai/Tools/Submissions/SubmitPageTool.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>graph" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Tools/WorkflowBuilder/ListWorkflowsTool.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>result" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Ai/Tools/Workspace/AskUserTool.php
-
-		-
 			message: '#^Call to function method_exists\(\) with Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\NumberType\|Illuminate\\JsonSchema\\Types\\ObjectType\|Illuminate\\JsonSchema\\Types\\StringType and ''enum'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -287,48 +167,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Console/Commands/Referrals/Concerns/ManagesReferralsFromConsole.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Console/Commands/Referrals/ReferralCodeCommand.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Referrals\\Referral\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/Referrals/ReferralReferralCommand.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Referrals\\ReferralReward\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/Referrals/ReferralRewardCommand.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Console/Commands/SuperAdmin/SuperAdminAuditLogCommand.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/Triggers/LegacyTriggersCommand.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Triggers\\Trigger\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/Triggers/LegacyTriggersCommand.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Console/Commands/Triggers/LegacyTriggersCommand.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
@@ -373,12 +211,6 @@ parameters:
 			path: app/Events/Agents/AgentActionsRequested.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Exceptions/ConnectorException.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
@@ -389,36 +221,6 @@ parameters:
 			identifier: method.notFound
 			count: 2
 			path: app/Http/Controllers/Api/Internal/V1/Auth/AuthController.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Cashier\\Subscription\:\:inDunning\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Billing/BillingController.php
-
-		-
-			message: '#^Cannot call method toIso8601String\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Billing/BillingController.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Billing/CreditNotificationController.php
-
-		-
-			message: '#^Relation ''plan'' is not found in Laravel\\Cashier\\Subscription model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Billing/SubscriptionCancellationController.php
-
-		-
-			message: '#^Relation ''plan'' is not found in Laravel\\Cashier\\Subscription model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/Api/Internal/V1/Billing/SubscriptionController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$chunks_count\.$#'
@@ -475,124 +277,10 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/Nodes/NodeController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Runs/RunController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:visibleTo\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Templates/TemplateCollectionItemController.php
-
-		-
-			message: '#^Dead catch \- App\\Exceptions\\ConnectorException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Triggers/TriggerController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Workflows/WorkflowPageCommentController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>input" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Workflows/WorkflowPageSubmissionController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Workflows/WorkflowPageSubmissionController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>output" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Workflows/WorkflowPageSubmissionController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>published_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Controllers/Api/Public/V1/Changelog/PublicChangelogController.php
-
-		-
 			message: '#^Property App\\Http\\Controllers\\Api\\SuperAdmin\\V1\\Alerts\\AlertEventController\:\:\$catalog is never read, only written\.$#'
 			identifier: property.onlyWritten
 			count: 1
 			path: app/Http/Controllers/Api/SuperAdmin/V1/Alerts/AlertEventController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_featured\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sort_order\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$usage_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$visibility\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$workspace_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Catalog/SuperAdminCatalogController.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Revenue/RevenueController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$message\.$#'
@@ -617,126 +305,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Workspaces\\WorkspaceMember\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceController.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$workspace_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Controller.php
-
-		-
-			message: '#^Access to property \$id on an unknown class Laravel\\Cashier\\Billable\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:endTrial\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Cashier\\Subscription\:\:clearDunning\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Cashier\\Subscription\:\:inDunning\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Cashier\\Subscription\:\:markDunning\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to method subscription\(\) on an unknown class Laravel\\Cashier\\Billable\.$#'
-			identifier: class.notFound
-			count: 3
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Call to method subscriptions\(\) on an unknown class Laravel\\Cashier\\Billable\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of class App\\Notifications\\Billing\\PaymentFailedNotification constructor expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of class App\\Notifications\\Billing\\PaymentRecoveredNotification constructor expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of class App\\Notifications\\Billing\\PlanPurchasedNotification constructor expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of class App\\Notifications\\Billing\\SubscriptionCanceledNotification constructor expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of class App\\Notifications\\Billing\\SubscriptionRenewedNotification constructor expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of method App\\Actions\\Billing\\OpenUsagePeriodForSubscriptionAction\:\:execute\(\) expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of method App\\Http\\Controllers\\Webhooks\\StripeWebhookController\:\:recordReferralInvoicePayment\(\) expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of method App\\Http\\Controllers\\Webhooks\\StripeWebhookController\:\:syncBillingCycle\(\) expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of method App\\Services\\Billing\\Policies\\TrialCreditPolicy\:\:checkCard\(\) expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#1 \$workspace of method App\\Services\\Notifications\\NotificationDispatcher\:\:ownersAndAdmins\(\) expects App\\Models\\Workspaces\\Workspace, Laravel\\Cashier\\Billable given\.$#'
-			identifier: argument.type
-			count: 5
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
-
-		-
-			message: '#^Parameter \#2 \$subscription of method App\\Services\\Billing\\Policies\\TrialCreditPolicy\:\:checkCard\(\) expects App\\Models\\Billing\\Subscription, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Webhooks/StripeWebhookController.php
 
 		-
 			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$oauth_access_token_id\.$#'
@@ -769,118 +337,10 @@ parameters:
 			path: app/Http/Resources/Api/Internal/V1/Auth/TokenResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>priority" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/CreditTransactionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$currency\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$hosted_invoice_url\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$invoice_pdf\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$number\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Billing\\InvoiceResource\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Billing/InvoiceResource.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between Carbon\\Carbon and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Dashboard/PendingApprovalResource.php
-
-		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Http/Resources/Api/Internal/V1/Notifications/NotificationResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Triggers\\TriggerResource\:\:\$failed_24h_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Triggers/TriggerResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Triggers\\TriggerResource\:\:\$fired_24h_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Triggers/TriggerResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Triggers\\TriggerResource\:\:\$rejected_24h_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Triggers/TriggerResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Triggers\\TriggerResource\:\:\$skipped_24h_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Triggers/TriggerResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Triggers/TriggerResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\User\\UserResource\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/User/UserResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\User\\UserResource\:\:\$pending_email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/User/UserResource.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>input" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Workflows/WorkflowPageSubmissionResource.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>output" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Workflows/WorkflowPageSubmissionResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Workspaces\\WorkspaceInvitationResource\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Workspaces/WorkspaceInvitationResource.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Workspaces\\WorkspaceResource\:\:\$pivot\.$#'
@@ -889,28 +349,10 @@ parameters:
 			path: app/Http/Resources/Api/Internal/V1/Workspaces/WorkspaceResource.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Workspaces/WorkspaceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Alerts\\AlertRuleResource\:\:\$open_events_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Alerts/AlertRuleResource.php
-
-		-
 			message: '#^Method App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Broadcasts\\BroadcastCampaignResource\:\:toArray\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Resources/Api/SuperAdmin/V1/Broadcasts/BroadcastCampaignResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Broadcasts\\BroadcastRecipientResource\:\:\$notification_read_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Broadcasts/BroadcastRecipientResource.php
 
 		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Ai\\ModelPriceStatus\. Use \-\> instead\.$#'
@@ -920,12 +362,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Users\\SuperAdminUserResource\:\:\$account_tags\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Users/SuperAdminUserResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Users\\SuperAdminUserResource\:\:\$email\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Resources/Api/SuperAdmin/V1/Users/SuperAdminUserResource.php
@@ -943,37 +379,7 @@ parameters:
 			path: app/Http/Resources/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceResource.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Jobs/Broadcasts/SendBroadcastCampaignJob.php
-
-		-
-			message: '#^Dead catch \- App\\Exceptions\\WatchRefusedException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Jobs/Triggers/SyncTriggerSubscription.php
-
-		-
-			message: '#^Dead catch \- Illuminate\\Http\\Client\\RequestException is never thrown in the try block\.$#'
-			identifier: catch.neverThrown
-			count: 1
-			path: app/Jobs/Triggers/SyncTriggerSubscription.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>status" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Jobs/Triggers/SyncTriggerSubscription.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Workflows\\BuilderMessageStatus\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Jobs/Workflows/ProcessWorkflowBuilderMessageJob.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>message" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Jobs/Workflows/ProcessWorkflowBuilderMessageJob.php
@@ -1033,36 +439,6 @@ parameters:
 			path: app/Models/Runs/Run.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>credits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Models/Runs/Run.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Triggers/Trigger.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Method App\\Models\\Workspaces\\Workspace\:\:activeSubscription\(\) should return App\\Models\\Billing\\Subscription\|null but returns Laravel\\Cashier\\Subscription\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Workspaces/Workspace.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Models/Workspaces/Workspace.php
-
-		-
 			message: '#^Call to function is_object\(\) with Laravel\\Ai\\Responses\\Data\\TranscriptionSegment will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1093,52 +469,16 @@ parameters:
 			path: app/Nodes/DataTransform/DataStoreNode.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>expires_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Nodes/DataTransform/DataStoreNode.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Nodes/DataTransform/DataStoreNode.php
-
-		-
 			message: '#^Call to function is_bool\(\) with float\|int\|numeric\-string will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
 			path: app/Nodes/DataTransform/MathNode.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Nodes/DataTransform/MathNode.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Nodes/DataTransform/PiiRedactNode.php
 
 		-
 			message: '#^Call to function is_bool\(\) with float\|int\|numeric\-string will always evaluate to false\.$#'
 			identifier: function.impossibleType
 			count: 1
 			path: app/Nodes/DataTransform/PureDataNode.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between DOMAttr\|DOMElement and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Nodes/DataTransform/RssReadNode.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: non\-falsy\-string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Nodes/DataTransform/TableNode.php
 
 		-
 			message: '#^PHPDoc tag @var above a method has no effect\.$#'
@@ -1159,12 +499,6 @@ parameters:
 			path: app/Nodes/Integrations/GitHub/GitHubGetFileContentNode.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between non\-empty\-list\<string\> and array\{\} will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Nodes/Integrations/GoogleAnalytics/GoogleAnalyticsRunRealtimeReportNode.php
-
-		-
 			message: '#^Comparison operation "\<\=" between int\<2, 10\> and 0\|1 is always false\.$#'
 			identifier: smallerOrEqual.alwaysFalse
 			count: 1
@@ -1173,12 +507,6 @@ parameters:
 		-
 			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
 			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Nodes/Integrations/Jira/JiraAdf.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between non\-falsy\-string and '''' will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
 			count: 1
 			path: app/Nodes/Integrations/Jira/JiraAdf.php
 
@@ -1201,28 +529,10 @@ parameters:
 			path: app/Nodes/Integrations/Pipedrive/PipedriveUpdateActivityNode.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Nodes/Integrations/Slack/SlackListNewChannelsNode.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Nodes/Integrations/Slack/SlackListNewUsersNode.php
-
-		-
 			message: '#^Call to an undefined method App\\Nodes\\Integrations\\Twilio\\TwilioCheckVerificationNode\:\:verifyTarget\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Nodes/Integrations/Twilio/TwilioCheckVerificationNode.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<array\{field_id\: string, title\: string, ref\: string\|null, type\: string\|null\}\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Nodes/Integrations/Typeform/TypeformGetFormNode.php
 
 		-
 			message: '#^Call to function array_is_list\(\) with non\-empty\-array will always evaluate to false\.$#'
@@ -1231,94 +541,16 @@ parameters:
 			path: app/Nodes/Integrations/Zoho/AbstractZohoNode.php
 
 		-
-			message: '#^Parameter \#1 \$array \(non\-empty\-list\<array\<mixed\>\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Nodes/Integrations/ZohoBooks/AbstractZohoBooksNode.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:modelKeys\(\)\.$#'
 			identifier: method.notFound
 			count: 2
 			path: app/Notifications/Agents/AgentActionApprovalRequestedNotification.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Notifications/Referrals/ReferralPlanTimeEndingNotification.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Notifications/Triggers/TriggerDisabledNotification.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Notifications/Triggers/TriggerDisabledNotification.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Notifications/Workflows/PublishRequestDecidedNotification.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Notifications/Workflows/PublishReviewRequestedNotification.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\WorkspaceInvitation\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Notifications/Workspace/MemberInvitedNotification.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\WorkspaceInvitation\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Observers/AuditObserver.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$workspace_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Observers/AuditObserver.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Observers/WorkspaceInvitationObserver.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 7
-			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Providers/SuperAdminServiceProvider.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$other_members_count\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Account/AccountDeletionService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 3
-			path: app/Services/Agents/AgentFollowUps.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:modelKeys\(\)\.$#'
@@ -1345,34 +577,10 @@ parameters:
 			path: app/Services/Agents/Approvals/ActionApprovers.php
 
 		-
-			message: '#^Match expression does not handle remaining value\: mixed$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Agents/Approvals/ActionGate.php
-
-		-
 			message: '#^Method App\\Services\\Agents\\Approvals\\ActionGate\:\:smartVerdict\(\) should return array\{verdict\: App\\Enums\\Agents\\ActionVerdict, reason\: array\<string, mixed\>, risk\: App\\Enums\\Agents\\ActionRisk, review\: array\<string, mixed\>\} but returns array\{verdict\: App\\Enums\\Agents\\ActionVerdict, reason\: array\{source\: string, detail\: string\}, risk\: App\\Enums\\Agents\\ActionRisk\:\:High, review\: null\}\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/Agents/Approvals/ActionGate.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>result" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Agents/Approvals/ActionGuard.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>autonomy_mode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Agents/Approvals/AutonomyResolver.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>test_mode" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Agents/Approvals/AutonomyResolver.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
@@ -1435,12 +643,6 @@ parameters:
 			path: app/Services/Agents/SessionEvaluationGrader.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Agents/SkillInjector.php
-
-		-
 			message: '#^Result of && is always false\.$#'
 			identifier: booleanAnd.alwaysFalse
 			count: 1
@@ -1477,20 +679,8 @@ parameters:
 			path: app/Services/Agents/Skills/SkillSources.php
 
 		-
-			message: '#^Match expression does not handle remaining value\: mixed$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Agents/Skills/TwoWaySkillSync.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Services/Agents/ToolRegistry.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Memory\\RememberTool, 1\: App\\Ai\\Tools\\Memory\\ForgetTool, 2\?\: App\\Ai\\Tools\\Memory\\RecallMemoriesTool\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
 			count: 1
 			path: app/Services/Agents/ToolRegistry.php
 
@@ -1501,32 +691,8 @@ parameters:
 			path: app/Services/Agents/ToolRegistry.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Agents/ToolRegistry.php
-
-		-
 			message: '#^Left side of && is always true\.$#'
 			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: app/Services/Ai/ByokProviderRegistrar.php
-
-		-
-			message: '#^Parameter \#1 \$provider of method App\\Services\\Ai\\ByokProviderRegistrar\:\:apply\(\) expects array\<string, string\>\|string\|null, array\<string, null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Ai/ByokProviderRegistrar.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between array\<string, string\>\|string\|null and non\-empty\-array\<string, null\> will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/Ai/ByokProviderRegistrar.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type Illuminate\\Http\\Client\\Response\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Ai/ByokProviderRegistrar.php
 
@@ -1535,42 +701,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Ai/ModelPrices.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\AiProviderCredential\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Ai/Operations/ByokOverview.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>total" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Ai/Operations/ByokOverview.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Ai/Operations/ModelHealthReport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Ai/Operations/ModelHealthReport.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>is_enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Ai/Operations/ModelProviderOverview.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Ai/Operations/ModelProviderOverview.php
 
 		-
 			message: '#^Method App\\Services\\Ai\\Operations\\ModelRouteDescriber\:\:price\(\) should return array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: string, checked_at\: Illuminate\\Support\\Carbon\|null, in_table\: bool\}\|null but returns array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: ''config''\|''contract''\|''estimate''\|''provider_list'', checked_at\: Carbon\\Carbon\|null, in_table\: true\}\.$#'
@@ -1591,12 +721,6 @@ parameters:
 			path: app/Services/Ai/Operations/ModelUsageReport.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Ai/Operations/PriceBookReport.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Ai\\ModelUsageDaily\:\:\$cost\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1609,36 +733,6 @@ parameters:
 			path: app/Services/Assistant/Briefings/BriefingRunner.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Briefings/Collectors/GitHubCollector.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Briefings/Collectors/GmailCollector.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Briefings/Collectors/OutlookCollector.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Briefings/Collectors/SlackCollector.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>external_thread_ref" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Assistant/Channels/SmsChannel.php
-
-		-
 			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Assistant\\ExportFileTool, 1\?\: App\\Ai\\Tools\\Assistant\\RunCodeTool\}\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -1649,18 +743,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 2
 			path: app/Services/Assistant/Inbox/GmailMailbox.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Inbox/OutlookMailbox.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\?\: non\-falsy\-string\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 2
-			path: app/Services/Assistant/Meetings/MeetingResearch.php
 
 		-
 			message: '#^Method App\\Services\\Assistant\\Meetings\\MeetingSync\:\:outlookEvents\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{id\: mixed, status\: string, summary\: mixed, description\: mixed, htmlLink\: mixed, start\: array\{dateTime\: string\|null\}, end\: array\{dateTime\: string\|null\}, attendees\: array\<array\{email\: mixed, displayName\: mixed, resource\: bool\}\>\}\>\.$#'
@@ -1693,12 +775,6 @@ parameters:
 			path: app/Services/Assistant/Tools/KnowledgeToolProvider.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\User\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\User\>\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Auth/AuthService.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1717,76 +793,10 @@ parameters:
 			path: app/Services/Auth/Grants/SocialExchangeGrant.php
 
 		-
-			message: '#^Parameter \#1 \$subscription of method App\\Services\\Billing\\CancellationOffers\:\:canBeOffered\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Billing/CancellationOffers.php
-
-		-
-			message: '#^Parameter \#1 \$subscription of method App\\Services\\Billing\\CancellationOffers\:\:downgrade\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription given\.$#'
-			identifier: argument.type
-			count: 2
-			path: app/Services/Billing/CancellationOffers.php
-
-		-
-			message: '#^Parameter \#2 \$subscription of method App\\Services\\Billing\\CancellationOffers\:\:discount\(\) expects App\\Models\\Billing\\Subscription, Laravel\\Cashier\\Subscription given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Billing/CancellationOffers.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between Carbon\\Carbon and null will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Services/Billing/CreditWallet.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>credits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Billing/RunCostBreakdown.php
-
-		-
 			message: '#^Access to an undefined property Laravel\\Cashier\\CustomerBalanceTransaction\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Services/Billing/StripeCustomerBalance.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Billing/StripeCustomerBalance.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>blocks_writes" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Broadcasts/AnnouncementService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Broadcasts/BroadcastCampaignService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Broadcasts/BroadcastCampaignService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>key" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Connectors/ConnectorCredentialTester.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Connectors/ConnectorCredentialTester.php
 
 		-
 			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentToolBinding\|App\\Models\\Workflows\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Agents\\AgentToolBinding\> given\.$#'
@@ -1801,12 +811,6 @@ parameters:
 			path: app/Services/Connectors/ConnectorCredentialUsage.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Connectors/OAuthConnectorFlowService.php
-
-		-
 			message: '#^Call to function is_callable\(\) with array\{Symfony\\Component\\Mailer\\Transport\\Smtp\\EsmtpTransport, ''start''\} will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1
@@ -1819,44 +823,8 @@ parameters:
 			path: app/Services/Connectors/SmtpMailer.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>completed_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dashboard/DashboardMetrics.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>credits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dashboard/DashboardMetrics.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>failed_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dashboard/DashboardMetrics.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>runs_count" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dashboard/DashboardMetrics.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>topup_credits" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Dashboard/DashboardMetrics.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<array\{key\: string, weight\: int, settings\?\: array\<string, mixed\>\}\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Intelligence/Experiments.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>variants" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Intelligence/Experiments.php
 
@@ -1871,36 +839,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Intelligence/RiskScores.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Cashier\\Subscription\:\:inDunning\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Intelligence/RiskScores.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>slug" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Intelligence/UnitEconomics.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Notifications/PreferenceWriter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email_digest\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Notifications/PreferenceWriter.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$in_app\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Notifications/PreferenceWriter.php
 
 		-
 			message: '#^Access to an undefined property Laravel\\Cashier\\PaymentMethod\:\:\$card\.$#'
@@ -1921,76 +859,16 @@ parameters:
 			path: app/Services/Referrals/ReferralLifecycle.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>revoke_on_partial_refund" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Referrals/ReferralLifecycle.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: mixed$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Referrals/ReferralRewardCalculator.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
-			path: app/Services/Referrals/ReferralRuleDescriber.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>rule_multiplier" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Referrals/ReferralRuleEngine.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Referrals\\Referral\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Referrals/ReferralStats.php
-
-		-
 			message: '#^Parameter \#2 \$currentEnd of method App\\Services\\Referrals\\Rewards\\PlanTimeRewardHandler\:\:cappedDays\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Referrals/Rewards/PlanTimeRewardHandler.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>expires_at" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Referrals/Rewards/PlanTimeRewardHandler.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Setup/AbstractSetupDataset.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 4
-			path: app/Services/SuperAdmin/Accounts/SuperAdminAccountService.php
-
-		-
 			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/SuperAdmin/Alerts/Evaluators/ProviderPaused.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>sequence" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Audit/SuperAdminAuditLogger.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>password" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Auth/SuperAdminAuthService.php
 
 		-
 			message: '#^Parameter \#4 \$absoluteExpiresAt of method App\\Services\\SuperAdmin\\Auth\\SuperAdminTokenService\:\:issue\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon given\.$#'
@@ -2001,12 +879,6 @@ parameters:
 		-
 			message: '#^Call to function in_array\(\) with arguments ''color''\|''description''\|''icon''\|''name''\|''sort_order'', array\{''name'', ''description'', ''icon'', ''color'', ''sort_order'', ''is_featured''\} and true will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
 			count: 1
 			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
 
@@ -2041,88 +913,10 @@ parameters:
 			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>admin_edited_fields" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_active\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$is_featured\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$visibility\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$workspace_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Catalog\\SuperAdminCatalogService\:\:setConnectorActive\(\) should return App\\Models\\Connectors\\Connector but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Catalog\\SuperAdminCatalogService\:\:setCustomNodeActive\(\) should return App\\Models\\Nodes\\CustomNode but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
 			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminTaxonomyService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminTaxonomyService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminTaxonomyService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$sort_order\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminTaxonomyService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$day\.$#'
@@ -2134,24 +928,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$total\.$#'
 			identifier: property.notFound
 			count: 5
-			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between App\\Enums\\RunStatus and ''failed'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
 			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
 
 		-
@@ -2203,18 +979,6 @@ parameters:
 			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>email" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Ai\\ModelPriceStatus\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2251,22 +1015,10 @@ parameters:
 			path: app/Services/SuperAdmin/Revenue/GrowthMetrics.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Revenue/GrowthMetrics.php
-
-		-
 			message: '#^Empty array passed to foreach\.$#'
 			identifier: foreach.emptyArray
 			count: 1
 			path: app/Services/SuperAdmin/Revenue/RevenueMetrics.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/SuperAdmin/Stats/SuperAdminStats.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\SuperAdmin\\SystemHealthSnapshot\:\:\$healthy\.$#'
@@ -2311,12 +1063,6 @@ parameters:
 			path: app/Services/Triggers/PollReader.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>config" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Triggers/PollReader.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Triggers\\ProviderWatch\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -2341,20 +1087,8 @@ parameters:
 			path: app/Services/Triggers/Push/ZohoDeskIngress.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$workspace_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Triggers/TargetRunStarter.php
-
-		-
 			message: '#^PHPDoc tag @var with type App\\Contracts\\SupportsTriggerMode is not subtype of native type App\\Contracts\\NodeContract\.$#'
 			identifier: varTag.nativeType
-			count: 1
-			path: app/Services/Triggers/TriggerNodeSync.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>creator" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/Triggers/TriggerNodeSync.php
 
@@ -2401,12 +1135,6 @@ parameters:
 			path: app/Services/Workflows/ConditionEvaluator.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>graph" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/Engine/GraphAdvancer.php
-
-		-
 			message: '#^Offset ''config'' on array\{key\: string, type\: string, config\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
@@ -2449,24 +1177,6 @@ parameters:
 			path: app/Services/Workflows/NodeOptions/Sources/NotionOptions.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/NodeOptions/Sources/WorkspaceOptions.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/Pages/PageInsights.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>output" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/Pages/PageSubmissions.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
@@ -2485,19 +1195,13 @@ parameters:
 			path: app/Services/Workflows/WorkflowBuilderAssistant.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>graph" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/WorkflowInterface.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>value" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Workflows/WorkflowInterface.php
-
-		-
 			message: '#^Offset ''config'' on array\{key\: string, type\: null, config\: array\{\}\}\|array\{key\: string, type\: string, config\: array\<string, mixed\>, pinned_data\?\: array\<string, mixed\>\|null\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Services/Workflows/WorkflowRunner.php
+
+		-
+			message: '#^Offset ''config'' on array\{key\: string, type\: string, config\: array\<string, mixed\>, pinned_data\?\: mixed\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Workflows/WorkflowRunner.php
@@ -2505,13 +1209,7 @@ parameters:
 		-
 			message: '#^Offset ''config'' on array\{key\: string, type\: string, config\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
-			count: 4
-			path: app/Services/Workflows/WorkflowRunner.php
-
-		-
-			message: '#^Offset ''pinned_data'' on array\{key\: string, type\: string, config\: array\<string, mixed\>\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
+			count: 3
 			path: app/Services/Workflows/WorkflowRunner.php
 
 		-
@@ -2519,21 +1217,3 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Workflows/WorkflowRunner.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Services/Workflows/WorkflowRunner.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Workflows/WorkflowRunner.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\WorkspaceInvitation\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Workspaces/WorkspaceInvitationService.php

@@ -59,7 +59,7 @@ class ConnectorCredentialTester
     private function check(ConnectorCredential $credential): array
     {
         $credential->loadMissing('connector');
-        $appName = $credential->connector?->name ?? 'This app';
+        $appName = $credential->connector->name ?? 'This app';
 
         // These log in with several fields, so there is no one token to check.
         if (in_array($credential->connector?->key, self::MANUAL, true)) {
@@ -77,7 +77,7 @@ class ConnectorCredentialTester
         }
 
         try {
-            return $this->checkIdentity($credential->connector?->key ?? '', $token, $appName);
+            return $this->checkIdentity($credential->connector->key ?? '', $token, $appName);
         } catch (ConnectionException) {
             return $this->result(false, "Couldn't reach {$appName}. Try again in a moment.");
         }

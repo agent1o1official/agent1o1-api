@@ -131,7 +131,7 @@ class SyncTriggerSubscription implements ShouldQueue
                 'provider' => $source->provider(),
                 'mechanism' => 'push',
                 'routing_key' => $routingKey,
-                'status' => $watch?->status ?? SubscriptionStatus::Active,
+                'status' => $watch->status ?? SubscriptionStatus::Active,
                 'last_ok_at' => now(),
                 'last_error' => $this->warningFor($source, $trigger),
             ],

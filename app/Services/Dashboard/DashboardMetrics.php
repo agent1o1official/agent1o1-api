@@ -119,9 +119,9 @@ final class DashboardMetrics
 
         return array_map(fn (string $date): array => [
             'date' => $date,
-            'total' => (int) ($rows->get($date)?->runs_count ?? 0),
-            'completed' => (int) ($rows->get($date)?->completed_count ?? 0),
-            'failed' => (int) ($rows->get($date)?->failed_count ?? 0),
+            'total' => (int) ($rows->get($date)->runs_count ?? 0),
+            'completed' => (int) ($rows->get($date)->completed_count ?? 0),
+            'failed' => (int) ($rows->get($date)->failed_count ?? 0),
         ], $window->dateKeys());
     }
 
@@ -224,8 +224,8 @@ final class DashboardMetrics
 
         return array_map(fn (string $date): array => [
             'date' => $date,
-            'credits' => (int) ($rows->get($date)?->credits ?? 0),
-            'topup_credits' => (int) ($rows->get($date)?->topup_credits ?? 0),
+            'credits' => (int) ($rows->get($date)->credits ?? 0),
+            'topup_credits' => (int) ($rows->get($date)->topup_credits ?? 0),
         ], $window->dateKeys());
     }
 

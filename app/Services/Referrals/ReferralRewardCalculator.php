@@ -169,7 +169,7 @@ class ReferralRewardCalculator
     }
 
     /**
-     * @param  array<string, mixed>  $values
+     * @param  array{reward_type: ReferralRewardType, credits: ?int, plan_id: ?string, duration_days: ?int, amount_cents: ?int, trial_days: ?int, notes: ?string}  $values
      */
     private function givesSomething(array $values): bool
     {

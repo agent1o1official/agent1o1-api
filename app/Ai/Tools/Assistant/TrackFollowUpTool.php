@@ -44,7 +44,7 @@ class TrackFollowUpTool extends AssistantTool
 
     protected function execute(Request $request): string
     {
-        if (! ($this->assistant->inbox?->enabled ?? false)) {
+        if (! ($this->assistant->inbox->enabled ?? false)) {
             return 'Follow-ups need Smart Inbox: ask the person to connect and turn on their mailbox first.';
         }
 

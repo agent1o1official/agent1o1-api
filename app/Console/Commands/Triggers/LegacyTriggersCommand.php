@@ -60,7 +60,7 @@ class LegacyTriggersCommand extends Command
             $legacy->map(fn (Trigger $trigger): array => [
                 $trigger->id,
                 $trigger->workspace_id,
-                $trigger->target?->name ?? '(deleted)',
+                $trigger->target->name ?? '(deleted)',
                 $trigger->type->value,
                 $trigger->is_active ? 'yes' : 'no',
                 $trigger->last_run_at?->toDateTimeString() ?? 'never',

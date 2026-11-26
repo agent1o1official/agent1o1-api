@@ -280,7 +280,7 @@ class TriggerNodeSync
             return null;
         }
 
-        $owner = $trigger?->creator ?? $actor;
+        $owner = $trigger->creator ?? $actor;
 
         $credential = ConnectorCredential::query()
             ->where('workspace_id', $workflow->workspace_id)

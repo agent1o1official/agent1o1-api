@@ -35,7 +35,7 @@ final class BuilderMessageReferences
             ->map(fn (ConnectorCredential $credential): string => sprintf(
                 '- "%s", a %s account: credential_id %s',
                 $credential->name,
-                $credential->connector?->key ?? 'unknown',
+                $credential->connector->key ?? 'unknown',
                 $credential->id,
             ));
 

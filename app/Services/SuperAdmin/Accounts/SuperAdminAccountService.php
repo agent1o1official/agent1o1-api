@@ -71,7 +71,7 @@ class SuperAdminAccountService
         $this->alerter->raise('account_created', 'A super admin account was created.', [
             'email' => $admin->email,
             'role' => $admin->role->value,
-            'by' => $actor?->email ?? $actorLabel,
+            'by' => $actor->email ?? $actorLabel,
         ]);
 
         return ['admin' => $admin, 'temporary_password' => $temporaryPassword];
@@ -131,7 +131,7 @@ class SuperAdminAccountService
             'email' => $target->email,
             'from' => $previous->value,
             'to' => $role->value,
-            'by' => $actor?->email ?? $actorLabel,
+            'by' => $actor->email ?? $actorLabel,
         ]);
 
         return $target;
@@ -159,7 +159,7 @@ class SuperAdminAccountService
 
         $this->alerter->raise('account_disabled', 'A super admin account was disabled.', [
             'email' => $target->email,
-            'by' => $actor?->email ?? $actorLabel,
+            'by' => $actor->email ?? $actorLabel,
         ]);
 
         return $target;
@@ -198,7 +198,7 @@ class SuperAdminAccountService
 
         $this->alerter->raise('two_factor_reset', 'A super admin had two-factor authentication reset.', [
             'email' => $target->email,
-            'by' => $actor?->email ?? $actorLabel,
+            'by' => $actor->email ?? $actorLabel,
         ]);
 
         return $target;

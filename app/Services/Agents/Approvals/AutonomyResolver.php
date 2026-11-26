@@ -19,14 +19,14 @@ class AutonomyResolver
     {
         $policy ??= WorkspaceAgentPolicy::forWorkspace($agent->workspace_id);
 
-        $requested = $session?->autonomy_mode ?? $agent->autonomy_mode ?? AutonomyMode::Ask;
+        $requested = $session->autonomy_mode ?? $agent->autonomy_mode ?? AutonomyMode::Ask;
 
         return AutonomyMode::strictest($requested, $policy->max_autonomy_mode);
     }
 
     public function testModeFor(Agent $agent, ?AgentSession $session = null): bool
     {
-        return $session?->test_mode ?? $agent->test_mode ?? false;
+        return $session->test_mode ?? $agent->test_mode ?? false;
     }
 
     /**

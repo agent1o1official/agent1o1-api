@@ -44,7 +44,7 @@ class WorkflowInterface
             return ['source' => 'declared', 'fields' => array_values(array_map($this->normalizeField(...), $declared))];
         }
 
-        return ['source' => 'derived', 'fields' => $this->derive($workflow->currentVersion?->graph ?? $workflow->draftGraph())];
+        return ['source' => 'derived', 'fields' => $this->derive($workflow->currentVersion->graph ?? $workflow->draftGraph())];
     }
 
     /**
@@ -179,7 +179,7 @@ class WorkflowInterface
         return [
             'key' => (string) $field['key'],
             'label' => $field['label'] ?? $field['key'],
-            'type' => InterfaceFieldType::tryFrom($field['type'] ?? '')?->value ?? InterfaceFieldType::String->value,
+            'type' => InterfaceFieldType::tryFrom($field['type'] ?? '')->value ?? InterfaceFieldType::String->value,
             'required' => (bool) ($field['required'] ?? false),
             'help' => $field['help'] ?? null,
             'default' => $field['default'] ?? null,

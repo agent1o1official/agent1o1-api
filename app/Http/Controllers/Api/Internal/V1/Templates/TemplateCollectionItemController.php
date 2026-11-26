@@ -8,10 +8,12 @@ use App\Http\Requests\Api\Internal\V1\Templates\ReorderTemplateCollectionItemsRe
 use App\Http\Requests\Api\Internal\V1\Templates\StoreTemplateCollectionItemRequest;
 use App\Http\Resources\Api\Internal\V1\Templates\TemplateCollectionItemResource;
 use App\Http\Responses\ApiResponse;
+use App\Models\Templates\AgentTemplate;
 use App\Models\Templates\TemplateCollection;
 use App\Models\Templates\TemplateCollectionItem;
+use App\Models\Templates\WorkflowTemplate;
 use App\Models\Workspaces\Workspace;
-use Illuminate\Database\Eloquent\Relations\Relation;
+use InvalidArgumentException;
 
 class TemplateCollectionItemController extends Controller
 {
@@ -20,7 +22,11 @@ class TemplateCollectionItemController extends Controller
         $this->requirePermission(Permission::TemplateManage);
         $this->ensureBelongsToWorkspace($workspace, $templateCollection);
 
-        $templatableClass = Relation::getMorphedModel($request->validated('templatable_type'));
+        $templatableClass = match ($request->validated('templatable_type')) {
+            'workflow_template' => WorkflowTemplate::class,
+            'agent_template' => AgentTemplate::class,
+            default => throw new InvalidArgumentException('Unknown template type.'),
+        };
         $templatable = $templatableClass::query()->visibleTo($workspace)->find($request->validated('templatable_id'));
 
         abort_if($templatable === null, 422, 'The selected template is not visible to this workspace.');

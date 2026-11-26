@@ -45,7 +45,7 @@ class PlanTimeRewardHandler implements RewardHandler
             ->lockForUpdate()
             ->first();
 
-        $currentEnd = $existing?->expires_at ?? now();
+        $currentEnd = $existing->expires_at ?? now();
         $days = $this->cappedDays($reward, $currentEnd);
 
         if ($days <= 0) {

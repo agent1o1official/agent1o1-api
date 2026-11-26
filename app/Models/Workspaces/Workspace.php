@@ -468,6 +468,23 @@ class Workspace extends Model
     }
 
     /**
+     * Cashier's own method, retyped: `Cashier::useSubscriptionModel()` makes
+     * every subscription an `App\Models\Billing\Subscription`, but the trait
+     * declares Cashier's base class, which hides the app's methods from analysis.
+     *
+     * @return HasMany<Subscription, $this>
+     */
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class, $this->getForeignKey())->orderBy('created_at', 'desc');
+    }
+
+    public function subscription(string $type = 'default'): ?Subscription
+    {
+        return $this->subscriptions->where('type', $type)->first();
+    }
+
+    /**
      * The subscription whose plan currently entitles this workspace:
      * `null` unless Cashier considers it `valid()` (active, on trial, or on
      * its grace period). Cashier's `subscription()` returns the row whatever
@@ -590,6 +607,6 @@ class Workspace extends Model
 
         sort($thresholds);
 
-        return array_values($thresholds);
+        return $thresholds;
     }
 }

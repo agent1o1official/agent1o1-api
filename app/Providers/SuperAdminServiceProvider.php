@@ -85,11 +85,11 @@ class SuperAdminServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('super-admin', fn (Request $request): Limit => Limit::perMinute((int) config('super_admin_security.rate_limits.api'))
-            ->by('super-admin:'.($request->user('super-admin')?->id ?? $request->ip())));
+            ->by('super-admin:'.($request->user('super-admin')->id ?? $request->ip())));
 
         // Refunds, credit grants, account changes: slow enough to notice a
         // stolen session being used to drain them.
         RateLimiter::for('super-admin-sensitive', fn (Request $request): Limit => Limit::perMinute((int) config('super_admin_security.rate_limits.sensitive'))
-            ->by('super-admin-sensitive:'.($request->user('super-admin')?->id ?? $request->ip())));
+            ->by('super-admin-sensitive:'.($request->user('super-admin')->id ?? $request->ip())));
     }
 }

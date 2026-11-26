@@ -17,7 +17,7 @@ class PublishRequestDecidedNotification extends AppNotification
     public function __construct(private readonly WorkflowPublishRequest $publishRequest)
     {
         $workflow = $publishRequest->workflow;
-        $reviewer = $publishRequest->reviewer?->name ?? 'A reviewer';
+        $reviewer = $publishRequest->reviewer->name ?? 'A reviewer';
         $approved = $publishRequest->status === PublishRequestStatus::Approved;
         $version = $publishRequest->publishedVersion?->version;
 

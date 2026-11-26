@@ -38,7 +38,7 @@ class WorkspaceResource extends JsonResource
             'timezone' => $this->timezone,
             'owner_id' => $this->owner_id,
             'owner' => UserResource::make($this->whenLoaded('owner')),
-            'role' => $this->viewerRole?->value
+            'role' => $this->viewerRole->value
                 ?? $this->whenPivotLoaded('workspace_members', fn () => $this->pivot->role),
             'permissions' => $role
                 ? array_map(fn (Permission $permission) => $permission->value, $role->permissions())

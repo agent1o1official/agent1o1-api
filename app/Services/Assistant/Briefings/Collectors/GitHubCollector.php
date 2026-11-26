@@ -59,7 +59,7 @@ class GitHubCollector implements SourceCollector
             'detail' => trim(($item['state'] ?? '').'. '.mb_substr((string) ($item['body'] ?? ''), 0, 300)),
             'at' => $item['updated_at'] ?? null,
             'url' => $item['html_url'] ?? null,
-            'people' => array_values(array_filter([(string) ($item['user']['login'] ?? '')])),
+            'people' => array_filter([(string) ($item['user']['login'] ?? '')]),
         ];
     }
 }

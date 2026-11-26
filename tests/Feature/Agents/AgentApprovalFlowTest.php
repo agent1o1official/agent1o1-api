@@ -148,7 +148,10 @@ it('waits for every action in the turn before resuming', function () {
         'tool_name' => 'call_api',
     ]);
     $message = $second->message;
-    $message->forceFill(['paused_state' => [...$message->paused_state, 'pending_tool_call_ids' => ['call-1', 'call-2']]])->save();
+    $message->forceFill([
+        'tool_calls' => [...$message->tool_calls, [...$message->tool_calls[0], 'id' => 'call-2']],
+        'paused_state' => [...$message->paused_state, 'pending_tool_call_ids' => ['call-1', 'call-2'], 'step_tool_call_ids' => ['call-1', 'call-2']],
+    ])->save();
 
     app(ResolveAgentActionsAction::class)->execute($this->owner, [['action_id' => AgentAction::query()->where('tool_call_id', 'call-1')->sole()->id, 'decision' => 'approve']]);
 
@@ -277,7 +280,10 @@ it('cancels an approved action that never ran when the person writes again', fun
         'tool_name' => 'call_api',
     ]);
     $message = $second->message;
-    $message->forceFill(['paused_state' => [...$message->paused_state, 'pending_tool_call_ids' => ['call-1', 'call-2']]])->save();
+    $message->forceFill([
+        'tool_calls' => [...$message->tool_calls, [...$message->tool_calls[0], 'id' => 'call-2']],
+        'paused_state' => [...$message->paused_state, 'pending_tool_call_ids' => ['call-1', 'call-2'], 'step_tool_call_ids' => ['call-1', 'call-2']],
+    ])->save();
 
     app(ResolveAgentActionsAction::class)->execute($this->owner, [['action_id' => $first->id, 'decision' => 'approve']]);
     app(AgentRunner::class)->run($this->session, 'Actually, forget it.');

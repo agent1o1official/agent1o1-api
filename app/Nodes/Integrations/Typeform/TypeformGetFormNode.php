@@ -47,7 +47,7 @@ class TypeformGetFormNode extends AbstractTypeformNode
 
         return [
             ...$this->shapeForm($form),
-            'questions' => array_values(array_map(fn (string $fieldId, array $question): array => ['field_id' => $fieldId, ...$question], array_keys($questions), $questions)),
+            'questions' => array_map(fn (string $fieldId, array $question): array => ['field_id' => $fieldId, ...$question], array_keys($questions), $questions),
             'question_count' => count($questions),
             'welcome_screens' => count((array) ($form['welcome_screens'] ?? [])),
             'thank_you_screens' => count((array) ($form['thankyou_screens'] ?? [])),

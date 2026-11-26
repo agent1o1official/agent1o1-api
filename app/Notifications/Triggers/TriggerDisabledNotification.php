@@ -20,7 +20,7 @@ class TriggerDisabledNotification extends AppNotification
      */
     public function __construct(Trigger $trigger, TriggerDisabledReason $reason = TriggerDisabledReason::Failures)
     {
-        $targetName = $trigger->target?->name ?? 'a deleted '.$trigger->target_type;
+        $targetName = $trigger->target->name ?? 'a deleted '.$trigger->target_type;
 
         parent::__construct(
             workspace: $trigger->workspace,

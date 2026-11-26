@@ -39,13 +39,13 @@ final class PauseState
         /** @var Step|null $pausedStep */
         $pausedStep = $response->steps->last();
 
-        $stepToolCallIds = collect($pausedStep?->toolCalls ?? [])->map(fn (ToolCall $call): string => $call->id)->values()->all();
+        $stepToolCallIds = collect($pausedStep->toolCalls ?? [])->map(fn (ToolCall $call): string => $call->id)->values()->all();
 
         return [
             'pending_tool_call_ids' => $pending,
             'step_tool_call_ids' => array_values(array_unique([...$stepToolCallIds, ...$pending])),
             'provider' => $response->meta->provider,
-            'replay_blocks' => $pausedStep?->replayBlocks ?? [],
+            'replay_blocks' => $pausedStep->replayBlocks ?? [],
         ];
     }
 

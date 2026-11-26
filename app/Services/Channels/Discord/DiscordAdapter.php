@@ -189,7 +189,7 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
     {
         [$content, $components] = $this->render($reply);
 
-        return ['content' => Str::limit($content, DiscordApi::MAX_CONTENT - 3), 'components' => $components, 'allowed_mentions' => ['parse' => []]];
+        return ['content' => ChannelText::cap($content, DiscordApi::MAX_CONTENT), 'components' => $components, 'allowed_mentions' => ['parse' => []]];
     }
 
     /**

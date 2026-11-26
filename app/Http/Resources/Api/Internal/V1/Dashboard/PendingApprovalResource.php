@@ -30,7 +30,7 @@ class PendingApprovalResource extends JsonResource
             'run_id' => $this->run_id,
             'node_run_id' => $this->node_run_id,
             'requested_at' => $this->requested_at,
-            'waiting_seconds' => $this->requested_at === null ? null : (int) $this->requested_at->diffInSeconds(now()),
+            'waiting_seconds' => (int) $this->requested_at->diffInSeconds(now()),
             'node' => $this->whenLoaded('nodeRun', fn (): array => [
                 'key' => $this->nodeRun->key,
                 'type' => $this->nodeRun->type,

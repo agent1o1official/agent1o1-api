@@ -14,7 +14,7 @@ class WorkspaceInvitationObserver
     public function created(WorkspaceInvitation $workspaceInvitation): void
     {
         app(ProductAnalytics::class)->capture(
-            $workspaceInvitation->invited_by !== null ? (string) $workspaceInvitation->invited_by : null,
+            (string) $workspaceInvitation->invited_by,
             'team_invite_sent',
             ['role' => $workspaceInvitation->role->value],
             (string) $workspaceInvitation->workspace_id,

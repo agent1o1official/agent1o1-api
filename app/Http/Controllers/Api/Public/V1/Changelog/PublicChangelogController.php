@@ -75,7 +75,7 @@ class PublicChangelogController extends Controller
             ."<link>{$this->e($site.'/changelog')}</link>"
             .'<description>'.$this->e('What is new in '.config('app.name')).'</description>'
             .'<atom:link href="'.$this->e(url()->current()).'" rel="self" type="application/rss+xml"/>'
-            .'<lastBuildDate>'.($entries->first()?->published_at ?? now())->toRfc2822String().'</lastBuildDate>'
+            .'<lastBuildDate>'.($entries->first()->published_at ?? now())->toRfc2822String().'</lastBuildDate>'
             .$items
             .'</channel></rss>';
 

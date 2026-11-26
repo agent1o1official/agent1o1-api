@@ -186,7 +186,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         try {
             $this->relayStream($session, $stream, $endReason, $lastBroadcastLockVersion);
         } catch (StreamErrorException $exception) {
-            throw new RuntimeException('Provider stream error: '.($exception->error?->message ?? $exception->getMessage()), previous: $exception);
+            throw new RuntimeException('Provider stream error: '.($exception->error->message ?? $exception->getMessage()), previous: $exception);
         }
 
         if ($finished === null) {

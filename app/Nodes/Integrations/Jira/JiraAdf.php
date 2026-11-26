@@ -167,7 +167,7 @@ final class JiraAdf
                 preg_match('/^`([^`]+)`$/', $part, $m) === 1 => ['type' => 'text', 'text' => $m[1], 'marks' => [['type' => 'code']]],
                 preg_match('/^(?:\*\*|__)(.+)(?:\*\*|__)$/', $part, $m) === 1 => ['type' => 'text', 'text' => $m[1], 'marks' => [['type' => 'strong']]],
                 preg_match('/^\[([^\]]+)\]\(([^)\s]+)\)$/', $part, $m) === 1 && self::isSafeLink($m[2]) => ['type' => 'text', 'text' => $m[1], 'marks' => [['type' => 'link', 'attrs' => ['href' => $m[2]]]]],
-                preg_match('/^[*_](.+)[*_]$/', $part, $m) === 1 && $part !== '' => ['type' => 'text', 'text' => $m[1], 'marks' => [['type' => 'em']]],
+                preg_match('/^[*_](.+)[*_]$/', $part, $m) === 1 => ['type' => 'text', 'text' => $m[1], 'marks' => [['type' => 'em']]],
                 default => ['type' => 'text', 'text' => $part],
             };
 

@@ -38,6 +38,16 @@ final class ChannelText
     }
 
     /**
+     * The text cut to at most `$max` code units, ending in `...` when something was
+     * left out. `Str::limit()` is no substitute: it counts display width, which
+     * cuts a Chinese message to about half of what a channel accepts.
+     */
+    public static function cap(string $text, int $max): string
+    {
+        return self::length($text) > $max ? rtrim(self::prefix($text, $max - 3)).'...' : $text;
+    }
+
+    /**
      * A text's length in UTF-16 code units, the measure Telegram uses and
      * never less than the characters other channels count.
      */

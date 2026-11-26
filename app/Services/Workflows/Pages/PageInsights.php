@@ -51,7 +51,7 @@ class PageInsights
     public function visitor(WorkflowPage $page, Request $request, ?User $user = null): string
     {
         $sent = (string) $request->header(self::VISITOR_HEADER);
-        $id = $user?->id
+        $id = $user->id
             ?? (preg_match('/^[A-Za-z0-9-]{8,64}$/', $sent) === 1 ? $sent : $request->ip().'|'.$request->userAgent());
 
         return hash_hmac('sha256', "{$page->id}|{$id}", (string) config('app.key'));

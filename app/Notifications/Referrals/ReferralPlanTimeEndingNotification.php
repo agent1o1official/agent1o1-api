@@ -11,7 +11,7 @@ class ReferralPlanTimeEndingNotification extends AppNotification
 {
     public function __construct(Workspace $workspace, PlanGrant $grant)
     {
-        $planName = $grant->plan?->name ?? 'your plan';
+        $planName = $grant->plan->name ?? 'your plan';
         $endsOn = $grant->expires_at?->toFormattedDateString();
 
         parent::__construct(

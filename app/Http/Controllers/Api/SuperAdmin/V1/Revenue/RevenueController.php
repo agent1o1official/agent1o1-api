@@ -9,6 +9,7 @@ use App\Services\SuperAdmin\Revenue\RevenueMetrics;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class RevenueController extends Controller
@@ -102,6 +103,7 @@ class RevenueController extends Controller
             'failed-payments' => $this->revenue->failedPayments()['subscriptions'],
             'top-customers' => array_map(fn (array $row): array => [...$row, 'plans' => implode('|', $row['plans'])], $this->revenue->topCustomers(100)['top']),
             'timeseries' => $this->revenue->timeseries(...$this->timeseriesRange($request))['points'],
+            default => throw new InvalidArgumentException("Unknown revenue export [{$dataset}]."),
         };
 
         $this->audit->record($request->user('super-admin'), 'revenue.exported', null, null, ['dataset' => $dataset, 'rows' => count($rows)]);

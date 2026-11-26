@@ -410,7 +410,7 @@ class GraphAdvancer
 
             $locked->forceFill([
                 'status' => RunStatus::Completed,
-                'output' => WorkflowIo::runResult($locked->workflowVersion?->graph ?? [], $completedOutputs) ?? $completedOutputs,
+                'output' => WorkflowIo::runResult($locked->workflowVersion->graph ?? [], $completedOutputs) ?? $completedOutputs,
                 'finished_at' => now(),
             ])->save();
 

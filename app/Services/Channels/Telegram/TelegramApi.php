@@ -3,6 +3,7 @@
 namespace App\Services\Channels\Telegram;
 
 use App\Services\Channels\ChannelApiException;
+use App\Services\Channels\ChannelText;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -54,7 +55,7 @@ class TelegramApi
     {
         return (string) $this->call($token, 'sendMessage', [
             'chat_id' => $chatId,
-            'text' => Str::limit($text, self::MAX_TEXT - 3),
+            'text' => ChannelText::cap($text, self::MAX_TEXT),
             'link_preview_options' => ['is_disabled' => true],
             ...$extra,
         ])->json('result.message_id');
@@ -68,7 +69,7 @@ class TelegramApi
         $this->call($token, 'editMessageText', [
             'chat_id' => $chatId,
             'message_id' => (int) $messageId,
-            'text' => Str::limit($text, self::MAX_TEXT - 3),
+            'text' => ChannelText::cap($text, self::MAX_TEXT),
             'link_preview_options' => ['is_disabled' => true],
             ...$extra,
         ]);

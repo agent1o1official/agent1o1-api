@@ -31,7 +31,7 @@ class SuperAdminAuditLogCommand extends Command
             ['When', 'Actor', 'Action', 'Subject', 'Reason'],
             $logs->map(fn (SuperAdminAuditLog $log): array => [
                 $log->created_at?->toDateTimeString(),
-                $log->admin?->email ?? $log->actor_label ?? '—',
+                $log->admin->email ?? $log->actor_label ?? '—',
                 $log->action,
                 $log->subject_type !== null ? "{$log->subject_type}:{$log->subject_id}" : '—',
                 $log->reason ?? '—',

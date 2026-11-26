@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin BroadcastRecipient
+ *
+ * @property-read string|null $notification_read_at
  */
 class BroadcastRecipientResource extends JsonResource
 {

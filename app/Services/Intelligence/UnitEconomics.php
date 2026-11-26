@@ -238,7 +238,7 @@ class UnitEconomics
             ->get(['id', 'workspace_id', 'credits_used', 'credits_limit']);
 
         return $periods
-            ->groupBy(fn (UsagePeriod $period): string => $period->workspace?->currentPlan()?->slug ?? 'none')
+            ->groupBy(fn (UsagePeriod $period): string => $period->workspace?->currentPlan()->slug ?? 'none')
             ->map(function (Collection $group, string $plan): array {
                 $ratios = $group->map(fn (UsagePeriod $period): float => min(1.0, $period->credits_used / $period->credits_limit))->sort()->values()->all();
                 $granted = (int) $group->sum('credits_limit');

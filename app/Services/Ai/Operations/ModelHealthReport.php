@@ -329,8 +329,8 @@ class ModelHealthReport
             'message' => $message,
             'subject' => [
                 'type' => $type,
-                'slug' => $model?->slug ?? $endpoint?->slug,
-                'id' => $route?->id ?? $model?->id ?? $endpoint?->id,
+                'slug' => $model->slug ?? $endpoint?->slug,
+                'id' => $route->id ?? $model->id ?? $endpoint?->id,
             ],
         ];
     }

@@ -6,9 +6,11 @@ use App\Contracts\Triggers\RefreshesWatchForTrigger;
 use App\Contracts\Triggers\WatchedTriggerSource;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Exceptions\ConnectorException;
+use App\Exceptions\WatchRefusedException;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\Triggers\TriggerSubscription;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -34,6 +36,8 @@ class WatchManager
      * The watch the trigger needs, made if it does not exist yet.
      *
      * @throws ConnectorException when the account can't be used
+     * @throws WatchRefusedException when the provider refuses the watch in words
+     * @throws RequestException when the provider answers with an error status
      */
     public function acquire(WatchedTriggerSource $source, Trigger $trigger): ProviderWatch
     {

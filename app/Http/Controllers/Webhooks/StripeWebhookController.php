@@ -154,6 +154,16 @@ class StripeWebhookController extends CashierWebhookController
     }
 
     /**
+     * The workspace that owns a Stripe customer, or null for an unknown customer.
+     */
+    private function findWorkspace(string $stripeCustomerId): ?Workspace
+    {
+        $billable = Cashier::findBillable($stripeCustomerId);
+
+        return $billable instanceof Workspace ? $billable : null;
+    }
+
+    /**
      * Billing funnel events for PostHog. Attributed to the workspace owner,
      * who is the person that subscribed. Never fails the webhook.
      *
@@ -164,7 +174,7 @@ class StripeWebhookController extends CashierWebhookController
         try {
             $object = $payload['data']['object'] ?? [];
             $customerId = $object['customer'] ?? null;
-            $workspace ??= $customerId !== null ? Cashier::findBillable($customerId) : null;
+            $workspace ??= $customerId !== null ? $this->findWorkspace($customerId) : null;
 
             if (! $workspace instanceof Workspace) {
                 return;
@@ -196,7 +206,7 @@ class StripeWebhookController extends CashierWebhookController
         }
 
         try {
-            $workspace = Cashier::findBillable($object['customer']);
+            $workspace = $this->findWorkspace($object['customer']);
             $subscription = $workspace?->subscriptions()->where('stripe_id', $object['id'])->first();
 
             if ($workspace === null || $subscription === null) {
@@ -424,7 +434,7 @@ class StripeWebhookController extends CashierWebhookController
             return new Response('Webhook Handled');
         }
 
-        $workspace = Cashier::findBillable($customerId);
+        $workspace = $this->findWorkspace($customerId);
 
         if ($workspace === null) {
             return new Response('Webhook Handled');
@@ -482,7 +492,7 @@ class StripeWebhookController extends CashierWebhookController
             return $response;
         }
 
-        $workspace = Cashier::findBillable($customerId);
+        $workspace = $this->findWorkspace($customerId);
         $recovered = $workspace?->subscription('default')?->clearDunning() ?? false;
 
         if ($workspace === null) {
@@ -517,7 +527,7 @@ class StripeWebhookController extends CashierWebhookController
     protected function handleCustomerSubscriptionDeleted(array $payload)
     {
         $customerId = $payload['data']['object']['customer'] ?? null;
-        $workspace = $customerId !== null ? Cashier::findBillable($customerId) : null;
+        $workspace = $customerId !== null ? $this->findWorkspace($customerId) : null;
         $subscription = $workspace?->subscription('default');
         $afterFailedPayments = $subscription?->inDunning() ?? false;
 
@@ -554,7 +564,7 @@ class StripeWebhookController extends CashierWebhookController
             return;
         }
 
-        $workspace = Cashier::findBillable($customerId);
+        $workspace = $this->findWorkspace($customerId);
 
         if ($workspace === null) {
             return;
@@ -580,7 +590,7 @@ class StripeWebhookController extends CashierWebhookController
             return;
         }
 
-        $workspace = Cashier::findBillable($customerId);
+        $workspace = $this->findWorkspace($customerId);
 
         if ($workspace === null) {
             return;

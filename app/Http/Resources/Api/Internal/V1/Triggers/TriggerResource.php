@@ -9,6 +9,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin Trigger
+ *
+ * @property-read int|null $fired_24h_count
+ * @property-read int|null $failed_24h_count
+ * @property-read int|null $skipped_24h_count
+ * @property-read int|null $rejected_24h_count
  */
 class TriggerResource extends JsonResource
 {
@@ -46,7 +51,7 @@ class TriggerResource extends JsonResource
                 'skipped' => (int) $this->skipped_24h_count,
                 'rejected' => (int) $this->rejected_24h_count,
             ]),
-            'target_name' => $this->whenLoaded('target', fn (): ?string => $this->target?->name),
+            'target_name' => $this->whenLoaded('target', fn (): ?string => $this->target?->getAttribute('name')),
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

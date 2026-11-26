@@ -166,7 +166,7 @@ class ReferralLifecycle
             ->get();
 
         foreach ($payments as $payment) {
-            if (! $fullyRefunded && ! ($payment->referral?->program?->revoke_on_partial_refund ?? false)) {
+            if (! $fullyRefunded && ! ($payment->referral?->program->revoke_on_partial_refund ?? false)) {
                 continue;
             }
 

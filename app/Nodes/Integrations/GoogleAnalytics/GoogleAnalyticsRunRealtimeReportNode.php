@@ -5,7 +5,6 @@ namespace App\Nodes\Integrations\GoogleAnalytics;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Support\Field;
-use InvalidArgumentException;
 
 class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
 {
@@ -48,10 +47,6 @@ class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
     {
         $metrics = $this->names($config['metrics'] ?? '') ?: ['activeUsers'];
         $dimensions = $this->names($config['dimensions'] ?? '');
-
-        if ($metrics === []) {
-            throw new InvalidArgumentException('Google Analytics: choose at least one metric.');
-        }
 
         $report = $this->post($run, $this->propertyPath($config).':runRealtimeReport', $config, array_filter([
             'metrics' => array_map(fn (string $name): array => ['name' => $name], $metrics),

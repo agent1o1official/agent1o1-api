@@ -237,11 +237,11 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
                 $this->assertRoom($workspaceId, $store, $key);
             }
 
-            $next = ($entry?->value ?? 0) + $amount;
+            $next = ($entry->value ?? 0) + $amount;
 
             WorkspaceDataEntry::query()->updateOrCreate(
                 ['workspace_id' => $workspaceId, 'store' => $store, 'key' => $key],
-                ['value' => $next, 'expires_at' => $entry?->expires_at ?? $this->expiry($config)],
+                ['value' => $next, 'expires_at' => $entry->expires_at ?? $this->expiry($config)],
             );
 
             return ['value' => $next];
@@ -272,7 +272,7 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
                 $this->assertRoom($workspaceId, $store, $key);
             }
 
-            $list = [...($entry?->value ?? []), $item];
+            $list = [...($entry->value ?? []), $item];
 
             if (count($list) > self::MAX_LIST_ITEMS) {
                 throw new RuntimeException('That list is full ('.number_format(self::MAX_LIST_ITEMS).' items). Start a new one, or remove old items.');
@@ -282,7 +282,7 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
 
             WorkspaceDataEntry::query()->updateOrCreate(
                 ['workspace_id' => $workspaceId, 'store' => $store, 'key' => $key],
-                ['value' => $list, 'expires_at' => $entry?->expires_at ?? $this->expiry($config)],
+                ['value' => $list, 'expires_at' => $entry->expires_at ?? $this->expiry($config)],
             );
 
             return ['value' => $list, 'count' => count($list)];

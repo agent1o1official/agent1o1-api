@@ -245,7 +245,7 @@ class TargetRunStarter implements RunStarter
     {
         $target = $trigger->target;
 
-        if ($target === null || $target->workspace_id !== $trigger->workspace_id) {
+        if ($target === null || $target->getAttribute('workspace_id') !== $trigger->workspace_id) {
             return null;
         }
 

@@ -44,7 +44,7 @@ class StripeCustomerBalance
             fn ($transaction): bool => ($transaction->asStripeCustomerBalanceTransaction()->metadata['operation_key'] ?? null) === $operationKey,
         );
 
-        return $existing?->id
+        return $existing->id
             ?? $workspace->applyBalance($signedAmountCents, $description, ['metadata' => ['operation_key' => $operationKey]])->id;
     }
 }

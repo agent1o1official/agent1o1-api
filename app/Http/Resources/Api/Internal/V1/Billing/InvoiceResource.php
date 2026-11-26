@@ -8,6 +8,13 @@ use Laravel\Cashier\Invoice;
 
 /**
  * @mixin Invoice
+ *
+ * @property-read string $id
+ * @property-read string|null $number
+ * @property-read string $status
+ * @property-read string $currency
+ * @property-read string|null $hosted_invoice_url
+ * @property-read string|null $invoice_pdf
  */
 class InvoiceResource extends JsonResource
 {

@@ -108,7 +108,7 @@ class Trigger extends Model
      */
     public function nextRun(CarbonInterface $from, bool $allowCurrentMinute = false): ?Carbon
     {
-        return self::nextRunFor($this->config ?? [], $from, $allowCurrentMinute, $this->workspace?->timezone ?? Timezones::DEFAULT);
+        return self::nextRunFor($this->config ?? [], $from, $allowCurrentMinute, $this->workspace->timezone ?? Timezones::DEFAULT);
     }
 
     /**

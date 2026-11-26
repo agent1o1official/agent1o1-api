@@ -45,7 +45,7 @@ class TwoWaySkillSync
                 $merged[$path] = $theirs;
             } else {
                 $previous = collect($source->sync_conflicts ?? [])->firstWhere('path', (string) $path);
-                if (($previous['local'] ?? null) === $ours && ($previous['remote'] ?? null) === $theirs && isset($previous['resolution'])) {
+                if (($previous['local'] ?? null) === $ours && ($previous['remote'] ?? null) === $theirs && in_array($previous['resolution'] ?? null, ['local', 'remote', 'merged'], true)) {
                     $merged[$path] = match ($previous['resolution']) {
                         'local' => $ours, 'remote' => $theirs, 'merged' => $previous['merged']
                     };
