@@ -7,6 +7,7 @@ use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
+use App\Models\Channels\DiscordGuild;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
@@ -18,6 +19,7 @@ use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Agents in Discord, through the platform's Discord app and its `/ask`
@@ -73,7 +75,7 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
 
     public function accountLinkUrl(InboundMessage $message): ?string
     {
-        return $this->links->url(Channel::Discord, $message->connection, $message->externalUserId, $message->context['sender_name'] ?? null);
+        return $this->links->url(Channel::Discord, $this->connection($message->connection), $message->externalUserId, $message->context['sender_name'] ?? null);
     }
 
     public function acknowledge(InboundMessage $message): void
@@ -219,5 +221,14 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
         }
 
         return $response->body();
+    }
+
+    private function connection(Model $connection): DiscordGuild
+    {
+        if (! $connection instanceof DiscordGuild) {
+            throw new InvalidArgumentException('Discord messages need a Discord server.');
+        }
+
+        return $connection;
     }
 }

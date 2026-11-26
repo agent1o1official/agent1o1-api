@@ -58,7 +58,7 @@ class UpdateTriggerRequest extends FormRequest
                 'uuid',
                 Rule::exists('channel_deployments', 'id')
                     ->where('workspace_id', $this->trigger()?->workspace_id)
-                    ->where('agent_id', $this->trigger()?->target_type === TriggerTargetType::Agent->value ? $this->trigger()?->target_id : null)
+                    ->where('agent_id', $this->trigger()?->target_type === TriggerTargetType::Agent->value ? $this->trigger()->target_id : null)
                     ->whereIn('channel', array_map(fn (Channel $channel): string => $channel->value, TriggerChannelPosts::CHANNELS)),
             ],
             'config.post_to.place' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'],

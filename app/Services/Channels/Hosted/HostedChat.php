@@ -79,6 +79,7 @@ class HostedChat
      * model always has text to answer.
      *
      * @param  list<UploadedFile>  $files
+     *
      * @throws HostedChatLimitReached when the page or the conversation has had its share for now
      * @throws RunStateException when the agent is still answering the last message
      */

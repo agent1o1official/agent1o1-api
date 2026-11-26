@@ -144,7 +144,7 @@ class DeliverChannelReplies implements ShouldQueue
             : $this->approvals($soFar, $approvals, $conversation, $buttons);
 
         $this->reply($event->run, $conversation,
-            ReplyKeys::waiting($event->run->id, $event->actions->modelKeys()),
+            ReplyKeys::waiting($event->run->id, $event->actions->pluck('id')->all()),
             $reply,
             replacing: ReplyKeys::placeholder($event->run->id),
         );

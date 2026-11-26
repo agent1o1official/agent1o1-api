@@ -5,6 +5,7 @@ namespace App\Http\Responses;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
@@ -75,7 +76,7 @@ final class ApiResponse
         ], HttpResponse::HTTP_OK);
     }
 
-    public static function noContent(): HttpResponse
+    public static function noContent(): Response
     {
         return response()->noContent();
     }

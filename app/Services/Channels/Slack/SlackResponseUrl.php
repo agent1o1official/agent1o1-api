@@ -24,7 +24,7 @@ class SlackResponseUrl
      * The message keeps its text (`$blocks`, its buttons removed) and shows
      * the outcome where the buttons were.
      *
-     * @param  list<array<string, mixed>>  $blocks  the clicked message's blocks
+     * @param  array<mixed>  $blocks  the clicked message's blocks, as Slack sent them
      */
     public function settle(string $url, string $outcome, array $blocks = []): void
     {

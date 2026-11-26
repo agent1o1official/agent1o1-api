@@ -6,6 +6,7 @@ use App\Contracts\Channels\ChannelAdapter;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
+use App\Models\Channels\TeamsTenant;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelReply;
@@ -14,6 +15,7 @@ use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 /**
  * Agents in Microsoft Teams, through the platform's Teams bot: replies go
@@ -83,7 +85,7 @@ class TeamsAdapter implements ChannelAdapter
             return null;
         }
 
-        return $this->links->url(Channel::Teams, $message->connection, $message->externalUserId, $message->context['sender_name'] ?? null);
+        return $this->links->url(Channel::Teams, $this->connection($message->connection), $message->externalUserId, $message->context['sender_name'] ?? null);
     }
 
     /**
@@ -213,5 +215,14 @@ class TeamsAdapter implements ChannelAdapter
     private function memberKey(Model $connection, string $userId): string
     {
         return 'teams-member:'.$connection->getKey().':'.$userId;
+    }
+
+    private function connection(Model $connection): TeamsTenant
+    {
+        if (! $connection instanceof TeamsTenant) {
+            throw new InvalidArgumentException('Teams messages need a Teams tenant.');
+        }
+
+        return $connection;
     }
 }

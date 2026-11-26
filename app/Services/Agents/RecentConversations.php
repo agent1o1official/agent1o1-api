@@ -53,7 +53,7 @@ class RecentConversations
         }
 
         $timezone = User::query()->find($userId)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace?->timezone
+            ?? $agent->workspace->timezone
             ?? Timezones::DEFAULT;
 
         $lines = $this->recent($agent, $session, $userId)
@@ -65,7 +65,7 @@ class RecentConversations
             return null;
         }
 
-        $here = $session->origin instanceof Channel ? $session->origin : Channel::Web;
+        $here = $session->origin;
 
         return "# Recent conversations with this person\nThis conversation is on {$here->label()}. "
             .'You have talked with this person before, on these channels too; most recent first. '
@@ -117,7 +117,7 @@ class RecentConversations
             return null;
         }
 
-        $channel = $earlier->origin instanceof Channel ? $earlier->origin : Channel::Web;
+        $channel = $earlier->origin;
         $when = Carbon::parse($earlier->getAttribute('last_message_at'))->tz($timezone)->format('D, M j, g:i A');
         $title = filled($earlier->title) ? ' "'.Str::limit(Str::squish((string) $earlier->title), 80).'"' : '';
 

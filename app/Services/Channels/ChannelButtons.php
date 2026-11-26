@@ -33,7 +33,6 @@ class ChannelButtons
         private readonly SealedValues $sealed,
         private readonly ResolveAgentActionsAction $resolve,
         private readonly ChannelIdentities $identities,
-        private readonly ChannelAdapters $adapters,
     ) {}
 
     public function click(ChannelConnection&Model $connection, ChannelAdapter $adapter, string $externalUserId, string $value, string $mention): ButtonOutcome
