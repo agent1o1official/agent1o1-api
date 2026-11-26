@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Channels;
 
+use App\Contracts\Channels\ChannelConnection;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Queue;
@@ -189,7 +190,8 @@ class DeliverChannelReplies implements ShouldQueue
         $text = trim($soFar."\n\n".($count === 1 ? 'This needs an approval before I go ahead:' : "These {$count} actions need an approval before I go ahead:"));
 
         $inChat = $buttons
-            && ($conversation->connection?->provesSenders() ?? false)
+            && $conversation->connection instanceof ChannelConnection
+            && $conversation->connection->provesSenders()
             && WorkspaceAgentPolicy::forWorkspace($conversation->workspace_id)->allow_chat_approvals;
 
         if (! $inChat) {

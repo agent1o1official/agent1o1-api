@@ -1525,12 +1525,6 @@ parameters:
 			path: app/Services/Agents/ToolRegistry.php
 
 		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Memory\\RememberTool, 1\: App\\Ai\\Tools\\Memory\\ForgetTool, 2\?\: App\\Ai\\Tools\\Memory\\RecallMemoriesTool\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Agents/ToolRegistry.php
-
-		-
 			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Skills\\CreateSkillTool, 1\: App\\Ai\\Tools\\Skills\\ImportSkillsTool, 2\?\: App\\Ai\\Tools\\Skills\\UpdateSkillTool\}\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
