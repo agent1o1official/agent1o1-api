@@ -9,6 +9,7 @@ use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
+use App\Models\Channels\DiscordGuild;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Crypt;
@@ -340,4 +341,37 @@ describe('the /agent1o1 command', function () {
     it('says so when the agent doesn\'t exist', function () {
         ($this->command)('use Nobody')->assertOk()->assertJsonPath('text', "There's no agent called *Nobody* in this workspace.");
     });
+});
+
+it('leaves a Slack workspace with whoever connected it first', function () {
+    ($this->install)();
+    Http::fake(['slack.com/api/oauth.v2.access' => Http::response([
+        'ok' => true, 'access_token' => 'xoxb-theirs', 'bot_user_id' => 'UBOT', 'scope' => 'chat:write',
+        'team' => ['id' => 'T1', 'name' => 'Acme Slack'],
+    ])]);
+
+    $stranger = User::factory()->create();
+    $theirs = app(WorkspaceService::class)->create($stranger, ['name' => 'Other']);
+    $state = Crypt::encrypt(['workspace_id' => $theirs->id, 'user_id' => $stranger->id, 'expires' => now()->addMinutes(5)->getTimestamp()]);
+
+    $this->get('/api/hooks/assistant/slack/oauth?code=abc&state='.urlencode($state))
+        ->assertRedirect("https://app.example.test/{$theirs->id}/assistant?slack=taken");
+
+    $install = AssistantSlackInstall::query()->sole();
+    expect($install->workspace_id)->toBe($this->workspace->id)
+        ->and($install->bot_token)->toBe('xoxb-test');
+});
+
+it('deploys to the Discord server it names, never another workspace\'s', function () {
+    $first = DiscordGuild::factory()->forWorkspace($this->workspace)->create(['created_at' => now()->subDay()]);
+    $second = DiscordGuild::factory()->forWorkspace($this->workspace)->create();
+    $foreign = DiscordGuild::factory()->forWorkspace(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Other']))->create();
+
+    $place = ['channel' => 'discord', 'scope' => 'channel', 'external_ref' => '12345'];
+
+    $this->postJson($this->agentChannels, [...$place, 'connection_id' => $second->id])->assertCreated();
+
+    expect(ChannelDeployment::query()->sole()->connection_id)->toBe($second->id);
+
+    $this->postJson($this->agentChannels, [...$place, 'connection_id' => $foreign->id])->assertUnprocessable()->assertJsonValidationErrors('connection_id');
 });

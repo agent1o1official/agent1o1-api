@@ -17,6 +17,8 @@ class StoreAgentChannelRequest extends FormRequest
     /**
      * Slack, Teams, Discord: a `scope`, and for `channel` the channel's id.
      * `replace` takes over a place another agent holds instead of refusing.
+     * Teams and Discord also take `connection_id`: which of the workspace's
+     * linked organisations or servers the place is in (the first, left out).
      *
      * Email and hosted pages: `external_ref` is the address (local part) or
      * the page's link; left out, one is made from the agent's name. A hosted
@@ -39,6 +41,7 @@ class StoreAgentChannelRequest extends FormRequest
                 default => ['nullable', 'string', 'max:64'],
             },
             'external_name' => ['nullable', 'string', 'max:255'],
+            'connection_id' => ['nullable', 'uuid'],
             'replace' => ['sometimes', 'boolean'],
             ...HostedPageSettingsRules::rules(),
         ];

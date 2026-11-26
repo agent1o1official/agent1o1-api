@@ -29,6 +29,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * A message from a channel becomes a turn of the agent it is for, in the
@@ -81,17 +82,46 @@ class ChannelInbox
             return true;
         }
 
-        $routed = $this->router->route($message);
+        try {
+            $routed = $this->router->route($message);
 
-        if ($routed->outcome === RoutedMessage::NOT_FOR_AGENTS) {
-            $record->forceFill(['status' => ChannelMessageStatus::Ignored])->save();
+            if ($routed->outcome === RoutedMessage::NOT_FOR_AGENTS) {
+                $record->forceFill(['status' => ChannelMessageStatus::Ignored])->save();
 
-            return false;
+                return false;
+            }
+
+            $this->handleRouted($message, $routed, $record);
+        } catch (Throwable $e) {
+            $this->failed($message, $record, $e);
         }
 
-        $this->handleRouted($message, $routed, $record);
-
         return true;
+    }
+
+    /**
+     * Handling broke partway (the channel's API was down, say). The
+     * channel won't send the message again, so it is recorded as failed
+     * and, if nothing was said or started yet, its sender is asked to.
+     */
+    private function failed(InboundMessage $message, ChannelMessage $record, Throwable $e): void
+    {
+        report($e);
+
+        $unanswered = ChannelMessage::query()
+            ->whereKey($record->id)
+            ->where('status', ChannelMessageStatus::Received)
+            ->update(['status' => ChannelMessageStatus::Failed, 'error' => Str::limit($e->getMessage(), 1000)]);
+
+        if ($unanswered === 0) {
+            return;
+        }
+
+        try {
+            $this->adapters->for($message->channel)->respond($message, ChannelReply::text('Something went wrong on my side before I could answer. Please send that again.'));
+        } catch (Throwable $e) {
+            report($e);
+        }
     }
 
     /**
@@ -146,6 +176,11 @@ class ChannelInbox
         };
     }
 
+    /**
+     * A turn under way keeps its person and where it replies: whoever writes
+     * meanwhile is queued, and takes the conversation over only once their
+     * own message's turn starts (`continueQueue()`).
+     */
     private function deliver(InboundMessage $message, ChannelDeployment $deployment, ?ChannelConversation $conversation, ChannelAdapter $adapter, ChannelMessage $record): void
     {
         $user = $this->identities->resolve($message, $adapter)->user;
@@ -205,6 +240,13 @@ class ChannelInbox
 
         $adapter->acknowledge($message);
 
+        if ($conversation !== null && $this->runningTurn($conversation) !== null) {
+            $record->forceFill(['conversation_id' => $conversation->id])->save();
+            $this->queue($conversation, $message->text, $message, $adapter, $record);
+
+            return;
+        }
+
         $text = $conversation === null ? $this->withThreadHistory($message, $adapter) : $message->text;
         $conversation ??= $this->conversations->open($deployment, $message, $user);
         $this->conversations->touch($conversation, $message, $user);
@@ -213,6 +255,10 @@ class ChannelInbox
         $this->startTurn($conversation, $text, $message, $adapter, $record);
     }
 
+    /**
+     * When the channel won't take the placeholder, the turn runs all the
+     * same and its reply is posted new rather than over the placeholder.
+     */
     private function startTurn(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
     {
         $attached = $this->attachments->collect($message, $adapter);
@@ -255,9 +301,7 @@ class ChannelInbox
             if ($adapter->canEdit()) {
                 $this->outbox->send($conversation, ReplyKeys::placeholder($run->id), ChannelReply::text(self::PLACEHOLDER));
             }
-        } catch (ChannelApiException $e) {
-            // Rate-limited: the turn runs all the same, and its reply is
-            // posted new rather than over the placeholder.
+        } catch (Throwable $e) {
             report($e);
         }
 
@@ -268,10 +312,39 @@ class ChannelInbox
      * Starts the next message that was sent while the agent was answering,
      * once it has (`DeliverChannelReplies`). Taken off the queue in a
      * locked statement, so two finishing listeners can't both take it.
+     *
+     * A message that can't start a turn after all (its sender lost access,
+     * the agent was removed or is out of credits) is told so and the one
+     * behind it tried, so nothing is left waiting for a turn that never
+     * comes. Email, which never answers strangers, marks it ignored instead.
      */
     public function continueQueue(ChannelConversation $conversation): void
     {
-        $next = DB::transaction(function () use ($conversation): ?array {
+        for ($taken = 0; $taken <= self::MAX_QUEUED; $taken++) {
+            $next = $this->takeQueued($conversation);
+
+            if ($next === null) {
+                return;
+            }
+
+            try {
+                $this->startQueued($conversation->fresh(), $next);
+            } catch (Throwable $e) {
+                report($e);
+            }
+
+            if ($this->runningTurn($conversation) !== null) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * @return array{message_id?: string, text?: string}|null
+     */
+    private function takeQueued(ChannelConversation $conversation): ?array
+    {
+        return DB::transaction(function () use ($conversation): ?array {
             $locked = ChannelConversation::query()->lockForUpdate()->find($conversation->id);
             $queued = $locked->queued_messages ?? [];
 
@@ -284,29 +357,52 @@ class ChannelInbox
 
             return $next;
         });
+    }
 
-        if ($next === null) {
-            return;
-        }
-
+    /**
+     * @param  array{message_id?: string, text?: string}  $next
+     */
+    private function startQueued(ChannelConversation $conversation, array $next): void
+    {
         $record = ChannelMessage::query()->find($next['message_id'] ?? null);
         $deployment = $conversation->deployment;
         $message = $record === null || $deployment === null ? null : $this->messageFor($record, $deployment);
 
-        if ($message === null || $deployment->agent === null || ! $deployment->enabled) {
-            $this->continueQueue($conversation);
-
+        if ($message === null) {
             return;
         }
 
         $adapter = $this->adapters->for($message->channel);
-        $user = $this->identities->resolve($message, $adapter)->user;
 
-        if ($user !== null) {
-            $this->conversations->touch($conversation, $message, $user);
+        if ($deployment->agent === null || ! $deployment->enabled) {
+            $this->refuse($message, $adapter, $record, 'The agent in this thread is no longer available here, so this one goes unanswered. Start a new message to reach another agent.');
+
+            return;
         }
 
-        $this->startTurn($conversation->fresh(), (string) $next['text'], $message, $adapter, $record);
+        $user = $this->identities->resolve($message, $adapter)->user;
+
+        if ($user === null && ! $adapter->answersStrangers()) {
+            $record->forceFill(['status' => ChannelMessageStatus::Ignored])->save();
+
+            return;
+        }
+
+        if ($user === null || ! (WorkspaceContext::resolveRole($deployment->workspace, $user)?->has(Permission::AgentChat) ?? false)) {
+            $this->refuse($message, $adapter, $record, 'You no longer have access to chat with agents in *'.SlackMarkdown::escape($deployment->workspace->name).'*, so this one goes unanswered. Ask an admin for access.');
+
+            return;
+        }
+
+        if ($this->limits->reached($deployment->agent, $message->channel)) {
+            $this->refuse($message, $adapter, $record, '*'.SlackMarkdown::escape($deployment->agent->name).'* has used its monthly credits for '.$message->channel->label().', so this one goes unanswered.');
+
+            return;
+        }
+
+        $this->conversations->touch($conversation, $message, $user);
+
+        $this->startTurn($conversation->fresh(), (string) ($next['text'] ?? ''), $message, $adapter, $record);
     }
 
     /**
@@ -359,7 +455,9 @@ class ChannelInbox
 
     /**
      * `!stop`: the turn in progress stops where it is, and messages queued
-     * behind it are dropped.
+     * behind it are dropped. The queue is cleared straight on the row: this
+     * copy may predate a message queued a moment ago, and saving it
+     * unchanged would keep that one.
      */
     private function stop(InboundMessage $message, ?ChannelConversation $conversation, User $user, ChannelAdapter $adapter, ChannelMessage $record): void
     {
@@ -371,7 +469,7 @@ class ChannelInbox
             return;
         }
 
-        $conversation->forceFill(['queued_messages' => null])->save();
+        ChannelConversation::query()->whereKey($conversation->id)->update(['queued_messages' => null]);
         $this->stops->request($run);
 
         $this->refuse($message, $adapter, $record, 'Stopping.');

@@ -4,6 +4,7 @@ use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Channels\Channel;
 use App\Enums\RunStatus;
+use App\Enums\Workspaces\Role;
 use App\Events\Runs\RunCompleted;
 use App\Models\Agents\Agent;
 use App\Models\Billing\CreditTransaction;
@@ -163,4 +164,51 @@ it('doesn\'t queue behind a turn started in the app, which wouldn\'t pick the me
 
     expect(ChannelConversation::query()->sole()->queued_messages)->toBeNull()
         ->and(($this->texts)())->toContain("I'm answering a message sent in the app in this conversation. Send this again once I've replied there.");
+});
+
+it('leaves a conversation with whoever\'s turn is running until the next person\'s turn starts', function () {
+    WorkspaceAgent::fake(['First.', 'For the colleague.']);
+    $colleague = User::factory()->create();
+    $this->workspace->members()->create(['user_id' => $colleague->id, 'role' => Role::Member, 'joined_at' => now()]);
+    ChannelIdentity::query()->create([
+        'channel' => Channel::Telegram, 'connection_type' => 'telegram_bot', 'connection_id' => $this->bot->id,
+        'external_user_id' => '43', 'user_id' => $colleague->id, 'linked_at' => now(), 'checked_at' => now(),
+    ]);
+
+    // A group chat: a reply to the bot's message carries its conversation on.
+    $say = fn (int $from, string $text, int $id, array $extra = []) => $this->postJson("/api/hooks/channels/telegram/{$this->bot->id}", [
+        'update_id' => 9000 + $id,
+        'message' => ['message_id' => $id, 'from' => ['id' => $from, 'first_name' => 'Someone', 'is_bot' => false], 'chat' => ['id' => -500, 'type' => 'group'], 'text' => $text, ...$extra],
+    ], ['X-Telegram-Bot-Api-Secret-Token' => 'tg-secret'])->assertOk();
+
+    $say(42, '/ask hello', 1);
+    $conversation = ChannelConversation::query()->sole();
+    $running = ($this->busy)();
+
+    $say(43, 'and me?', 2, ['reply_to_message' => ['message_id' => 101, 'from' => ['id' => (int) $this->bot->bot_id, 'is_bot' => true]]]);
+
+    expect($conversation->session->fresh()->user_id)->toBe($this->owner->id)
+        ->and($conversation->fresh()->queued_messages)->toHaveCount(1);
+
+    $running->forceFill(['status' => RunStatus::Completed, 'finished_at' => now(), 'output' => ['text' => 'Long answer.']])->save();
+    event(new RunCompleted($running));
+
+    expect($conversation->session->fresh()->user_id)->toBe($colleague->id)
+        ->and($conversation->session->runs()->latest('created_at')->latest('id')->first()->triggered_by)->toBe($colleague->id);
+});
+
+it('tells someone whose queued message it can no longer answer, once they lose access', function () {
+    WorkspaceAgent::fake(['First.']);
+    ($this->say)('hello', 1);
+    $running = ($this->busy)();
+
+    ($this->say)('and another thing', 2);
+
+    ChannelIdentity::query()->where('external_user_id', '42')->update(['user_id' => User::factory()->create()->id]);
+
+    $running->forceFill(['status' => RunStatus::Completed, 'finished_at' => now(), 'output' => ['text' => 'Long answer.']])->save();
+    event(new RunCompleted($running));
+
+    expect(collect(($this->texts)())->last())->toContain('no longer have access')
+        ->and(ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->pluck('content')->all())->not->toContain('and another thing');
 });

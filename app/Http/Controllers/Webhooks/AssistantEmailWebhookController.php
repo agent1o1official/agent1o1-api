@@ -22,7 +22,9 @@ class AssistantEmailWebhookController extends Controller
     {
         $secret = (string) config('assistant.channels.email.inbound_token');
 
-        abort_if($secret === '' || ! hash_equals($secret, (string) $request->query('token')), 404);
+        $token = $request->query('token');
+
+        abort_if($secret === '' || ! is_string($token) || ! hash_equals($secret, $token), 404);
 
         $payload = $request->json()->all();
 

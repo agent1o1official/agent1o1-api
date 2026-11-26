@@ -32,6 +32,7 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\AgentMessageRole;
 use App\Enums\Agents\AutonomyMode;
+use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentToolBinding;
@@ -149,9 +150,11 @@ class ToolRegistry
 
         $skillTools = $agent->skills->isNotEmpty() ? [new UseSkillTool($agent)] : [];
 
+        $forVisitor = $this->isVisitorTurn($session);
+
         $memoryTools = array_values(array_filter([
-            new RememberTool($agent, $run->triggered_by, $session?->id),
-            new ForgetTool($agent, $run->triggered_by),
+            $forVisitor ? null : new RememberTool($agent, $run->triggered_by, $session?->id),
+            $forVisitor ? null : new ForgetTool($agent, $run->triggered_by),
             RecallMemoriesTool::isNeededFor($agent, $run->triggered_by) ? new RecallMemoriesTool($agent, $run->triggered_by) : null,
         ]));
 
@@ -189,7 +192,7 @@ class ToolRegistry
             ]
             : [];
 
-        $historyTools = $this->isTopLevelConversationTurn($run, $session) && $this->conversations->hasHistory($agent, $run->triggered_by, $session->id)
+        $historyTools = ! $forVisitor && $this->isTopLevelConversationTurn($run, $session) && $this->conversations->hasHistory($agent, $run->triggered_by, $session->id)
             ? [
                 new SearchPastConversationsTool($agent, $this->conversations, $run->triggered_by, $session->id, $this->timezoneFor($agent, $run->triggered_by)),
                 new ReadPastConversationTool($agent, $this->conversations, $run->triggered_by, $this->timezoneFor($agent, $run->triggered_by)),
@@ -254,6 +257,25 @@ class ToolRegistry
             && $session->parent_session_id === null
             && $run->runnable_type === $session->getMorphClass()
             && $run->runnable_id === $session->id;
+    }
+
+    /**
+     * A turn for a stranger on the agent's public page, or a subagent's
+     * turn under one. A visitor has no member behind them, so what they'd
+     * remember or forget is the whole workspace's, and the conversations
+     * nobody owns are other visitors': neither is theirs to reach.
+     */
+    private function isVisitorTurn(?AgentSession $session): bool
+    {
+        for ($depth = 0; $session !== null && $depth < 10; $depth++) {
+            if ($session->origin === Channel::Hosted) {
+                return true;
+            }
+
+            $session = $session->parentSession;
+        }
+
+        return false;
     }
 
     /**

@@ -84,6 +84,11 @@ class SlackAppConnection extends Model implements SlackWorkspace
         return true;
     }
 
+    public function provesSenders(): bool
+    {
+        return false;
+    }
+
     public function slackBotToken(): string
     {
         return (string) $this->bot_token;

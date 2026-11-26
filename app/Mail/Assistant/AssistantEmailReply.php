@@ -11,6 +11,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 
 /**
  * The assistant's reply to an email, threaded under the owner's message
@@ -28,6 +29,11 @@ class AssistantEmailReply extends Mailable
         public ?string $references,
     ) {}
 
+    /**
+     * `In-Reply-To` is the id the sender wrote, and not every sender writes
+     * a valid one: an id header refuses those, so they go as plain text
+     * rather than losing the whole reply.
+     */
     public function envelope(): Envelope
     {
         $subject = $this->originalSubject === '' ? $this->brand->name : $this->originalSubject;
@@ -36,8 +42,16 @@ class AssistantEmailReply extends Mailable
             from: new Address($this->brand->email(), $this->brand->name),
             subject: Str::startsWith(Str::lower($subject), 're:') ? $subject : "Re: {$subject}",
             using: [function (Email $message): void {
-                if (filled($this->inReplyTo)) {
-                    $message->getHeaders()->addIdHeader('In-Reply-To', trim($this->inReplyTo, '<>'));
+                if (blank($this->inReplyTo)) {
+                    return;
+                }
+
+                $id = trim($this->inReplyTo, '<> ');
+
+                try {
+                    $message->getHeaders()->addIdHeader('In-Reply-To', $id);
+                } catch (RfcComplianceException) {
+                    $message->getHeaders()->addTextHeader('In-Reply-To', "<{$id}>");
                 }
             }],
         );

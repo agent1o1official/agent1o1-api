@@ -21,6 +21,7 @@ beforeEach(function () {
         'assistant.channels.email.require_authentication' => true,
         'assistant.brand.inbound_domain' => 'mail.example.test',
         'channels.email.domain' => 'agents.example.test',
+        'channels.email.authserv_id' => 'mx.example',
         'app.frontend_url' => 'https://app.example.test',
     ]);
 
@@ -105,11 +106,21 @@ it('only trusts the receiving server\'s results for the From domain itself', fun
     'SPF for a subdomain envelope' => [[['Name' => 'Received-SPF', 'Value' => 'Pass (sender SPF authorized) envelope-from=bounces@mail.example.test']], true],
     'DKIM for another domain' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=pass header.d=attacker.test']], false],
     'SPF for another domain' => [[['Name' => 'Authentication-Results', 'Value' => 'mx.example; spf=pass smtp.mailfrom=me@attacker.test']], false],
+    'a pass from a server that is not ours' => [[['Name' => 'Authentication-Results', 'Value' => 'forged; dmarc=pass header.from=example.test']], false],
     'a pass the sender wrote below the server\'s fail' => [[
         ['Name' => 'Authentication-Results', 'Value' => 'mx.example; dkim=none; spf=fail smtp.mailfrom=attacker.test'],
         ['Name' => 'Authentication-Results', 'Value' => 'forged; dkim=pass header.d=example.test'],
     ], false],
 ]);
+
+it('trusts no Authentication-Results while the receiving server is not named', function () {
+    config(['channels.email.authserv_id' => null]);
+    WorkspaceAgent::fake(['Hello.']);
+
+    ($this->post)(($this->email)())->assertOk();
+
+    expect(AgentSession::query()->count())->toBe(0);
+});
 
 it('gives each agent copied on an email its own conversation and reply', function () {
     WorkspaceAgent::fake(['From sales.', 'From support.']);

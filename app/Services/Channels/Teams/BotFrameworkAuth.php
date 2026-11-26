@@ -26,6 +26,8 @@ class BotFrameworkAuth
 
     private const int KEYS_COOLDOWN_SECONDS = 300;
 
+    private const int KEYS_RETRY_SECONDS = 15;
+
     private const int LEEWAY_SECONDS = 300;
 
     private const string KEYS_CACHE = 'teams:botframework-keys';
@@ -67,7 +69,9 @@ class BotFrameworkAuth
     }
 
     /**
-     * The signing certificate (PEM) for `$kid`.
+     * The signing certificate (PEM) for `$kid`. When fetching the keys
+     * fails, the fetch is tried again shortly, rather than every Teams
+     * message being refused until the full cooldown has passed.
      */
     private function certificate(string $kid): ?string
     {
@@ -82,6 +86,8 @@ class BotFrameworkAuth
             if ($fetched !== []) {
                 $keys = $fetched;
                 Cache::put(self::KEYS_CACHE, $keys, now()->addDay());
+            } else {
+                Cache::put(self::KEYS_COOLDOWN_CACHE, true, self::KEYS_RETRY_SECONDS);
             }
         }
 

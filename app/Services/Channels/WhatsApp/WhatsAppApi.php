@@ -78,14 +78,21 @@ class WhatsAppApi
      */
     /**
      * A file someone sent the number, by its media id: looked up for a
-     * short-lived URL, then fetched with the number's token.
+     * short-lived URL, then fetched with the number's token. One Meta says
+     * is over `$maxBytes` is refused before any of it is read.
      *
      * @throws ChannelApiException
      */
-    public function downloadMedia(WhatsAppNumber $number, string $mediaId): string
+    public function downloadMedia(WhatsAppNumber $number, string $mediaId, ?int $maxBytes = null): string
     {
-        $url = (string) $this->call((string) $number->access_token, 'get', $mediaId)->json('url');
-        $response = $url === '' ? null : Http::withToken((string) $number->access_token)->timeout(60)->get($url);
+        $media = $this->call((string) $number->access_token, 'get', $mediaId);
+        $url = (string) $media->json('url');
+
+        if ($maxBytes !== null && (int) $media->json('file_size') > $maxBytes) {
+            throw new ChannelApiException('whatsapp', 'media', 'too_large');
+        }
+
+        $response = $url === '' ? null : Http::withToken((string) $number->access_token)->timeout(20)->get($url);
 
         if ($response === null || ! $response->successful()) {
             throw new ChannelApiException('whatsapp', 'media', 'http_'.($response?->status() ?? 0));
@@ -124,7 +131,7 @@ class WhatsAppApi
         }
 
         if ($response->failed()) {
-            throw new ChannelApiException('whatsapp', $path, $code !== 0 ? "error_{$code}" : "http_{$response->status()}");
+            throw new ChannelApiException('whatsapp', $path, $code !== 0 && ! $response->serverError() ? "error_{$code}" : "http_{$response->status()}");
         }
 
         return $response;

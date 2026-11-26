@@ -3,6 +3,7 @@
 namespace App\Listeners\Channels;
 
 use App\Enums\Agents\ActionToolKind;
+use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Queue;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Runs\RunCancelled;
@@ -14,6 +15,7 @@ use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\Runs\Run;
+use App\Services\Agents\AgentRunner;
 use App\Services\Channels\ChannelAdapters;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\ChannelLinks;
@@ -23,6 +25,7 @@ use App\Services\Channels\ReplyKeys;
 use App\Services\Channels\ReplyStreams;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
+use Throwable;
 
 /**
  * Posts an agent's turn back to the channel thread it came from: the reply
@@ -63,11 +66,19 @@ class DeliverChannelReplies implements ShouldQueue
             && ChannelMessage::query()->where('idempotency_key', ReplyKeys::turn($event->run->id))->exists();
     }
 
+    /**
+     * A turn closed because the person wrote again while it waited on an
+     * approval posts nothing: their new message's turn is the answer now.
+     */
     public function handleCompleted(RunCompleted $event): void
     {
         $conversation = $this->conversationFor($event->run);
 
         if ($conversation === null) {
+            return;
+        }
+
+        if ($this->wasAbandoned($event->run)) {
             return;
         }
 
@@ -177,7 +188,11 @@ class DeliverChannelReplies implements ShouldQueue
         $count = $approvals->count();
         $text = trim($soFar."\n\n".($count === 1 ? 'This needs an approval before I go ahead:' : "These {$count} actions need an approval before I go ahead:"));
 
-        if (! $buttons || ! WorkspaceAgentPolicy::forWorkspace($conversation->workspace_id)->allow_chat_approvals) {
+        $inChat = $buttons
+            && ($conversation->connection?->provesSenders() ?? false)
+            && WorkspaceAgentPolicy::forWorkspace($conversation->workspace_id)->allow_chat_approvals;
+
+        if (! $inChat) {
             $names = $approvals->map(fn (AgentAction $action): string => "• `{$action->tool_name}`")->implode("\n");
 
             return ChannelReply::text("{$text}\n{$names}", footer: 'Approve or decline in the app: '.ChannelLinks::session($conversation->session));
@@ -194,6 +209,32 @@ class DeliverChannelReplies implements ShouldQueue
     {
         $this->streams->whileReplying($run->id, fn () => $this->outbox->send($conversation, $key, $reply, replacing: $replacing));
         $this->streams->forget($run->id);
+    }
+
+    private function wasAbandoned(Run $run): bool
+    {
+        return AgentAction::query()
+            ->where('run_id', $run->id)
+            ->where('status', AgentActionStatus::Cancelled)
+            ->where('decision_note', AgentRunner::MOVED_ON_NOTE)
+            ->exists();
+    }
+
+    /**
+     * The reply never got through. Messages queued behind the turn are
+     * still started, rather than left waiting on a reply that won't come.
+     */
+    public function failed(RunCompleted|RunFailed|RunCancelled|AgentActionsRequested $event, Throwable $e): void
+    {
+        if ($event instanceof AgentActionsRequested) {
+            return;
+        }
+
+        $conversation = $this->conversationFor($event->run);
+
+        if ($conversation !== null) {
+            $this->inbox->continueQueue($conversation);
+        }
     }
 
     private function conversationFor(Run $run): ?ChannelConversation

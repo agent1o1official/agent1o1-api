@@ -6,6 +6,7 @@ use App\Contracts\Channels\ChannelAdapter;
 use App\Models\Channels\ChannelIdentity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;
 
 /**
@@ -27,7 +28,8 @@ class ChannelIdentities
 
     /**
      * The identity of someone on `$connection` who did something other than
-     * write (clicked a button, ran a command).
+     * write (clicked a button, ran a command). When their first two messages
+     * arrive together, the row the other one saved stands.
      */
     public function forSender(Model $connection, string $externalUserId, ChannelAdapter $adapter): ChannelIdentity
     {
@@ -50,7 +52,13 @@ class ChannelIdentities
             'display_name' => $sender['name'] ?? $identity->display_name,
             'user_id' => $email === null ? null : $this->memberId($email),
             'checked_at' => now(),
-        ])->save();
+        ]);
+
+        try {
+            $identity->save();
+        } catch (UniqueConstraintViolationException) {
+            return ChannelIdentity::query()->where($identity->only(['connection_type', 'connection_id', 'external_user_id']))->sole();
+        }
 
         return $identity;
     }
@@ -70,15 +78,21 @@ class ChannelIdentities
 
     /**
      * Links `$externalUserId` on `$connection` to `$user`, by hand: where
-     * the channel has no email to match on, or the emails differ.
+     * the channel has no email to match on, or the emails differ. Null when
+     * the account is already linked to someone else: a link never takes an
+     * account away from the member who linked it.
      */
-    public function link(Model $connection, string $externalUserId, User $user, ChannelAdapter $adapter, ?string $displayName = null): ChannelIdentity
+    public function link(Model $connection, string $externalUserId, User $user, ChannelAdapter $adapter, ?string $displayName = null): ?ChannelIdentity
     {
         $identity = ChannelIdentity::query()->firstOrNew([
             'connection_type' => $connection->getMorphClass(),
             'connection_id' => $connection->getKey(),
             'external_user_id' => $externalUserId,
         ], ['channel' => $adapter->channel()]);
+
+        if ($identity->linked_at !== null && $identity->user_id !== null && $identity->user_id !== $user->id) {
+            return null;
+        }
 
         $identity->fill([
             'user_id' => $user->id,

@@ -1,12 +1,18 @@
 <?php
 
 use App\Ai\Agents\Workspace\WorkspaceAgent;
+use App\Ai\Tools\History\ReadPastConversationTool;
+use App\Ai\Tools\History\SearchPastConversationsTool;
+use App\Ai\Tools\Memory\ForgetTool;
+use App\Ai\Tools\Memory\RememberTool;
 use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
+use App\Services\Agents\ConversationSearch;
+use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -220,4 +226,53 @@ it('refuses files on a page that does not take them, and files it cannot read', 
     ], ['Accept' => 'application/json', ...$headers])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['attachments.0']);
+});
+
+it('keeps other visitors\' chats and the workspace\'s memory out of a visitor\'s reach', function () {
+    WorkspaceAgent::fake(['Noted.', 'Hello.']);
+    ($this->page)();
+
+    [$first, $firstHeaders] = ($this->visit)();
+    $this->postJson("/api/v1/a/acme-help/conversations/{$first}/messages", ['message' => 'My order number is 4471.'], $firstHeaders)->assertAccepted();
+
+    [$second, $secondHeaders] = ($this->visit)();
+    $this->postJson("/api/v1/a/acme-help/conversations/{$second}/messages", ['message' => 'hi'], $secondHeaders)->assertAccepted();
+
+    $session = ChannelConversation::query()->findOrFail($second)->session;
+    $run = $session->runs()->latest('created_at')->firstOrFail();
+
+    $tools = collect(app(ToolRegistry::class)->toolsFor($this->agent, $run, $session))->map(fn (object $tool): string => $tool::class);
+
+    expect($tools)->not->toContain(SearchPastConversationsTool::class)
+        ->not->toContain(ReadPastConversationTool::class)
+        ->not->toContain(RememberTool::class)
+        ->not->toContain(ForgetTool::class)
+        ->and(app(ConversationSearch::class)->search($this->agent, null, 'order 4471'))->toBeEmpty()
+        ->and(app(ConversationSearch::class)->read($this->agent, null, ChannelConversation::query()->findOrFail($first)->agent_session_id))->toBeNull();
+});
+
+it('locks a page again for whoever unlocked it once its password changes', function () {
+    $page = ($this->page)(['password_hash' => Hash::make('open sesame'), 'greeting' => 'Staff only.']);
+
+    $access = $this->postJson('/api/v1/a/acme-help/unlock', ['password' => 'open sesame'])->json('data.access_token');
+
+    $this->getJson('/api/v1/a/acme-help')->assertJsonPath('data.page.greeting', null)->assertJsonPath('data.page.description', null);
+    $this->getJson('/api/v1/a/acme-help', ['X-Page-Access' => $access])->assertJsonPath('data.page.greeting', 'Staff only.');
+
+    $page->update(['settings' => [...$page->settings, 'password_hash' => Hash::make('new password')]]);
+
+    ($this->start)(['X-Page-Access' => $access])->assertForbidden();
+});
+
+it('caps the files one conversation takes', function () {
+    Storage::fake(config('artifacts.disk'));
+    config(['channels.hosted.attachments.max_per_conversation' => 1]);
+    WorkspaceAgent::fake(['Got it.']);
+    ($this->page)();
+
+    [$id, $headers] = ($this->visit)();
+    $send = fn () => $this->post("/api/v1/a/acme-help/conversations/{$id}/messages", ['message' => 'see this', 'attachments' => [UploadedFile::fake()->createWithContent('notes.txt', 'hello')]], [...$headers, 'Accept' => 'application/json']);
+
+    $send()->assertAccepted();
+    $send()->assertTooManyRequests();
 });

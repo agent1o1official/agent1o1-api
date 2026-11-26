@@ -19,6 +19,7 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\Email\AgentEmailAddresses;
 use App\Services\Channels\Hosted\HostedPages;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -52,6 +53,10 @@ class AgentChannelController extends Controller
         return ApiResponse::success(['deployments' => ChannelDeploymentResource::collection($deployments)]);
     }
 
+    /**
+     * A workspace can link several Teams organisations or Discord servers:
+     * `connection_id` says which one to deploy on; without it, the first.
+     */
     public function store(StoreAgentChannelRequest $request, Workspace $workspace, Agent $agent, ChannelDeployments $deployments): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
@@ -60,11 +65,23 @@ class AgentChannelController extends Controller
         $channel = Channel::from($request->validated('channel'));
 
         if (in_array($channel, [Channel::Slack, Channel::Teams, Channel::Discord], true)) {
+            $connectionId = $channel === Channel::Slack ? null : $request->validated('connection_id');
+
             $install = match ($channel) {
                 Channel::Slack => AssistantSlackInstall::query()->where('workspace_id', $workspace->id)->first(),
-                Channel::Teams => TeamsTenant::query()->where('workspace_id', $workspace->id)->oldest()->first(),
-                default => DiscordGuild::query()->where('workspace_id', $workspace->id)->oldest()->first(),
+                Channel::Teams => TeamsTenant::query()->where('workspace_id', $workspace->id)
+                    ->when($connectionId !== null, fn (Builder $tenants) => $tenants->whereKey($connectionId))
+                    ->oldest()
+                    ->first(),
+                default => DiscordGuild::query()->where('workspace_id', $workspace->id)
+                    ->when($connectionId !== null, fn (Builder $guilds) => $guilds->whereKey($connectionId))
+                    ->oldest()
+                    ->first(),
             };
+
+            if ($install === null && $connectionId !== null) {
+                throw ValidationException::withMessages(['connection_id' => "That isn't one of this workspace's {$channel->label()} connections."]);
+            }
 
             if ($install === null) {
                 return ApiResponse::error("Connect {$channel->label()} to this workspace first.", 422);

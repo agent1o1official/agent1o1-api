@@ -7,14 +7,15 @@ use App\Enums\Channels\Channel;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 
 /**
  * Links to tie someone's account on a channel (Discord, or Teams when the
  * emails differ) to their account here. The channel hands the person a link
  * naming who they are there; they open it signed in here and confirm. The
- * link is encrypted and expires, so it can only link the person it was made
- * for, to whoever opens it signed in.
+ * link is encrypted, expires and works once, so it can only link the person
+ * it was made for, to whoever opens it signed in.
  */
 class ChannelAccountLinks
 {
@@ -32,6 +33,29 @@ class ChannelAccountLinks
         ]));
 
         return config('app.frontend_url').'/link-account?'.http_build_query(['token' => $token]);
+    }
+
+    /**
+     * Uses the link up: false when it was used already. A link confirms
+     * one account once, so one passed around can't be confirmed again.
+     */
+    public function claim(string $token): bool
+    {
+        return Cache::add($this->claimKey($token), true, now()->addMinutes(self::VALID_MINUTES + 1));
+    }
+
+    /**
+     * Gives a claimed link back when it couldn't link anything, so it can
+     * be confirmed again once whatever stood in the way is sorted out.
+     */
+    public function release(string $token): void
+    {
+        Cache::forget($this->claimKey($token));
+    }
+
+    private function claimKey(string $token): string
+    {
+        return 'channel-account-link:'.hash('sha256', $token);
     }
 
     /**

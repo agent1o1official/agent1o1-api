@@ -23,12 +23,15 @@ class WhatsAppWebhookController extends Controller
 {
     public function verify(Request $request, WhatsAppNumber $number): Response
     {
+        $token = $request->query('hub_verify_token');
+        $challenge = $request->query('hub_challenge');
+
         abort_unless(
-            $request->query('hub_mode') === 'subscribe' && hash_equals($number->verify_token, (string) $request->query('hub_verify_token')),
+            $request->query('hub_mode') === 'subscribe' && is_string($token) && is_string($challenge) && hash_equals($number->verify_token, $token),
             403,
         );
 
-        return response((string) $request->query('hub_challenge'), 200, ['Content-Type' => 'text/plain']);
+        return response($challenge, 200, ['Content-Type' => 'text/plain']);
     }
 
     public function receive(Request $request, WhatsAppNumber $number): JsonResponse

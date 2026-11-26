@@ -90,13 +90,13 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
 
     // The platform's Microsoft Teams bot: Bot Framework's messaging endpoint.
     Route::post('channels/teams', TeamsMessagesController::class)
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('channels.teams');
 
     // The platform's Discord app: its interactions endpoint, and where
     // "Add to Discord" comes back to.
     Route::post('channels/discord', DiscordInteractionsController::class)
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('channels.discord');
 
     Route::get('channels/discord/oauth', DiscordOAuthController::class)
@@ -105,25 +105,25 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
     // An agent's own Telegram bot and WhatsApp number, by id: each checks
     // its own secret or signature.
     Route::post('channels/telegram/{bot}', TelegramWebhookController::class)
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('channels.telegram');
 
     Route::get('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'verify'])
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:channel-hooks')
         ->name('channels.whatsapp.verify');
 
     Route::post('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'receive'])
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('channels.whatsapp');
 
     // An agent's own Slack app: its Events and Interactivity URLs, by
     // connection id, verified with that app's signing secret.
     Route::post('slack-apps/{connection}/events', [SlackAppWebhookController::class, 'events'])
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('slack-apps.events');
 
     Route::post('slack-apps/{connection}/interactions', [SlackAppWebhookController::class, 'interactions'])
-        ->middleware('throttle:600,1')
+        ->middleware('throttle:channel-hooks')
         ->name('slack-apps.interactions');
 
     // A personal assistant's webhook trigger: the token in the URL is the

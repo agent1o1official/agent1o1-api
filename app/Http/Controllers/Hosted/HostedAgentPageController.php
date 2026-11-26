@@ -42,16 +42,17 @@ class HostedAgentPageController extends Controller
         private readonly HostedChat $chat,
     ) {}
 
-    public function show(string $slug): JsonResponse
+    public function show(Request $request, string $slug): JsonResponse
     {
         $page = $this->page($slug);
         $branding = $this->pages->showsBranding($page);
+        $unlocked = $this->pages->isUnlocked($page, $request->header(HostedPages::ACCESS_HEADER));
 
         return ApiResponse::success(['page' => [
             'slug' => $page->external_ref,
             'title' => $page->settings['title'] ?? $page->agent->name,
-            'description' => $page->agent->description,
-            'greeting' => $page->settings['greeting'] ?? null,
+            'description' => $unlocked ? $page->agent->description : null,
+            'greeting' => $unlocked ? ($page->settings['greeting'] ?? null) : null,
             'icon' => $page->agent->icon,
             'color' => $page->agent->color,
             'needs_password' => $this->pages->needsPassword($page),

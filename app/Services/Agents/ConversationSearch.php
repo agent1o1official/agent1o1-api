@@ -191,7 +191,11 @@ class ConversationSearch
         return AgentSession::query()
             ->where('agent_id', $agent->id)
             ->where('workspace_id', $agent->workspace_id)
-            ->when($userId === null, fn (Builder $builder) => $builder->whereNull('user_id'), fn (Builder $builder) => $builder->where('user_id', $userId));
+            ->when(
+                $userId === null,
+                fn (Builder $builder) => $builder->whereNull('user_id')->where('origin', '!=', Channel::Hosted),
+                fn (Builder $builder) => $builder->where('user_id', $userId),
+            );
     }
 
     /**

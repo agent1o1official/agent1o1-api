@@ -163,8 +163,18 @@ class HostedPages
 
         return Crypt::encryptString((string) json_encode([
             'page' => $page->id,
+            'password' => $this->passwordFingerprint($page),
             'expires' => now()->addHours((int) config('channels.hosted.access_hours'))->getTimestamp(),
         ]));
+    }
+
+    /**
+     * Ties an unlock to the password it was unlocked with: once the
+     * password changes, whoever knew the old one is asked again.
+     */
+    private function passwordFingerprint(ChannelDeployment $page): string
+    {
+        return hash('sha256', (string) ($page->settings['password_hash'] ?? ''));
     }
 
     public function isUnlocked(ChannelDeployment $page, ?string $token): bool
@@ -175,7 +185,9 @@ class HostedPages
 
         $access = $this->open($token);
 
-        return ($access['page'] ?? null) === $page->id && ($access['expires'] ?? 0) > time();
+        return ($access['page'] ?? null) === $page->id
+            && ($access['expires'] ?? 0) > time()
+            && hash_equals($this->passwordFingerprint($page), (string) ($access['password'] ?? ''));
     }
 
     /**

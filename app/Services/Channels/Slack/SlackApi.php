@@ -184,7 +184,7 @@ class SlackApi
             throw new SlackApiException('files.download', 'invalid_url');
         }
 
-        $response = Http::withToken($install->slackBotToken())->timeout(60)->withOptions(['allow_redirects' => false])->get($url);
+        $response = Http::withToken($install->slackBotToken())->timeout(20)->withOptions(['allow_redirects' => false])->get($url);
 
         // Slack answers a token without `files:read` with its sign-in page.
         if (! $response->successful() || str_starts_with((string) $response->header('Content-Type'), 'text/html')) {

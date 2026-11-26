@@ -66,6 +66,11 @@ class AssistantSlackInstall extends Model implements SlackWorkspace
         return false;
     }
 
+    public function provesSenders(): bool
+    {
+        return true;
+    }
+
     public function slackBotToken(): string
     {
         return (string) $this->bot_token;

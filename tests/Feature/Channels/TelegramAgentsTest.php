@@ -11,6 +11,8 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelIdentity;
 use App\Models\Channels\TelegramBot;
 use App\Models\User;
+use App\Enums\Workspaces\Role;
+use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -91,6 +93,46 @@ it('refuses a token Telegram doesn\'t know', function () {
     $this->putJson($this->url, ['bot_token' => '999:'.str_repeat('b', 30).'bad'])->assertUnprocessable()->assertJsonValidationErrors(['bot_token']);
 
     expect(TelegramBot::query()->count())->toBe(0);
+});
+
+it('keeps a connected bot answering when Telegram refuses the webhook on reconnecting', function () {
+    Passport::actingAs($this->owner);
+    $bot = ($this->connected)();
+    $before = $bot->only(['bot_token', 'webhook_secret']);
+
+    Http::fake(['api.telegram.org/bot*/setWebhook' => Http::response(['ok' => false, 'description' => 'Internal Server Error'], 500)]);
+
+    $this->putJson($this->url, ['bot_token' => '777:'.str_repeat('c', 35)])->assertUnprocessable()->assertJsonValidationErrors(['bot_token']);
+
+    expect($bot->fresh()->only(['bot_token', 'webhook_secret']))->toBe($before);
+});
+
+it('stores nothing when Telegram refuses the webhook of a new bot', function () {
+    Passport::actingAs($this->owner);
+
+    Http::fake(['api.telegram.org/bot*/setWebhook' => Http::response(['ok' => false, 'description' => 'Internal Server Error'], 500)]);
+
+    $this->putJson($this->url, ['bot_token' => '777:'.str_repeat('c', 35)])->assertUnprocessable();
+
+    expect(TelegramBot::query()->count())->toBe(0);
+});
+
+it('keeps a link usable after it couldn\'t link an account taken by someone else', function () {
+    $bot = ($this->connected)();
+    $colleague = User::factory()->create();
+    $this->workspace->members()->create(['user_id' => $colleague->id, 'role' => Role::Member, 'joined_at' => now()]);
+    $taken = ($this->link)($bot);
+    $taken->forceFill(['user_id' => $colleague->id])->save();
+
+    parse_str((string) parse_url(app(ChannelAccountLinks::class)->url(Channel::Telegram, $bot, '42'), PHP_URL_QUERY), $query);
+    Passport::actingAs($this->owner);
+
+    $this->postJson('/api/v1/channels/account-links', ['token' => $query['token']])->assertConflict();
+
+    $taken->delete();
+
+    $this->postJson('/api/v1/channels/account-links', ['token' => $query['token']])->assertOk();
+    $this->postJson('/api/v1/channels/account-links', ['token' => $query['token']])->assertNotFound();
 });
 
 it('rejects updates without the bot\'s secret', function () {

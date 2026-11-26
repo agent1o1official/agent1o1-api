@@ -3,6 +3,7 @@
 namespace App\Services\Channels\Telegram;
 
 use App\Services\Channels\ChannelApiException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -97,9 +98,17 @@ class TelegramApi
     {
         $path = (string) $this->call($token, 'getFile', ['file_id' => $fileId])->json('result.file_path');
 
-        $response = Http::timeout(60)->get("https://api.telegram.org/file/bot{$token}/{$path}");
+        if ($path === '') {
+            throw new ChannelApiException('telegram', 'file', 'no_file_path');
+        }
 
-        if ($path === '' || ! $response->successful()) {
+        try {
+            $response = Http::timeout(20)->get("https://api.telegram.org/file/bot{$token}/{$path}");
+        } catch (ConnectionException) {
+            throw new ChannelApiException('telegram', 'file', ChannelApiException::CONNECTION_FAILED);
+        }
+
+        if (! $response->successful()) {
             throw new ChannelApiException('telegram', 'file', "http_{$response->status()}");
         }
 
@@ -107,14 +116,26 @@ class TelegramApi
     }
 
     /**
+     * The token is part of the URL, so a call that never connects is
+     * rethrown without it: the framework's message would carry the URL
+     * into logs and message rows.
+     *
      * @param  array<string, mixed>  $parameters
      */
     private function call(string $token, string $method, array $parameters = []): Response
     {
-        $response = Http::timeout(15)->asJson()->post("https://api.telegram.org/bot{$token}/{$method}", $parameters);
+        try {
+            $response = Http::timeout(15)->asJson()->post("https://api.telegram.org/bot{$token}/{$method}", $parameters);
+        } catch (ConnectionException) {
+            throw new ChannelApiException('telegram', $method, ChannelApiException::CONNECTION_FAILED);
+        }
 
         if ($response->status() === 429) {
             throw new ChannelApiException('telegram', $method, 'ratelimited', max(1, (int) $response->json('parameters.retry_after', 1)));
+        }
+
+        if ($response->serverError()) {
+            throw new ChannelApiException('telegram', $method, "http_{$response->status()}");
         }
 
         if ($response->json('ok') !== true) {

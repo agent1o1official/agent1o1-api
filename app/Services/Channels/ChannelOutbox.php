@@ -6,6 +6,7 @@ use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -15,9 +16,10 @@ use Throwable;
  * a repeated event can't post twice. A reply can take over a placeholder
  * posted earlier (`run:<id>:placeholder`) by editing it instead of posting.
  *
- * A rate limit is rethrown for the job to retry later; any other failure is
- * recorded on the row (status, attempts, error) and reported, never thrown:
- * a channel that is down must not fail the agent's turn.
+ * A failure that may pass (a rate limit, the channel's outage, a timeout) is
+ * rethrown for the job to retry later; any other is recorded on the row
+ * (status, attempts, error) and reported, never thrown: a channel that
+ * refuses must not fail the agent's turn.
  */
 class ChannelOutbox
 {
@@ -42,19 +44,16 @@ class ChannelOutbox
         $row->forceFill(['attempts' => $row->attempts + 1])->save();
 
         try {
-            $adapter = $this->adapters->for($conversation->channel);
+            $messageId = $this->deliver($conversation, $reply->tracking(new SentParts($row)), $placeholder);
+        } catch (ConnectionException) {
+            $e = new ChannelApiException($conversation->channel->value, 'send', ChannelApiException::CONNECTION_FAILED);
+            $this->fail($row, $e);
 
-            if ($placeholder !== null && ! ($placeholder->payload['replaced'] ?? false) && $placeholder->external_message_id !== null) {
-                $adapter->update($conversation, $placeholder->external_message_id, $reply);
-                $placeholder->forceFill(['payload' => [...($placeholder->payload ?? []), 'replaced' => true]])->save();
-                $messageId = $placeholder->external_message_id;
-            } else {
-                $messageId = $adapter->post($conversation, $reply);
-            }
+            throw $e;
         } catch (ChannelApiException $e) {
             $this->fail($row, $e);
 
-            if ($e->isRateLimited()) {
+            if ($e->isRetryable()) {
                 throw $e;
             }
 
@@ -71,6 +70,51 @@ class ChannelOutbox
         $row->forceFill(['status' => ChannelMessageStatus::Sent, 'external_message_id' => $messageId, 'error' => null])->save();
 
         return $row;
+    }
+
+    /**
+     * Edits the placeholder into the reply while it's still unused, else
+     * posts the reply. A placeholder the channel won't edit any more
+     * (deleted, too old) is left as it is and the reply posted under it,
+     * unless part of the reply already went out: posting it whole then
+     * would repeat that part.
+     *
+     * A retry carries on the way the reply started, so the parts already
+     * sent are skipped rather than sent again.
+     */
+    private function deliver(ChannelConversation $conversation, ChannelReply $reply, ?ChannelMessage $placeholder): string
+    {
+        $adapter = $this->adapters->for($conversation->channel);
+        $parts = $reply->sentParts();
+        $editable = $placeholder !== null && ! ($placeholder->payload['replaced'] ?? false) && $placeholder->external_message_id !== null;
+
+        if ($parts->mode() === SentParts::POST || ($parts->mode() === null && ! $editable)) {
+            $parts->begin(SentParts::POST);
+
+            return $adapter->post($conversation, $reply);
+        }
+
+        if (! $editable) {
+            throw new ChannelApiException($conversation->channel->value, 'update', 'placeholder_gone');
+        }
+
+        $parts->begin(SentParts::EDIT);
+
+        try {
+            $adapter->update($conversation, $placeholder->external_message_id, $reply);
+        } catch (ChannelApiException $e) {
+            if ($e->isRetryable() || $parts->started()) {
+                throw $e;
+            }
+
+            $parts->begin(SentParts::POST);
+
+            return $adapter->post($conversation, $reply);
+        }
+
+        $placeholder->forceFill(['payload' => [...($placeholder->payload ?? []), 'replaced' => true]])->save();
+
+        return $placeholder->external_message_id;
     }
 
     /**
@@ -92,10 +136,12 @@ class ChannelOutbox
         try {
             $this->adapters->for($conversation->channel)->update($conversation, $sent->external_message_id, $reply);
         } catch (ChannelApiException $e) {
-            if (! $e->isRateLimited()) {
+            if (! $e->isRetryable()) {
                 report($e);
             }
 
+            return false;
+        } catch (ConnectionException) {
             return false;
         }
 

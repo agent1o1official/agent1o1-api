@@ -11,6 +11,10 @@ return new class extends Migration
      * to a verified member by email. Cached so a busy channel doesn't look
      * the sender up on every message; `checked_at` says when it was last
      * refreshed.
+     *
+     * `linked_at`: a sender someone linked to their account by hand (Discord
+     * has no email to match on); a linked identity is never re-matched by
+     * email.
      */
     public function up(): void
     {
@@ -24,6 +28,7 @@ return new class extends Migration
             $table->string('email')->nullable();
             $table->string('display_name')->nullable();
             $table->timestamp('checked_at')->nullable();
+            $table->timestamp('linked_at')->nullable();
             $table->timestamps();
 
             $table->unique(['connection_type', 'connection_id', 'external_user_id'], 'channel_identities_sender_unique');

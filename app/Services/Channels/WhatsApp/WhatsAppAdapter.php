@@ -15,6 +15,7 @@ use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,9 @@ use InvalidArgumentException;
  */
 class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
 {
+    /** A long reply is split into messages this long, under WhatsApp's 4,096. */
+    private const int PART_CHARS = 4000;
+
     /**
      * WhatsApp's limits: three reply buttons of 20 characters, list rows of 24.
      */
@@ -139,7 +143,7 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
 
     public function download(Model $connection, ChannelFile $file): string
     {
-        return $this->whatsapp->downloadMedia($this->number($connection), $file->ref);
+        return $this->whatsapp->downloadMedia($this->number($connection), $file->ref, (int) config('artifacts.max_upload_kilobytes') * 1024);
     }
 
     private function plain(ChannelReply $reply): string
@@ -158,24 +162,45 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
     }
 
     /**
+     * Sends the reply as text, in as many messages as it needs, then its
+     * choices as an interactive message. Interactive messages carry 1,024
+     * characters, so text longer than that goes first on its own.
+     *
      * @return string the last message's id
      */
     private function send(WhatsAppNumber $number, string $to, ChannelReply $reply, ?string $replyTo = null): string
     {
         $text = $reply->footer === null ? $reply->text : "{$reply->text}\n\n_{$reply->footer}_";
         $choices = $this->choices($reply);
+        $messages = [];
 
-        if ($choices === []) {
-            return $this->whatsapp->send($number, $to, ['type' => 'text', 'text' => ['body' => Str::limit($text, WhatsAppApi::MAX_TEXT - 3), 'preview_url' => false]], $replyTo);
-        }
+        if ($choices === [] || mb_strlen($text) > 1000) {
+            foreach (ChannelText::parts($text, self::PART_CHARS) as $index => $part) {
+                $messages[] = [['type' => 'text', 'text' => ['body' => $part, 'preview_url' => false]], $index === 0 ? $replyTo : null];
+            }
 
-        // Interactive messages carry 1,024 characters: anything longer goes first as text.
-        if (mb_strlen($text) > 1000) {
-            $this->whatsapp->send($number, $to, ['type' => 'text', 'text' => ['body' => Str::limit($text, WhatsAppApi::MAX_TEXT - 3), 'preview_url' => false]], $replyTo);
             $text = 'Choose:';
         }
 
-        $interactive = count($choices) <= self::MAX_BUTTONS
+        if ($choices !== []) {
+            $messages[] = [['type' => 'interactive', 'interactive' => $this->interactive($text, $choices)], null];
+        }
+
+        return (string) $reply->sentParts()->each(
+            $messages,
+            fn (array $message): string => $this->whatsapp->send($number, $to, $message[0], $message[1]),
+        );
+    }
+
+    /**
+     * Reply buttons for up to three choices, else a list.
+     *
+     * @param  list<array{id: string, title: string}>  $choices
+     * @return array<string, mixed>
+     */
+    private function interactive(string $text, array $choices): array
+    {
+        return count($choices) <= self::MAX_BUTTONS
             ? ['type' => 'button', 'body' => ['text' => $text], 'action' => ['buttons' => array_map(
                 fn (array $choice): array => ['type' => 'reply', 'reply' => ['id' => $choice['id'], 'title' => Str::limit($choice['title'], 17)]],
                 $choices,
@@ -184,8 +209,6 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
                 fn (array $choice): array => ['id' => $choice['id'], 'title' => Str::limit($choice['title'], 21)],
                 array_slice($choices, 0, self::MAX_ROWS),
             )]]]];
-
-        return $this->whatsapp->send($number, $to, ['type' => 'interactive', 'interactive' => $interactive]);
     }
 
     /**
