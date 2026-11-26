@@ -5,6 +5,8 @@ use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Assistant\AssistantSlackInstall;
+use App\Models\Billing\Plan;
+use App\Models\Billing\PlanGrant;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
@@ -263,6 +265,30 @@ describe('email and hosted pages', function () {
         $this->patchJson("{$this->agentChannels}/{$page->id}", ['settings' => ['daily_message_limit' => 1_000_000]])
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['settings.daily_message_limit']);
+    });
+
+    it('tells the page editor whether the plan can hide the badge', function () {
+        $page = ChannelDeployment::factory()->hosted($this->agent, 'sales')->create();
+
+        $this->patchJson("{$this->agentChannels}/{$page->id}", ['settings' => ['show_branding' => false]])
+            ->assertOk()
+            ->assertJsonPath('data.deployment.settings.show_branding', false)
+            ->assertJsonPath('data.deployment.branding.can_remove', false);
+
+        PlanGrant::factory()->forWorkspace($this->workspace)
+            ->forPlan(Plan::factory()->create(['features' => ['remove_branding' => true]]))
+            ->active()
+            ->create();
+
+        $this->patchJson("{$this->agentChannels}/{$page->id}", ['settings' => ['greeting' => 'Hi']])
+            ->assertOk()
+            ->assertJsonPath('data.deployment.branding.can_remove', true);
+    });
+
+    it('leaves branding off deployments that are not pages', function () {
+        $this->postJson($this->agentChannels, ['channel' => 'email'])
+            ->assertCreated()
+            ->assertJsonPath('data.deployment.branding', null);
     });
 });
 
