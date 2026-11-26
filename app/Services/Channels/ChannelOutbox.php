@@ -74,6 +74,35 @@ class ChannelOutbox
     }
 
     /**
+     * Edits the message already sent as `$key` (a placeholder) to show
+     * `$reply`, while no reply has taken it over yet. Best effort: false
+     * when there was nothing to edit or the channel refused.
+     */
+    public function revise(ChannelConversation $conversation, string $key, ChannelReply $reply): bool
+    {
+        $sent = ChannelMessage::query()
+            ->where('idempotency_key', $key)
+            ->where('status', ChannelMessageStatus::Sent)
+            ->first();
+
+        if ($sent === null || ($sent->payload['replaced'] ?? false) || $sent->external_message_id === null) {
+            return false;
+        }
+
+        try {
+            $this->adapters->for($conversation->channel)->update($conversation, $sent->external_message_id, $reply);
+        } catch (ChannelApiException $e) {
+            if (! $e->isRateLimited()) {
+                report($e);
+            }
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
      * Records `$key` without posting anything (a turn's marker: see
      * `ReplyKeys::turn()`).
      */

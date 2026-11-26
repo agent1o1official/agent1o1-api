@@ -12,6 +12,16 @@
 
 return [
 
+    // Replies fill in the "working on it" message as the agent writes, on
+    // channels that can edit a message (Slack, Teams, Discord, Telegram).
+    // An edit at most this often per reply, to stay inside rate limits.
+    'streaming' => [
+        'enabled' => (bool) env('CHANNEL_STREAMING', true),
+        'interval_seconds' => (float) env('CHANNEL_STREAMING_INTERVAL', 1.5),
+        // Longest preview shown while writing; the finished reply is whole.
+        'max_preview_chars' => 1500,
+    ],
+
     'email' => [
         // Agents get <address>@<domain>. The inbound mail provider must
         // deliver this domain to /api/hooks/assistant/email (the assistant's

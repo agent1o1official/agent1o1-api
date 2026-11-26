@@ -20,6 +20,7 @@ use App\Services\Channels\ChannelLinks;
 use App\Services\Channels\ChannelOutbox;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\ReplyKeys;
+use App\Services\Channels\ReplyStreams;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 
@@ -48,6 +49,7 @@ class DeliverChannelReplies implements ShouldQueue
         private readonly ChannelOutbox $outbox,
         private readonly ChannelAdapters $adapters,
         private readonly ChannelInbox $inbox,
+        private readonly ReplyStreams $streams,
     ) {}
 
     /**
@@ -75,8 +77,7 @@ class DeliverChannelReplies implements ShouldQueue
             $text .= "\n\n_I ran out of steps before finishing. Reply \"continue\" to let me carry on._";
         }
 
-        $this->outbox->send(
-            $conversation,
+        $this->reply($event->run, $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text(trim($text) !== '' ? trim($text) : 'Done.'),
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -95,8 +96,7 @@ class DeliverChannelReplies implements ShouldQueue
 
         $error = trim((string) $event->run->error);
 
-        $this->outbox->send(
-            $conversation,
+        $this->reply($event->run, $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text(($error !== '' ? "Something went wrong: {$error}" : 'Something went wrong while answering.').' Please try again.'),
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -116,8 +116,7 @@ class DeliverChannelReplies implements ShouldQueue
             return;
         }
 
-        $this->outbox->send(
-            $conversation,
+        $this->reply($event->run, $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text('_Stopped._'),
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -144,8 +143,7 @@ class DeliverChannelReplies implements ShouldQueue
             ? $this->question($soFar, $question, $buttons)
             : $this->approvals($soFar, $approvals, $conversation, $buttons);
 
-        $this->outbox->send(
-            $conversation,
+        $this->reply($event->run, $conversation,
             ReplyKeys::waiting($event->run->id, $event->actions->modelKeys()),
             $reply,
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -186,6 +184,16 @@ class DeliverChannelReplies implements ShouldQueue
         }
 
         return new ChannelReply($text, approvals: $approvals, footer: 'Only members who may approve this agent\'s actions can decide.');
+    }
+
+    /**
+     * Sends the reply over the placeholder, holding the reply's lock so a
+     * streamed edit of the placeholder can't land after it.
+     */
+    private function reply(Run $run, ChannelConversation $conversation, string $key, ChannelReply $reply, string $replacing): void
+    {
+        $this->streams->whileReplying($run->id, fn () => $this->outbox->send($conversation, $key, $reply, replacing: $replacing));
+        $this->streams->forget($run->id);
     }
 
     private function conversationFor(Run $run): ?ChannelConversation

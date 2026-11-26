@@ -114,3 +114,32 @@ it('closes a stopped turn out as cancelled and tells the chat', function () {
         ->and(app(TurnStops::class)->requested($run->id))->toBeFalse()
         ->and(($this->texts)())->toContain('_Stopped._');
 });
+
+it('fills in the placeholder as the reply is written, then replaces it with the whole reply', function () {
+    config(['channels.streaming.interval_seconds' => 0]);
+    $long = str_repeat('The pipeline grew in every region this quarter. ', 8);
+    WorkspaceAgent::fake([$long]);
+
+    ($this->say)('how is the pipeline?', 1);
+
+    $edits = collect(Http::recorded())
+        ->map(fn (array $pair): HttpRequest => $pair[0])
+        ->filter(fn (HttpRequest $request): bool => str_ends_with($request->url(), '/editMessageText'))
+        ->map(fn (HttpRequest $request): string => (string) $request->data()['text'])
+        ->values();
+
+    expect($edits->count())->toBeGreaterThan(1)
+        ->and($edits->first())->toEndWith(' …')
+        ->and($edits->last())->toBe(trim($long));
+});
+
+it('doesn\'t stream when it is switched off', function () {
+    config(['channels.streaming.enabled' => false]);
+    WorkspaceAgent::fake([str_repeat('A long answer, written slowly. ', 10)]);
+
+    ($this->say)('hello', 1);
+
+    $edits = collect(Http::recorded())->filter(fn (array $pair): bool => str_ends_with($pair[0]->url(), '/editMessageText'));
+
+    expect($edits)->toHaveCount(1);
+});
