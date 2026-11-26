@@ -156,3 +156,14 @@ it('alerts the owner and logs the event when a password changes', function () {
 
     expect($user->authEvents()->pluck('event')->all())->toContain(AuthEvent::PasswordChanged);
 });
+
+it('sends the reset link in the brand voice', function () {
+    config(['mail.brand.name' => 'Agent1o1']);
+    $user = User::factory()->create();
+
+    $mail = (new ResetPassword('token-123'))->toMail($user);
+
+    expect($mail->subject)->toBe('Reset your Agent1o1 password')
+        ->and($mail->actionText)->toBe('Choose a new password')
+        ->and($mail->actionUrl)->toStartWith(config('app.frontend_url').'/reset-password?token=token-123');
+});

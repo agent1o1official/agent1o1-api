@@ -80,3 +80,14 @@ it('resends a verification email to the signed-in user', function () {
 it('will not resend a verification email to a guest', function () {
     $this->postJson('/api/v1/auth/resend-verification')->assertUnauthorized();
 });
+
+it('sends the verification link in the brand voice', function () {
+    config(['mail.brand.name' => 'Agent1o1']);
+    $user = User::factory()->unverified()->create();
+
+    $mail = (new VerifyEmail)->toMail($user);
+
+    expect($mail->subject)->toBe('Verify your email for Agent1o1')
+        ->and($mail->actionText)->toBe('Verify email address')
+        ->and($mail->actionUrl)->toContain('signature=');
+});

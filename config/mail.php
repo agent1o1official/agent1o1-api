@@ -112,7 +112,45 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'name' => env('MAIL_FROM_NAME', env('MAIL_BRAND_NAME', 'Agent1o1')),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail
+    |--------------------------------------------------------------------------
+    |
+    | Every Markdown email and notification is rendered with the branded
+    | theme in resources/views/vendor/mail/html/themes.
+    |
+    */
+
+    'markdown' => [
+        'theme' => env('MAIL_MARKDOWN_THEME', 'agent1o1'),
+
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Email Branding
+    |--------------------------------------------------------------------------
+    |
+    | What every email shows of the product: its name (kept apart from
+    | APP_NAME, which names this API), the mark in the header, where the
+    | header links to, and the support address in the footer. The logo must
+    | be an absolute URL a mail client can fetch.
+    |
+    */
+
+    'brand' => [
+        'name' => env('MAIL_BRAND_NAME', 'Agent1o1'),
+        'url' => env('MAIL_BRAND_URL', env('APP_FRONTEND_URL', 'http://localhost:5173')),
+        'logo_url' => env('MAIL_BRAND_LOGO_URL', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/brand/mail/logo.png'),
+        'support_email' => env('MAIL_BRAND_SUPPORT_EMAIL', 'support@agent1o1.com'),
+        'tagline' => env('MAIL_BRAND_TAGLINE', 'AI agents and automations that work for you.'),
     ],
 
 ];

@@ -56,9 +56,9 @@ class SecurityAlertNotification extends AppNotification
     public function toMail(object $notifiable): MailMessage
     {
         $mail = $this->mailMessage($notifiable)
-            ->subject($this->authEvent->label().' - '.config('app.name'))
+            ->subject($this->authEvent->label().' - '.config('mail.brand.name'))
             ->greeting('Security alert')
-            ->line($this->authEvent->label().' on your '.config('app.name').' account.')
+            ->line($this->authEvent->label().' on your '.config('mail.brand.name').' account.')
             ->line('When: '.$this->when($notifiable));
 
         if ($this->ipAddress !== null) {
