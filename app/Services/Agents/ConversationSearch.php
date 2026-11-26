@@ -3,6 +3,7 @@
 namespace App\Services\Agents;
 
 use App\Enums\Agents\AgentMessageRole;
+use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
@@ -55,7 +56,7 @@ class ConversationSearch
      * The best-matching messages across this person's past conversations
      * with the agent, best first.
      *
-     * @return Collection<int, array{conversation_id: string, conversation_title: string|null, message_id: string, role: string, date: string, snippet: string, score: float}>
+     * @return Collection<int, array{conversation_id: string, conversation_title: string|null, channel: string, message_id: string, role: string, date: string, snippet: string, score: float}>
      */
     public function search(
         Agent $agent,
@@ -76,7 +77,7 @@ class ConversationSearch
         $phrase = count($terms) > 1 ? mb_strtolower(Str::squish($query)) : null;
 
         $candidates = $this->messages($agent, $userId)
-            ->with('session:id,title')
+            ->with('session:id,title,origin')
             ->when($excludeSessionId !== null, fn (Builder $builder) => $builder->where('agent_session_id', '!=', $excludeSessionId))
             ->when($since !== null, fn (Builder $builder) => $builder->where('created_at', '>=', $since))
             ->when($until !== null, fn (Builder $builder) => $builder->where('created_at', '<=', $until))
@@ -98,6 +99,7 @@ class ConversationSearch
                 return [
                     'conversation_id' => $message->agent_session_id,
                     'conversation_title' => $message->session?->title,
+                    'channel' => $this->channelLabel($message->session),
                     'message_id' => $message->id,
                     'role' => $message->role->value,
                     'date' => $message->created_at->copy()->tz($timezone)->format('D, M j, Y g:i A'),
@@ -118,7 +120,7 @@ class ConversationSearch
      * the latest part, capped so a long conversation can't flood the
      * context.
      *
-     * @return array{conversation_id: string, title: string|null, started: string, truncated: bool, messages: list<array{message_id: string, role: string, date: string, content: string}>}|null
+     * @return array{conversation_id: string, title: string|null, channel: string, started: string, truncated: bool, messages: list<array{message_id: string, role: string, date: string, content: string}>}|null
      */
     public function read(Agent $agent, ?string $userId, string $sessionId, ?string $aroundMessageId = null, string $timezone = 'UTC'): ?array
     {
@@ -163,6 +165,7 @@ class ConversationSearch
         return [
             'conversation_id' => $session->id,
             'title' => $session->title,
+            'channel' => $this->channelLabel($session),
             'started' => $session->created_at->copy()->tz($timezone)->format('D, M j, Y g:i A'),
             'truncated' => count($kept) < $messages->count(),
             'messages' => $kept,
@@ -215,6 +218,15 @@ class ConversationSearch
             ->limit(4)
             ->pluck('id')
             ->last() ?? $aroundMessageId;
+    }
+
+    /**
+     * Where the conversation happened ("Slack", "WhatsApp"), so the agent
+     * can tell someone "when we spoke on Slack…".
+     */
+    private function channelLabel(?AgentSession $session): string
+    {
+        return ($session?->origin instanceof Channel ? $session->origin : Channel::Web)->label();
     }
 
     /**

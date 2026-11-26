@@ -3,19 +3,23 @@
 namespace App\Http\Requests\Api\Internal\V1\Triggers;
 
 use App\Enums\Agents\AutonomyMode;
+use App\Enums\Channels\Channel;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Triggers\TriggerType;
 use App\Enums\Triggers\WebhookAuthentication;
+use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
 use App\Rules\SafeOutboundUrl;
 use App\Rules\Timezone;
 use App\Rules\TriggerReader;
+use App\Services\Channels\TriggerChannelPosts;
 use Closure;
 use Cron\CronExpression;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class StoreTriggerRequest extends FormRequest
 {
@@ -63,6 +67,20 @@ class StoreTriggerRequest extends FormRequest
             // For an agent target: what it's told, templated against the payload.
             // Every config key needs a rule here: validated() drops the rest.
             'config.message' => ['nullable', 'string', 'max:10000'],
+            // For an agent target: a channel to post its reply in as well
+            // (`TriggerChannelPosts`): one of the agent's own Slack deployments,
+            // and the Slack channel, unless the deployment owns one.
+            'config.post_to' => ['nullable', 'array'],
+            'config.post_to.deployment_id' => [
+                'required_with:config.post_to',
+                'uuid',
+                Rule::exists('channel_deployments', 'id')
+                    ->where('workspace_id', $this->workspace()?->id)
+                    ->where('agent_id', $this->input('target_type') === TriggerTargetType::Agent->value ? $this->input('target_id') : null)
+                    ->whereIn('channel', array_map(fn (Channel $channel): string => $channel->value, TriggerChannelPosts::CHANNELS)),
+            ],
+            'config.post_to.place' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'],
+            'config.post_to.place_name' => ['nullable', 'string', 'max:255'],
             // A URL polling trigger: how the response is read into items.
             'config.method' => ['nullable', 'string', Rule::in(['get', 'post', 'GET', 'POST'])],
             'config.newest_first' => ['nullable', 'boolean'],
@@ -105,6 +123,31 @@ class StoreTriggerRequest extends FormRequest
                         ->orWhere('created_by', $this->user()?->id)),
             ],
             'signing_secret' => ['nullable', 'string'],
+        ];
+    }
+
+    /**
+     * A channel deployment that doesn't own a Slack channel needs one picked
+     * to post in.
+     *
+     * @return array<int, Closure>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $postTo = $this->input('config.post_to');
+
+                if (! is_array($postTo) || $validator->errors()->has('config.post_to.deployment_id')) {
+                    return;
+                }
+
+                $deployment = ChannelDeployment::query()->find($postTo['deployment_id'] ?? null);
+
+                if ($deployment !== null && TriggerChannelPosts::placeFor($deployment, $postTo['place'] ?? null) === null) {
+                    $validator->errors()->add('config.post_to.place', 'Pick the Slack channel to post in.');
+                }
+            },
         ];
     }
 

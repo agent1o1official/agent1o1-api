@@ -36,9 +36,9 @@ class SearchPastConversationsTool implements Tool
 
     public function description(): Stringable|string
     {
-        return 'Searches your earlier conversations with this user (not the current one) by keywords, '
+        return 'Searches your earlier conversations with this user (not the current one), in the app and on every channel they reach you on (Slack, WhatsApp, email…), by keywords, '
             .'for when they refer to something you discussed, found or did before ("what did you find last week about the Acme deal?"). '
-            .'Returns matching messages with a snippet, date and conversation_id, best first. '
+            .'Returns matching messages with a snippet, date, the channel the conversation was on and its conversation_id, best first. '
             .'Use specific words likely to appear in the text (names, products, ticket numbers), and since/until to narrow it to a period. '
             .'Read a match in context with `'.ReadPastConversationTool::NAME.'`.';
     }
