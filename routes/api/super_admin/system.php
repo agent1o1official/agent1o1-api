@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\SuperAdmin\V1\System\ChannelHealthController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\NotificationHealthController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\SystemFailedJobController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\SystemHealthController;
@@ -21,6 +22,7 @@ Route::prefix('system')->as('system.')->group(function () use ($base) {
         Route::get('stuck', [SystemHealthController::class, 'stuck'])->name('stuck');
         Route::get('history', [SystemHealthController::class, 'history'])->name('history');
         Route::get('notifications', NotificationHealthController::class)->name('notifications');
+        Route::get('channels', ChannelHealthController::class)->name('channels');
 
         Route::get('failed-jobs', [SystemFailedJobController::class, 'index'])->name('failed-jobs.index');
         Route::get('failed-jobs/summary', [SystemFailedJobController::class, 'summary'])->name('failed-jobs.summary');
