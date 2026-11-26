@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 final readonly class InboundMessage
 {
     /**
-     * @param  array<string, string>  $context
+     * @param  array<string, mixed>  $context
      * @param  list<ChannelFile>  $files  sent with the message
      */
     public function __construct(

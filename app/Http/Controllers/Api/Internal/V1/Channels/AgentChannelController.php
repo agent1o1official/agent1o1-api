@@ -21,9 +21,9 @@ use App\Services\Channels\Email\AgentEmailAddresses;
 use App\Services\Channels\Hosted\HostedPages;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Where an agent answers outside the app: in Slack, at its own email

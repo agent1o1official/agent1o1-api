@@ -141,7 +141,7 @@ class ChannelInbox
             RoutedMessage::CHOOSE => $this->askWhichAgent($message, $routed, $adapter, $record),
             RoutedMessage::NO_AGENTS => $this->refuse($message, $adapter, $record, 'No agents are set up to answer here yet. An admin can deploy one from the agent\'s Channels panel: '.ChannelLinks::agents($this->workspaceId($message))),
             RoutedMessage::UNAVAILABLE => $this->refuse($message, $adapter, $record, 'The agent in this thread is no longer available here. Start a new message to reach another agent.'),
-            RoutedMessage::THREAD_TAKEN => $this->refuse($message, $adapter, $record, 'This thread is with *'.SlackMarkdown::escape($routed->conversation?->session?->agent?->name ?? 'another agent').'*. Start a new message to ask *'.SlackMarkdown::escape($routed->deployment?->agent?->name ?? 'that agent').'*.'),
+            RoutedMessage::THREAD_TAKEN => $this->refuse($message, $adapter, $record, 'This thread is with *'.SlackMarkdown::escape($routed->conversation->session->agent->name ?? 'another agent').'*. Start a new message to ask *'.SlackMarkdown::escape($routed->deployment->agent->name ?? 'that agent').'*.'),
             default => null,
         };
     }
@@ -273,7 +273,7 @@ class ChannelInbox
     {
         $next = DB::transaction(function () use ($conversation): ?array {
             $locked = ChannelConversation::query()->lockForUpdate()->find($conversation->id);
-            $queued = $locked?->queued_messages ?? [];
+            $queued = $locked->queued_messages ?? [];
 
             if ($queued === []) {
                 return null;

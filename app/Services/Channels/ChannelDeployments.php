@@ -62,7 +62,7 @@ class ChannelDeployments
             'external_name' => $externalName ?? $deployment->external_name,
             'settings' => $settings ?? $deployment->settings,
             'enabled' => true,
-            'created_by' => $by?->id ?? $deployment->created_by,
+            'created_by' => $by->id ?? $deployment->created_by,
         ]);
 
         try {

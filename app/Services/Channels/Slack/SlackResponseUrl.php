@@ -28,7 +28,7 @@ class SlackResponseUrl
      */
     public function settle(string $url, string $outcome, array $blocks = []): void
     {
-        $kept = array_values(array_filter($blocks, fn (mixed $block): bool => is_array($block) && ($block['type'] ?? null) !== 'actions'));
+        $kept = array_values(array_filter($blocks, fn (array $block): bool => ($block['type'] ?? null) !== 'actions'));
 
         $this->send($url, [
             'replace_original' => true,

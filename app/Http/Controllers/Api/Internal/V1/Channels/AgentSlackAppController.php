@@ -16,9 +16,9 @@ use App\Services\Channels\Slack\SlackApi;
 use App\Services\Channels\Slack\SlackApiException;
 use App\Services\Channels\Slack\SlackAppManifest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An agent's own Slack app, set up in three steps: start one here (its

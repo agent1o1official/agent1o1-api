@@ -15,10 +15,10 @@ use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\Telegram\TelegramApi;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * An agent's own Telegram bot: make a bot with @BotFather, paste its token

@@ -61,7 +61,7 @@ class TeamsAppPackage
                 ]],
             ]],
             'permissions' => ['identity', 'messageTeamMembers'],
-            'validDomains' => array_values(array_filter([parse_url($website, PHP_URL_HOST)])),
+            'validDomains' => array_filter([parse_url($website, PHP_URL_HOST)]),
         ];
     }
 

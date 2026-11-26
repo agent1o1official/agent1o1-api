@@ -11,8 +11,8 @@ use App\Services\Channels\Teams\TeamsAppPackage;
 use App\Services\Channels\Teams\TeamsConnectCodes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The workspace's Microsoft Teams connection: whether Teams is set up on

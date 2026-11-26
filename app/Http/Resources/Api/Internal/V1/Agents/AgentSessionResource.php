@@ -31,7 +31,7 @@ class AgentSessionResource extends JsonResource
             'test_mode' => $this->test_mode,
             // Where it started (`web`, `api`, `slack`, …), and for a channel
             // conversation, a link to its thread there.
-            'origin' => $this->origin?->value ?? Channel::Web->value,
+            'origin' => $this->origin->value,
             'channel_url' => $this->whenLoaded('channelConversation', fn (): ?string => $this->channelConversation === null
                 ? null
                 : app(ChannelAdapters::class)->tryFor($this->channelConversation->channel)?->permalink($this->channelConversation)),

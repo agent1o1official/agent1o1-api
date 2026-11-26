@@ -76,7 +76,7 @@ it('says nothing to a stranger, or in a shared Slack channel where others read a
 
     $install = AssistantSlackInstall::query()->create([
         'slack_team_id' => 'T1', 'team_name' => 'Acme Slack', 'bot_token' => 'xoxb-test', 'bot_user_id' => 'UBOT',
-        'workspace_id' => $this->workspace->id, 'installed_by' => $this->owner->id, 'scopes' => [],
+        'workspace_id' => $this->workspace->id, 'installed_by' => $this->owner->id, 'scopes' => '',
     ]);
     $thread = ChannelConversation::query()->create([
         'workspace_id' => $this->workspace->id, 'agent_session_id' => $current->id, 'channel' => Channel::Slack,

@@ -40,7 +40,7 @@ class ChannelAttachments
             }
 
             try {
-                $bytes = $file->content ?? $adapter->download($message->connection, $file);
+                $bytes = $file->content ?? ($adapter instanceof DownloadsFiles ? $adapter->download($message->connection, $file) : '');
             } catch (Throwable $e) {
                 report($e);
                 $skipped[] = $file->name;

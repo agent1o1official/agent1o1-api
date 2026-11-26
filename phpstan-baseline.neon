@@ -1423,7 +1423,7 @@ parameters:
 			path: app/Services/Agents/ConversationSearch.php
 
 		-
-			message: '#^Method App\\Services\\Agents\\ConversationSearch\:\:search\(\) should return Illuminate\\Support\\Collection\<int, array\{conversation_id\: string, conversation_title\: string\|null, message_id\: string, role\: string, date\: string, snippet\: string, score\: float\}\> but returns Illuminate\\Support\\Collection\<int, array\<string, float\|string\|null\>\>\.$#'
+			message: '#^Method App\\Services\\Agents\\ConversationSearch\:\:search\(\) should return Illuminate\\Support\\Collection\<int, array\{conversation_id\: string, conversation_title\: string\|null, channel\: string, message_id\: string, role\: string, date\: string, snippet\: string, score\: float\}\> but returns Illuminate\\Support\\Collection\<int, array\<string, float\|string\|null\>\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/Agents/ConversationSearch.php
