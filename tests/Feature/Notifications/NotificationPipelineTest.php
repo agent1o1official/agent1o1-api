@@ -240,3 +240,23 @@ it('adds a button, the reason and one-click unsubscribe to a workspace email', f
         ->and($mail->actionUrl)->toEndWith("/{$this->workspace->id}/settings/billing")
         ->and($mail->salutation)->toContain('Manage notification settings');
 });
+
+it('renders emails in the branded layout', function () {
+    config([
+        'app.name' => 'Agent1o1 API',
+        'mail.brand.name' => 'Agent1o1',
+        'mail.brand.logo_url' => 'https://api.example.com/brand/mail/logo.png',
+        'mail.brand.support_email' => 'support@agent1o1.test',
+    ]);
+
+    $html = (string) (new PaymentFailedNotification($this->workspace))->toMail($this->owner)->render();
+
+    expect($html)
+        ->toContain('src="https://api.example.com/brand/mail/logo.png"')
+        ->toContain('The Agent1o1 team')
+        ->toContain('mailto:support@agent1o1.test')
+        ->toContain('Manage notification settings')
+        ->toContain('#c4ee3d')
+        ->not->toContain('Agent1o1 API')
+        ->not->toContain('Laravel');
+});

@@ -38,8 +38,8 @@ class DataExportReadyNotification extends Notification implements ShouldQueue
         $settingsUrl = rtrim((string) config('app.frontend_url'), '/').'/settings/profile';
 
         return (new MailMessage)
-            ->subject('Your data export is ready: '.config('app.name'))
-            ->line('The copy of your '.config('app.name').' account data you asked for is ready to download.')
+            ->subject('Your data export is ready: '.config('mail.brand.name'))
+            ->line('The copy of your '.config('mail.brand.name').' account data you asked for is ready to download.')
             ->action('Download from account settings', $settingsUrl)
             ->line('For your security, the download is only available while signed in, and expires on '.$this->export->expires_at?->toFormattedDayDateString().'.')
             ->line('If you did not request this export, change your password and review your active sessions.');

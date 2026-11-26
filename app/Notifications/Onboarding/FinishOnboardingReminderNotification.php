@@ -38,7 +38,7 @@ class FinishOnboardingReminderNotification extends Notification implements Shoul
         return (new MailMessage)
             ->subject("You're {$steps} from your first automation")
             ->greeting('Hi '.str($notifiable->name)->before(' ').',')
-            ->line('You started setting up '.config('app.name')." and you're {$steps} from your first automation.")
+            ->line('You started setting up '.config('mail.brand.name')." and you're {$steps} from your first automation.")
             ->line('Pick up right where you left off: your progress is saved.')
             ->action('Finish setting up', $onboardingUrl)
             ->line('It takes about two minutes.');

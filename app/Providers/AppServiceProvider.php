@@ -75,6 +75,7 @@ use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -120,6 +121,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configurePassport();
         $this->configureAuthNotificationUrls();
+        $this->configureAuthNotificationMail();
         $this->configurePasswordDefaults();
         $this->configureRateLimiting();
         $this->configureGate();
@@ -223,9 +225,44 @@ class AppServiceProvider extends ServiceProvider
             );
         });
 
-        ResetPassword::createUrlUsing(function (User $user, string $token) {
-            return config('app.frontend_url').'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
+        ResetPassword::createUrlUsing(fn (User $user, string $token): string => $this->passwordResetUrl($user, $token));
+    }
+
+    /**
+     * Laravel's own verification and password reset emails, in the product's
+     * voice. The branded layout comes from the mail theme; this is the copy.
+     */
+    private function configureAuthNotificationMail(): void
+    {
+        VerifyEmail::toMailUsing(function (object $notifiable, string $url): MailMessage {
+            $brand = config('mail.brand.name');
+
+            return (new MailMessage)
+                ->subject("Verify your email for {$brand}")
+                ->greeting('Welcome to '.$brand.'!')
+                ->line('Please confirm this is your email address so we can finish setting up your account.')
+                ->action('Verify email address', $url)
+                ->line('This link expires in 60 minutes.')
+                ->line("If you didn't create a {$brand} account, you can safely ignore this email.");
         });
+
+        ResetPassword::toMailUsing(function (User $notifiable, string $token): MailMessage {
+            $brand = config('mail.brand.name');
+            $broker = config('auth.defaults.passwords');
+            $expiresInMinutes = config("auth.passwords.{$broker}.expire", 60);
+            return (new MailMessage)
+                ->subject("Reset your {$brand} password")
+                ->greeting('Reset your password')
+                ->line("We received a request to reset the password for your {$brand} account.")
+                ->action('Choose a new password', $this->passwordResetUrl($notifiable, $token))
+                ->line("This link expires in {$expiresInMinutes} minutes.")
+                ->line("If you didn't ask to reset your password, you can ignore this email. Your password won't change.");
+        });
+    }
+
+    private function passwordResetUrl(User $user, string $token): string
+    {
+        return config('app.frontend_url').'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
     }
 
     private function configurePasswordDefaults(): void

@@ -17,7 +17,7 @@
 <div class="card">
     @if ($unsubscribed)
         <h1>You are unsubscribed</h1>
-        <p>You will no longer receive marketing emails from {{ config('app.name') }}. We may still email you about your account, such as security notices or service incidents.</p>
+        <p>You will no longer receive marketing emails from {{ config('mail.brand.name') }}. We may still email you about your account, such as security notices or service incidents.</p>
     @else
         <h1>Unsubscribe from marketing emails?</h1>
         <p>You will stop receiving product news and offers. Messages about your account and service incidents will still reach you.</p>

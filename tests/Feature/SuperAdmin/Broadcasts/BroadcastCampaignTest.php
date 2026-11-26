@@ -260,7 +260,7 @@ it('escapes a hostile name in the placeholders', function () {
 
     app(BroadcastCampaignService::class)->start($this->admin, $campaign, 1, 'Test');
 
-    Mail::assertSent(BroadcastCampaignMail::class, fn (BroadcastCampaignMail $mail) => ! str_contains($mail->render(), '<img'));
+    Mail::assertSent(BroadcastCampaignMail::class, fn (BroadcastCampaignMail $mail) => ! str_contains($mail->render(), '<img src=x'));
 });
 
 it('resumes a stopped campaign without mailing anyone twice', function () {
@@ -467,4 +467,19 @@ it('gives an abandoned claim back to the queue', function () {
     (new SendBroadcastCampaignJob($campaign->id))->handle(app(BroadcastAudience::class), app(BroadcastCampaignService::class));
 
     expect(BroadcastRecipient::query()->first()->status)->toBe(BroadcastRecipientStatus::Pending);
+});
+
+it('wraps the campaign in the brand header and footer', function () {
+    config(['mail.brand.name' => 'Agent1o1', 'mail.brand.logo_url' => 'https://api.example.com/brand/mail/logo.png']);
+    referralUser();
+    $campaign = draftCampaign(['body_markdown' => 'Hello']);
+
+    app(BroadcastCampaignService::class)->start($this->admin, $campaign, 1, 'Test');
+
+    Mail::assertSent(BroadcastCampaignMail::class, function (BroadcastCampaignMail $mail) {
+        $rendered = $mail->render();
+
+        return str_contains($rendered, 'src="https://api.example.com/brand/mail/logo.png"')
+            && str_contains($rendered, '© '.date('Y').' Agent1o1');
+    });
 });

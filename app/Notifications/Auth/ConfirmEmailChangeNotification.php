@@ -37,8 +37,8 @@ class ConfirmEmailChangeNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Confirm your new email address: '.config('app.name'))
-            ->line('Your '.config('app.name').' account, currently using '.$this->currentEmail.', has been asked to move to this address.')
+            ->subject('Confirm your new email address: '.config('mail.brand.name'))
+            ->line('Your '.config('mail.brand.name').' account, currently using '.$this->currentEmail.', has been asked to move to this address.')
             ->action('Confirm this address', $this->confirmUrl)
             ->line('The link expires in 60 minutes. Until you follow it, the account keeps its current address.')
             ->line('If you did not request this, ignore this email: nothing changes.');
