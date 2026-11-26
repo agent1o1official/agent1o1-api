@@ -47,4 +47,9 @@ class DiscordGuild extends Model implements ChannelConnection
     {
         return true;
     }
+
+    public function provesSenders(): bool
+    {
+        return true;
+    }
 }

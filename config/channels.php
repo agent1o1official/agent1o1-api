@@ -37,7 +37,8 @@ return [
         'max_body_chars' => 20_000,
 
         // The receiving server's id in Authentication-Results (the part
-        // before the first `;`). When set, only its results prove a sender.
+        // before the first `;`). Only its results prove a sender by DKIM or
+        // DMARC; left empty, a sender is proven by Received-SPF alone.
         'authserv_id' => env('AGENT_EMAIL_AUTHSERV_ID'),
     ],
 
@@ -49,6 +50,11 @@ return [
         // Messages one visitor's conversation may hold before they start a new one.
         'messages_per_conversation' => 50,
 
+        // What one address may do on one page in a day, so a single visitor
+        // can't use up the page's whole day on their own.
+        'starts_per_address_per_day' => (int) env('AGENT_PAGE_STARTS_PER_ADDRESS', 30),
+        'messages_per_address_per_day' => (int) env('AGENT_PAGE_MESSAGES_PER_ADDRESS', 150),
+
         // Longest message a visitor can send.
         'max_message_chars' => 4_000,
 
@@ -59,6 +65,8 @@ return [
         'attachments' => [
             'max_files' => (int) env('AGENT_PAGE_ATTACHMENTS_MAX_FILES', 4),
             'max_kilobytes' => (int) env('AGENT_PAGE_ATTACHMENTS_MAX_KILOBYTES', 10_240),
+            // Files one conversation may hold in all.
+            'max_per_conversation' => (int) env('AGENT_PAGE_ATTACHMENTS_PER_CONVERSATION', 20),
         ],
 
         // How long an unlocked password-protected page stays unlocked.

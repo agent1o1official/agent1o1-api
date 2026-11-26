@@ -99,8 +99,10 @@ final readonly class InboundEmail
      * server added on top (never a header further down, which the sender
      * could have written), a DMARC pass, or a DKIM or SPF pass for the From
      * domain itself (or a parent or subdomain of it). A pass for some other
-     * domain proves nothing about From. With `channels.email.authserv_id`
-     * set, only results from that server count.
+     * domain proves nothing about From. `Authentication-Results` only
+     * counts from the server named in `channels.email.authserv_id`: without
+     * it nothing says the receiving server wrote the topmost one, so only
+     * its `Received-SPF` is trusted.
      */
     public function isAuthenticated(): bool
     {
@@ -113,7 +115,7 @@ final readonly class InboundEmail
         $results = $this->receivedHeaders['authentication-results'] ?? null;
         $trustedId = config('channels.email.authserv_id');
 
-        if ($results !== null && (blank($trustedId) || Str::lower(trim(Str::before($results, ';'))) === Str::lower((string) $trustedId))) {
+        if ($results !== null && filled($trustedId) && Str::lower(trim(Str::before($results, ';'))) === Str::lower(trim((string) $trustedId))) {
             $results = Str::lower($results);
 
             if (preg_match('/\bdmarc=pass\b/', $results) === 1) {

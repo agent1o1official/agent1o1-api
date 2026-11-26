@@ -81,4 +81,9 @@ class WhatsAppNumber extends Model implements ChannelConnection
     {
         return true;
     }
+
+    public function provesSenders(): bool
+    {
+        return false;
+    }
 }

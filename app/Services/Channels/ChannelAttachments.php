@@ -17,6 +17,13 @@ use Throwable;
 class ChannelAttachments
 {
     /**
+     * How long a message's files may take to fetch in all; what's left
+     * after that is skipped, so slow files can't run the job out of time
+     * and lose the message with them.
+     */
+    private const int DOWNLOAD_SECONDS = 30;
+
+    /**
      * @return array{files: list<UploadedFile>, skipped: list<string>}
      */
     public function collect(InboundMessage $message, ChannelAdapter $adapter): array
@@ -29,9 +36,10 @@ class ChannelAttachments
         $maxBytes = (int) config('artifacts.max_upload_kilobytes') * 1024;
         $files = [];
         $skipped = [];
+        $deadline = microtime(true) + self::DOWNLOAD_SECONDS;
 
         foreach ($message->files as $index => $file) {
-            $canFetch = $file->content !== null || $adapter instanceof DownloadsFiles;
+            $canFetch = $file->content !== null || ($adapter instanceof DownloadsFiles && microtime(true) < $deadline);
 
             if (! $canFetch || $index >= $maxFiles || ($file->size !== null && $file->size > $maxBytes)) {
                 $skipped[] = $file->name;

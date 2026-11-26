@@ -17,10 +17,12 @@ use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\KnowledgeCitations;
 use App\Services\Channels\ChannelLimits;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Visitors chatting with an agent on its public page. Each visitor's chat
@@ -79,6 +81,7 @@ class HostedChat
      * model always has text to answer.
      *
      * @param  list<UploadedFile>  $files
+     *
      * @throws HostedChatLimitReached when the page or the conversation has had its share for now
      * @throws RunStateException when the agent is still answering the last message
      */
@@ -92,10 +95,8 @@ class HostedChat
             throw HostedChatLimitReached::conversation();
         }
 
-        $dailyKey = "hosted-page:{$page->id}:".now()->toDateString();
-
-        if (RateLimiter::tooManyAttempts($dailyKey, $this->pages->dailyLimit($page))) {
-            throw HostedChatLimitReached::page();
+        if ($files !== [] && $this->filesSent($conversation) + count($files) > (int) config('channels.hosted.attachments.max_per_conversation')) {
+            throw HostedChatLimitReached::files();
         }
 
         if ($this->limits->reached($page->agent, Channel::Hosted)) {
@@ -106,14 +107,41 @@ class HostedChat
             $text = count($files) === 1 ? 'I\'ve attached a file.' : 'I\'ve attached some files.';
         }
 
-        $run = $this->runner->beginTurn($session, $text, self::TRIGGER_TYPE, $files);
+        // Counted before the turn starts, and given back if it doesn't:
+        // checking first and counting after would let messages sent at the
+        // same moment all pass on the day's last one.
+        $dailyKey = "hosted-page:{$page->id}:".now()->toDateString();
 
-        RateLimiter::hit($dailyKey, 86_400);
+        if (RateLimiter::hit($dailyKey, 86_400) > $this->pages->dailyLimit($page)) {
+            RateLimiter::decrement($dailyKey);
+
+            throw HostedChatLimitReached::page();
+        }
+
+        try {
+            $run = $this->runner->beginTurn($session, $text, self::TRIGGER_TYPE, $files);
+        } catch (Throwable $e) {
+            RateLimiter::decrement($dailyKey);
+
+            throw $e;
+        }
+
         $conversation->forceFill(['last_inbound_at' => now()])->save();
 
         RunAgentTurnJob::dispatch($run->id);
 
         return $run;
+    }
+
+    /**
+     * Files the visitor has sent in this conversation so far.
+     */
+    private function filesSent(ChannelConversation $conversation): int
+    {
+        return Artifact::query()
+            ->where('agent_session_id', $conversation->agent_session_id)
+            ->whereHas('agentMessage', fn (Builder $message) => $message->where('role', AgentMessageRole::User))
+            ->count();
     }
 
     /**

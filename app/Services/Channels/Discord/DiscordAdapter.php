@@ -13,6 +13,7 @@ use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,9 @@ use Illuminate\Support\Str;
  */
 class DiscordAdapter implements ChannelAdapter, DownloadsFiles
 {
+    /** A long reply is split into messages this long, under Discord's 2,000. */
+    private const int PART_CHARS = 1900;
+
     public function __construct(
         private readonly DiscordApi $discord,
         private readonly ChatApprovalLinks $approvalLinks,
@@ -95,8 +99,10 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
     {
         $context = $conversation->context ?? [];
 
+        $messages = $this->messages($reply);
+
         if (! ($context['original_used'] ?? false) && $this->tokenValid($context)) {
-            $messageId = $this->discord->editInteractionReply((string) $context['interaction_token'], $this->message($reply));
+            $messageId = $this->discord->editInteractionReply((string) $context['interaction_token'], array_shift($messages));
             $context['original_used'] = true;
 
             // In a channel, the reply starts the conversation's thread.
@@ -107,23 +113,41 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
 
             $conversation->forceFill(['context' => $context])->save();
 
-            return $messageId;
+            return $this->postAll($context, $messages) ?? $messageId;
         }
 
-        return $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $this->message($reply));
+        return (string) $this->postAll($context, $messages);
     }
 
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
         $context = $conversation->context ?? [];
 
-        if ($this->tokenValid($context)) {
-            $this->discord->editInteractionReply((string) $context['interaction_token'], $this->message($reply), $messageId);
+        $messages = $this->messages($reply);
 
-            return;
+        if ($this->tokenValid($context)) {
+            $this->discord->editInteractionReply((string) $context['interaction_token'], array_shift($messages), $messageId);
         }
 
-        $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $this->message($reply));
+        $this->postAll($context, $messages);
+    }
+
+    /**
+     * Posts each message into the conversation's thread (or its channel).
+     *
+     * @param  array<string, mixed>  $context
+     * @param  list<array<string, mixed>>  $messages
+     * @return string|null the last message's id, null when there was none to post
+     */
+    private function postAll(array $context, array $messages): ?string
+    {
+        $messageId = null;
+
+        foreach ($messages as $message) {
+            $messageId = $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $message);
+        }
+
+        return $messageId;
     }
 
     public function permalink(ChannelConversation $conversation): ?string
@@ -144,9 +168,42 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
     }
 
     /**
+     * The reply as one message, cut to what a message holds: for the short
+     * things said outside a conversation.
+     *
      * @return array<string, mixed>
      */
     public function message(ChannelReply $reply): array
+    {
+        [$content, $components] = $this->render($reply);
+
+        return ['content' => Str::limit($content, DiscordApi::MAX_CONTENT - 3), 'components' => $components, 'allowed_mentions' => ['parse' => []]];
+    }
+
+    /**
+     * The reply as however many messages its text needs, the buttons on
+     * the last.
+     *
+     * @return non-empty-list<array<string, mixed>>
+     */
+    private function messages(ChannelReply $reply): array
+    {
+        [$content, $components] = $this->render($reply);
+
+        $parts = ChannelText::parts($content, self::PART_CHARS);
+        $last = array_key_last($parts);
+
+        return array_map(fn (string $part, int $index): array => [
+            'content' => $part,
+            'components' => $index === $last ? $components : [],
+            'allowed_mentions' => ['parse' => []],
+        ], $parts, array_keys($parts));
+    }
+
+    /**
+     * @return array{0: string, 1: list<array<string, mixed>>} the text and its button rows
+     */
+    private function render(ChannelReply $reply): array
     {
         $content = $reply->footer === null ? $reply->text : "{$reply->text}\n\n-# {$reply->footer}";
         $rows = [];
@@ -177,11 +234,7 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
             $rows[] = $row;
         }
 
-        return [
-            'content' => Str::limit($content, DiscordApi::MAX_CONTENT - 3),
-            'components' => array_map(fn (array $row): array => ['type' => 1, 'components' => $row], array_slice($rows, 0, 5)),
-            'allowed_mentions' => ['parse' => []],
-        ];
+        return [$content, array_map(fn (array $row): array => ['type' => 1, 'components' => $row], array_slice($rows, 0, 5))];
     }
 
     /**
@@ -212,7 +265,7 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
             throw new ChannelApiException('discord', 'attachment', 'invalid_url');
         }
 
-        $response = Http::timeout(60)->withOptions(['allow_redirects' => false])->get($file->ref);
+        $response = Http::timeout(20)->withOptions(['allow_redirects' => false])->get($file->ref);
 
         if (! $response->successful()) {
             throw new ChannelApiException('discord', 'attachment', "http_{$response->status()}");

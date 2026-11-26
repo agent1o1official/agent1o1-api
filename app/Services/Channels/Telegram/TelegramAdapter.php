@@ -13,6 +13,7 @@ use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,9 @@ use InvalidArgumentException;
  */
 class TelegramAdapter implements ChannelAdapter, DownloadsFiles
 {
+    /** A long reply is split into messages this long, under Telegram's 4,096. */
+    private const int PART_CHARS = 4000;
+
     public function __construct(
         private readonly TelegramApi $telegram,
         private readonly ChatApprovalLinks $approvalLinks,
@@ -102,14 +106,18 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
         $context = $conversation->context ?? [];
+        $parts = ChannelText::parts($this->text($reply), self::PART_CHARS);
+        $keyboard = $this->keyboard($reply);
 
         $this->telegram->editMessageText(
             $this->token($conversation->connection),
             (string) $context['chat_id'],
             $this->messageIdOf($messageId),
-            $this->text($reply),
-            ['reply_markup' => $this->keyboard($reply)],
+            array_shift($parts),
+            ['reply_markup' => $parts === [] ? $keyboard : null],
         );
+
+        $this->sendParts($conversation->connection, (string) $context['chat_id'], $parts, $keyboard);
     }
 
     public function permalink(ChannelConversation $conversation): ?string
@@ -144,12 +152,39 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
     {
         $chatId = (string) $context['chat_id'];
 
-        $messageId = $this->telegram->sendMessage($this->token($connection), $chatId, $this->text($reply), array_filter([
-            'reply_markup' => $this->keyboard($reply),
-            'reply_parameters' => isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null,
-        ]));
+        $messageId = $this->sendParts(
+            $connection,
+            $chatId,
+            ChannelText::parts($this->text($reply), self::PART_CHARS),
+            $this->keyboard($reply),
+            isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null,
+        );
 
         return "{$chatId}:{$messageId}";
+    }
+
+    /**
+     * Sends a reply's parts in order: the first as the reply to the message
+     * it answers, the last with the buttons.
+     *
+     * @param  list<string>  $parts
+     * @param  array{inline_keyboard: list<list<array{text: string, callback_data: string}>>}|null  $keyboard
+     * @param  array{message_id: int, allow_sending_without_reply: bool}|null  $replyTo
+     * @return string|null the last message's id, null when there was nothing to send
+     */
+    private function sendParts(Model $connection, string $chatId, array $parts, ?array $keyboard, ?array $replyTo = null): ?string
+    {
+        $messageId = null;
+        $last = array_key_last($parts);
+
+        foreach ($parts as $index => $part) {
+            $messageId = $this->telegram->sendMessage($this->token($connection), $chatId, $part, array_filter([
+                'reply_markup' => $index === $last ? $keyboard : null,
+                'reply_parameters' => $index === 0 ? $replyTo : null,
+            ]));
+        }
+
+        return $messageId;
     }
 
     /**

@@ -10,6 +10,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Support\Str;
 use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\Exception\RfcComplianceException;
 
 /**
  * An agent's reply to an email, sent from the agent's own address and
@@ -41,8 +42,18 @@ class AgentEmailReply extends Mailable
             from: new Address($this->fromAddress, $this->fromName),
             subject: Str::startsWith(Str::lower($subject), 're:') ? $subject : "Re: {$subject}",
             using: [function (Email $message): void {
-                if (filled($this->inReplyTo)) {
-                    $message->getHeaders()->addIdHeader('In-Reply-To', trim($this->inReplyTo, '<>'));
+                if (blank($this->inReplyTo)) {
+                    return;
+                }
+
+                $id = trim($this->inReplyTo, '<> ');
+
+                // Senders write this id, and not all write a valid one: an
+                // id header refuses those, which would lose the whole reply.
+                try {
+                    $message->getHeaders()->addIdHeader('In-Reply-To', $id);
+                } catch (RfcComplianceException) {
+                    $message->getHeaders()->addTextHeader('In-Reply-To', "<{$id}>");
                 }
             }],
         );

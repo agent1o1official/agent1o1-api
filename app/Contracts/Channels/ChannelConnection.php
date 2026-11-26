@@ -17,4 +17,13 @@ interface ChannelConnection
      * only DMs that name an agent are for agents there.
      */
     public function directMessagesGoToAgents(): bool;
+
+    /**
+     * Whether the channel's word on who did something is proof of it. Not
+     * where a member supplied the secret its requests are signed with (an
+     * agent's own Slack app, a WhatsApp number): whoever holds that secret
+     * can sign a request in anyone's name, so approvals are never decided
+     * from there.
+     */
+    public function provesSenders(): bool;
 }

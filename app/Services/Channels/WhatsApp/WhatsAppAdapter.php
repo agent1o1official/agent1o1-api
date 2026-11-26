@@ -15,6 +15,7 @@ use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
+use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
@@ -37,6 +38,9 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
     /**
      * WhatsApp's limits: three reply buttons of 20 characters, list rows of 24.
      */
+    /** A long reply is split into messages this long, under WhatsApp's 4,096. */
+    private const int PART_CHARS = 4000;
+
     private const int MAX_BUTTONS = 3;
 
     private const int MAX_ROWS = 10;
@@ -139,7 +143,7 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
 
     public function download(Model $connection, ChannelFile $file): string
     {
-        return $this->whatsapp->downloadMedia($this->number($connection), $file->ref);
+        return $this->whatsapp->downloadMedia($this->number($connection), $file->ref, (int) config('artifacts.max_upload_kilobytes') * 1024);
     }
 
     private function plain(ChannelReply $reply): string
@@ -166,12 +170,12 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
         $choices = $this->choices($reply);
 
         if ($choices === []) {
-            return $this->whatsapp->send($number, $to, ['type' => 'text', 'text' => ['body' => Str::limit($text, WhatsAppApi::MAX_TEXT - 3), 'preview_url' => false]], $replyTo);
+            return $this->sendText($number, $to, $text, $replyTo);
         }
 
         // Interactive messages carry 1,024 characters: anything longer goes first as text.
         if (mb_strlen($text) > 1000) {
-            $this->whatsapp->send($number, $to, ['type' => 'text', 'text' => ['body' => Str::limit($text, WhatsAppApi::MAX_TEXT - 3), 'preview_url' => false]], $replyTo);
+            $this->sendText($number, $to, $text, $replyTo);
             $text = 'Choose:';
         }
 
@@ -186,6 +190,22 @@ class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
             )]]]];
 
         return $this->whatsapp->send($number, $to, ['type' => 'interactive', 'interactive' => $interactive]);
+    }
+
+    /**
+     * Text of any length, as however many messages it needs.
+     *
+     * @return string the last message's id
+     */
+    private function sendText(WhatsAppNumber $number, string $to, string $text, ?string $replyTo = null): string
+    {
+        $messageId = '';
+
+        foreach (ChannelText::parts($text, self::PART_CHARS) as $index => $part) {
+            $messageId = $this->whatsapp->send($number, $to, ['type' => 'text', 'text' => ['body' => $part, 'preview_url' => false]], $index === 0 ? $replyTo : null);
+        }
+
+        return $messageId;
     }
 
     /**

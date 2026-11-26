@@ -19,7 +19,9 @@ class TeamsMessagesController extends Controller
     {
         $activity = $request->json()->all();
 
-        abort_unless($auth->verify($request->header('Authorization'), $activity['serviceUrl'] ?? null), 401, 'Invalid Bot Framework token.');
+        $serviceUrl = $activity['serviceUrl'] ?? null;
+
+        abort_unless($auth->verify($request->header('Authorization'), is_string($serviceUrl) ? $serviceUrl : null), 401, 'Invalid Bot Framework token.');
 
         HandleTeamsActivityJob::dispatch($activity);
 

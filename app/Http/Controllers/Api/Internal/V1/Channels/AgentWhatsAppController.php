@@ -17,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -36,7 +37,10 @@ class AgentWhatsAppController extends Controller
 
         $number = WhatsAppNumber::query()->where('agent_id', $agent->id)->first();
 
-        return ApiResponse::success(['whatsapp' => $number === null ? null : $this->present($number)]);
+        // The verify token is for whoever sets the webhook up at Meta.
+        $canManage = Gate::allows(Permission::AgentManage->value);
+
+        return ApiResponse::success(['whatsapp' => $number === null ? null : $this->present($number, withVerifyToken: $canManage)]);
     }
 
     public function store(Request $request, Workspace $workspace, Agent $agent): JsonResponse
@@ -137,7 +141,7 @@ class AgentWhatsAppController extends Controller
     /**
      * @return array<string, mixed>
      */
-    private function present(WhatsAppNumber $number): array
+    private function present(WhatsAppNumber $number, bool $withVerifyToken = true): array
     {
         return [
             'id' => $number->id,
@@ -145,7 +149,7 @@ class AgentWhatsAppController extends Controller
             'display_phone' => $number->display_phone,
             'verified_name' => $number->verified_name,
             'webhook_url' => route('hooks.channels.whatsapp', $number),
-            'verify_token' => $number->verify_token,
+            'verify_token' => $withVerifyToken ? $number->verify_token : null,
             'chat_url' => $number->display_phone === null ? null : 'https://wa.me/'.preg_replace('/\D/', '', $number->display_phone),
             'connected_at' => $number->connected_at,
             'template_name' => $number->template_name,

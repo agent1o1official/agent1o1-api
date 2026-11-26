@@ -16,7 +16,8 @@ use RuntimeException;
  * the app's bot token for that Slack workspace, linked to the agent1o1
  * workspace named in the signed `state`. The admin lands back where they
  * started (`return_to`, a path in the app; the assistant page by default)
- * with `?slack=connected|cancelled|failed`.
+ * with `?slack=connected|cancelled|failed|taken`. A Slack workspace
+ * another agent1o1 workspace already connected stays theirs (`taken`).
  */
 class AssistantSlackOAuthController extends Controller
 {
@@ -49,8 +50,16 @@ class AssistantSlackOAuthController extends Controller
             return redirect()->away($this->withOutcome($back, 'failed'));
         }
 
+        $teamId = (string) $response->json('team.id');
+
+        $existing = AssistantSlackInstall::query()->where('slack_team_id', $teamId)->first();
+
+        if ($existing !== null && $existing->workspace_id !== $state['workspace_id']) {
+            return redirect()->away($this->withOutcome($back, 'taken'));
+        }
+
         AssistantSlackInstall::query()->updateOrCreate(
-            ['slack_team_id' => (string) $response->json('team.id')],
+            ['slack_team_id' => $teamId],
             [
                 'team_name' => $response->json('team.name'),
                 'bot_token' => (string) $response->json('access_token'),

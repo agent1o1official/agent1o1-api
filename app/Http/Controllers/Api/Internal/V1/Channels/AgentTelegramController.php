@@ -13,6 +13,7 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\Telegram\TelegramApi;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -56,7 +57,10 @@ class AgentTelegramController extends Controller
             throw ValidationException::withMessages(['bot_token' => 'That bot already answers for another agent.']);
         }
 
-        $bot = DB::transaction(function () use ($agent, $workspace, $request, $token, $me, $telegram, $deployments): TelegramBot {
+        // Saved before Telegram is pointed here, so its updates never arrive
+        // for a bot that isn't stored; the unique bot id settles two agents
+        // connecting the same bot at once.
+        try {
             $bot = TelegramBot::query()->updateOrCreate(['agent_id' => $agent->id], [
                 'workspace_id' => $workspace->id,
                 'bot_id' => $me['id'],
@@ -65,13 +69,19 @@ class AgentTelegramController extends Controller
                 'webhook_secret' => Str::random(48),
                 'created_by' => $request->user()->id,
             ]);
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['bot_token' => 'That bot already answers for another agent.']);
+        }
 
+        try {
             $telegram->setWebhook($token, route('hooks.channels.telegram', $bot), (string) $bot->webhook_secret);
+        } catch (ChannelApiException) {
+            throw ValidationException::withMessages(['bot_token' => 'Telegram couldn\'t be pointed at this agent just now. Try again in a moment.']);
+        }
 
+        DB::transaction(function () use ($agent, $request, $bot, $deployments): void {
             $bot->forceFill(['connected_at' => now()])->save();
             $deployments->deploy($agent, Channel::Telegram, $bot, DeploymentScope::Default, null, null, $request->user());
-
-            return $bot;
         });
 
         return ApiResponse::success(['telegram' => $this->present($bot)], "The agent now answers as @{$bot->bot_username}.");

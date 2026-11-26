@@ -1,8 +1,8 @@
-{{ $body }}
+{!! $body !!}
 @if (filled($footer))
 
-{{ $footer }}
+{!! $footer !!}
 @endif
 
 -
-{{ $name }}
+{!! $name !!}

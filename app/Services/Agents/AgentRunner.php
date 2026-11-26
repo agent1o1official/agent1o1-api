@@ -77,6 +77,9 @@ class AgentRunner
      */
     public const int TURN_STALE_AFTER_MINUTES = 15;
 
+    /** Recorded on the calls of a paused turn closed by a new message (`abandonPausedTurns()`). */
+    public const string MOVED_ON_NOTE = 'The conversation moved on before anyone decided.';
+
     /**
      * Most characters of a reply's reasoning that are kept.
      */
@@ -734,7 +737,7 @@ class AgentRunner
                     ->update([
                         'status' => AgentActionStatus::Cancelled,
                         'decided_at' => now(),
-                        'decision_note' => 'The conversation moved on before anyone decided.',
+                        'decision_note' => self::MOVED_ON_NOTE,
                         'updated_at' => now(),
                     ]);
 

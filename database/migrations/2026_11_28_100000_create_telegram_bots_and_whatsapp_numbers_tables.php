@@ -24,7 +24,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('workspace_id')->constrained()->cascadeOnDelete();
             $table->foreignUuid('agent_id')->unique()->constrained()->cascadeOnDelete();
-            $table->string('bot_id')->nullable();
+            $table->string('bot_id')->nullable()->unique();
             $table->string('bot_username')->nullable();
             $table->text('bot_token')->nullable();
             $table->text('webhook_secret')->nullable();

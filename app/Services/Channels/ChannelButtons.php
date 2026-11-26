@@ -62,8 +62,8 @@ class ChannelButtons
             return ButtonOutcome::refused('This action no longer exists.');
         }
 
-        if (! WorkspaceAgentPolicy::forWorkspace($action->workspace_id)->allow_chat_approvals) {
-            return ButtonOutcome::refused('This workspace only allows deciding agent actions in the app.');
+        if (! $connection->provesSenders() || ! WorkspaceAgentPolicy::forWorkspace($action->workspace_id)->allow_chat_approvals) {
+            return ButtonOutcome::refused('This one is decided in the app.');
         }
 
         if (! $action->status->isAwaitingDecision()) {

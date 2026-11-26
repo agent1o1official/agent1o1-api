@@ -73,6 +73,7 @@ use App\Services\Triggers\TargetRunStarter;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -343,6 +344,18 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('page-reads', fn (Request $request): Limit => Limit::perMinute(120)
             ->by('page-read:'.$request->ip()));
 
+        // Channel webhooks (Teams, Discord, Telegram, WhatsApp, an agent's
+        // own Slack app): a budget of its own per endpoint, per bot, number
+        // or app, and per sending address, so one busy bot can't use up
+        // another's, nor a stranger the channel's own.
+        RateLimiter::for('channel-hooks', function (Request $request): Limit {
+            $connection = $request->route('bot') ?? $request->route('number') ?? $request->route('connection');
+            $connection = $connection instanceof Model ? $connection->getKey() : $connection;
+
+            return Limit::perMinute($request->isMethod('GET') ? 60 : 600)
+                ->by('channel-hook:'.$request->route()?->getName().':'.($connection ?? 'platform').'|'.$request->ip());
+        });
+
         // Agents' public chat pages: reads are polled while a reply is
         // written; starting chats and sending messages spend credits.
         RateLimiter::for('hosted-reads', fn (Request $request): Limit => Limit::perMinute(120)
@@ -351,11 +364,17 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('hosted-unlock', fn (Request $request): Limit => Limit::perMinute(5)
             ->by('hosted-unlock:'.$request->route('slug').'|'.$request->ip()));
 
-        RateLimiter::for('hosted-start', fn (Request $request): Limit => Limit::perMinute(5)
-            ->by('hosted-start:'.$request->route('slug').'|'.$request->ip()));
+        // Per minute against bursts, per day against one address quietly
+        // using up a page's whole day (or filling the team's list of chats).
+        RateLimiter::for('hosted-start', fn (Request $request): array => [
+            Limit::perMinute(5)->by('hosted-start:'.$request->route('slug').'|'.$request->ip()),
+            Limit::perDay((int) config('channels.hosted.starts_per_address_per_day'))->by('hosted-start-day:'.$request->route('slug').'|'.$request->ip()),
+        ]);
 
-        RateLimiter::for('hosted-messages', fn (Request $request): Limit => Limit::perMinute(10)
-            ->by('hosted-message:'.$request->route('slug').'|'.$request->ip()));
+        RateLimiter::for('hosted-messages', fn (Request $request): array => [
+            Limit::perMinute(10)->by('hosted-message:'.$request->route('slug').'|'.$request->ip()),
+            Limit::perDay((int) config('channels.hosted.messages_per_address_per_day'))->by('hosted-message-day:'.$request->route('slug').'|'.$request->ip()),
+        ]);
 
         // The public changelog and its feeds: cheap cached reads, capped per address.
         RateLimiter::for('changelog-reads', fn (Request $request): Limit => Limit::perMinute(60)

@@ -1,4 +1,4 @@
-{{ $body }}
+{!! $body !!}
 
 -
-{{ $brand->name }}
+{!! $brand->name !!}

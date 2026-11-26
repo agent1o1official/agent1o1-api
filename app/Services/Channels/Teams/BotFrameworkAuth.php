@@ -26,6 +26,8 @@ class BotFrameworkAuth
 
     private const int KEYS_COOLDOWN_SECONDS = 300;
 
+    private const int KEYS_RETRY_SECONDS = 15;
+
     private const int LEEWAY_SECONDS = 300;
 
     private const string KEYS_CACHE = 'teams:botframework-keys';
@@ -82,6 +84,10 @@ class BotFrameworkAuth
             if ($fetched !== []) {
                 $keys = $fetched;
                 Cache::put(self::KEYS_CACHE, $keys, now()->addDay());
+            } else {
+                // The fetch failed: tried again shortly, rather than every
+                // Teams message refused until the full cooldown has passed.
+                Cache::put(self::KEYS_COOLDOWN_CACHE, true, self::KEYS_RETRY_SECONDS);
             }
         }
 

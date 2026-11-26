@@ -11,6 +11,9 @@ use RuntimeException;
  */
 class ChannelApiException extends RuntimeException
 {
+    /** The `$error` of a call that timed out or never connected. */
+    public const string CONNECTION_FAILED = 'connection_failed';
+
     public function __construct(public readonly string $channel, public readonly string $method, public readonly string $error, public readonly ?int $retryAfter = null)
     {
         parent::__construct("{$channel} {$method} failed: {$error}");
@@ -19,5 +22,16 @@ class ChannelApiException extends RuntimeException
     public function isRateLimited(): bool
     {
         return $this->retryAfter !== null;
+    }
+
+    /**
+     * Whether the same call may well work in a moment: a rate limit, the
+     * channel's own outage (a 5xx) or a connection that never got through.
+     */
+    public function isRetryable(): bool
+    {
+        return $this->isRateLimited()
+            || $this->error === self::CONNECTION_FAILED
+            || preg_match('/^http_5\d\d$/', $this->error) === 1;
     }
 }

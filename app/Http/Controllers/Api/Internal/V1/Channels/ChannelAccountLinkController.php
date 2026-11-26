@@ -29,6 +29,7 @@ class ChannelAccountLinkController extends Controller
             'channel' => $link['channel']->value,
             'channel_label' => $link['channel']->label(),
             'display_name' => $link['display_name'],
+            'external_user_id' => $link['external_user_id'],
             'workspace_name' => Workspace::query()->whereKey($link['connection']->workspaceKey())->value('name'),
         ]);
     }
@@ -45,7 +46,11 @@ class ChannelAccountLinkController extends Controller
 
         abort_if(WorkspaceContext::resolveRole($workspace, $user) === null, 403, "You're not a member of {$workspace->name}. Ask an admin to invite you first.");
 
-        $identities->link($link['connection'], $link['external_user_id'], $user, $adapters->for($link['channel']), $link['display_name']);
+        abort_unless($links->claim($validated['token']), 404, 'This link was already used. Ask for a new one where you got it.');
+
+        $identity = $identities->link($link['connection'], $link['external_user_id'], $user, $adapters->for($link['channel']), $link['display_name']);
+
+        abort_if($identity === null, 409, "That {$link['channel']->label()} account is already linked to another member of {$workspace->name}.");
 
         return ApiResponse::success([
             'channel_label' => $link['channel']->label(),

@@ -24,4 +24,9 @@ class HostedChatLimitReached extends RuntimeException
     {
         return new self('This conversation has reached its length limit. Start a new one to keep going.');
     }
+
+    public static function files(): self
+    {
+        return new self('This conversation has all the files it can take. Send your message without them, or start a new one.');
+    }
 }
