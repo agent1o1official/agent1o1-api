@@ -16,6 +16,7 @@ use App\Enums\Agents\AgentMessageRole;
 use App\Enums\RunStatus;
 use App\Events\Agents\AgentActionsChanged;
 use App\Events\Agents\AgentActionsRequested;
+use App\Events\Runs\RunCancelled;
 use App\Events\Runs\RunCompleted;
 use App\Events\Runs\RunFailed;
 use App\Exceptions\AgentTurnPausedException;
@@ -28,6 +29,7 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
 use App\Models\Artifacts\Artifact;
 use App\Models\Runs\Run;
+use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
@@ -807,6 +809,35 @@ class AgentRunner
         if ($message->stop_reason !== $reason) {
             $message->forceFill(['stop_reason' => $reason])->save();
         }
+    }
+
+    /**
+     * Closes out a turn someone stopped (`TurnStops`) as cancelled. What it
+     * had written so far is kept as its reply, marked as stopped, so the
+     * conversation reads on from there and the turn is charged
+     * (`RecordRunCreditUsage`). Idempotent.
+     */
+    public function stopTurn(Run $run, string $partialText = '', ?User $stoppedBy = null): void
+    {
+        if ($run->fresh()?->status->isTerminal() || ! ($session = $run->runnable) instanceof AgentSession) {
+            return;
+        }
+
+        $partialText = trim(ToolCallMarkup::strip($partialText));
+
+        $message = $session->messages()->create([
+            'role' => AgentMessageRole::Assistant,
+            'content' => $partialText === '' ? '_(Stopped before answering.)_' : "{$partialText}\n\n_(Stopped.)_",
+        ]);
+
+        $run->forceFill([
+            'status' => RunStatus::Cancelled,
+            'error' => 'Stopped.',
+            'output' => [...($run->output ?? []), 'message_id' => $message->id, 'text' => $partialText, 'stopped' => true],
+            'finished_at' => now(),
+        ])->save();
+
+        event(new RunCancelled($run, $stoppedBy));
     }
 
     /**

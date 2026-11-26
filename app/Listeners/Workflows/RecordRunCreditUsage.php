@@ -17,6 +17,7 @@ use App\Models\Agents\ReflectionRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
 use App\Services\Billing\CreditMeter;
+use App\Services\Billing\CreditReservations;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -192,12 +193,16 @@ class RecordRunCreditUsage implements ShouldQueue
             return;
         }
 
+        // A stopped turn has no usage from the provider (the stream was cut
+        // off): it's charged what a typical turn is held at.
+        $stopped = ($run->output['stopped'] ?? false) === true;
+
         $this->deductCredits->execute(
             $run->workspace,
             CreditTransactionType::AgentStep,
             $message->id,
-            $this->meter->costForAgentMessage($message),
-            'Agent turn',
+            $stopped ? max($this->meter->costForAgentMessage($message), app(CreditReservations::class)->agentTurnCredits()) : $this->meter->costForAgentMessage($message),
+            $stopped ? 'Agent turn (stopped)' : 'Agent turn',
             allowOverdraft: true,
         );
     }

@@ -30,4 +30,17 @@ enum Queue: string
      * `queue.long_running_connection` connection, never on `default`.
      */
     case LongRunning = 'system-long-running';
+
+    /**
+     * Messages arriving from Slack and other channels: parse, route, find
+     * the sender, start the agent's turn. Short jobs; the turn itself runs
+     * on `ai-agent`.
+     */
+    case ChannelsInbound = 'channels-inbound';
+
+    /**
+     * Replies, approvals and notices posted back to a channel. Throttled per
+     * connection to stay inside the channel's rate limits.
+     */
+    case ChannelsOutbound = 'channels-outbound';
 }

@@ -5,6 +5,8 @@ namespace App\Models\Agents;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Agents\AgentSessionStatus;
 use App\Enums\Agents\AutonomyMode;
+use App\Enums\Channels\Channel;
+use App\Models\Channels\ChannelConversation;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
@@ -29,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * unlike `Run.status`, which is engine-managed and deliberately left out of
  * its own fillable list.
  */
-#[Fillable(['workspace_id', 'agent_id', 'agent_version_id', 'user_id', 'title', 'status', 'autonomy_mode', 'test_mode'])]
+#[Fillable(['workspace_id', 'agent_id', 'agent_version_id', 'user_id', 'title', 'status', 'autonomy_mode', 'test_mode', 'origin'])]
 class AgentSession extends Model
 {
     /** @use HasFactory<AgentSessionFactory> */
@@ -40,6 +42,7 @@ class AgentSession extends Model
      */
     protected $attributes = [
         'status' => 'active',
+        'origin' => 'web',
     ];
 
     /**
@@ -52,6 +55,7 @@ class AgentSession extends Model
             'last_activity_at' => 'datetime',
             'autonomy_mode' => AutonomyMode::class,
             'test_mode' => 'boolean',
+            'origin' => Channel::class,
         ];
     }
 
@@ -144,6 +148,17 @@ class AgentSession extends Model
     public function subagentTasks(): HasMany
     {
         return $this->hasMany(SubagentTask::class, 'parent_session_id');
+    }
+
+    /**
+     * The channel thread this conversation is carried on, for a session that
+     * started outside the app (`origin` is not `web`).
+     *
+     * @return HasOne<ChannelConversation, $this>
+     */
+    public function channelConversation(): HasOne
+    {
+        return $this->hasOne(ChannelConversation::class, 'agent_session_id');
     }
 
     /**

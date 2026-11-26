@@ -326,6 +326,23 @@ return [
             'timeout' => 1200,
             'nice' => 0,
         ],
+        // Agent channels (Slack, …): inbound messages are parsed, routed and
+        // their turn started; outbound replies are posted back. Both are
+        // short HTTP calls, so one supervisor serves both queues. Turns run
+        // on `ai-agent`.
+        'supervisor-channels' => [
+            'connection' => 'redis',
+            'queue' => ['channels-inbound', 'channels-outbound'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 1,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 128,
+            'tries' => 3,
+            'timeout' => 60,
+            'nice' => 0,
+        ],
         // Subagents started by `InvokeAgentTool`. Separate from `ai-agent` so a
         // parent waiting on its subagents never occupies the workers they need
         // (subagents can't start subagents, so nothing here waits on this
@@ -460,6 +477,11 @@ return [
             'supervisor-ai-subagent' => [
                 'maxProcesses' => (int) env('HORIZON_AI_SUBAGENT_MAX_PROCESSES', 10),
             ],
+            'supervisor-channels' => [
+                'maxProcesses' => (int) env('HORIZON_CHANNELS_MAX_PROCESSES', 5),
+                'balanceMaxShift' => 1,
+                'balanceCooldown' => 3,
+            ],
             'supervisor-ai-assistant' => [
                 'maxProcesses' => (int) env('HORIZON_AI_ASSISTANT_MAX_PROCESSES', 10),
                 'balanceMaxShift' => 1,
@@ -508,6 +530,9 @@ return [
             ],
             'supervisor-ai-subagent' => [
                 'maxProcesses' => 5,
+            ],
+            'supervisor-channels' => [
+                'maxProcesses' => 1,
             ],
             'supervisor-ai-assistant' => [
                 'maxProcesses' => 2,

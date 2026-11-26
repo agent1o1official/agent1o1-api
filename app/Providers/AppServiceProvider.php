@@ -21,11 +21,17 @@ use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Ai\WorkspaceModelSettings;
+use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Auth\ApiKey;
 use App\Models\Auth\PassportToken;
 use App\Models\Billing\CreditPack;
 use App\Models\Billing\Subscription as BillingSubscription;
 use App\Models\Billing\SubscriptionItem as BillingSubscriptionItem;
+use App\Models\Channels\DiscordGuild;
+use App\Models\Channels\SlackAppConnection;
+use App\Models\Channels\TeamsTenant;
+use App\Models\Channels\TelegramBot;
+use App\Models\Channels\WhatsAppNumber;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Notifications\NotificationChannel;
 use App\Models\Referrals\ReferralReward;
@@ -299,6 +305,20 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('page-reads', fn (Request $request): Limit => Limit::perMinute(120)
             ->by('page-read:'.$request->ip()));
 
+        // Agents' public chat pages: reads are polled while a reply is
+        // written; starting chats and sending messages spend credits.
+        RateLimiter::for('hosted-reads', fn (Request $request): Limit => Limit::perMinute(120)
+            ->by('hosted-read:'.$request->ip()));
+
+        RateLimiter::for('hosted-unlock', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by('hosted-unlock:'.$request->route('slug').'|'.$request->ip()));
+
+        RateLimiter::for('hosted-start', fn (Request $request): Limit => Limit::perMinute(5)
+            ->by('hosted-start:'.$request->route('slug').'|'.$request->ip()));
+
+        RateLimiter::for('hosted-messages', fn (Request $request): Limit => Limit::perMinute(10)
+            ->by('hosted-message:'.$request->route('slug').'|'.$request->ip()));
+
         // The public changelog and its feeds: cheap cached reads, capped per address.
         RateLimiter::for('changelog-reads', fn (Request $request): Limit => Limit::perMinute(60)
             ->by('changelog-read:'.$request->ip()));
@@ -415,6 +435,15 @@ class AppServiceProvider extends ServiceProvider
             // `credit_grants.reference_type`: what paid for or earned a grant.
             'credit_pack' => CreditPack::class,
             'referral_reward' => ReferralReward::class,
+            // `channel_*.connection_type`: the account a channel runs on.
+            'slack_install' => AssistantSlackInstall::class,
+            // Email addresses and hosted pages belong to the workspace itself.
+            'workspace' => Workspace::class,
+            'slack_app' => SlackAppConnection::class,
+            'teams_tenant' => TeamsTenant::class,
+            'discord_guild' => DiscordGuild::class,
+            'telegram_bot' => TelegramBot::class,
+            'whatsapp_number' => WhatsAppNumber::class,
         ]);
     }
 

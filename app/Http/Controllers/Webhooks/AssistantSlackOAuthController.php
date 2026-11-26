@@ -14,7 +14,9 @@ use RuntimeException;
 /**
  * Where Slack sends an admin back after "Add to Slack": the code becomes
  * the app's bot token for that Slack workspace, linked to the agent1o1
- * workspace named in the signed `state`.
+ * workspace named in the signed `state`. The admin lands back where they
+ * started (`return_to`, a path in the app; the assistant page by default)
+ * with `?slack=connected|cancelled|failed`.
  */
 class AssistantSlackOAuthController extends Controller
 {
@@ -28,10 +30,10 @@ class AssistantSlackOAuthController extends Controller
 
         abort_if(! is_array($state) || ($state['expires'] ?? 0) < time(), 400, 'This install link has expired. Start again from the app.');
 
-        $back = config('app.frontend_url')."/{$state['workspace_id']}/assistant";
+        $back = config('app.frontend_url').$this->returnPath($state);
 
         if ($request->filled('error') || ! $request->filled('code')) {
-            return redirect()->away("{$back}?slack=cancelled");
+            return redirect()->away($this->withOutcome($back, 'cancelled'));
         }
 
         $response = Http::asForm()->post('https://slack.com/api/oauth.v2.access', [
@@ -44,7 +46,7 @@ class AssistantSlackOAuthController extends Controller
         if ($response->json('ok') !== true) {
             report(new RuntimeException('Slack install failed: '.($response->json('error') ?? $response->body())));
 
-            return redirect()->away("{$back}?slack=failed");
+            return redirect()->away($this->withOutcome($back, 'failed'));
         }
 
         AssistantSlackInstall::query()->updateOrCreate(
@@ -55,9 +57,32 @@ class AssistantSlackOAuthController extends Controller
                 'bot_user_id' => $response->json('bot_user_id'),
                 'workspace_id' => $state['workspace_id'],
                 'installed_by' => $state['user_id'],
+                'scopes' => $response->json('scope'),
             ],
         );
 
-        return redirect()->away("{$back}?slack=connected");
+        return redirect()->away($this->withOutcome($back, 'connected'));
+    }
+
+    /**
+     * Only a path inside the app: `return_to` is ours (the state is
+     * encrypted), but a redirect never leaves the frontend's origin.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private function returnPath(array $state): string
+    {
+        $path = (string) ($state['return_to'] ?? '');
+
+        if ($path === '' || ! str_starts_with($path, '/') || str_starts_with($path, '//') || str_contains($path, '\\')) {
+            return "/{$state['workspace_id']}/assistant";
+        }
+
+        return $path;
+    }
+
+    private function withOutcome(string $url, string $outcome): string
+    {
+        return $url.(str_contains($url, '?') ? '&' : '?')."slack={$outcome}";
     }
 }

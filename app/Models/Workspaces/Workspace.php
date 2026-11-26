@@ -22,6 +22,8 @@ use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\UsagePeriod;
+use App\Models\Channels\DiscordGuild;
+use App\Models\Channels\TeamsTenant;
 use App\Models\Concerns\ResolvesScopedRouteBindings;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Nodes\CustomNode;
@@ -121,12 +123,34 @@ class Workspace extends Model
     {
         return [
             'action' => 'agentActions',
+            'guild' => 'discordGuilds',
+            'tenant' => 'teamsTenants',
             'member' => 'users',
             'node' => 'customNodes',
             'page' => 'workflowPages',
             'section' => 'pageSections',
             'session' => 'builderSessions',
         ];
+    }
+
+    /**
+     * Microsoft 365 organisations whose Teams the agents answer in.
+     *
+     * @return HasMany<TeamsTenant, $this>
+     */
+    public function teamsTenants(): HasMany
+    {
+        return $this->hasMany(TeamsTenant::class);
+    }
+
+    /**
+     * Discord servers the agents answer in.
+     *
+     * @return HasMany<DiscordGuild, $this>
+     */
+    public function discordGuilds(): HasMany
+    {
+        return $this->hasMany(DiscordGuild::class);
     }
 
     /**

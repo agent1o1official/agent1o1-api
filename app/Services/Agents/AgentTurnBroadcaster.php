@@ -50,7 +50,15 @@ class AgentTurnBroadcaster
      */
     private const int ARGUMENT_PREVIEW_CHARS = 200;
 
-    public function __construct(private readonly AgentRunner $runner) {}
+    /**
+     * How often the loop checks whether someone asked the turn to stop.
+     */
+    private const float STOP_CHECK_SECONDS = 0.5;
+
+    public function __construct(
+        private readonly AgentRunner $runner,
+        private readonly TurnStops $stops,
+    ) {}
 
     /**
      * Pulls the turn's provider stream to its end, broadcasting as it goes.
@@ -73,6 +81,7 @@ class AgentTurnBroadcaster
         $lastFlush = microtime(true);
         $markup = new ToolCallMarkup;
         $sentText = '';
+        $written = '';
         $needsBreak = false;
 
         $flush = function (bool $final = false) use ($session, $turn, &$buffer, &$reasoning, &$lastFlush, $markup): void {
@@ -96,8 +105,24 @@ class AgentTurnBroadcaster
 
         AgentTurnChanged::dispatch($session, $turn->run);
 
+        // Checked on the first event too, for a stop asked before it began.
+        $lastStopCheck = 0.0;
+
         try {
             foreach ($turn->response as $event) {
+                if (microtime(true) - $lastStopCheck >= self::STOP_CHECK_SECONDS) {
+                    $lastStopCheck = microtime(true);
+
+                    if ($this->stops->requested($turn->run->id)) {
+                        $flush(final: true);
+                        $this->stops->forget($turn->run->id);
+                        $this->runner->stopTurn($turn->run, $written);
+                        AgentTurnChanged::dispatch($session, $turn->run->fresh());
+
+                        return;
+                    }
+                }
+
                 if ($event instanceof StreamStart) {
                     $needsBreak = true;
                 } elseif ($event instanceof ReasoningDelta) {
@@ -124,6 +149,7 @@ class AgentTurnBroadcaster
                     }
 
                     $buffer .= $visible;
+                    $written .= $visible;
                     $sentText = $visible !== '' ? $visible : $sentText;
 
                     if (mb_strlen($buffer) >= self::DELTA_FLUSH_CHARS || microtime(true) - $lastFlush >= self::DELTA_FLUSH_SECONDS) {

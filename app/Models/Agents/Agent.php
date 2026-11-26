@@ -5,6 +5,7 @@ namespace App\Models\Agents;
 use App\Enums\Agents\AutonomyMode;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Artifacts\Artifact;
+use App\Models\Channels\ChannelDeployment;
 use App\Models\Concerns\ResolvesScopedRouteBindings;
 use App\Models\User;
 use App\Models\Workflows\Folder;
@@ -83,6 +84,7 @@ class Agent extends Model
     protected function scopedRouteBindingRelations(): array
     {
         return [
+            'deployment' => 'channelDeployments',
             'evaluation' => 'sessionEvaluations',
             'run' => 'reflectionRuns',
             'skill' => 'workspaceSkills',
@@ -174,6 +176,16 @@ class Agent extends Model
     public function sessions(): HasMany
     {
         return $this->hasMany(AgentSession::class);
+    }
+
+    /**
+     * Where this agent answers outside the app.
+     *
+     * @return HasMany<ChannelDeployment, $this>
+     */
+    public function channelDeployments(): HasMany
+    {
+        return $this->hasMany(ChannelDeployment::class);
     }
 
     /**

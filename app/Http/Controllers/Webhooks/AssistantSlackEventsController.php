@@ -4,22 +4,27 @@ namespace App\Http\Controllers\Webhooks;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\Assistant\HandleSlackMessageJob;
+use App\Jobs\Channels\HandleSlackAgentEventJob;
+use App\Models\Assistant\AssistantSlackInstall;
+use App\Services\Channels\Slack\SlackEvents;
+use App\Services\Channels\Slack\SlackSignature;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Slack Events API for the platform's Slack app: verifies Slack's
- * signature, answers the URL check, and queues DMs to the assistant.
- * Slack retries events it thinks were missed, so each is handled once.
+ * signature, answers the URL check, and queues each message for whoever
+ * answers it: an agent (a mention in a channel, a reply in an agent's
+ * thread, a DM naming an agent: see `SlackEvents`) or the assistant (every
+ * other DM). Slack retries events it thinks were missed, so each is handled
+ * once.
  */
 class AssistantSlackEventsController extends Controller
 {
-    private const int MAX_AGE_SECONDS = 300;
-
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(Request $request, SlackSignature $signature, SlackEvents $events): JsonResponse
     {
-        abort_unless($this->signedBySlack($request), 401, 'Invalid Slack signature.');
+        abort_unless($signature->verify($request), 401, 'Invalid Slack signature.');
 
         $payload = $request->json()->all();
 
@@ -29,9 +34,23 @@ class AssistantSlackEventsController extends Controller
 
         $event = $payload['event'] ?? [];
         $eventId = (string) ($payload['event_id'] ?? '');
+        $teamId = (string) ($payload['team_id'] ?? '');
+
+        if (! is_array($event)) {
+            return response()->json(['ok' => true]);
+        }
+
+        $install = AssistantSlackInstall::query()->where('slack_team_id', $teamId)->first();
+
+        // Agents dedupe on their own record of the event (`ChannelInbox`).
+        if ($install !== null && $events->isForAgents($install, $event)) {
+            dispatch(HandleSlackAgentEventJob::for($install, $eventId, $event));
+
+            return response()->json(['ok' => true]);
+        }
 
         if ($this->isDirectMessage($event) && ($eventId === '' || Cache::add("assistant-slack-event:{$eventId}", true, 3600))) {
-            HandleSlackMessageJob::dispatch((string) ($payload['team_id'] ?? ''), $event);
+            HandleSlackMessageJob::dispatch($teamId, $event);
         }
 
         return response()->json(['ok' => true]);
@@ -49,18 +68,5 @@ class AssistantSlackEventsController extends Controller
             && ! isset($event['bot_id'])
             && ! isset($event['subtype'])
             && isset($event['user'], $event['channel'], $event['ts']);
-    }
-
-    private function signedBySlack(Request $request): bool
-    {
-        $secret = (string) config('assistant.channels.slack.signing_secret');
-        $timestamp = (string) $request->header('X-Slack-Request-Timestamp');
-        $signature = (string) $request->header('X-Slack-Signature');
-
-        if ($secret === '' || $timestamp === '' || $signature === '' || abs(time() - (int) $timestamp) > self::MAX_AGE_SECONDS) {
-            return false;
-        }
-
-        return hash_equals('v0='.hash_hmac('sha256', "v0:{$timestamp}:{$request->getContent()}", $secret), $signature);
     }
 }

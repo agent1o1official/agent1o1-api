@@ -5,11 +5,19 @@ use App\Http\Controllers\Webhooks\AssistantSlackEventsController;
 use App\Http\Controllers\Webhooks\AssistantSlackOAuthController;
 use App\Http\Controllers\Webhooks\AssistantSmsWebhookController;
 use App\Http\Controllers\Webhooks\AssistantWebhookController;
+use App\Http\Controllers\Webhooks\DiscordInteractionsController;
+use App\Http\Controllers\Webhooks\DiscordOAuthController;
 use App\Http\Controllers\Webhooks\ProviderIngressController;
 use App\Http\Controllers\Webhooks\SlackAgentActionController;
+use App\Http\Controllers\Webhooks\SlackAppWebhookController;
+use App\Http\Controllers\Webhooks\SlackCommandController;
+use App\Http\Controllers\Webhooks\SlackInteractionsController;
 use App\Http\Controllers\Webhooks\StripeWebhookController;
+use App\Http\Controllers\Webhooks\TeamsMessagesController;
+use App\Http\Controllers\Webhooks\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\WaitCallbackController;
 use App\Http\Controllers\Webhooks\WebhookController;
+use App\Http\Controllers\Webhooks\WhatsAppWebhookController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,7 +78,53 @@ Route::prefix('hooks')->name('hooks.')->group(function (): void {
 
         Route::get('slack/oauth', AssistantSlackOAuthController::class)
             ->name('slack.oauth');
+
+        // The same Slack app's buttons (Interactivity Request URL) and its
+        // `/agent1o1` command, for agents answering in Slack.
+        Route::post('slack/interactions', SlackInteractionsController::class)
+            ->name('slack.interactions');
+
+        Route::post('slack/commands', SlackCommandController::class)
+            ->name('slack.commands');
     });
+
+    // The platform's Microsoft Teams bot: Bot Framework's messaging endpoint.
+    Route::post('channels/teams', TeamsMessagesController::class)
+        ->middleware('throttle:600,1')
+        ->name('channels.teams');
+
+    // The platform's Discord app: its interactions endpoint, and where
+    // "Add to Discord" comes back to.
+    Route::post('channels/discord', DiscordInteractionsController::class)
+        ->middleware('throttle:600,1')
+        ->name('channels.discord');
+
+    Route::get('channels/discord/oauth', DiscordOAuthController::class)
+        ->name('channels.discord.oauth');
+
+    // An agent's own Telegram bot and WhatsApp number, by id: each checks
+    // its own secret or signature.
+    Route::post('channels/telegram/{bot}', TelegramWebhookController::class)
+        ->middleware('throttle:600,1')
+        ->name('channels.telegram');
+
+    Route::get('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'verify'])
+        ->middleware('throttle:60,1')
+        ->name('channels.whatsapp.verify');
+
+    Route::post('channels/whatsapp/{number}', [WhatsAppWebhookController::class, 'receive'])
+        ->middleware('throttle:600,1')
+        ->name('channels.whatsapp');
+
+    // An agent's own Slack app: its Events and Interactivity URLs, by
+    // connection id, verified with that app's signing secret.
+    Route::post('slack-apps/{connection}/events', [SlackAppWebhookController::class, 'events'])
+        ->middleware('throttle:600,1')
+        ->name('slack-apps.events');
+
+    Route::post('slack-apps/{connection}/interactions', [SlackAppWebhookController::class, 'interactions'])
+        ->middleware('throttle:600,1')
+        ->name('slack-apps.interactions');
 
     // A personal assistant's webhook trigger: the token in the URL is the
     // credential. Answers at once; the assistant runs on the queue.
