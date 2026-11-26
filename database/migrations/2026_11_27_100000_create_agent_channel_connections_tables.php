@@ -16,10 +16,6 @@ return new class extends Migration
      *   bot is in, linked to a workspace with a one-time code.
      * - `discord_guilds`: a Discord server the platform's Discord app was
      *   added to.
-     *
-     * `channel_identities.linked_at`: a sender someone linked to their
-     * account by hand (Discord has no email to match on); a linked identity
-     * is never re-matched by email.
      */
     public function up(): void
     {
@@ -54,10 +50,6 @@ return new class extends Migration
             $table->foreignUuid('installed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
-
-        Schema::table('channel_identities', function (Blueprint $table) {
-            $table->timestamp('linked_at')->nullable();
-        });
     }
 
     /**
@@ -65,10 +57,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('channel_identities', function (Blueprint $table) {
-            $table->dropColumn('linked_at');
-        });
-
         Schema::dropIfExists('discord_guilds');
         Schema::dropIfExists('teams_tenants');
         Schema::dropIfExists('slack_app_connections');
