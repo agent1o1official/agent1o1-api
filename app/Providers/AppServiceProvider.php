@@ -243,7 +243,7 @@ class AppServiceProvider extends ServiceProvider
                 ->line('Please confirm this is your email address so we can finish setting up your account.')
                 ->action('Verify email address', $url)
                 ->line('This link expires in 60 minutes.')
-                ->line("If you didn't create a {$brand} account, you can safely ignore this email.");
+                ->line("If you didn't create an account with {$brand}, you can safely ignore this email.");
         });
 
         ResetPassword::toMailUsing(function (User $notifiable, string $token): MailMessage {

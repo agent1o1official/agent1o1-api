@@ -26,7 +26,9 @@
 <x-mail::footer>
 **{{ $brand['name'] }}**@if (filled($brand['tagline'])) · {{ $brand['tagline'] }}@endif
 
+
 [Open {{ $brand['name'] }}]({{ $brand['url'] }})@if (filled($brand['support_email'])) · [{{ $brand['support_email'] }}](mailto:{{ $brand['support_email'] }})@endif
+
 
 © {{ date('Y') }} {{ $brand['name'] }}. {{ __('All rights reserved.') }}
 </x-mail::footer>
