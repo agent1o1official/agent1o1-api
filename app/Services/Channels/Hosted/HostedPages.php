@@ -179,6 +179,14 @@ class HostedPages
     }
 
     /**
+     * Whether the workspace's plan lets its pages hide the badge.
+     */
+    public function canRemoveBranding(ChannelDeployment $page): bool
+    {
+        return (bool) $page->workspace?->currentPlan()?->hasFeature(Feature::RemoveBranding);
+    }
+
+    /**
      * Whether the badge shows: always, unless the workspace's plan lets it
      * hide the badge and the page asks to.
      */
@@ -188,7 +196,7 @@ class HostedPages
             return true;
         }
 
-        return ! (bool) $page->workspace?->currentPlan()?->hasFeature(Feature::RemoveBranding);
+        return ! $this->canRemoveBranding($page);
     }
 
     public function brandingUrl(): string

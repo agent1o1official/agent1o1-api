@@ -39,6 +39,9 @@ class ChannelDeploymentResource extends JsonResource
             'slug' => $this->channel === Channel::Hosted ? $this->external_ref : null,
             'url' => $this->channel === Channel::Hosted ? app(HostedPages::class)->url($this->external_ref) : null,
             'settings' => $this->channel === Channel::Hosted ? $this->publicSettings() : null,
+            // Whether the plan lets the page hide its badge: without it the
+            // badge shows whatever `settings.show_branding` says.
+            'branding' => $this->channel === Channel::Hosted ? ['can_remove' => app(HostedPages::class)->canRemoveBranding($this->resource)] : null,
             'enabled' => $this->enabled,
             'conversations_count' => $this->whenCounted('conversations'),
             'last_conversation_at' => $this->whenAggregated('conversations', 'last_inbound_at', 'max'),
