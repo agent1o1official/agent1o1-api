@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Passport\Passport;
 
@@ -31,6 +32,8 @@ beforeEach(function () {
             ? Http::response(['ok' => false, 'description' => 'Unauthorized'], 401)
             : Http::response(['ok' => true, 'result' => ['id' => 777, 'username' => 'acme_sales_bot', 'is_bot' => true]]),
         'api.telegram.org/bot*/sendMessage' => fn () => Http::response(['ok' => true, 'result' => ['message_id' => ++$this->sent]]),
+        'api.telegram.org/bot*/getFile' => Http::response(['ok' => true, 'result' => ['file_id' => 'doc-1', 'file_path' => 'documents/notes.txt']]),
+        'api.telegram.org/file/*' => Http::response("Q3 targets: EMEA 1.2M, US 2.0M\n"),
         'api.telegram.org/*' => Http::response(['ok' => true, 'result' => true]),
     ]);
 
@@ -189,4 +192,22 @@ it('disconnects the bot, removing its webhook', function () {
     expect(TelegramBot::query()->count())->toBe(0)
         ->and(ChannelDeployment::query()->count())->toBe(0)
         ->and(($this->calls)('deleteWebhook'))->toHaveCount(1);
+});
+
+it('hands a document sent to the bot to the agent, with its caption', function () {
+    Storage::fake();
+    WorkspaceAgent::fake(['Got it.']);
+    $bot = ($this->connected)();
+    ($this->link)($bot);
+
+    $update = ($this->message)('', extra: ['caption' => 'summarise this', 'document' => ['file_id' => 'doc-1', 'file_name' => 'notes.txt', 'mime_type' => 'text/plain', 'file_size' => 40]]);
+    unset($update['message']['text']);
+
+    ($this->update)($bot, $update)->assertOk();
+
+    $message = ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->sole();
+
+    expect($message->content)->toBe('summarise this')
+        ->and($message->attachments()->sole())->filename->toBe('notes.txt')->mime_type->toBe('text/plain')
+        ->and(($this->calls)('getFile')[0]['file_id'])->toBe('doc-1');
 });

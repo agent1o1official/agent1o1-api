@@ -3,6 +3,7 @@
 namespace App\Services\Channels\Email;
 
 use App\Services\Assistant\Inbox\MailAddress;
+use App\Services\Channels\ChannelFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -17,6 +18,7 @@ final readonly class InboundEmail
     /**
      * @param  array<string, string>  $headers  lower-cased names
      * @param  list<string>  $recipients  lower-cased To and Cc addresses
+     * @param  list<ChannelFile>  $attachments  with their content inline
      */
     public function __construct(
         public string $from,
@@ -26,6 +28,7 @@ final readonly class InboundEmail
         public string $text,
         public array $headers,
         public string $messageId,
+        public array $attachments = [],
     ) {}
 
     /**
@@ -56,7 +59,30 @@ final readonly class InboundEmail
             text: trim((string) ($payload['StrippedTextReply'] ?? '')) ?: trim((string) ($payload['TextBody'] ?? '')),
             headers: $headers,
             messageId: $headers['message-id'] ?? '<'.($messageId !== '' ? $messageId : (string) Str::uuid()).'>',
+            attachments: self::attachments($payload),
         );
+    }
+
+    /**
+     * Attached files, leaving out images shown inline in the body (logos in
+     * a signature, mostly).
+     *
+     * @param  array<string, mixed>  $payload
+     * @return list<ChannelFile>
+     */
+    private static function attachments(array $payload): array
+    {
+        return Collection::make($payload['Attachments'] ?? [])
+            ->filter(fn (mixed $file): bool => is_array($file) && is_string($file['Content'] ?? null) && blank($file['ContentID'] ?? null))
+            ->values()
+            ->map(fn (array $file, int $index): ChannelFile => new ChannelFile(
+                "email:{$index}",
+                (string) ($file['Name'] ?? 'attachment'),
+                $file['ContentType'] ?? null,
+                isset($file['ContentLength']) ? (int) $file['ContentLength'] : null,
+                (string) base64_decode($file['Content'], true),
+            ))
+            ->all();
     }
 
     /**

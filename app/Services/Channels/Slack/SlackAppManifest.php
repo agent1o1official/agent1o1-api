@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class SlackAppManifest
 {
     public const array BOT_SCOPES = [
-        'app_mentions:read', 'channels:history', 'channels:read', 'chat:write', 'groups:history', 'groups:read',
+        'app_mentions:read', 'channels:history', 'channels:read', 'chat:write', 'files:read', 'groups:history', 'groups:read',
         'im:history', 'im:read', 'im:write', 'reactions:write', 'users:read', 'users:read.email',
     ];
 

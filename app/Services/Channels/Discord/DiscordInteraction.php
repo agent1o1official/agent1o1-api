@@ -116,6 +116,29 @@ final readonly class DiscordInteraction
         return null;
     }
 
+    /**
+     * The file attached to an `attachment` option, from the interaction's
+     * resolved data.
+     *
+     * @return array{url: string, filename: string, content_type: string|null, size: int|null}|null
+     */
+    public function attachment(string $name): ?array
+    {
+        $id = $this->option($name);
+        $attachment = $id === null ? null : ($this->payload['data']['resolved']['attachments'][(string) $id] ?? null);
+
+        if (! is_array($attachment) || ! is_string($attachment['url'] ?? null)) {
+            return null;
+        }
+
+        return [
+            'url' => $attachment['url'],
+            'filename' => (string) ($attachment['filename'] ?? 'file'),
+            'content_type' => $attachment['content_type'] ?? null,
+            'size' => isset($attachment['size']) ? (int) $attachment['size'] : null,
+        ];
+    }
+
     public function customId(): string
     {
         return (string) ($this->payload['data']['custom_id'] ?? '');

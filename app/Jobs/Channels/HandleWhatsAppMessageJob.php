@@ -8,6 +8,7 @@ use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\WhatsAppNumber;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelButtons;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\WhatsApp\WhatsAppAdapter;
@@ -60,13 +61,18 @@ class HandleWhatsAppMessageJob implements ShouldQueue
             return;
         }
 
-        if ($type !== 'text') {
-            $say('I can only read text messages for now.');
+        if (! in_array($type, ['text', 'image', 'document'], true)) {
+            $say('I can read text, images and documents. Send your question as one of those.');
 
             return;
         }
 
-        $text = trim((string) ($this->message['text']['body'] ?? ''));
+        $media = $type === 'text' ? null : ($this->message[$type] ?? null);
+        $files = is_array($media) && isset($media['id'])
+            ? [new ChannelFile((string) $media['id'], (string) ($media['filename'] ?? ($type === 'image' ? 'image.jpg' : 'document')), $media['mime_type'] ?? null)]
+            : [];
+
+        $text = trim((string) ($type === 'text' ? ($this->message['text']['body'] ?? '') : ($media['caption'] ?? '')));
 
         if (in_array(Str::lower($text), ['new', '/new'], true)) {
             ChannelConversation::query()->onConnection($number)->where('thread_key', $from)->update(['thread_key' => "{$from}:ended:".now()->getTimestampMs()]);
@@ -87,6 +93,7 @@ class HandleWhatsAppMessageJob implements ShouldQueue
             context: array_filter(['to' => $from, 'last_message_id' => $messageId, 'sender_name' => $this->senderName], fn (mixed $value): bool => $value !== null),
             isDirect: true,
             startsThread: true,
+            files: $files,
         ));
     }
 }

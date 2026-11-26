@@ -169,6 +169,31 @@ class SlackApi
     /**
      * @param  array<string, mixed>  $parameters
      */
+    /**
+     * A file shared in Slack, from its `url_private_download`, with the bot
+     * token (`files:read`). Only Slack's own file hosts are fetched, so a
+     * crafted event can't send the token elsewhere.
+     *
+     * @throws SlackApiException
+     */
+    public function downloadFile(SlackWorkspace $install, string $url): string
+    {
+        $host = (string) parse_url($url, PHP_URL_HOST);
+
+        if (parse_url($url, PHP_URL_SCHEME) !== 'https' || ! in_array($host, ['files.slack.com', 'slack-files.com'], true)) {
+            throw new SlackApiException('files.download', 'invalid_url');
+        }
+
+        $response = Http::withToken($install->slackBotToken())->timeout(60)->withOptions(['allow_redirects' => false])->get($url);
+
+        // Slack answers a token without `files:read` with its sign-in page.
+        if (! $response->successful() || str_starts_with((string) $response->header('Content-Type'), 'text/html')) {
+            throw new SlackApiException('files.download', $response->successful() ? 'missing_scope' : "http_{$response->status()}");
+        }
+
+        return $response->body();
+    }
+
     private function call(SlackWorkspace $install, string $method, array $parameters, bool $get = false): Response
     {
         $request = Http::withToken($install->slackBotToken())->timeout(15);

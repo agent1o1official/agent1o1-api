@@ -6,6 +6,7 @@ use App\Models\Channels\WhatsAppNumber;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 /**
  * Meta's WhatsApp Cloud API, for one business number.
@@ -19,6 +20,17 @@ class WhatsAppApi
     public const string BASE = 'https://graph.facebook.com/v21.0/';
 
     public const int MAX_TEXT = 4096;
+
+    /**
+     * Longest value for a template's body variable.
+     */
+    public const int MAX_TEMPLATE_PARAMETER = 1024;
+
+    /**
+     * Meta's error when a free-form message is sent outside the 24-hour
+     * customer service window.
+     */
+    public const string OUTSIDE_WINDOW = 'error_131047';
 
     /**
      * The number's display form and business name; throws when the id or
@@ -64,6 +76,42 @@ class WhatsAppApi
     /**
      * @param  array<string, mixed>  $body
      */
+    /**
+     * A file someone sent the number, by its media id: looked up for a
+     * short-lived URL, then fetched with the number's token.
+     *
+     * @throws ChannelApiException
+     */
+    public function downloadMedia(WhatsAppNumber $number, string $mediaId): string
+    {
+        $url = (string) $this->call((string) $number->access_token, 'get', $mediaId)->json('url');
+        $response = $url === '' ? null : Http::withToken((string) $number->access_token)->timeout(60)->get($url);
+
+        if ($response === null || ! $response->successful()) {
+            throw new ChannelApiException('whatsapp', 'media', 'http_'.($response?->status() ?? 0));
+        }
+
+        return $response->body();
+    }
+
+    /**
+     * Sends an approved message template, `$text` filling its one body
+     * variable: how a reply reaches someone whose 24-hour window closed.
+     *
+     * @throws ChannelApiException
+     */
+    public function sendTemplate(WhatsAppNumber $number, string $to, string $text): string
+    {
+        // Template variables can't hold new lines, tabs or runs of spaces.
+        $parameter = Str::limit(trim((string) preg_replace('/\s+/', ' ', $text)), self::MAX_TEMPLATE_PARAMETER - 3);
+
+        return $this->send($number, $to, ['type' => 'template', 'template' => [
+            'name' => (string) $number->template_name,
+            'language' => ['code' => (string) ($number->template_language ?: 'en')],
+            'components' => [['type' => 'body', 'parameters' => [['type' => 'text', 'text' => $parameter]]]],
+        ]]);
+    }
+
     private function call(string $accessToken, string $method, string $path, array $body = []): Response
     {
         $request = Http::withToken($accessToken)->timeout(15)->asJson();

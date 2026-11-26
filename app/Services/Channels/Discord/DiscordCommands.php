@@ -25,6 +25,7 @@ class DiscordCommands
                 'options' => [
                     ['type' => 3, 'name' => 'message', 'description' => 'Your question or request', 'required' => true, 'max_length' => 4000],
                     [...$agentOption, 'description' => 'Ask a specific agent instead of this channel\'s'],
+                    ['type' => 11, 'name' => 'file', 'description' => 'An image, PDF or text file for the agent to read'],
                 ],
             ],
             [

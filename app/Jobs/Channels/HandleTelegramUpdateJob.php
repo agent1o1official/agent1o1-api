@@ -9,6 +9,7 @@ use App\Models\Channels\ChannelMessage;
 use App\Models\Channels\TelegramBot;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelButtons;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
@@ -59,7 +60,15 @@ class HandleTelegramUpdateJob implements ShouldQueue
 
         $message = $this->update['message'] ?? null;
 
-        if (! is_array($message) || ! is_string($message['text'] ?? null) || ($message['from']['is_bot'] ?? false)) {
+        if (! is_array($message) || ($message['from']['is_bot'] ?? false)) {
+            return;
+        }
+
+        // A photo or document carries its text as a caption.
+        $files = $this->files($message);
+        $message['text'] ??= $message['caption'] ?? ($files === [] ? null : '');
+
+        if (! is_string($message['text'])) {
             return;
         }
 
@@ -109,6 +118,7 @@ class HandleTelegramUpdateJob implements ShouldQueue
             ], fn (mixed $value): bool => $value !== null),
             isDirect: $isPrivate,
             startsThread: true,
+            files: $files,
         ));
     }
 
@@ -176,5 +186,28 @@ class HandleTelegramUpdateJob implements ShouldQueue
         $text = str_ireplace(["@{$bot->bot_username}"], '', $text);
 
         return trim((string) preg_replace('/[ \t]{2,}/', ' ', $text));
+    }
+
+    /**
+     * A photo (its largest size) or a document sent with the message.
+     *
+     * @param  array<string, mixed>  $message
+     * @return list<ChannelFile>
+     */
+    private function files(array $message): array
+    {
+        if (is_array($message['document'] ?? null) && isset($message['document']['file_id'])) {
+            $document = $message['document'];
+
+            return [new ChannelFile((string) $document['file_id'], (string) ($document['file_name'] ?? 'document'), $document['mime_type'] ?? null, isset($document['file_size']) ? (int) $document['file_size'] : null)];
+        }
+
+        if (is_array($message['photo'] ?? null) && $message['photo'] !== []) {
+            $photo = collect($message['photo'])->sortBy(fn (array $size): int => (int) ($size['file_size'] ?? (($size['width'] ?? 0) * ($size['height'] ?? 0))))->last();
+
+            return [new ChannelFile((string) $photo['file_id'], 'photo.jpg', 'image/jpeg', isset($photo['file_size']) ? (int) $photo['file_size'] : null)];
+        }
+
+        return [];
     }
 }

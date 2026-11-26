@@ -99,6 +99,7 @@ class HandleAgentEmailJob implements ShouldQueue
             ],
             isDirect: false,
             startsThread: $email->startsThread(),
+            files: $email->attachments,
         );
     }
 }

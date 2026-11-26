@@ -206,7 +206,9 @@ return [
             'client_id' => env('ASSISTANT_SLACK_CLIENT_ID'),
             'client_secret' => env('ASSISTANT_SLACK_CLIENT_SECRET'),
             'signing_secret' => env('ASSISTANT_SLACK_SIGNING_SECRET'),
-            'scopes' => 'app_mentions:read,channels:history,channels:read,chat:write,commands,groups:history,groups:read,im:history,im:read,im:write,reactions:write,users:read,users:read.email',
+            // `files:read` lets agents read files sent with a message; installs
+            // without it still work, and say the file couldn't be read.
+            'scopes' => 'app_mentions:read,channels:history,channels:read,chat:write,commands,files:read,groups:history,groups:read,im:history,im:read,im:write,reactions:write,users:read,users:read.email',
 
             // What agents need on top of DMs: @mentions and thread replies in
             // channels, the channel list for the deploy picker, the

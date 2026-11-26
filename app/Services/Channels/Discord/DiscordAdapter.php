@@ -3,16 +3,20 @@
 namespace App\Services\Channels\Discord;
 
 use App\Contracts\Channels\ChannelAdapter;
+use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
+use App\Services\Channels\ChannelApiException;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -32,7 +36,7 @@ use Illuminate\Support\Str;
  * A conversation's `context` holds `interaction_token`, `token_expires`,
  * `channel_id`, `thread_id` (once started) and `original_used`.
  */
-class DiscordAdapter implements ChannelAdapter
+class DiscordAdapter implements ChannelAdapter, DownloadsFiles
 {
     public function __construct(
         private readonly DiscordApi $discord,
@@ -194,5 +198,26 @@ class DiscordAdapter implements ChannelAdapter
     private function tokenValid(array $context): bool
     {
         return filled($context['interaction_token'] ?? null) && (int) ($context['token_expires'] ?? 0) > time() + 30;
+    }
+
+    /**
+     * A file attached to `/ask`, from Discord's CDN (signed, short-lived
+     * URLs; nothing else is fetched).
+     */
+    public function download(Model $connection, ChannelFile $file): string
+    {
+        $host = (string) parse_url($file->ref, PHP_URL_HOST);
+
+        if (parse_url($file->ref, PHP_URL_SCHEME) !== 'https' || ! in_array($host, ['cdn.discordapp.com', 'media.discordapp.net'], true)) {
+            throw new ChannelApiException('discord', 'attachment', 'invalid_url');
+        }
+
+        $response = Http::timeout(60)->withOptions(['allow_redirects' => false])->get($file->ref);
+
+        if (! $response->successful()) {
+            throw new ChannelApiException('discord', 'attachment', "http_{$response->status()}");
+        }
+
+        return $response->body();
     }
 }

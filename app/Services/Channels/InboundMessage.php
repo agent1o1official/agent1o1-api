@@ -18,6 +18,7 @@ final readonly class InboundMessage
 {
     /**
      * @param  array<string, string>  $context
+     * @param  list<ChannelFile>  $files  sent with the message
      */
     public function __construct(
         public Channel $channel,
@@ -31,13 +32,14 @@ final readonly class InboundMessage
         public array $context,
         public bool $isDirect,
         public bool $startsThread,
+        public array $files = [],
     ) {}
 
     public function withText(string $text): self
     {
         return new self(
             $this->channel, $this->connection, $this->eventId, $this->externalUserId, $this->place,
-            $this->threadKey, $this->messageRef, $text, $this->context, $this->isDirect, $this->startsThread,
+            $this->threadKey, $this->messageRef, $text, $this->context, $this->isDirect, $this->startsThread, $this->files,
         );
     }
 }

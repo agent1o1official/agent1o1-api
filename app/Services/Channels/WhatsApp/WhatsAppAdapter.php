@@ -3,6 +3,7 @@
 namespace App\Services\Channels\WhatsApp;
 
 use App\Contracts\Channels\ChannelAdapter;
+use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Assistant\AssistantPhoneNumber;
@@ -11,6 +12,8 @@ use App\Models\Channels\WhatsAppNumber;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
+use App\Services\Channels\ChannelApiException;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
@@ -29,7 +32,7 @@ use InvalidArgumentException;
  * A conversation's `context` holds `to` (their WhatsApp id) and the
  * `last_message_id` it answers.
  */
-class WhatsAppAdapter implements ChannelAdapter
+class WhatsAppAdapter implements ChannelAdapter, DownloadsFiles
 {
     /**
      * WhatsApp's limits: three reply buttons of 20 characters, list rows of 24.
@@ -108,11 +111,40 @@ class WhatsAppAdapter implements ChannelAdapter
         return $this->send($this->number($message->connection), $message->context['to'], $reply, $message->messageRef);
     }
 
+    /**
+     * Replies are free-form within 24 hours of the person's last message;
+     * after that only an approved template can reach them, so the reply
+     * goes as the number's template when it has one.
+     */
     public function post(ChannelConversation $conversation, ChannelReply $reply): string
     {
-        $context = $conversation->context ?? [];
+        $number = $this->number($conversation->connection);
+        $to = (string) ($conversation->context ?? [])['to'];
+        $hasTemplate = filled($number->template_name);
 
-        return $this->send($this->number($conversation->connection), (string) $context['to'], $reply);
+        if ($hasTemplate && $conversation->last_inbound_at !== null && $conversation->last_inbound_at->lt(now()->subDay())) {
+            return $this->whatsapp->sendTemplate($number, $to, $this->plain($reply));
+        }
+
+        try {
+            return $this->send($number, $to, $reply);
+        } catch (ChannelApiException $e) {
+            if (! $hasTemplate || $e->error !== WhatsAppApi::OUTSIDE_WINDOW) {
+                throw $e;
+            }
+
+            return $this->whatsapp->sendTemplate($number, $to, $this->plain($reply));
+        }
+    }
+
+    public function download(Model $connection, ChannelFile $file): string
+    {
+        return $this->whatsapp->downloadMedia($this->number($connection), $file->ref);
+    }
+
+    private function plain(ChannelReply $reply): string
+    {
+        return $reply->footer === null ? $reply->text : "{$reply->text} {$reply->footer}";
     }
 
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void

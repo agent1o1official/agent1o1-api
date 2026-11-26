@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * Every chat with the number goes to the agent. Pending until its phone
  * number id, access token and app secret are pasted in.
  */
-#[Fillable(['workspace_id', 'agent_id', 'phone_number_id', 'display_phone', 'verified_name', 'access_token', 'app_secret', 'verify_token', 'connected_at', 'created_by'])]
+#[Fillable(['workspace_id', 'agent_id', 'phone_number_id', 'display_phone', 'verified_name', 'access_token', 'app_secret', 'verify_token', 'connected_at', 'created_by', 'template_name', 'template_language'])]
 class WhatsAppNumber extends Model implements ChannelConnection
 {
     /** @use HasFactory<WhatsAppNumberFactory> */

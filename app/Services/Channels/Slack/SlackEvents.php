@@ -5,6 +5,7 @@ namespace App\Services\Channels\Slack;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\InboundMessage;
 use Illuminate\Database\Eloquent\Model;
 
@@ -82,19 +83,40 @@ class SlackEvents
             context: ['team_id' => $install->slackTeamId(), 'channel' => $channel, 'thread_ts' => $threadTs],
             isDirect: ($event['channel_type'] ?? null) === 'im' || str_starts_with($channel, 'D'),
             startsThread: ! isset($event['thread_ts']) || $event['thread_ts'] === $event['ts'],
+            files: $this->files($event),
         );
     }
 
     /**
+     * Files shared with the message, by their private download URL.
+     *
+     * @param  array<string, mixed>  $event
+     * @return list<ChannelFile>
+     */
+    private function files(array $event): array
+    {
+        return collect((array) ($event['files'] ?? []))
+            ->filter(fn (mixed $file): bool => is_array($file) && is_string($file['url_private_download'] ?? $file['url_private'] ?? null))
+            ->map(fn (array $file): ChannelFile => new ChannelFile(
+                (string) ($file['url_private_download'] ?? $file['url_private']),
+                (string) ($file['name'] ?? 'file'),
+                $file['mimetype'] ?? null,
+                isset($file['size']) ? (int) $file['size'] : null,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
      * A person's own new message: not a bot's (ours included), an edit, a
-     * join or any other subtype.
+     * join or any other subtype but a file shared with text.
      *
      * @param  array<string, mixed>  $event
      */
     private function isPersonMessage(array $event): bool
     {
         return ! isset($event['bot_id'])
-            && ! isset($event['subtype'])
+            && (! isset($event['subtype']) || $event['subtype'] === 'file_share')
             && isset($event['user'], $event['channel'], $event['ts']);
     }
 

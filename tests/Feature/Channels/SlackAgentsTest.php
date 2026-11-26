@@ -24,6 +24,7 @@ use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Responses\Data\ToolCall;
 
 beforeEach(function () {
@@ -55,6 +56,7 @@ beforeEach(function () {
         'slack.com/api/conversations.replies*' => Http::response(['ok' => true, 'messages' => [
             ['user' => 'U2', 'text' => 'Did anyone check the Acme renewal?', 'ts' => '99.1'],
         ]]),
+        'files.slack.com/*' => Http::response("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n", 200, ['Content-Type' => 'application/pdf']),
         'hooks.slack.com/*' => Http::response('ok'),
         'hooks.acme.test/*' => Http::response(['ok' => true]),
     ]);
@@ -411,4 +413,22 @@ describe('approvals', function () {
         Http::assertSent(fn (HttpRequest $request): bool => str_starts_with($request->url(), 'https://hooks.slack.com/')
             && ($request['response_type'] ?? null) === 'ephemeral');
     });
+});
+
+it('hands files shared with a mention to the agent, fetching only from Slack', function () {
+    Storage::fake();
+    WorkspaceAgent::fake(['Read it.']);
+    ($this->deploy)($this->agent, 'channel', 'C1');
+
+    ($this->event)(($this->mention)('summarise this', extra: ['files' => [
+        ['id' => 'F1', 'name' => 'q3.pdf', 'mimetype' => 'application/pdf', 'size' => 80, 'url_private_download' => 'https://files.slack.com/files-pri/T1-F1/download/q3.pdf'],
+        ['id' => 'F2', 'name' => 'evil.pdf', 'mimetype' => 'application/pdf', 'size' => 80, 'url_private_download' => 'https://evil.example.test/steal'],
+    ]]))->assertOk();
+
+    $message = ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->sole();
+
+    expect($message->attachments()->sole())->filename->toBe('q3.pdf')->mime_type->toBe('application/pdf')
+        ->and($message->content)->toContain("couldn't read: evil.pdf")
+        ->and(collect(Http::recorded())->contains(fn (array $pair): bool => str_contains($pair[0]->url(), 'evil.example.test')))->toBeFalse()
+        ->and(collect(Http::recorded())->first(fn (array $pair): bool => str_contains($pair[0]->url(), 'files.slack.com'))[0]->hasHeader('Authorization', 'Bearer xoxb-test'))->toBeTrue();
 });

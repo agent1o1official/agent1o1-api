@@ -65,6 +65,7 @@ class ChannelInbox
         private readonly SealedValues $sealed,
         private readonly ChannelLimits $limits,
         private readonly TurnStops $stops,
+        private readonly ChannelAttachments $attachments,
     ) {}
 
     /**
@@ -186,7 +187,7 @@ class ChannelInbox
             return;
         }
 
-        if (trim($message->text) === '') {
+        if (trim($message->text) === '' && $message->files === []) {
             $this->refuse($message, $adapter, $record, 'What would you like to ask *'.SlackMarkdown::escape($deployment->agent->name).'*?');
 
             return;
@@ -214,26 +215,38 @@ class ChannelInbox
 
     private function startTurn(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
     {
+        $attached = $this->attachments->collect($message, $adapter);
+        $prompt = trim($text) === '' ? 'See the attached '.(count($message->files) === 1 ? 'file' : 'files').'.' : $text;
+
+        if ($attached['skipped'] !== []) {
+            $prompt .= "\n\n(Sent with files I couldn't read: ".implode(', ', $attached['skipped']).'. Only images, PDFs and text files up to the size limit can be read.)';
+        }
+
         try {
-            $run = $this->runner->beginTurn($conversation->session, $text);
+            $run = $this->runner->beginTurn($conversation->session, $prompt, attachments: $attached['files']);
         } catch (RunStateException) {
+            $this->attachments->discard($attached['files']);
             $this->queue($conversation, $text, $message, $adapter, $record);
 
             return;
         } catch (InsufficientCreditsException) {
+            $this->attachments->discard($attached['files']);
             $this->refuse($message, $adapter, $record, 'This workspace is out of credits, so the agent can\'t answer right now. An admin can add credits in the app.');
 
             return;
         } catch (UsageBlockedException) {
+            $this->attachments->discard($attached['files']);
             $this->refuse($message, $adapter, $record, 'This workspace has reached its usage limit, so the agent can\'t answer right now. An admin can check usage in the app.');
 
             return;
         } catch (WorkspaceSuspendedException) {
+            $this->attachments->discard($attached['files']);
             $this->refuse($message, $adapter, $record, 'This workspace is suspended, so the agent can\'t answer right now.');
 
             return;
         }
 
+        $this->attachments->discard($attached['files']);
         $record->forceFill(['status' => ChannelMessageStatus::Handled, 'payload' => [...($record->payload ?? []), 'run_id' => $run->id]])->save();
 
         $this->outbox->mark($conversation, ReplyKeys::turn($run->id));
@@ -467,6 +480,7 @@ class ChannelInbox
                 'context' => $message->context,
                 'is_direct' => $message->isDirect,
                 'starts_thread' => $message->startsThread,
+                'files' => array_map(fn (ChannelFile $file): array => $file->toArray(), $message->files),
             ]),
             'created_at' => now(),
             'updated_at' => now(),
@@ -499,6 +513,7 @@ class ChannelInbox
             context: $payload['context'],
             isDirect: (bool) ($payload['is_direct'] ?? false),
             startsThread: (bool) ($payload['starts_thread'] ?? true),
+            files: array_map(fn (array $file): ChannelFile => ChannelFile::fromArray($file), array_values(array_filter((array) ($payload['files'] ?? []), fn (mixed $file): bool => is_array($file) && isset($file['ref'], $file['name'])))),
         );
     }
 

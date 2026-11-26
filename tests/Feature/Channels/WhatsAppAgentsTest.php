@@ -11,9 +11,12 @@ use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\WhatsAppNumber;
 use App\Models\User;
+use App\Services\Channels\ChannelReply;
+use App\Services\Channels\WhatsApp\WhatsAppAdapter;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Passport\Passport;
 
@@ -26,8 +29,13 @@ beforeEach(function () {
     $this->url = "/api/v1/workspaces/{$this->workspace->id}/agents/{$this->agent->id}/channels/whatsapp";
 
     $this->sent = 0;
+    $this->windowClosed = false;
     Http::fake([
-        'graph.facebook.com/v21.0/*/messages' => fn () => Http::response(['messages' => [['id' => 'wamid.out-'.++$this->sent]]]),
+        'graph.facebook.com/v21.0/*/messages' => fn (HttpRequest $request) => $this->windowClosed && ($request['type'] ?? null) === 'text'
+            ? Http::response(['error' => ['code' => 131047, 'message' => 'Re-engagement message']], 400)
+            : Http::response(['messages' => [['id' => 'wamid.out-'.++$this->sent]]]),
+        'graph.facebook.com/v21.0/media-*' => Http::response(['url' => 'https://lookaside.fbsbx.com/whatsapp/media']),
+        'lookaside.fbsbx.com/*' => Http::response(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         'graph.facebook.com/v21.0/*' => fn (HttpRequest $request) => $request->hasHeader('Authorization', 'Bearer bad-token')
             ? Http::response(['error' => ['code' => 190, 'message' => 'Invalid OAuth access token']], 401)
             : Http::response(['display_phone_number' => '+1 555-0100', 'verified_name' => 'Acme Sales']),
@@ -157,7 +165,7 @@ it('shows a question\'s options as reply buttons and takes the tapped one as the
     expect(AgentAction::query()->sole()->status)->not->toBe(AgentActionStatus::Pending);
 });
 
-it('starts afresh on "new", and says it reads only text', function () {
+it('starts afresh on "new", and says what it can read', function () {
     WorkspaceAgent::fake(['One.', 'Two.']);
     $number = ($this->connected)();
     ($this->verifiedPhone)();
@@ -165,8 +173,51 @@ it('starts afresh on "new", and says it reads only text', function () {
     ($this->deliver)($number, ($this->text)('first'))->assertOk();
     ($this->deliver)($number, ($this->text)('new', 'wamid.in-2'))->assertOk();
     ($this->deliver)($number, ($this->text)('second', 'wamid.in-3'))->assertOk();
-    ($this->deliver)($number, ['from' => '15550111', 'id' => 'wamid.in-4', 'type' => 'image', 'image' => ['id' => 'm1']])->assertOk();
+    ($this->deliver)($number, ['from' => '15550111', 'id' => 'wamid.in-4', 'type' => 'audio', 'audio' => ['id' => 'm1']])->assertOk();
 
     expect(ChannelConversation::query()->count())->toBe(2)
-        ->and(collect(($this->sends)())->last()['text']['body'])->toBe('I can only read text messages for now.');
+        ->and(collect(($this->sends)())->last()['text']['body'])->toBe('I can read text, images and documents. Send your question as one of those.');
+});
+
+it('hands a photo sent to the number to the agent, with its caption', function () {
+    Storage::fake();
+    WorkspaceAgent::fake(['A cat.']);
+    $number = ($this->connected)();
+    ($this->verifiedPhone)();
+
+    ($this->deliver)($number, ['from' => '15550111', 'id' => 'wamid.in-1', 'type' => 'image', 'image' => ['id' => 'media-7', 'mime_type' => 'image/png', 'caption' => 'what is this?']])->assertOk();
+
+    $message = ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->sole();
+
+    expect($message->content)->toBe('what is this?')
+        ->and($message->attachments()->sole()->mime_type)->toBe('image/png');
+});
+
+it('sends a reply as the number\'s template once the 24-hour window has closed', function () {
+    $this->windowClosed = true;
+    $number = ($this->connected)();
+    $number->forceFill(['template_name' => 'agent_reply', 'template_language' => 'en_US'])->save();
+    $conversation = ChannelConversation::factory()->create([
+        'channel' => Channel::Whatsapp, 'connection_type' => 'whatsapp_number', 'connection_id' => $number->id,
+        'workspace_id' => $this->workspace->id, 'context' => ['to' => '15550111'], 'last_inbound_at' => now()->subHours(2),
+    ]);
+
+    app(WhatsAppAdapter::class)->post($conversation, ChannelReply::text("Here you go:\n\nThe report is ready."));
+
+    $template = collect(Http::recorded())->map(fn (array $pair): array => $pair[0]->data())->firstWhere('type', 'template');
+
+    expect($template['template']['name'])->toBe('agent_reply')
+        ->and($template['template']['language']['code'])->toBe('en_US')
+        ->and($template['template']['components'][0]['parameters'][0]['text'])->toBe('Here you go: The report is ready.');
+});
+
+it('sets the reply template', function () {
+    Passport::actingAs($this->owner);
+    ($this->connected)();
+
+    $this->putJson("{$this->url}/template", ['template_name' => 'agent_reply', 'template_language' => 'en_US'])
+        ->assertOk()
+        ->assertJsonPath('data.whatsapp.template_name', 'agent_reply');
+
+    $this->putJson("{$this->url}/template", ['template_name' => 'Not A Name'])->assertUnprocessable();
 });

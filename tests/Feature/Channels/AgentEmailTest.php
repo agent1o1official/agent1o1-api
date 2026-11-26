@@ -12,6 +12,7 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Responses\Data\ToolCall;
 
 beforeEach(function () {
@@ -143,4 +144,21 @@ it('needs the provider\'s token', function () {
     $this->postJson('/api/hooks/assistant/email?token=wrong', ($this->email)())->assertNotFound();
 
     expect(AgentSession::query()->count())->toBe(0);
+});
+
+it('hands attached files to the agent, leaving out inline images and files it can\'t read', function () {
+    Storage::fake();
+    WorkspaceAgent::fake(['Read it.']);
+
+    ($this->post)(($this->email)(['Attachments' => [
+        ['Name' => 'orders.csv', 'ContentType' => 'text/csv', 'ContentLength' => 30, 'Content' => base64_encode("customer,seats\nAcme,40\n")],
+        ['Name' => 'logo.png', 'ContentType' => 'image/png', 'ContentLength' => 70, 'ContentID' => 'logo@sig', 'Content' => base64_encode('png')],
+        ['Name' => 'setup.exe', 'ContentType' => 'application/octet-stream', 'ContentLength' => 4, 'Content' => base64_encode("MZ\x90\x00")],
+    ]]))->assertOk();
+
+    $message = ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->sole();
+
+    expect($message->attachments()->pluck('filename')->all())->toBe(['orders.csv'])
+        ->and($message->content)->toContain("couldn't read: setup.exe")
+        ->and($message->content)->not->toContain('logo.png');
 });

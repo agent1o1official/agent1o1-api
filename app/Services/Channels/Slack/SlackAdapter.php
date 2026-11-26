@@ -3,10 +3,12 @@
 namespace App\Services\Channels\Slack;
 
 use App\Contracts\Channels\ChannelAdapter;
+use App\Contracts\Channels\DownloadsFiles;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
@@ -19,7 +21,7 @@ use InvalidArgumentException;
  * message's thread as mrkdwn, approvals and question options as buttons
  * (handled by `SlackInteractionsController`).
  */
-class SlackAdapter implements ChannelAdapter
+class SlackAdapter implements ChannelAdapter, DownloadsFiles
 {
     public const string ACKNOWLEDGE_REACTION = 'eyes';
 
@@ -227,5 +229,14 @@ class SlackAdapter implements ChannelAdapter
         }
 
         return $connection;
+    }
+
+    public function download(Model $connection, ChannelFile $file): string
+    {
+        if (! $connection instanceof SlackWorkspace) {
+            throw new InvalidArgumentException('Slack files are fetched through a Slack workspace.');
+        }
+
+        return $this->slack->downloadFile($connection, $file->ref);
     }
 }

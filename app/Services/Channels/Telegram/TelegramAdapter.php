@@ -3,6 +3,7 @@
 namespace App\Services\Channels\Telegram;
 
 use App\Contracts\Channels\ChannelAdapter;
+use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
@@ -10,6 +11,7 @@ use App\Models\Channels\TelegramBot;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
@@ -29,7 +31,7 @@ use InvalidArgumentException;
  * A conversation's `context` holds `chat_id` and, in a group, `reply_to`
  * (the message the conversation answers).
  */
-class TelegramAdapter implements ChannelAdapter
+class TelegramAdapter implements ChannelAdapter, DownloadsFiles
 {
     public function __construct(
         private readonly TelegramApi $telegram,
@@ -205,5 +207,14 @@ class TelegramAdapter implements ChannelAdapter
         }
 
         return $connection;
+    }
+
+    public function download(Model $connection, ChannelFile $file): string
+    {
+        if (! $connection instanceof TelegramBot) {
+            throw new InvalidArgumentException('Telegram files are fetched through a Telegram bot.');
+        }
+
+        return $this->telegram->downloadFile((string) $connection->bot_token, $file->ref);
     }
 }

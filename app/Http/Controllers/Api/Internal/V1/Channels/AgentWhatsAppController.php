@@ -95,6 +95,30 @@ class AgentWhatsAppController extends Controller
     /**
      * Its conversations stay in the agent's history.
      */
+    /**
+     * The approved template replies are sent as once someone's 24-hour
+     * window has closed: one body variable (`{{1}}`) that holds the reply.
+     * Empty clears it, and such replies aren't delivered.
+     */
+    public function template(Request $request, Workspace $workspace, Agent $agent): JsonResponse
+    {
+        $this->requirePermission(Permission::AgentManage);
+        $this->ensureBelongsToWorkspace($workspace, $agent);
+
+        $validated = $request->validate([
+            'template_name' => ['present', 'nullable', 'string', 'max:512', 'regex:/^[a-z0-9_]+$/'],
+            'template_language' => ['nullable', 'string', 'max:15', 'regex:/^[a-z]{2,3}(_[A-Z]{2})?$/'],
+        ], ['template_name.regex' => 'Template names are lowercase letters, digits and underscores, as in Meta\'s WhatsApp Manager.']);
+
+        $number = WhatsAppNumber::query()->where('agent_id', $agent->id)->firstOrFail();
+        $number->forceFill([
+            'template_name' => $validated['template_name'],
+            'template_language' => $validated['template_name'] === null ? null : ($validated['template_language'] ?? 'en'),
+        ])->save();
+
+        return ApiResponse::success(['whatsapp' => $this->present($number)]);
+    }
+
     public function destroy(Workspace $workspace, Agent $agent): Response
     {
         $this->requirePermission(Permission::AgentManage);
@@ -124,6 +148,8 @@ class AgentWhatsAppController extends Controller
             'verify_token' => $number->verify_token,
             'chat_url' => $number->display_phone === null ? null : 'https://wa.me/'.preg_replace('/\D/', '', $number->display_phone),
             'connected_at' => $number->connected_at,
+            'template_name' => $number->template_name,
+            'template_language' => $number->template_language,
         ];
     }
 }

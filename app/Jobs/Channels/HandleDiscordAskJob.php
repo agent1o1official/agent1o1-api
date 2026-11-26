@@ -5,6 +5,7 @@ namespace App\Jobs\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Queue;
 use App\Models\Channels\DiscordGuild;
+use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\Discord\DiscordInteraction;
 use App\Services\Channels\InboundMessage;
@@ -46,6 +47,7 @@ class HandleDiscordAskJob implements ShouldQueue
         }
 
         $question = trim((string) $interaction->option('message'));
+        $file = $interaction->attachment('file');
         $agent = trim((string) $interaction->option('agent'));
         $inThread = $interaction->inThread();
         $channelId = $interaction->channelId();
@@ -72,6 +74,7 @@ class HandleDiscordAskJob implements ShouldQueue
             ],
             isDirect: false,
             startsThread: ! $inThread,
+            files: $file === null ? [] : [new ChannelFile($file['url'], $file['filename'], $file['content_type'], $file['size'])],
         ));
     }
 }

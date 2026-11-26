@@ -61,6 +61,7 @@ Route::middleware(['auth:api', 'workspace.context'])
             Route::get('whatsapp', [AgentWhatsAppController::class, 'show'])->name('whatsapp.show');
             Route::post('whatsapp', [AgentWhatsAppController::class, 'store'])->name('whatsapp.store');
             Route::put('whatsapp', [AgentWhatsAppController::class, 'update'])->middleware('throttle:10,1')->name('whatsapp.update');
+            Route::put('whatsapp/template', [AgentWhatsAppController::class, 'template'])->name('whatsapp.template');
             Route::delete('whatsapp', [AgentWhatsAppController::class, 'destroy'])->name('whatsapp.destroy');
 
             Route::get('slack-app', [AgentSlackAppController::class, 'show'])->name('slack-app.show');

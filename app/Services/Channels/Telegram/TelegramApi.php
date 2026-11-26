@@ -88,6 +88,25 @@ class TelegramApi
     }
 
     /**
+     * A file someone sent the bot, by its `file_id`. Bots may fetch files
+     * up to 20 MB.
+     *
+     * @throws ChannelApiException
+     */
+    public function downloadFile(string $token, string $fileId): string
+    {
+        $path = (string) $this->call($token, 'getFile', ['file_id' => $fileId])->json('result.file_path');
+
+        $response = Http::timeout(60)->get("https://api.telegram.org/file/bot{$token}/{$path}");
+
+        if ($path === '' || ! $response->successful()) {
+            throw new ChannelApiException('telegram', 'file', "http_{$response->status()}");
+        }
+
+        return $response->body();
+    }
+
+    /**
      * @param  array<string, mixed>  $parameters
      */
     private function call(string $token, string $method, array $parameters = []): Response

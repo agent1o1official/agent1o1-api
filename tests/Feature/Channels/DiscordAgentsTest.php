@@ -15,6 +15,7 @@ use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Passport\Passport;
 
@@ -39,6 +40,7 @@ beforeEach(function () {
         'discord.com/api/v10/webhooks/*' => Http::response(['id' => 'M1']),
         'discord.com/api/v10/channels/*/threads' => Http::response(['id' => 'TH1']),
         'discord.com/api/v10/channels/*/messages' => Http::response(['id' => 'M2']),
+        'cdn.discordapp.com/*' => Http::response(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         'discord.com/api/v10/oauth2/token' => Http::response(['access_token' => 'x', 'guild' => ['id' => '901', 'name' => 'New Server']]),
     ]);
 
@@ -198,4 +200,21 @@ it('links a server added with "Add to Discord", unless another workspace has it'
 
     $this->get('/api/hooks/channels/discord/oauth?code=abc&state='.$state())
         ->assertRedirect('https://app.example.test/ws/agents/a1/edit?discord=taken');
+});
+
+it('hands the file attached to /ask to the agent', function () {
+    Storage::fake();
+    WorkspaceAgent::fake(['A chart.']);
+    ($this->deploy)();
+    ($this->link)();
+
+    $payload = ($this->ask)('what is this?', extra: [['name' => 'file', 'type' => 11, 'value' => 'A1']]);
+    $payload['data']['resolved'] = ['attachments' => ['A1' => ['id' => 'A1', 'filename' => 'chart.png', 'content_type' => 'image/png', 'size' => 70, 'url' => 'https://cdn.discordapp.com/attachments/1/2/chart.png?ex=1']]];
+
+    ($this->interact)($payload)->assertOk();
+
+    $message = ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->sole();
+
+    expect($message->content)->toBe('what is this?')
+        ->and($message->attachments()->sole())->filename->toBe('chart.png')->mime_type->toBe('image/png');
 });
