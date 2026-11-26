@@ -95,59 +95,69 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
         return $this->discord->editInteractionReply($message->context['interaction_token'], $this->message($reply));
     }
 
+    /**
+     * The first message answers the slash command (its original reply)
+     * while that's still unused; the rest go into the conversation's thread.
+     */
     public function post(ChannelConversation $conversation, ChannelReply $reply): string
     {
-        $context = $conversation->context ?? [];
+        return (string) $reply->sentParts()->each($this->messages($reply), function (array $message, int $index) use ($conversation): string {
+            $context = $conversation->context ?? [];
 
-        $messages = $this->messages($reply);
-
-        if (! ($context['original_used'] ?? false) && $this->tokenValid($context)) {
-            $messageId = $this->discord->editInteractionReply((string) $context['interaction_token'], array_shift($messages));
-            $context['original_used'] = true;
-
-            // In a channel, the reply starts the conversation's thread.
-            if (empty($context['thread_id']) && ($context['start_thread'] ?? false)) {
-                $context['thread_id'] = $this->discord->startThread((string) $context['channel_id'], $messageId, (string) ($context['thread_name'] ?? 'Conversation'));
-                $conversation->thread_key = $context['thread_id'];
+            if ($index === 0 && ! ($context['original_used'] ?? false) && $this->tokenValid($context)) {
+                return $this->answerCommand($conversation, $message);
             }
 
-            $conversation->forceFill(['context' => $context])->save();
-
-            return $this->postAll($context, $messages) ?? $messageId;
-        }
-
-        return (string) $this->postAll($context, $messages);
+            return $this->discord->postMessage($this->target($conversation), $message);
+        });
     }
 
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
-        $context = $conversation->context ?? [];
+        $reply->sentParts()->each($this->messages($reply), function (array $message, int $index) use ($conversation, $messageId): string {
+            $context = $conversation->context ?? [];
 
-        $messages = $this->messages($reply);
+            if ($index === 0 && $this->tokenValid($context)) {
+                $this->discord->editInteractionReply((string) $context['interaction_token'], $message, $messageId);
 
-        if ($this->tokenValid($context)) {
-            $this->discord->editInteractionReply((string) $context['interaction_token'], array_shift($messages), $messageId);
-        }
+                return $messageId;
+            }
 
-        $this->postAll($context, $messages);
+            return $this->discord->postMessage($this->target($conversation), $message);
+        });
     }
 
     /**
-     * Posts each message into the conversation's thread (or its channel).
+     * Uses the slash command's original reply for `$message`. In a channel,
+     * that reply starts the conversation's thread.
      *
-     * @param  array<string, mixed>  $context
-     * @param  list<array<string, mixed>>  $messages
-     * @return string|null the last message's id, null when there was none to post
+     * @param  array<string, mixed>  $message
      */
-    private function postAll(array $context, array $messages): ?string
+    private function answerCommand(ChannelConversation $conversation, array $message): string
     {
-        $messageId = null;
+        $context = $conversation->context ?? [];
 
-        foreach ($messages as $message) {
-            $messageId = $this->discord->postMessage((string) ($context['thread_id'] ?? $context['channel_id']), $message);
+        $messageId = $this->discord->editInteractionReply((string) $context['interaction_token'], $message);
+        $context['original_used'] = true;
+
+        if (empty($context['thread_id']) && ($context['start_thread'] ?? false)) {
+            $context['thread_id'] = $this->discord->startThread((string) $context['channel_id'], $messageId, (string) ($context['thread_name'] ?? 'Conversation'));
+            $conversation->thread_key = $context['thread_id'];
         }
 
+        $conversation->forceFill(['context' => $context])->save();
+
         return $messageId;
+    }
+
+    /**
+     * Where the conversation's messages go: its thread, else its channel.
+     */
+    private function target(ChannelConversation $conversation): string
+    {
+        $context = $conversation->context ?? [];
+
+        return (string) ($context['thread_id'] ?? $context['channel_id']);
     }
 
     public function permalink(ChannelConversation $conversation): ?string

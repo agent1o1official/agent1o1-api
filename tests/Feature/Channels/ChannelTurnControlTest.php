@@ -196,3 +196,19 @@ it('leaves a conversation with whoever\'s turn is running until the next person\
     expect($conversation->session->fresh()->user_id)->toBe($colleague->id)
         ->and($conversation->session->runs()->latest('created_at')->latest('id')->first()->triggered_by)->toBe($colleague->id);
 });
+
+it('tells someone whose queued message it can no longer answer, once they lose access', function () {
+    WorkspaceAgent::fake(['First.']);
+    ($this->say)('hello', 1);
+    $running = ($this->busy)();
+
+    ($this->say)('and another thing', 2);
+
+    ChannelIdentity::query()->where('external_user_id', '42')->update(['user_id' => User::factory()->create()->id]);
+
+    $running->forceFill(['status' => RunStatus::Completed, 'finished_at' => now(), 'output' => ['text' => 'Long answer.']])->save();
+    event(new RunCompleted($running));
+
+    expect(collect(($this->texts)())->last())->toContain('no longer have access')
+        ->and(ChannelConversation::query()->sole()->session->messages()->where('role', 'user')->pluck('content')->all())->not->toContain('and another thing');
+});

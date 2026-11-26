@@ -29,8 +29,6 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index('created_at');
-            $table->index(['conversation_id', 'direction', 'created_at']);
-            $table->index('external_message_id');
         });
     }
 

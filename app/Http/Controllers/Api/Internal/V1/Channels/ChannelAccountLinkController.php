@@ -50,6 +50,10 @@ class ChannelAccountLinkController extends Controller
 
         $identity = $identities->link($link['connection'], $link['external_user_id'], $user, $adapters->for($link['channel']), $link['display_name']);
 
+        if ($identity === null) {
+            $links->release($validated['token']);
+        }
+
         abort_if($identity === null, 409, "That {$link['channel']->label()} account is already linked to another member of {$workspace->name}.");
 
         return ApiResponse::success([

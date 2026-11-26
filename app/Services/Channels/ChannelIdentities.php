@@ -28,7 +28,8 @@ class ChannelIdentities
 
     /**
      * The identity of someone on `$connection` who did something other than
-     * write (clicked a button, ran a command).
+     * write (clicked a button, ran a command). When their first two messages
+     * arrive together, the row the other one saved stands.
      */
     public function forSender(Model $connection, string $externalUserId, ChannelAdapter $adapter): ChannelIdentity
     {
@@ -56,7 +57,6 @@ class ChannelIdentities
         try {
             $identity->save();
         } catch (UniqueConstraintViolationException) {
-            // Their first two messages arrived together: the other one's row stands.
             return ChannelIdentity::query()->where($identity->only(['connection_type', 'connection_id', 'external_user_id']))->sole();
         }
 

@@ -30,6 +30,9 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentWhatsAppController extends Controller
 {
+    /**
+     * The verify token is shown only to whoever may set the webhook up at Meta.
+     */
     public function show(Workspace $workspace, Agent $agent): JsonResponse
     {
         $this->requirePermission(Permission::AgentView);
@@ -37,7 +40,6 @@ class AgentWhatsAppController extends Controller
 
         $number = WhatsAppNumber::query()->where('agent_id', $agent->id)->first();
 
-        // The verify token is for whoever sets the webhook up at Meta.
         $canManage = Gate::allows(Permission::AgentManage->value);
 
         return ApiResponse::success(['whatsapp' => $number === null ? null : $this->present($number, withVerifyToken: $canManage)]);

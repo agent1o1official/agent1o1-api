@@ -53,6 +53,10 @@ class AgentChannelController extends Controller
         return ApiResponse::success(['deployments' => ChannelDeploymentResource::collection($deployments)]);
     }
 
+    /**
+     * A workspace can link several Teams organisations or Discord servers:
+     * `connection_id` says which one to deploy on; without it, the first.
+     */
     public function store(StoreAgentChannelRequest $request, Workspace $workspace, Agent $agent, ChannelDeployments $deployments): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
@@ -61,8 +65,6 @@ class AgentChannelController extends Controller
         $channel = Channel::from($request->validated('channel'));
 
         if (in_array($channel, [Channel::Slack, Channel::Teams, Channel::Discord], true)) {
-            // A workspace can link several Teams organisations or Discord
-            // servers: `connection_id` says which; without it, the first.
             $connectionId = $channel === Channel::Slack ? null : $request->validated('connection_id');
 
             $install = match ($channel) {

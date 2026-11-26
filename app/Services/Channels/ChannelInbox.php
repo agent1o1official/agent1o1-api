@@ -176,6 +176,11 @@ class ChannelInbox
         };
     }
 
+    /**
+     * A turn under way keeps its person and where it replies: whoever writes
+     * meanwhile is queued, and takes the conversation over only once their
+     * own message's turn starts (`continueQueue()`).
+     */
     private function deliver(InboundMessage $message, ChannelDeployment $deployment, ?ChannelConversation $conversation, ChannelAdapter $adapter, ChannelMessage $record): void
     {
         $user = $this->identities->resolve($message, $adapter)->user;
@@ -235,9 +240,6 @@ class ChannelInbox
 
         $adapter->acknowledge($message);
 
-        // A turn under way keeps its person and where it replies: whoever
-        // writes meanwhile takes the conversation over only once their own
-        // message's turn starts (`continueQueue()`).
         if ($conversation !== null && $this->runningTurn($conversation) !== null) {
             $record->forceFill(['conversation_id' => $conversation->id])->save();
             $this->queue($conversation, $message->text, $message, $adapter, $record);
@@ -253,6 +255,10 @@ class ChannelInbox
         $this->startTurn($conversation, $text, $message, $adapter, $record);
     }
 
+    /**
+     * When the channel won't take the placeholder, the turn runs all the
+     * same and its reply is posted new rather than over the placeholder.
+     */
     private function startTurn(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
     {
         $attached = $this->attachments->collect($message, $adapter);
@@ -296,8 +302,6 @@ class ChannelInbox
                 $this->outbox->send($conversation, ReplyKeys::placeholder($run->id), ChannelReply::text(self::PLACEHOLDER));
             }
         } catch (Throwable $e) {
-            // The channel wouldn't take it: the turn runs all the same, and
-            // its reply is posted new rather than over the placeholder.
             report($e);
         }
 
@@ -310,8 +314,9 @@ class ChannelInbox
      * locked statement, so two finishing listeners can't both take it.
      *
      * A message that can't start a turn after all (its sender lost access,
-     * the agent is out of credits) is told so and the one behind it tried,
-     * so nothing is left waiting for a turn that never comes.
+     * the agent was removed or is out of credits) is told so and the one
+     * behind it tried, so nothing is left waiting for a turn that never
+     * comes. Email, which never answers strangers, marks it ignored instead.
      */
     public function continueQueue(ChannelConversation $conversation): void
     {
@@ -363,14 +368,29 @@ class ChannelInbox
         $deployment = $conversation->deployment;
         $message = $record === null || $deployment === null ? null : $this->messageFor($record, $deployment);
 
-        if ($message === null || $deployment->agent === null || ! $deployment->enabled) {
+        if ($message === null) {
             return;
         }
 
         $adapter = $this->adapters->for($message->channel);
+
+        if ($deployment->agent === null || ! $deployment->enabled) {
+            $this->refuse($message, $adapter, $record, 'The agent in this thread is no longer available here, so this one goes unanswered. Start a new message to reach another agent.');
+
+            return;
+        }
+
         $user = $this->identities->resolve($message, $adapter)->user;
 
+        if ($user === null && ! $adapter->answersStrangers()) {
+            $record->forceFill(['status' => ChannelMessageStatus::Ignored])->save();
+
+            return;
+        }
+
         if ($user === null || ! (WorkspaceContext::resolveRole($deployment->workspace, $user)?->has(Permission::AgentChat) ?? false)) {
+            $this->refuse($message, $adapter, $record, 'You no longer have access to chat with agents in *'.SlackMarkdown::escape($deployment->workspace->name).'*, so this one goes unanswered. Ask an admin for access.');
+
             return;
         }
 
@@ -435,7 +455,9 @@ class ChannelInbox
 
     /**
      * `!stop`: the turn in progress stops where it is, and messages queued
-     * behind it are dropped.
+     * behind it are dropped. The queue is cleared straight on the row: this
+     * copy may predate a message queued a moment ago, and saving it
+     * unchanged would keep that one.
      */
     private function stop(InboundMessage $message, ?ChannelConversation $conversation, User $user, ChannelAdapter $adapter, ChannelMessage $record): void
     {
@@ -447,8 +469,6 @@ class ChannelInbox
             return;
         }
 
-        // Written straight to the row: this copy may predate a message
-        // queued a moment ago, and saving it unchanged would keep that one.
         ChannelConversation::query()->whereKey($conversation->id)->update(['queued_messages' => null]);
         $this->stops->request($run);
 

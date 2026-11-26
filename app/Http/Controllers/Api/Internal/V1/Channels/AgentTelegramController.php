@@ -28,6 +28,14 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentTelegramController extends Controller
 {
+    /**
+     * The columns a failed reconnect puts back, so the bot keeps answering
+     * with the token and secret Telegram still holds.
+     *
+     * @var list<string>
+     */
+    private const array RESTORABLE = ['workspace_id', 'bot_id', 'bot_username', 'bot_token', 'webhook_secret', 'created_by'];
+
     public function show(Workspace $workspace, Agent $agent): JsonResponse
     {
         $this->requirePermission(Permission::AgentView);
@@ -57,9 +65,8 @@ class AgentTelegramController extends Controller
             throw ValidationException::withMessages(['bot_token' => 'That bot already answers for another agent.']);
         }
 
-        // Saved before Telegram is pointed here, so its updates never arrive
-        // for a bot that isn't stored; the unique bot id settles two agents
-        // connecting the same bot at once.
+        $previous = TelegramBot::query()->where('agent_id', $agent->id)->first()?->only(self::RESTORABLE);
+
         try {
             $bot = TelegramBot::query()->updateOrCreate(['agent_id' => $agent->id], [
                 'workspace_id' => $workspace->id,
@@ -76,6 +83,8 @@ class AgentTelegramController extends Controller
         try {
             $telegram->setWebhook($token, route('hooks.channels.telegram', $bot), (string) $bot->webhook_secret);
         } catch (ChannelApiException) {
+            $this->restore($bot, $previous);
+
             throw ValidationException::withMessages(['bot_token' => 'Telegram couldn\'t be pointed at this agent just now. Try again in a moment.']);
         }
 
@@ -109,6 +118,26 @@ class AgentTelegramController extends Controller
         });
 
         return ApiResponse::noContent();
+    }
+
+    /**
+     * The bot row is saved before Telegram is pointed here, so its updates
+     * never arrive for a bot that isn't stored, and the unique bot id settles
+     * two agents connecting the same bot at once. When Telegram then refuses
+     * the webhook, it still sends updates signed with the old secret, so the
+     * old values go back; a bot connected for the first time is removed.
+     *
+     * @param  array<string, mixed>|null  $previous
+     */
+    private function restore(TelegramBot $bot, ?array $previous): void
+    {
+        if ($previous === null) {
+            $bot->delete();
+
+            return;
+        }
+
+        $bot->forceFill($previous)->save();
     }
 
     /**

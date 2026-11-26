@@ -66,6 +66,10 @@ class DeliverChannelReplies implements ShouldQueue
             && ChannelMessage::query()->where('idempotency_key', ReplyKeys::turn($event->run->id))->exists();
     }
 
+    /**
+     * A turn closed because the person wrote again while it waited on an
+     * approval posts nothing: their new message's turn is the answer now.
+     */
     public function handleCompleted(RunCompleted $event): void
     {
         $conversation = $this->conversationFor($event->run);
@@ -74,8 +78,6 @@ class DeliverChannelReplies implements ShouldQueue
             return;
         }
 
-        // Closed because the person wrote again while it waited on an
-        // approval: their new message's turn is the answer now.
         if ($this->wasAbandoned($event->run)) {
             return;
         }
