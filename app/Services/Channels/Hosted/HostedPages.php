@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
  * team; otherwise the agent only reads), `daily_message_limit` and
  * `show_branding`.
  *
- * @phpstan-type PageSettings array{title?: string|null, greeting?: string|null, password_hash?: string|null, allow_actions?: bool, daily_message_limit?: int|null, show_branding?: bool}
+ * @phpstan-type PageSettings array{title?: string|null, greeting?: string|null, password_hash?: string|null, allow_actions?: bool, allow_attachments?: bool, daily_message_limit?: int|null, show_branding?: bool}
  */
 class HostedPages
 {
@@ -109,7 +109,7 @@ class HostedPages
             }
         }
 
-        foreach (['allow_actions', 'show_branding'] as $flag) {
+        foreach (['allow_actions', 'allow_attachments', 'show_branding'] as $flag) {
             if (array_key_exists($flag, $changes)) {
                 $settings[$flag] = (bool) $changes[$flag];
             }
@@ -124,6 +124,15 @@ class HostedPages
         }
 
         return $settings;
+    }
+
+    /**
+     * Whether visitors may send files with their messages. On unless the
+     * page's owner switched it off.
+     */
+    public function allowsAttachments(ChannelDeployment $page): bool
+    {
+        return (bool) ($page->settings['allow_attachments'] ?? true);
     }
 
     /**

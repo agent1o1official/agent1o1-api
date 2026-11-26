@@ -10,12 +10,14 @@ use App\Enums\RunStatus;
 use App\Exceptions\RunStateException;
 use App\Jobs\Agents\RunAgentTurnJob;
 use App\Models\Agents\AgentMessage;
+use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\KnowledgeCitations;
 use App\Services\Channels\ChannelLimits;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -72,12 +74,15 @@ class HostedChat
     }
 
     /**
-     * Starts the agent's turn on `$text`.
+     * Starts the agent's turn on `$text` and the files sent with it. A
+     * message of files alone is sent to the agent as a short note, so the
+     * model always has text to answer.
      *
+     * @param  list<UploadedFile>  $files
      * @throws HostedChatLimitReached when the page or the conversation has had its share for now
      * @throws RunStateException when the agent is still answering the last message
      */
-    public function send(ChannelDeployment $page, ChannelConversation $conversation, string $text): Run
+    public function send(ChannelDeployment $page, ChannelConversation $conversation, string $text, array $files = []): Run
     {
         $session = $conversation->session;
 
@@ -97,7 +102,11 @@ class HostedChat
             throw HostedChatLimitReached::month();
         }
 
-        $run = $this->runner->beginTurn($session, $text, self::TRIGGER_TYPE);
+        if ($text === '' && $files !== []) {
+            $text = count($files) === 1 ? 'I\'ve attached a file.' : 'I\'ve attached some files.';
+        }
+
+        $run = $this->runner->beginTurn($session, $text, self::TRIGGER_TYPE, $files);
 
         RateLimiter::hit($dailyKey, 86_400);
         $conversation->forceFill(['last_inbound_at' => now()])->save();
@@ -109,9 +118,9 @@ class HostedChat
 
     /**
      * The visitor's view of their conversation: what they and the agent
-     * said, and where the latest turn is.
+     * said, the files they sent, and where the latest turn is.
      *
-     * @return array{messages: list<array{id: string, role: string, content: string, created_at: string|null}>, status: string, error: string|null}
+     * @return array{messages: list<array{id: string, role: string, content: string, attachments: list<array{id: string, name: string, mime_type: string, size: int}>, created_at: string|null}>, status: string, error: string|null}
      */
     public function transcript(ChannelConversation $conversation): array
     {
@@ -119,15 +128,20 @@ class HostedChat
 
         $messages = $session->messages()
             ->whereIn('role', [AgentMessageRole::User, AgentMessageRole::Assistant])
+            ->with('attachments:id,agent_message_id,filename,mime_type,size')
             ->oldest('id')
             ->get()
-            ->filter(fn (AgentMessage $message): bool => trim((string) $message->content) !== '')
+            ->filter(fn (AgentMessage $message): bool => trim((string) $message->content) !== '' || $message->attachments->isNotEmpty())
             ->map(fn (AgentMessage $message): array => [
                 'id' => $message->id,
                 'role' => $message->role->value,
                 'content' => $message->role === AgentMessageRole::Assistant
                     ? $this->citations->plain((string) $message->content, $message->citations)
                     : (string) $message->content,
+                'attachments' => $message->attachments
+                    ->map(fn (Artifact $file): array => ['id' => $file->id, 'name' => $file->filename, 'mime_type' => $file->mime_type, 'size' => (int) $file->size])
+                    ->values()
+                    ->all(),
                 'created_at' => $message->created_at?->toIso8601String(),
             ])
             ->values()
