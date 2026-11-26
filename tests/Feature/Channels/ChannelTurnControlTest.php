@@ -1,0 +1,116 @@
+<?php
+
+use App\Ai\Agents\Workspace\WorkspaceAgent;
+use App\Enums\Channels\Channel;
+use App\Enums\RunStatus;
+use App\Events\Runs\RunCompleted;
+use App\Models\Agents\Agent;
+use App\Models\Channels\ChannelConversation;
+use App\Models\Channels\ChannelDeployment;
+use App\Models\Channels\ChannelIdentity;
+use App\Models\Channels\TelegramBot;
+use App\Models\Runs\Run;
+use App\Models\User;
+use App\Services\Agents\AgentRunner;
+use App\Services\Agents\AgentTurnBroadcaster;
+use App\Services\Agents\TurnStops;
+use App\Services\Channels\ChannelOutbox;
+use App\Services\Channels\ReplyKeys;
+use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Http\Client\Request as HttpRequest;
+use Illuminate\Support\Facades\Http;
+
+beforeEach(function () {
+    $this->owner = User::factory()->create();
+    $this->workspace = app(WorkspaceService::class)->create($this->owner, ['name' => 'Acme']);
+    $this->agent = Agent::factory()->forWorkspace($this->workspace)->create(['name' => 'Sales Bot']);
+
+    $this->sent = 100;
+    Http::fake([
+        'api.telegram.org/bot*/sendMessage' => fn () => Http::response(['ok' => true, 'result' => ['message_id' => ++$this->sent]]),
+        'api.telegram.org/*' => Http::response(['ok' => true, 'result' => true]),
+    ]);
+
+    $this->bot = TelegramBot::factory()->forAgent($this->agent)->create();
+    ChannelDeployment::factory()->on($this->bot, $this->agent)->create(['channel' => Channel::Telegram]);
+    ChannelIdentity::query()->create([
+        'channel' => Channel::Telegram, 'connection_type' => 'telegram_bot', 'connection_id' => $this->bot->id,
+        'external_user_id' => '42', 'user_id' => $this->owner->id, 'linked_at' => now(), 'checked_at' => now(),
+    ]);
+
+    $this->say = fn (string $text, int $id) => $this->postJson("/api/hooks/channels/telegram/{$this->bot->id}", [
+        'update_id' => 9000 + $id,
+        'message' => ['message_id' => $id, 'from' => ['id' => 42, 'first_name' => 'Owner', 'is_bot' => false], 'chat' => ['id' => 42, 'type' => 'private'], 'text' => $text],
+    ], ['X-Telegram-Bot-Api-Secret-Token' => 'tg-secret'])->assertOk();
+
+    $this->texts = fn (): array => collect(Http::recorded())
+        ->map(fn (array $pair): HttpRequest => $pair[0])
+        ->filter(fn (HttpRequest $request): bool => preg_match('#/(sendMessage|editMessageText)$#', $request->url()) === 1)
+        ->map(fn (HttpRequest $request): string => (string) $request->data()['text'])
+        ->values()
+        ->all();
+
+    // A turn still in progress on the chat's conversation, started from it.
+    $this->busy = function (): Run {
+        $conversation = ChannelConversation::query()->sole();
+        $run = $conversation->session->runs()->create(['workspace_id' => $this->workspace->id, 'trigger_type' => 'manual', 'input' => ['message' => 'long one'], 'triggered_by' => $this->owner->id]);
+        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
+        app(ChannelOutbox::class)->mark($conversation, ReplyKeys::turn($run->id));
+
+        return $run;
+    };
+});
+
+it('answers a message sent while it was busy once it has finished', function () {
+    WorkspaceAgent::fake(['First.', 'Answer to the queued one.']);
+    ($this->say)('hello', 1);
+    $running = ($this->busy)();
+
+    ($this->say)('and another thing', 2);
+
+    $conversation = ChannelConversation::query()->sole();
+    expect($conversation->queued_messages)->toHaveCount(1)
+        ->and(($this->texts)())->toContain("I'll answer this once I've finished the last message. Send `!stop` to stop that one.");
+
+    $running->forceFill(['status' => RunStatus::Completed, 'finished_at' => now(), 'output' => ['text' => 'Long answer.']])->save();
+    event(new RunCompleted($running));
+
+    expect($conversation->fresh()->queued_messages)->toBeNull()
+        ->and($conversation->session->messages()->where('role', 'user')->pluck('content')->last())->toBe('and another thing')
+        ->and(($this->texts)())->toContain('Long answer.', 'Answer to the queued one.');
+});
+
+it('stops the answer in progress with !stop and drops what was queued', function () {
+    WorkspaceAgent::fake(['First.']);
+    ($this->say)('hello', 1);
+    $running = ($this->busy)();
+    ($this->say)('queued', 2);
+
+    ($this->say)('!stop', 3);
+
+    expect(app(TurnStops::class)->requested($running->id))->toBeTrue()
+        ->and(ChannelConversation::query()->sole()->queued_messages)->toBeNull()
+        ->and(($this->texts)())->toContain('Stopping.');
+});
+
+it('says so when there is nothing to stop', function () {
+    ($this->say)('!stop', 1);
+
+    expect(($this->texts)())->toContain("I'm not answering anything here right now.");
+});
+
+it('closes a stopped turn out as cancelled and tells the chat', function () {
+    WorkspaceAgent::fake(['First.', 'Never finished.']);
+    ($this->say)('hello', 1);
+    $session = ChannelConversation::query()->sole()->session;
+
+    $run = app(AgentRunner::class)->beginTurn($session, 'go on');
+    app(ChannelOutbox::class)->mark(ChannelConversation::query()->sole(), ReplyKeys::turn($run->id));
+    app(TurnStops::class)->request($run);
+
+    app(AgentTurnBroadcaster::class)->broadcast(app(AgentRunner::class)->streamBegun($run));
+
+    expect($run->fresh())->status->toBe(RunStatus::Cancelled)->error->toBe('Stopped.')
+        ->and(app(TurnStops::class)->requested($run->id))->toBeFalse()
+        ->and(($this->texts)())->toContain('_Stopped._');
+});

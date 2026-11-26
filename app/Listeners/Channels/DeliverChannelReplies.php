@@ -5,6 +5,7 @@ namespace App\Listeners\Channels;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Queue;
 use App\Events\Agents\AgentActionsRequested;
+use App\Events\Runs\RunCancelled;
 use App\Events\Runs\RunCompleted;
 use App\Events\Runs\RunFailed;
 use App\Models\Agents\AgentAction;
@@ -14,6 +15,7 @@ use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\Runs\Run;
 use App\Services\Channels\ChannelAdapters;
+use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\ChannelLinks;
 use App\Services\Channels\ChannelOutbox;
 use App\Services\Channels\ChannelReply;
@@ -45,6 +47,7 @@ class DeliverChannelReplies implements ShouldQueue
     public function __construct(
         private readonly ChannelOutbox $outbox,
         private readonly ChannelAdapters $adapters,
+        private readonly ChannelInbox $inbox,
     ) {}
 
     /**
@@ -52,7 +55,7 @@ class DeliverChannelReplies implements ShouldQueue
      * a turn someone started in the app, on a conversation that began in
      * Slack, is answered in the app only.
      */
-    public function shouldQueue(RunCompleted|RunFailed|AgentActionsRequested $event): bool
+    public function shouldQueue(RunCompleted|RunFailed|RunCancelled|AgentActionsRequested $event): bool
     {
         return $event->run->runnable_type === (new AgentSession)->getMorphClass()
             && ChannelMessage::query()->where('idempotency_key', ReplyKeys::turn($event->run->id))->exists();
@@ -78,6 +81,8 @@ class DeliverChannelReplies implements ShouldQueue
             ChannelReply::text(trim($text) !== '' ? trim($text) : 'Done.'),
             replacing: ReplyKeys::placeholder($event->run->id),
         );
+
+        $this->inbox->continueQueue($conversation);
     }
 
     public function handleFailed(RunFailed $event): void
@@ -96,6 +101,29 @@ class DeliverChannelReplies implements ShouldQueue
             ChannelReply::text(($error !== '' ? "Something went wrong: {$error}" : 'Something went wrong while answering.').' Please try again.'),
             replacing: ReplyKeys::placeholder($event->run->id),
         );
+
+        $this->inbox->continueQueue($conversation);
+    }
+
+    /**
+     * Stopped with `!stop`: the placeholder says so.
+     */
+    public function handleCancelled(RunCancelled $event): void
+    {
+        $conversation = $this->conversationFor($event->run);
+
+        if ($conversation === null) {
+            return;
+        }
+
+        $this->outbox->send(
+            $conversation,
+            ReplyKeys::final($event->run->id),
+            ChannelReply::text('_Stopped._'),
+            replacing: ReplyKeys::placeholder($event->run->id),
+        );
+
+        $this->inbox->continueQueue($conversation);
     }
 
     public function handleWaiting(AgentActionsRequested $event): void

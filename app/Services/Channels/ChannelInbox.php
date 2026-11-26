@@ -8,6 +8,7 @@ use App\Contracts\Channels\ChannelAdapter;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
+use App\Enums\RunStatus;
 use App\Enums\Workspaces\Permission;
 use App\Exceptions\InsufficientCreditsException;
 use App\Exceptions\RunStateException;
@@ -18,11 +19,14 @@ use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelMessage;
+use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Agents\AgentRunner;
+use App\Services\Agents\TurnStops;
 use App\Services\Agents\UntrustedContent;
 use App\Services\Channels\Slack\SlackMarkdown;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -44,6 +48,12 @@ class ChannelInbox
 {
     public const string PLACEHOLDER = '_Working on it…_';
 
+    /**
+     * Most messages kept to answer once the agent has finished the one it
+     * is on; past it, people are asked to wait.
+     */
+    public const int MAX_QUEUED = 5;
+
     public function __construct(
         private readonly ChannelAdapters $adapters,
         private readonly DeploymentRouter $router,
@@ -54,6 +64,7 @@ class ChannelInbox
         private readonly ResolveAgentActionsAction $resolveActions,
         private readonly SealedValues $sealed,
         private readonly ChannelLimits $limits,
+        private readonly TurnStops $stops,
     ) {}
 
     /**
@@ -169,6 +180,12 @@ class ChannelInbox
             return;
         }
 
+        if ($command === '!stop' || $command === '/stop') {
+            $this->stop($message, $conversation, $user, $adapter, $record);
+
+            return;
+        }
+
         if (trim($message->text) === '') {
             $this->refuse($message, $adapter, $record, 'What would you like to ask *'.SlackMarkdown::escape($deployment->agent->name).'*?');
 
@@ -200,7 +217,7 @@ class ChannelInbox
         try {
             $run = $this->runner->beginTurn($conversation->session, $text);
         } catch (RunStateException) {
-            $this->refuse($message, $adapter, $record, "I'm still answering the last message in this thread. Send this again once I've replied.");
+            $this->queue($conversation, $text, $message, $adapter, $record);
 
             return;
         } catch (InsufficientCreditsException) {
@@ -232,6 +249,116 @@ class ChannelInbox
         }
 
         RunAgentTurnJob::dispatch($run->id);
+    }
+
+    /**
+     * Starts the next message that was sent while the agent was answering,
+     * once it has (`DeliverChannelReplies`). Taken off the queue in a
+     * locked statement, so two finishing listeners can't both take it.
+     */
+    public function continueQueue(ChannelConversation $conversation): void
+    {
+        $next = DB::transaction(function () use ($conversation): ?array {
+            $locked = ChannelConversation::query()->lockForUpdate()->find($conversation->id);
+            $queued = $locked?->queued_messages ?? [];
+
+            if ($queued === []) {
+                return null;
+            }
+
+            $next = array_shift($queued);
+            $locked->forceFill(['queued_messages' => $queued === [] ? null : array_values($queued)])->save();
+
+            return $next;
+        });
+
+        if ($next === null) {
+            return;
+        }
+
+        $record = ChannelMessage::query()->find($next['message_id'] ?? null);
+        $deployment = $conversation->deployment;
+        $message = $record === null || $deployment === null ? null : $this->messageFor($record, $deployment);
+
+        if ($message === null || $deployment->agent === null || ! $deployment->enabled) {
+            $this->continueQueue($conversation);
+
+            return;
+        }
+
+        $adapter = $this->adapters->for($message->channel);
+        $user = $this->identities->resolve($message, $adapter)->user;
+
+        if ($user !== null) {
+            $this->conversations->touch($conversation, $message, $user);
+        }
+
+        $this->startTurn($conversation->fresh(), (string) $next['text'], $message, $adapter, $record);
+    }
+
+    /**
+     * Kept to answer after the turn in progress, rather than refused. If
+     * that turn finished meanwhile, it's answered straight away.
+     */
+    private function queue(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
+    {
+        $queued = DB::transaction(function () use ($conversation, $text, $record): bool {
+            $locked = ChannelConversation::query()->lockForUpdate()->findOrFail($conversation->id);
+            $queue = $locked->queued_messages ?? [];
+
+            if (count($queue) >= self::MAX_QUEUED) {
+                return false;
+            }
+
+            $queue[] = ['message_id' => $record->id, 'text' => $text];
+            $locked->forceFill(['queued_messages' => $queue])->save();
+
+            return true;
+        });
+
+        if (! $queued) {
+            $this->refuse($message, $adapter, $record, "I'm still answering earlier messages in this thread. Send this again once I've replied.");
+
+            return;
+        }
+
+        $record->forceFill(['status' => ChannelMessageStatus::Handled])->save();
+
+        if ($this->runningTurn($conversation) === null) {
+            $this->continueQueue($conversation);
+
+            return;
+        }
+
+        $adapter->respond($message, ChannelReply::text("I'll answer this once I've finished the last message. Send `!stop` to stop that one."));
+    }
+
+    /**
+     * `!stop`: the turn in progress stops where it is, and messages queued
+     * behind it are dropped.
+     */
+    private function stop(InboundMessage $message, ?ChannelConversation $conversation, User $user, ChannelAdapter $adapter, ChannelMessage $record): void
+    {
+        $run = $conversation === null ? null : $this->runningTurn($conversation);
+
+        if ($run === null) {
+            $this->refuse($message, $adapter, $record, "I'm not answering anything here right now.");
+
+            return;
+        }
+
+        $conversation->forceFill(['queued_messages' => null])->save();
+        $this->stops->request($run);
+
+        $this->refuse($message, $adapter, $record, 'Stopping.');
+    }
+
+    private function runningTurn(ChannelConversation $conversation): ?Run
+    {
+        return $conversation->session->runs()
+            ->where('status', RunStatus::Running)
+            ->latest('started_at')
+            ->first();
     }
 
     /**
@@ -276,6 +403,7 @@ class ChannelInbox
                 '*'.SlackMarkdown::escape($deployment->agent->name).'* answers here. Mention the app to ask it something, and reply in the thread to carry on.',
                 '• `ask <agent> …` asks a different agent.',
                 '• `!link` opens the conversation in the app.',
+                '• `!stop` stops the answer in progress.',
             ]),
         };
 

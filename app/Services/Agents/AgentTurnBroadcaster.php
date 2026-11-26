@@ -50,7 +50,15 @@ class AgentTurnBroadcaster
      */
     private const int ARGUMENT_PREVIEW_CHARS = 200;
 
-    public function __construct(private readonly AgentRunner $runner) {}
+    /**
+     * How often the loop checks whether someone asked the turn to stop.
+     */
+    private const float STOP_CHECK_SECONDS = 0.5;
+
+    public function __construct(
+        private readonly AgentRunner $runner,
+        private readonly TurnStops $stops,
+    ) {}
 
     /**
      * Pulls the turn's provider stream to its end, broadcasting as it goes.
@@ -96,8 +104,24 @@ class AgentTurnBroadcaster
 
         AgentTurnChanged::dispatch($session, $turn->run);
 
+        // Checked on the first event too, for a stop asked before it began.
+        $lastStopCheck = 0.0;
+
         try {
             foreach ($turn->response as $event) {
+                if (microtime(true) - $lastStopCheck >= self::STOP_CHECK_SECONDS) {
+                    $lastStopCheck = microtime(true);
+
+                    if ($this->stops->requested($turn->run->id)) {
+                        $flush(final: true);
+                        $this->stops->forget($turn->run->id);
+                        $this->runner->stopTurn($turn->run);
+                        AgentTurnChanged::dispatch($session, $turn->run->fresh());
+
+                        return;
+                    }
+                }
+
                 if ($event instanceof StreamStart) {
                     $needsBreak = true;
                 } elseif ($event instanceof ReasoningDelta) {

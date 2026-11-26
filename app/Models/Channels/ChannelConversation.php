@@ -34,6 +34,7 @@ class ChannelConversation extends Model
         return [
             'channel' => Channel::class,
             'context' => 'array',
+            'queued_messages' => 'array',
             'last_inbound_at' => 'datetime',
         ];
     }

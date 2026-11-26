@@ -16,6 +16,7 @@ use App\Enums\Agents\AgentMessageRole;
 use App\Enums\RunStatus;
 use App\Events\Agents\AgentActionsChanged;
 use App\Events\Agents\AgentActionsRequested;
+use App\Events\Runs\RunCancelled;
 use App\Events\Runs\RunCompleted;
 use App\Events\Runs\RunFailed;
 use App\Exceptions\AgentTurnPausedException;
@@ -28,6 +29,7 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
 use App\Models\Artifacts\Artifact;
 use App\Models\Runs\Run;
+use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
@@ -807,6 +809,25 @@ class AgentRunner
         if ($message->stop_reason !== $reason) {
             $message->forceFill(['stop_reason' => $reason])->save();
         }
+    }
+
+    /**
+     * Closes out a turn someone stopped (`TurnStops`) as cancelled. Like a
+     * failed turn, it has no stored reply. Idempotent.
+     */
+    public function stopTurn(Run $run, ?User $stoppedBy = null): void
+    {
+        if ($run->fresh()?->status->isTerminal()) {
+            return;
+        }
+
+        $run->forceFill([
+            'status' => RunStatus::Cancelled,
+            'error' => 'Stopped.',
+            'finished_at' => now(),
+        ])->save();
+
+        event(new RunCancelled($run, $stoppedBy));
     }
 
     /**
