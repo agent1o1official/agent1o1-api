@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
+use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelLimitController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentSlackAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentTelegramController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentWhatsAppController;
@@ -50,6 +51,9 @@ Route::middleware(['auth:api', 'workspace.context'])
 
         Route::prefix('agents/{agent}/channels')->as('agents.channels.')->group(function () {
             // The agent's own Slack app; before `{deployment}` so `slack-app` isn't read as one.
+            Route::get('limits', [AgentChannelLimitController::class, 'index'])->name('limits.index');
+            Route::put('limits', [AgentChannelLimitController::class, 'update'])->name('limits.update');
+
             Route::get('telegram', [AgentTelegramController::class, 'show'])->name('telegram.show');
             Route::put('telegram', [AgentTelegramController::class, 'update'])->middleware('throttle:10,1')->name('telegram.update');
             Route::delete('telegram', [AgentTelegramController::class, 'destroy'])->name('telegram.destroy');

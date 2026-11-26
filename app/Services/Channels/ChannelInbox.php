@@ -53,6 +53,7 @@ class ChannelInbox
         private readonly AgentRunner $runner,
         private readonly ResolveAgentActionsAction $resolveActions,
         private readonly SealedValues $sealed,
+        private readonly ChannelLimits $limits,
     ) {}
 
     /**
@@ -175,6 +176,12 @@ class ChannelInbox
         }
 
         if ($conversation !== null && $this->answerQuestion($conversation, $message, $user, $adapter, $record)) {
+            return;
+        }
+
+        if ($this->limits->reached($deployment->agent, $message->channel)) {
+            $this->refuse($message, $adapter, $record, '*'.SlackMarkdown::escape($deployment->agent->name).'* has used its monthly credits for '.$message->channel->label().'. It answers again from '.$this->limits->resetsAt()->format('j F').', or an admin can raise the limit in the agent\'s Channels panel.');
+
             return;
         }
 

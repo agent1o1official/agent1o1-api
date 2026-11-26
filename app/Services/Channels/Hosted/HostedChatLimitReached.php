@@ -15,6 +15,11 @@ class HostedChatLimitReached extends RuntimeException
         return new self('This page has answered all it can for today. Please come back tomorrow.');
     }
 
+    public static function month(): self
+    {
+        return new self('This page has answered all it can for this month. Please come back later.');
+    }
+
     public static function conversation(): self
     {
         return new self('This conversation has reached its length limit. Start a new one to keep going.');

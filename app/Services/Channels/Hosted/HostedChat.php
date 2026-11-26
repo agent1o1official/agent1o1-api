@@ -15,6 +15,7 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\KnowledgeCitations;
+use App\Services\Channels\ChannelLimits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -43,6 +44,7 @@ class HostedChat
         private readonly AgentRunner $runner,
         private readonly HostedPages $pages,
         private readonly KnowledgeCitations $citations,
+        private readonly ChannelLimits $limits,
     ) {}
 
     public function start(ChannelDeployment $page, string $visitorKey): ChannelConversation
@@ -89,6 +91,10 @@ class HostedChat
 
         if (RateLimiter::tooManyAttempts($dailyKey, $this->pages->dailyLimit($page))) {
             throw HostedChatLimitReached::page();
+        }
+
+        if ($this->limits->reached($page->agent, Channel::Hosted)) {
+            throw HostedChatLimitReached::month();
         }
 
         $run = $this->runner->beginTurn($session, $text, self::TRIGGER_TYPE);
