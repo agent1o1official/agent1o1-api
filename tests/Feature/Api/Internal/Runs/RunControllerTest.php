@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Workflows\StartWorkflowRunAction;
+use App\Enums\RunStatus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
@@ -149,6 +151,22 @@ it('filters runs by what ran', function () {
     expect($ids('workflow'))->toBe([$workflowRun->id]);
     expect($ids('agent_session'))->toBe([$chatRun->id]);
     $this->getJson("/api/v1/workspaces/{$workspace->id}/runs?runnable_type=App%5CModels%5CRuns%5CRun")->assertStatus(422);
+});
+
+it('lists a workflow run paused on an approval step as awaiting approval', function () {
+    $owner = User::factory()->create();
+    $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
+    $workflow = Workflow::factory()->forWorkspace($workspace)->create();
+    $workflow->replaceGraph(['nodes' => [['key' => 'gate', 'type' => 'human_approval', 'config' => []]], 'edges' => []]);
+    $workflow->publishVersion(publisher: $owner);
+    $paused = app(StartWorkflowRunAction::class)->execute($workflow->fresh());
+    $stillRunning = Run::factory()->create(['workspace_id' => $workspace->id, 'status' => RunStatus::Running]);
+    Passport::actingAs($owner);
+
+    $ids = fn (string $status) => collect($this->getJson("/api/v1/workspaces/{$workspace->id}/runs?status={$status}")->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids('awaiting_approval'))->toBe([$paused->id]);
+    expect($ids('running'))->toEqualCanonicalizing([$paused->id, $stillRunning->id]);
 });
 
 it('names the agent behind a run and shows a chat turn\'s reply with its tool calls', function () {

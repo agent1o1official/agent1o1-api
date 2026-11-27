@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Internal\V1\Runs;
 use App\Actions\Workflows\CancelRunAction;
 use App\Actions\Workflows\RetryRunAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
+use App\Enums\NodeRunStatus;
+use App\Enums\RunStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Runs\IndexRunsRequest;
@@ -35,7 +37,7 @@ class RunController extends Controller
         $this->requirePermission(Permission::RunView);
 
         $runs = $workspace->runs()
-            ->when($request->validated('status'), fn ($query, $status) => $query->where('status', $status))
+            ->when($request->validated('status'), fn ($query, $status) => $this->withStatus($query, $status))
             ->when($request->validated('workflow_id'), fn ($query, $workflowId) => $query->where('workflow_id', $workflowId))
             ->when($request->validated('agent_id'), fn ($query, $agentId) => $this->forAgent($query, $agentId))
             ->when($request->validated('runnable_type'), fn ($query, $type) => $query->where('runnable_type', $type))
@@ -47,6 +49,24 @@ class RunController extends Controller
             ->withQueryString();
 
         return ApiResponse::paginated(RunResource::collection($runs));
+    }
+
+    /**
+     * A workflow run stays `running` while one of its steps waits for a
+     * decision, since other branches may still be working: "awaiting approval"
+     * also finds those runs by their waiting step.
+     */
+    private function withStatus(Builder $query, string $status): Builder
+    {
+        if ($status !== RunStatus::AwaitingApproval->value) {
+            return $query->where('status', $status);
+        }
+
+        return $query->where(fn (Builder $query) => $query
+            ->where('status', RunStatus::AwaitingApproval)
+            ->orWhere(fn (Builder $query) => $query
+                ->where('status', RunStatus::Running)
+                ->whereHas('nodeRuns', fn (Builder $nodeRuns) => $nodeRuns->where('status', NodeRunStatus::AwaitingApproval))));
     }
 
     /**
