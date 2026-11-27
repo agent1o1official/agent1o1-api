@@ -1,5 +1,10 @@
 <?php
 
+use App\Enums\Ai\PlatformKeyUsage;
+use App\Services\Ai\Access\CatalogIndex;
+use App\Services\Ai\Access\CredentialRef;
+use App\Services\Ai\Access\RouteData;
+use App\Services\Ai\Access\SeatContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -135,12 +140,23 @@ return [
     | plain row objects (the Servers card adds immutable dates). Without
     | these three classes the cards read back an incomplete object and fail.
     |
+    | The AI access layer caches the model catalog index and each seat's key
+    | context as small read-only value objects. Without their classes every
+    | read comes back incomplete, is reported, and rebuilds from the database.
+    | Any other object put in the cache must be listed here, or stored as an
+    | array instead.
+    |
     */
 
     'serializable_classes' => [
         Collection::class,
         stdClass::class,
         CarbonImmutable::class,
+        CatalogIndex::class,
+        RouteData::class,
+        SeatContext::class,
+        CredentialRef::class,
+        PlatformKeyUsage::class,
     ],
 
 ];
