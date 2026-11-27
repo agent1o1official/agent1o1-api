@@ -6,7 +6,7 @@ use App\Enums\Channels\Channel;
 use App\Enums\Channels\ChannelAvailabilityState;
 use App\Enums\Channels\ChannelBadge;
 use App\Enums\Channels\ChannelStatus;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * What one workspace gets on one channel right now (`ChannelAvailability`).
@@ -23,7 +23,7 @@ final readonly class ChannelAvailabilityResult
         public ?string $message = null,
         public ?ChannelBadge $badge = null,
         public array $plans = [],
-        public ?Carbon $launchesAt = null,
+        public ?CarbonInterface $launchesAt = null,
     ) {}
 
     public function canDeploy(): bool

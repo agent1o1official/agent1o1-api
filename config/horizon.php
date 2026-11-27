@@ -263,9 +263,16 @@ return [
         // DispatchNextNodesJob: pure traversal (no external calls), isolated
         // from ExecuteNodeJob so a burst of node completions can't starve
         // the work that figures out what runs next, or vice versa.
+        //
+        // `sleep` is how long an idle worker waits before checking its queue
+        // again (Horizon's default is 3s). Every step of a run is one hop
+        // through this queue and one through workflows-execute, and the next
+        // job usually lands on an idle worker, so the default added ~3s to
+        // every step. A quarter second keeps a 100-step run near 26s, not 5m.
         'supervisor-workflows-dispatch' => [
             'connection' => 'redis',
             'queue' => ['workflows-dispatch'],
+            'sleep' => 0.25,
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,
@@ -278,9 +285,11 @@ return [
         ],
 
         // ExecuteNodeJob: the actual node work (HTTP calls, AI prompts, ...).
+        // `sleep`: see supervisor-workflows-dispatch above.
         'supervisor-workflows-execute' => [
             'connection' => 'redis',
             'queue' => ['workflows-execute'],
+            'sleep' => 0.25,
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,

@@ -68,6 +68,17 @@ it('refuses a workflow run past the plan\'s runs in flight', function () {
         ->toThrow(CostLimitReachedException::class, 'up to 1 workflows at a time');
 });
 
+it('does not count a loop\'s child runs against the plan\'s runs in flight', function () {
+    $workspace = guardedWorkspace(['max_concurrent_runs' => 2]);
+    $workflow = guardedWorkflow($workspace);
+    $parent = Run::factory()->forWorkspace($workspace)->create(['runnable_id' => $workflow->id, 'status' => RunStatus::Running]);
+    Run::factory()->forWorkspace($workspace)->count(3)->create(['runnable_id' => $workflow->id, 'status' => RunStatus::Running, 'parent_run_id' => $parent->id]);
+
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+
+    expect($run->status)->toBe(RunStatus::Completed);
+});
+
 it('pauses free workspaces once free usage across the platform passes the daily budget', function () {
     $first = guardedWorkspace([], credits: 1000);
     app(BillingSettings::class)->set('guardrails.free_tier_daily_budget_usd', 1);

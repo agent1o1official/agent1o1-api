@@ -4,11 +4,15 @@ use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
+use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Agents\Agent;
+use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
+use App\Services\Workflows\Engine\LoopCoordinator;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Passport\Passport;
 
 it('runs one child workflow per item and joins the results', function () {
@@ -341,4 +345,76 @@ it('refuses to loop over a published workflow from another workspace', function 
 
     expect($run->status)->toBe(RunStatus::Failed);
     expect(Run::where('workflow_id', $foreignChild->id)->exists())->toBeFalse();
+});
+
+/**
+ * A loop node part-way through `$items` with `$started` children already
+ * started, as the coordinator leaves it while items run on other workers.
+ *
+ * @param  list<mixed>  $items
+ * @return array{0: NodeRun, 1: list<Run>}
+ */
+function loopInFlight(array $items, int $maxConcurrent, int $started): array
+{
+    $owner = User::factory()->create();
+    $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
+    $child = Workflow::factory()->forWorkspace($workspace)->create();
+    $child->replaceGraph(['nodes' => [['key' => 'c', 'type' => 'transform', 'config' => ['mapping' => ['n' => 'input.item']]]], 'edges' => []]);
+    $child->publishVersion(publisher: $owner);
+    $parent = Workflow::factory()->forWorkspace($workspace)->create();
+    $parent->replaceGraph(['nodes' => [['key' => 'loop', 'type' => 'loop', 'config' => ['items_path' => 'input.items', 'workflow_id' => $child->id]]], 'edges' => []]);
+    $parent->publishVersion(publisher: $owner);
+
+    $run = Run::factory()->forWorkflow($parent->fresh())->create(['status' => RunStatus::Running, 'started_at' => now(), 'input' => ['items' => $items]]);
+    $loop = NodeRun::factory()->forRun($run)->create(['key' => 'loop', 'type' => 'loop', 'status' => NodeRunStatus::Running, 'started_at' => now(), 'state' => [
+        'items' => $items,
+        'workflow_id' => $child->id,
+        'max_concurrent' => $maxConcurrent,
+        'on_item_error' => 'fail_fast',
+        'next_index' => $started,
+        'results' => [],
+        'errors' => [],
+        'failed' => false,
+    ]]);
+
+    $children = collect(range(0, $started - 1))->map(fn (int $index): Run => Run::factory()->forWorkflow($child->fresh())->create([
+        'status' => RunStatus::Running,
+        'parent_run_id' => $run->id,
+        'parent_node_id' => $loop->id,
+        'loop_index' => $index,
+    ]))->all();
+
+    return [$loop, $children];
+}
+
+function settleLoopChild(Run $child, NodeRun $loop): void
+{
+    $child->forceFill(['status' => RunStatus::Completed, 'output' => ['c' => ['n' => $child->loop_index]], 'finished_at' => now()])->save();
+
+    app(LoopCoordinator::class)->resume($child->fresh(), $loop);
+}
+
+it('returns results in item order when items finish out of order', function () {
+    [$loop, $children] = loopInFlight([10, 20, 30], maxConcurrent: 3, started: 3);
+
+    settleLoopChild($children[2], $loop);
+    settleLoopChild($children[0], $loop);
+    settleLoopChild($children[1], $loop);
+
+    expect($loop->fresh()->status)->toBe(NodeRunStatus::Completed)
+        ->and($loop->fresh()->output['results'])->toBe([
+            ['c' => ['n' => 0]],
+            ['c' => ['n' => 1]],
+            ['c' => ['n' => 2]],
+        ]);
+});
+
+it('starts one more item as each one finishes, never more than max_concurrent', function () {
+    [$loop, $children] = loopInFlight(['a', 'b', 'c', 'd', 'e'], maxConcurrent: 2, started: 2);
+    Queue::fake([DispatchNextNodesJob::class]);
+
+    settleLoopChild($children[0], $loop);
+
+    expect(Run::query()->where('parent_node_id', $loop->id)->pluck('loop_index')->sort()->values()->all())->toBe([0, 1, 2])
+        ->and($loop->fresh()->state['next_index'])->toBe(3);
 });

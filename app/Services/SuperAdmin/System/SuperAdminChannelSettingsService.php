@@ -121,7 +121,7 @@ class SuperAdminChannelSettingsService
                 'status' => $to,
                 'status_reason' => $reason,
                 'status_set_by_system' => $source === ChannelStatusChange::SOURCE_AUTO_PAUSE,
-                'updated_by' => $actor?->id ?? $setting->updated_by,
+                'updated_by' => $actor->id ?? $setting->updated_by,
             ])->save();
 
             $change = ChannelStatusChange::query()->create([
@@ -150,7 +150,7 @@ class SuperAdminChannelSettingsService
         $this->alerter->raise(
             'channel_status_changed',
             "{$channel->label()} went from {$from->label()} to {$to->label()}: {$reason}",
-            ['by' => $actor?->email ?? $source, 'affected_deployments' => $effect['deployments'], 'notified' => $notify],
+            ['by' => $actor->email ?? $source, 'affected_deployments' => $effect['deployments'], 'notified' => $notify],
         );
 
         if ($notify !== 'none' && ($effect['paused'] !== [] || $effect['resumed'] !== [])) {

@@ -7,6 +7,7 @@ use App\Enums\NodeCategory;
 use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
 use App\Services\Billing\CreditReservations;
+use App\Services\Workflows\Engine\LostJobRecovery;
 use App\Services\Workflows\NodeRegistry;
 use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Bus\Queueable;
@@ -14,6 +15,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
 /**
  * Executes exactly one `NodeRun` via `WorkflowRunner::executeStep()`. Kept
@@ -59,6 +61,17 @@ class ExecuteNodeJob implements ShouldQueue
         }
 
         $execute();
+    }
+
+    /**
+     * The job stopped without finishing (its worker was killed or it ran
+     * past its timeout) and the queue has given up on it: see
+     * `LostJobRecovery`. Errors inside the step itself never reach here,
+     * since `WorkflowRunner::executeStep()` handles them.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        app(LostJobRecovery::class)->afterLostStep($this->nodeRunId);
     }
 
     private function isAiStep(string $type): bool

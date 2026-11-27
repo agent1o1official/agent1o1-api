@@ -121,8 +121,11 @@ class StepFailureHandler
      * and a `Wait` node's public callback URL kept resolving. Child runs
      * a `subflow`/`loop` node started were left running too, billing for
      * output whose parent node has already settled.
+     *
+     * Public for `LostJobRecovery`, which fails a run whose traversal was
+     * lost with no failed step to route from.
      */
-    private function failRun(Run $run, string $message): void
+    public function failRun(Run $run, string $message): void
     {
         // Before the run's own status flips, so a `NodeRunObserver` broadcast
         // and the `RunFailed` listeners see a consistent picture. The node

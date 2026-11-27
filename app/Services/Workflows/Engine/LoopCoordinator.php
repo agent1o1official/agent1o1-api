@@ -10,6 +10,7 @@ use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Loop Mode as real child `runs` rows, one per item, not an in-handler batch:
@@ -89,34 +90,47 @@ class LoopCoordinator
         $this->releaseNext($nodeRun->fresh());
     }
 
+    /**
+     * Records one settled child and releases the next item. Children settle
+     * on several workers at once, so every read-modify-write of the loop's
+     * `state` happens under the loop node's row lock: without it two
+     * children settling together read the same state, and one's result was
+     * lost or the same next item was started twice.
+     */
     public function resume(Run $childRun, NodeRun $nodeRun): void
     {
-        // Already finished (e.g. fail_fast already tripped by a sibling, or
-        // a replayed settle event): later-arriving siblings are no-ops.
-        if ($nodeRun->status !== NodeRunStatus::Running) {
+        $recorded = DB::transaction(function () use ($childRun, $nodeRun): ?NodeRun {
+            $locked = $this->lock($nodeRun);
+
+            // Already finished (e.g. fail_fast already tripped by a sibling,
+            // or a replayed settle event): later-arriving siblings are no-ops.
+            if ($locked === null) {
+                return null;
+            }
+
+            $state = $locked->state;
+            $index = (string) $childRun->loop_index;
+
+            if ($childRun->status === RunStatus::Completed) {
+                $state['results'][$index] = $childRun->output;
+            } else {
+                $state['errors'][$index] = $childRun->error;
+
+                if (($state['on_item_error'] ?? 'fail_fast') === 'fail_fast') {
+                    $state['failed'] = true;
+                }
+            }
+
+            $locked->forceFill(['state' => $state])->save();
+
+            return $locked;
+        });
+
+        if ($recorded === null) {
             return;
         }
 
-        $state = $nodeRun->state;
-        $index = (string) $childRun->loop_index;
-
-        if ($childRun->status === RunStatus::Completed) {
-            $state['results'][$index] = $childRun->output;
-        } else {
-            $state['errors'][$index] = $childRun->error;
-
-            if (($state['on_item_error'] ?? 'fail_fast') === 'fail_fast') {
-                $state['failed'] = true;
-            }
-        }
-
-        // Persisted before releaseNext() runs, since (with the sync queue
-        // driver) releasing the next item can synchronously cascade back
-        // into resume() for that item before this call returns; that nested
-        // call must see this item already recorded, not a stale copy.
-        $nodeRun->forceFill(['state' => $state])->save();
-
-        if ($state['failed']) {
+        if ($recorded->state['failed'] ?? false) {
             // `fail_fast` means stop, not "stop starting new ones": items
             // already in flight are cancelled too. Leaving them would keep
             // siblings running (and billing) to produce results for a loop
@@ -125,115 +139,170 @@ class LoopCoordinator
             // Safe to do mid-`resume()`: nothing resumes a parent on a
             // *cancelled* child (only the completed/failed listeners do), so
             // this can't re-enter and record a cancelled item as an error.
-            $this->canceller->cancelChildRunsOfNode($nodeRun);
+            $this->canceller->cancelChildRunsOfNode($recorded);
 
-            $this->finish($nodeRun->fresh());
+            $this->finish($recorded, onlyOnceSettled: false);
 
             return;
         }
 
-        $this->releaseNext($nodeRun->fresh());
+        $this->releaseNext($recorded);
 
-        // Re-read after releaseNext(): a synchronous cascade may have
-        // recorded further results/errors (or already finished the loop)
-        // since $state was captured above.
-        $nodeRun = $nodeRun->fresh();
-
-        if ($nodeRun->status !== NodeRunStatus::Running) {
-            return;
-        }
-
-        $state = $nodeRun->state;
-        $settled = count($state['results']) + count($state['errors']);
-
-        if ($settled >= count($state['items'])) {
-            $this->finish($nodeRun);
-        }
+        $this->finish($recorded, onlyOnceSettled: true);
     }
 
     /**
-     * Starts as many queued items as available concurrency slots allow.
-     * Re-reads state fresh before *every* release (not just once up front)
-     * since starting a child can synchronously cascade all the way back
-     * into a nested `releaseNext()` call under the sync queue driver: a
-     * stale local `$state` would re-release an already-started item.
+     * Starts as many queued items as available concurrency slots allow. Each
+     * item is claimed under the row lock (`claimNextItem()`) and its child run
+     * started only after the lock is released: starting a child queues its
+     * first job, which must not run before the child's row is committed.
+     * Under the sync queue driver starting a child can cascade all the way
+     * back into a nested `resume()`/`releaseNext()`, which is why the state
+     * is re-read for every claim.
      */
     private function releaseNext(NodeRun $nodeRun): void
     {
-        while (true) {
-            $nodeRun = $nodeRun->fresh();
-
-            if ($nodeRun->status !== NodeRunStatus::Running) {
-                return;
-            }
-
-            $state = $nodeRun->state;
-
-            if ($state['failed'] ?? false) {
-                return;
-            }
-
-            $running = Run::where('parent_node_id', $nodeRun->id)
-                ->whereNotIn('status', [RunStatus::Completed, RunStatus::Failed, RunStatus::Cancelled])
-                ->count();
-
-            if ($running >= $state['max_concurrent'] || $state['next_index'] >= count($state['items'])) {
-                return;
-            }
-
-            $index = $state['next_index'];
-            $item = $state['items'][$index];
-            $state['next_index']++;
-
-            // Saved before starting the child, for the same reason noted on
-            // resume() above.
-            $nodeRun->forceFill(['state' => $state])->save();
-
+        while (($claim = $this->claimNextItem($nodeRun)) !== null) {
             $this->startWorkflowRun->execute(
-                Workflow::find($state['workflow_id']),
-                ['item' => $item, 'index' => $index],
+                Workflow::find($claim['workflow_id']),
+                ['item' => $claim['item'], 'index' => $claim['index']],
                 triggerType: 'loop',
                 parentNode: $nodeRun,
-                loopIndex: $index,
+                loopIndex: $claim['index'],
             );
         }
     }
 
-    private function finish(NodeRun $nodeRun): void
+    /**
+     * Takes the next item if a concurrency slot is free. Items in flight are
+     * counted from the locked state (claimed minus settled) rather than by
+     * querying child runs, whose rows don't exist yet for an item claimed a
+     * moment ago by another worker.
+     *
+     * @return array{index: int, item: mixed, workflow_id: string}|null
+     */
+    private function claimNextItem(NodeRun $nodeRun): ?array
     {
-        if ($nodeRun->status !== NodeRunStatus::Running) {
-            return;
-        }
+        return DB::transaction(function () use ($nodeRun): ?array {
+            $locked = $this->lock($nodeRun);
 
-        $state = $nodeRun->state;
-        $run = $nodeRun->run;
-        $onItemError = $state['on_item_error'] ?? 'fail_fast';
-        $hasErrors = count($state['errors']) > 0;
+            if ($locked === null) {
+                return null;
+            }
 
-        if ($hasErrors && $onItemError !== 'continue') {
-            $this->fail($run, $nodeRun, 'One or more loop items failed.', $state);
+            $state = $locked->state;
 
-            return;
-        }
+            if ($state['failed'] ?? false) {
+                return null;
+            }
 
-        $nodeRun->forceFill([
-            'status' => NodeRunStatus::Completed,
-            'output' => ['results' => $state['results'], 'errors' => $state['errors']],
-            'finished_at' => now(),
-        ])->save();
+            $inFlight = $state['next_index'] - count($state['results']) - count($state['errors']);
 
-        DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
+            if ($inFlight >= $state['max_concurrent'] || $state['next_index'] >= count($state['items'])) {
+                return null;
+            }
+
+            $index = $state['next_index'];
+            $state['next_index']++;
+
+            $locked->forceFill(['state' => $state])->save();
+
+            return ['index' => $index, 'item' => $state['items'][$index], 'workflow_id' => $state['workflow_id']];
+        });
     }
 
     /**
-     * @param  array<string, mixed>|null  $state
+     * Settles the loop node, exactly once: the status change happens under
+     * the row lock, so two children settling last at the same moment can't
+     * both complete it (or both fail it). `$onlyOnceSettled` leaves it
+     * running while items are still out; `fail_fast` passes false to stop now.
      */
-    private function fail(Run $run, NodeRun $nodeRun, string $message, ?array $state = null): void
+    private function finish(NodeRun $nodeRun, bool $onlyOnceSettled): void
+    {
+        $settled = DB::transaction(function () use ($nodeRun, $onlyOnceSettled): ?NodeRun {
+            $locked = $this->lock($nodeRun);
+
+            if ($locked === null) {
+                return null;
+            }
+
+            $state = $locked->state;
+
+            if ($onlyOnceSettled && count($state['results']) + count($state['errors']) < count($state['items'])) {
+                return null;
+            }
+
+            $output = ['results' => $this->inItemOrder($state['results']), 'errors' => $this->inItemOrder($state['errors'])];
+
+            if ($output['errors'] !== [] && ($state['on_item_error'] ?? 'fail_fast') !== 'continue') {
+                $locked->forceFill([
+                    'status' => NodeRunStatus::Failed,
+                    'error' => 'One or more loop items failed.',
+                    'output' => $output,
+                    'finished_at' => now(),
+                ])->save();
+
+                return $locked;
+            }
+
+            $locked->forceFill([
+                'status' => NodeRunStatus::Completed,
+                'output' => $output,
+                'finished_at' => now(),
+            ])->save();
+
+            return $locked;
+        });
+
+        if ($settled === null) {
+            return;
+        }
+
+        $run = $settled->run;
+
+        if ($settled->status === NodeRunStatus::Completed) {
+            DispatchNextNodesJob::afterSettling($run->id, $settled->id);
+
+            return;
+        }
+
+        $this->failureHandler->routeFailureOrFailRun($run, $settled, $run->workflowVersion->graph);
+    }
+
+    /**
+     * The loop node's row, locked for the surrounding transaction, or null
+     * once it has stopped running.
+     */
+    private function lock(NodeRun $nodeRun): ?NodeRun
+    {
+        $locked = NodeRun::query()->whereKey($nodeRun->id)->lockForUpdate()->first();
+
+        return $locked?->status === NodeRunStatus::Running ? $locked : null;
+    }
+
+    /**
+     * Results and errors are keyed by item index, but children settle in any
+     * order, so they were stored in that order: a loop running items in
+     * parallel gave its results back shuffled, and as a JSON object rather
+     * than a list. Put back in item order, they are a list again whenever
+     * every item has one.
+     *
+     * @param  array<int|string, mixed>  $byIndex
+     * @return array<int, mixed>
+     */
+    private function inItemOrder(array $byIndex): array
+    {
+        ksort($byIndex);
+
+        return $byIndex;
+    }
+
+    private function fail(Run $run, NodeRun $nodeRun, string $message): void
     {
         $nodeRun->forceFill([
             'status' => NodeRunStatus::Failed,
             'error' => $message,
-            'output' => $state !== null ? ['results' => $state['results'], 'errors' => $state['errors']] : null,
+            'output' => null,
             'started_at' => $nodeRun->started_at ?? now(),
             'finished_at' => now(),
         ])->save();
