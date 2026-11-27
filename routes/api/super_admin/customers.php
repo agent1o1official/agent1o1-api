@@ -3,12 +3,13 @@
 use App\Http\Controllers\Api\SuperAdmin\V1\Customers\CustomerAnnotationController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Customers\CustomerOverviewController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Customers\CustomerSearchController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Customers\CustomerSignInController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Customers\CustomerTimelineController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Customer pages: search, one-call overview, timeline, notes and tags
+| Customer pages: search, one-call overview, timeline, sign-ins, notes and tags
 |--------------------------------------------------------------------------
 |
 | Reads of a user or a workspace need that record's own view ability; the
@@ -23,6 +24,11 @@ $base = [
 ];
 
 Route::get('search', CustomerSearchController::class)->middleware($base)->name('search');
+
+Route::get('users/{user}/sign-ins', CustomerSignInController::class)
+    ->middleware([...$base, 'super-admin.can:users.view'])
+    ->whereUuid('user')
+    ->name('users.sign-ins');
 
 foreach ([
     'users' => ['type' => 'user', 'param' => 'user', 'ability' => 'users.view'],

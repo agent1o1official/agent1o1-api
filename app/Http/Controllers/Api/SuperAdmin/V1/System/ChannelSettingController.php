@@ -132,6 +132,7 @@ class ChannelSettingController extends Controller
         return [
             'channel' => $channel->value,
             'label' => $channel->label(),
+            'built' => $channel->isBuilt(),
             'status' => $this->settings->status($channel)->value,
             'status_reason' => $setting->status_reason,
             'status_set_by_system' => (bool) $setting->status_set_by_system,

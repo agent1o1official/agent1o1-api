@@ -146,6 +146,24 @@ it('refuses opening a channel that is not set up on this server', function () {
     expect(app(ChannelSettings::class)->status(Channel::Slack))->toBe(ChannelStatus::ComingSoon);
 });
 
+it('keeps a channel that is not built closed, whatever is asked or stored', function (Channel $channel) {
+    $this->withHeaders($this->headers)->getJson(saUrl("system/channel-settings/{$channel->value}"))
+        ->assertOk()
+        ->assertJsonPath('data.channel.built', false)
+        ->assertJsonPath('data.channel.status', 'disabled');
+
+    ($this->patchChannel)($channel->value, ['status' => 'enabled', 'reason' => 'Trying to open it'])
+        ->assertStatus(422)->assertJsonPath('message', fn (string $message): bool => str_contains($message, "isn't built yet"));
+    ($this->patchChannel)($channel->value, ['available_from' => now()->addDay()->toIso8601String(), 'scheduled_status' => 'beta', 'reason' => 'Launch it tomorrow'])
+        ->assertStatus(422);
+    ($this->patchChannel)($channel->value, ['status' => 'coming_soon', 'reason' => 'Show it as coming soon'])->assertOk();
+
+    ChannelSetting::query()->where('channel', $channel)->update(['status' => ChannelStatus::Enabled]);
+    app(ChannelSettings::class)->forget();
+
+    expect(app(ChannelSettings::class)->status($channel))->toBe(ChannelStatus::Disabled);
+})->with([Channel::Sms, Channel::Mcp]);
+
 it('keeps the history of status changes, newest first', function () {
     ($this->patchChannel)('telegram', ['status' => 'maintenance', 'reason' => 'Slow Telegram API'])->assertOk();
     ($this->patchChannel)('telegram', ['status' => 'enabled', 'reason' => 'Telegram is fast again'])->assertOk();

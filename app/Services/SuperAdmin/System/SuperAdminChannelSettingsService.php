@@ -310,6 +310,10 @@ class SuperAdminChannelSettingsService
      */
     public function configurationProblem(Channel $channel): ?string
     {
+        if (! $channel->isBuilt()) {
+            return "{$channel->label()} isn't built yet: agents can't be reached on it, so it can't be switched on.";
+        }
+
         $check = collect($this->doctor->checks())->firstWhere('channel', $channel->value);
 
         if ($check === null || $check['status'] === 'ok') {
@@ -444,6 +448,12 @@ class SuperAdminChannelSettingsService
 
         if (($fields['available_from'] ?? null) !== null && ($fields['scheduled_status'] ?? $this->settings->for($channel)->scheduled_status) === null) {
             throw new HttpException(422, 'Pick the status the channel launches into.');
+        }
+
+        $scheduled = $fields['scheduled_status'] ?? null;
+
+        if ($scheduled !== null && ! $channel->isBuilt() && ChannelStatus::from($scheduled instanceof ChannelStatus ? $scheduled->value : (string) $scheduled)->acceptsMessages()) {
+            throw new HttpException(422, "{$channel->label()} isn't built yet, so it can't be scheduled to launch.");
         }
     }
 

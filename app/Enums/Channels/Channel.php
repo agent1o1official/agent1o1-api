@@ -37,6 +37,16 @@ enum Channel: string
         return $this !== self::Web && $this !== self::Api;
     }
 
+    /**
+     * Whether agents can actually be reached on the channel. SMS and MCP are
+     * named but not built yet, so they stay closed whatever a super admin
+     * sets: they can't be enabled, put in beta or in maintenance.
+     */
+    public function isBuilt(): bool
+    {
+        return $this !== self::Sms && $this !== self::Mcp;
+    }
+
     public function label(): string
     {
         return match ($this) {
