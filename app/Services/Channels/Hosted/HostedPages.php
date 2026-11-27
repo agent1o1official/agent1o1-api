@@ -6,6 +6,7 @@ use App\Enums\Billing\Feature;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;
+use App\Services\Channels\ChannelSettings;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
@@ -141,7 +142,7 @@ class HostedPages
      */
     public function dailyLimit(ChannelDeployment $page): int
     {
-        $platform = (int) config('channels.hosted.daily_message_limit');
+        $platform = (int) app(ChannelSettings::class)->limit(Channel::Hosted, 'daily_message_limit');
         $own = $page->settings['daily_message_limit'] ?? null;
 
         return $own === null ? $platform : max(1, min($platform, (int) $own));

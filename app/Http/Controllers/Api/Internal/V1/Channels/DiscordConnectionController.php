@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Channels;
 
+use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Channels\SlackInstallLinkRequest;
 use App\Http\Responses\ApiResponse;
@@ -22,6 +24,8 @@ use Illuminate\Support\Facades\Crypt;
  */
 class DiscordConnectionController extends Controller
 {
+    use ChecksChannelAvailability;
+
     private const int LINK_MINUTES = 15;
 
     public function show(Workspace $workspace): JsonResponse
@@ -46,6 +50,7 @@ class DiscordConnectionController extends Controller
     public function install(SlackInstallLinkRequest $request, Workspace $workspace): JsonResponse
     {
         $this->requirePermission(Permission::ConnectorManage);
+        $this->ensureChannelAvailable($workspace, Channel::Discord);
         abort_unless($this->configured(), 404, 'Discord is not set up on this server.');
 
         $state = Crypt::encrypt(array_filter([

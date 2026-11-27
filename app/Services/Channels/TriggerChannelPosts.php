@@ -70,7 +70,7 @@ class TriggerChannelPosts
 
         // Past the agent's monthly credits for the channel, it answers in
         // the app only, as it would refuse a message there.
-        if ($deployment === null || ! $deployment->connection instanceof SlackWorkspace || $this->limits->reached($agent, $deployment->channel)) {
+        if ($deployment === null || ! $deployment->connection instanceof SlackWorkspace || ! app(ChannelAvailability::class)->canReceive($deployment) || $this->limits->reached($agent, $deployment->channel)) {
             return null;
         }
 

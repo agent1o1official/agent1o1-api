@@ -55,6 +55,7 @@ return [
         'unit_economics' => true,
         'provider_paused' => true,
         'provider_byok_switched' => true,
+        'channel_status_changed' => true,
         'provider_models_new' => true,
         'provider_model_missing' => true,
         'provider_sync_failed' => true,

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Internal\V1\Channels;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Permission;
+use App\Http\Controllers\Api\Internal\V1\Channels\Concerns\ChecksChannelAvailability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Channels\ConnectSlackAppRequest;
 use App\Http\Responses\ApiResponse;
@@ -29,6 +30,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AgentSlackAppController extends Controller
 {
+    use ChecksChannelAvailability;
+
     public function __construct(private readonly SlackAppManifest $manifest) {}
 
     public function show(Workspace $workspace, Agent $agent): JsonResponse
@@ -44,6 +47,7 @@ class AgentSlackAppController extends Controller
     public function store(Workspace $workspace, Agent $agent): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
+        $this->ensureChannelAvailable($workspace, Channel::Slack);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $connection = SlackAppConnection::query()->firstOrCreate(
@@ -60,6 +64,7 @@ class AgentSlackAppController extends Controller
     public function update(ConnectSlackAppRequest $request, Workspace $workspace, Agent $agent, SlackApi $slack, ChannelDeployments $deployments): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
+        $this->ensureChannelAvailable($workspace, Channel::Slack);
         $this->ensureBelongsToWorkspace($workspace, $agent);
 
         $connection = SlackAppConnection::query()->where('agent_id', $agent->id)->firstOrFail();

@@ -33,6 +33,9 @@ enum NotificationType: string
     case AiProviderCredentialInvalid = 'ai.provider_credential_invalid';
     case AiProviderAvailabilityChanged = 'ai.provider_availability_changed';
     case IntegrationChannelDisabled = 'integration.channel_disabled';
+    case ChannelPaused = 'channel.paused';
+    case ChannelResumed = 'channel.resumed';
+    case ChannelAvailable = 'channel.available';
     case AgentActionApprovalRequested = 'agent.action_approval_requested';
     case SessionEvaluationNotify = 'agent.session_evaluation_notify';
     case EvalRegressed = 'agent.eval_regressed';
@@ -124,6 +127,23 @@ enum NotificationType: string
                 severity: NotificationSeverity::Info,
                 configurable: false,
                 actionLabel: 'Open AI providers',
+            ),
+            self::ChannelPaused => new NotificationDefinition(
+                category: NotificationCategory::Agents,
+                severity: NotificationSeverity::Warning,
+                configurable: false,
+                actionLabel: 'Open agents',
+            ),
+            self::ChannelResumed => new NotificationDefinition(
+                category: NotificationCategory::Agents,
+                severity: NotificationSeverity::Success,
+                configurable: false,
+                actionLabel: 'Open agents',
+            ),
+            self::ChannelAvailable => new NotificationDefinition(
+                category: NotificationCategory::Agents,
+                severity: NotificationSeverity::Success,
+                actionLabel: 'Set it up',
             ),
             self::IntegrationChannelDisabled => new NotificationDefinition(
                 category: NotificationCategory::Connections,
@@ -290,6 +310,9 @@ enum NotificationType: string
             self::AiProviderCredentialInvalid => 'AI provider key stopped working',
             self::AiProviderAvailabilityChanged => 'AI provider turned off or back on',
             self::IntegrationChannelDisabled => 'Chat or webhook channel switched off',
+            self::ChannelPaused => 'Agent channel paused by the platform',
+            self::ChannelResumed => 'Agent channel back on',
+            self::ChannelAvailable => 'A channel you asked about is ready',
             self::AgentActionApprovalRequested => 'Agent action needs approval',
             self::SessionEvaluationNotify => 'Agent session needs attention',
             self::EvalRegressed => 'Agent eval got worse',
@@ -334,6 +357,9 @@ enum NotificationType: string
             self::AiProviderCredentialInvalid => 'An AI provider key or connection you rely on is rejected by its provider or can\'t be renewed.',
             self::AiProviderAvailabilityChanged => 'We turned off, or turned back on, an AI provider your workspace has a key for.',
             self::IntegrationChannelDisabled => 'A Slack, Discord or webhook channel kept failing and was switched off.',
+            self::ChannelPaused => 'We paused a channel your agents answer on, such as Slack or WhatsApp.',
+            self::ChannelResumed => 'A channel your agents answer on is back on.',
+            self::ChannelAvailable => 'A channel you asked to hear about can now be set up for your agents.',
             self::AgentActionApprovalRequested => 'An agent pauses to ask before taking an action, such as sending an email or deleting a file.',
             self::SessionEvaluationNotify => 'An automatic session evaluation fails a criterion configured to notify.',
             self::EvalRegressed => 'An eval suite that re-ran after an agent change passes fewer of its cases than before.',
@@ -398,6 +424,7 @@ enum NotificationType: string
                 .($id('connector_credential_id') !== null ? '?account='.rawurlencode($id('connector_credential_id')) : ''),
             self::AiProviderCredentialInvalid, self::AiProviderAvailabilityChanged => "{$workspace}/settings/ai-providers",
             self::IntegrationChannelDisabled => "{$workspace}/settings/notification-channels",
+            self::ChannelPaused, self::ChannelResumed, self::ChannelAvailable => "{$workspace}/agents",
             self::AgentActionApprovalRequested => "{$workspace}/approvals",
             self::SessionEvaluationNotify => self::agentInsights($workspace, $id('agent_id'), 'grading'),
             self::EvalRegressed => self::agentInsights($workspace, $id('agent_id'), 'evals'),

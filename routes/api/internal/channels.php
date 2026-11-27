@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Channels\Channel;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelLimitController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelPlacesController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Api\Internal\V1\Channels\AgentSlackAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentTelegramController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentWhatsAppController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelAccountLinkController;
+use App\Http\Controllers\Api\Internal\V1\Channels\ChannelInterestController;
 use App\Http\Controllers\Api\Internal\V1\Channels\ChannelOptionsController;
 use App\Http\Controllers\Api\Internal\V1\Channels\DiscordConnectionController;
 use App\Http\Controllers\Api\Internal\V1\Channels\SlackConnectionController;
@@ -29,6 +31,7 @@ Route::middleware(['auth:api', 'workspace.context'])
     ->scopeBindings()
     ->group(function () {
         Route::get('channels/options', ChannelOptionsController::class)->name('channels.options');
+        Route::post('channels/{channel}/interest', ChannelInterestController::class)->whereIn('channel', array_map(fn (Channel $channel): string => $channel->value, Channel::external()))->middleware('throttle:20,1')->name('channels.interest');
 
         Route::prefix('channels/slack')->as('channels.slack.')->group(function () {
             Route::get('/', [SlackConnectionController::class, 'show'])->name('show');

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\SuperAdmin\V1\System\ChannelBetaWorkspaceController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\ChannelHealthController;
+use App\Http\Controllers\Api\SuperAdmin\V1\System\ChannelInterestController;
+use App\Http\Controllers\Api\SuperAdmin\V1\System\ChannelSettingController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\NotificationHealthController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\SystemFailedJobController;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\SystemHealthController;
@@ -24,6 +27,13 @@ Route::prefix('system')->as('system.')->group(function () use ($base) {
         Route::get('notifications', NotificationHealthController::class)->name('notifications');
         Route::get('channels', ChannelHealthController::class)->name('channels');
 
+        Route::get('channel-settings', [ChannelSettingController::class, 'index'])->name('channel-settings.index');
+        Route::get('channel-settings/{channel}', [ChannelSettingController::class, 'show'])->name('channel-settings.show');
+        Route::get('channel-settings/{channel}/impact', [ChannelSettingController::class, 'impact'])->name('channel-settings.impact');
+        Route::get('channel-settings/{channel}/history', [ChannelSettingController::class, 'history'])->name('channel-settings.history');
+        Route::get('channel-settings/{channel}/beta-workspaces', [ChannelBetaWorkspaceController::class, 'index'])->name('channel-settings.beta.index');
+        Route::get('channel-settings/{channel}/interests', [ChannelInterestController::class, 'index'])->name('channel-settings.interests.index');
+
         Route::get('failed-jobs', [SystemFailedJobController::class, 'index'])->name('failed-jobs.index');
         Route::get('failed-jobs/summary', [SystemFailedJobController::class, 'summary'])->name('failed-jobs.summary');
         Route::get('failed-jobs/{id}', [SystemFailedJobController::class, 'show'])->whereUuid('id')->name('failed-jobs.show');
@@ -38,5 +48,10 @@ Route::prefix('system')->as('system.')->group(function () use ($base) {
         Route::post('maintenance/horizon/pause', [SystemMaintenanceController::class, 'pauseHorizon'])->name('maintenance.horizon.pause');
         Route::post('maintenance/horizon/continue', [SystemMaintenanceController::class, 'continueHorizon'])->name('maintenance.horizon.continue');
         Route::post('maintenance/workers/restart', [SystemMaintenanceController::class, 'restartWorkers'])->name('maintenance.workers.restart');
+
+        Route::patch('channel-settings/{channel}', [ChannelSettingController::class, 'update'])->name('channel-settings.update');
+        Route::post('channel-settings/{channel}/beta-workspaces', [ChannelBetaWorkspaceController::class, 'store'])->name('channel-settings.beta.store');
+        Route::delete('channel-settings/{channel}/beta-workspaces/{workspace}', [ChannelBetaWorkspaceController::class, 'destroy'])->whereUuid('workspace')->name('channel-settings.beta.destroy');
+        Route::post('channel-settings/{channel}/interests/notify', [ChannelInterestController::class, 'notify'])->name('channel-settings.interests.notify');
     });
 });

@@ -10,6 +10,7 @@ use App\Models\Agents\Agent;
 use App\Models\Channels\AgentChannelLimit;
 use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelLimits;
+use App\Services\Channels\ChannelSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -54,7 +55,10 @@ class AgentChannelLimitController extends Controller
     }
 
     /**
-     * @return list<array{channel: string, monthly_credits: int|null, spent: int, resets_at: string}>
+     * `platform_default` is the platform's limit for the channel, used
+     * while the agent has none of its own.
+     *
+     * @return list<array{channel: string, monthly_credits: int|null, platform_default: int|null, spent: int, resets_at: string}>
      */
     private function present(Agent $agent): array
     {
@@ -65,6 +69,7 @@ class AgentChannelLimitController extends Controller
         return array_map(fn (Channel $channel): array => [
             'channel' => $channel->value,
             'monthly_credits' => isset($limits[$channel->value]) ? (int) $limits[$channel->value] : null,
+            'platform_default' => app(ChannelSettings::class)->limit($channel, 'default_monthly_credits'),
             'spent' => $spend[$channel->value] ?? 0,
             'resets_at' => $resetsAt,
         ], self::CHANNELS);

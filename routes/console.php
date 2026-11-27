@@ -84,6 +84,8 @@ Schedule::onOneServer()->withoutOverlapping()->group(function (): void {
     // Broadcasts
     Schedule::command('broadcasts:dispatch-due')->everyMinute();
     Schedule::command('changelog:publish-due')->everyMinute();
+    Schedule::command('channels:launch-due')->everyMinute();
+    Schedule::command('channels:watch-failures')->everyFiveMinutes();
 
     // Models
     Schedule::command('models:discover', ['--trigger' => 'schedule'])->dailyAt((string) config('model_discovery.schedule_at'))->when(fn (): bool => (bool) config('model_discovery.enabled'));
