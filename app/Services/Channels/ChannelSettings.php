@@ -13,7 +13,8 @@ use Throwable;
 /**
  * The super admin's switches for each agent channel, over the platform's
  * defaults. A channel with no row in `channel_settings` is enabled, open to
- * every plan, with the config's limits. A row says:
+ * every plan, with the config's limits; one that isn't built yet (SMS, MCP)
+ * is disabled and stays closed whatever its row says. A row says:
  *
  * - `status`: enabled, beta (only its beta workspaces), maintenance (works,
  *   with a warning), coming soon (shown, locked) or disabled (hidden).
@@ -59,7 +60,7 @@ class ChannelSettings
         $raw = $this->load()['settings'][$channel->value] ?? null;
 
         if ($raw === null) {
-            return new ChannelSetting(['channel' => $channel, 'status' => ChannelStatus::Enabled]);
+            return new ChannelSetting(['channel' => $channel, 'status' => $channel->isBuilt() ? ChannelStatus::Enabled : ChannelStatus::Disabled]);
         }
 
         $setting = (new ChannelSetting)->setRawAttributes($raw, true);
@@ -87,9 +88,19 @@ class ChannelSettings
         return array_map(fn (array $pair): ChannelSetting => $pair[0], $settings);
     }
 
+    /**
+     * The channel's status. A channel that isn't built (`Channel::isBuilt()`)
+     * never takes messages: a stored status that would is read as disabled.
+     */
     public function status(Channel $channel): ChannelStatus
     {
-        return $this->for($channel)->status ?? ChannelStatus::Enabled;
+        $status = $this->for($channel)->status ?? ChannelStatus::Enabled;
+
+        if (! $channel->isBuilt() && $status->acceptsMessages()) {
+            return ChannelStatus::Disabled;
+        }
+
+        return $status;
     }
 
     /**
