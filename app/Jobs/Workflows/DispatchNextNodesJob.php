@@ -6,12 +6,14 @@ use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Services\Workflows\Engine\GraphAdvancer;
+use App\Services\Workflows\Engine\LostJobRecovery;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Bus\PendingDispatch;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
 /**
  * Resolves what's ready to run next for a `Run` and dispatches one
@@ -23,6 +25,14 @@ use Illuminate\Queue\SerializesModels;
 class DispatchNextNodesJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /**
+     * Set on the copy `LostJobRecovery` queues after this job was lost once,
+     * so a second loss fails the run instead of looping. A plain property
+     * rather than a constructor argument: jobs already queued before it
+     * existed unserialize with the default.
+     */
+    public bool $afterLoss = false;
 
     public function __construct(
         public string $runId,
@@ -67,5 +77,14 @@ class DispatchNextNodesJob implements ShouldQueue
         }
 
         $advancer->advance($run, $settledNode, $graph, $this->continueOnError);
+    }
+
+    /**
+     * The job stopped without finishing or threw, and the queue has given
+     * up on it: see `LostJobRecovery`.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        app(LostJobRecovery::class)->afterLostAdvance($this);
     }
 }
