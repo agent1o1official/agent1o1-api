@@ -3,6 +3,8 @@
 namespace App\Services\Billing;
 
 use App\Models\Workspaces\Workspace;
+use App\Services\Billing\Gateways\Stripe\StripeCustomers;
+use Stripe\StripeClient;
 
 /**
  * Credits or debits a workspace's Stripe customer balance: money off (or
@@ -34,17 +36,23 @@ class StripeCustomerBalance
 
     private function apply(Workspace $workspace, int $signedAmountCents, string $description, ?string $operationKey): string
     {
-        $workspace->createOrGetStripeCustomer();
+        $customerId = app(StripeCustomers::class)->createOrGet($workspace);
+        $stripe = app(StripeClient::class);
 
-        if ($operationKey === null) {
-            return $workspace->applyBalance($signedAmountCents, $description)->id;
+        if ($operationKey !== null) {
+            $existing = collect($stripe->customers->allBalanceTransactions($customerId, ['limit' => 100])->data)
+                ->first(fn ($transaction): bool => ($transaction->metadata['operation_key'] ?? null) === $operationKey);
+
+            if ($existing !== null) {
+                return $existing->id;
+            }
         }
 
-        $existing = $workspace->balanceTransactions(100)->first(
-            fn ($transaction): bool => ($transaction->asStripeCustomerBalanceTransaction()->metadata['operation_key'] ?? null) === $operationKey,
-        );
-
-        return $existing->id
-            ?? $workspace->applyBalance($signedAmountCents, $description, ['metadata' => ['operation_key' => $operationKey]])->id;
+        return $stripe->customers->createBalanceTransaction($customerId, array_filter([
+            'amount' => $signedAmountCents,
+            'currency' => (string) config('payments.currency'),
+            'description' => $description,
+            'metadata' => $operationKey !== null ? ['operation_key' => $operationKey] : null,
+        ]))->id;
     }
 }

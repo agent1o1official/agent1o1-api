@@ -19,7 +19,7 @@ function cycleWorkspace(string $customerId): Workspace
     config(['billing.default_plan' => 'free']);
 
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => $customerId])->save();
+    withBillingCustomer($workspace, $customerId);
 
     return $workspace->fresh();
 }
@@ -34,7 +34,7 @@ function cyclePayload(string $eventId, Workspace $workspace, string $subscriptio
         'type' => 'customer.subscription.created',
         'data' => ['object' => [
             'id' => $subscriptionId,
-            'customer' => $workspace->stripe_id,
+            'customer' => stripeCustomerId($workspace),
             'status' => $status,
             'trial_end' => $trialEnd !== null ? strtotime($trialEnd) : null,
             'items' => ['data' => [[
@@ -51,9 +51,10 @@ function cycleSubscription(Workspace $workspace, string $subscriptionId, string 
     return Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => $subscriptionId,
-        'stripe_status' => $status,
-        'stripe_price' => $priceId,
+        'gateway' => 'stripe',
+        'gateway_id' => $subscriptionId,
+        'status' => $status,
+        'gateway_price' => $priceId,
         'trial_ends_at' => $trialEnd,
     ]);
 }

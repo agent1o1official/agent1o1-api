@@ -38,7 +38,7 @@ class TaskCatalog
             $auto('daily.failed_jobs', 'No failed jobs', 'Failed background jobs waiting to be retried or cleared.', 'failed_jobs', 'system'),
             $auto('daily.stuck_work', 'Nothing is stuck', 'Runs, agent turns and waits that have taken too long.', 'stuck_work', 'system'),
             $auto('daily.alerts', 'No open alerts', 'Alerts that are open or acknowledged but not resolved.', 'open_alerts', 'alerts'),
-            $auto('daily.stripe_webhooks', 'No failing Stripe events', 'Stripe events that failed and need replaying.', 'stripe_webhooks', 'billing-events'),
+            $auto('daily.payment_webhooks', 'No failing payment events', 'Stripe and Razorpay events that failed and need replaying.', 'payment_webhooks', 'billing-events'),
             $auto('daily.audit_chain', 'Audit log is intact', 'The nightly integrity check of the audit log.', 'audit_chain', 'audit'),
             $auto('daily.maintenance', 'App is open for changes', 'Warns while a read-only maintenance window is open, so it is not left on.', 'maintenance_window', 'maintenance'),
 

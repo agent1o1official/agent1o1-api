@@ -23,9 +23,10 @@ function subscribeWorkspace(Workspace $workspace, Plan $plan, string $status, ?s
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => $status,
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_'.fake()->uuid(),
+        'status' => $status,
+        'gateway_price' => 'price_test',
         'quantity' => 1,
         'ends_at' => $endsAt,
     ]);
@@ -70,7 +71,7 @@ it('drops a lapsed subscription back to the default plan', function (string $sta
 
     $workspace = workspaceForPlanResolution();
 
-    // Cashier's subscription() returns the row whatever its status, which is
+    // `subscription()` returns the row whatever its status, which is
     // how a lapsed workspace used to keep its paid plan indefinitely.
     subscribeWorkspace($workspace, $pro, $status, $endsAt);
 

@@ -32,9 +32,10 @@ it('returns the subscription with its plan when subscribed', function () {
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_overview',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_overview',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     Passport::actingAs($owner);

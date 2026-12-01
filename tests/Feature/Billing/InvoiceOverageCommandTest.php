@@ -10,6 +10,7 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CreditOverage;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Log;
+use Stripe\StripeClient;
 
 /**
  * Overage is metered as it is spent and invoiced afterwards, so what matters
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  * a re-run, and never written off when Stripe refuses the charge.
  *
  * The action's single Stripe call is replaced with a recorder, so these
- * exercise the reserve/release bookkeeping around it rather than Cashier.
+ * exercise the reserve/release bookkeeping around it rather than Stripe.
  */
 class RecordingOverageBiller extends BillOverageCreditsAction
 {
@@ -94,12 +95,12 @@ class StripeFakedOverageBiller extends BillOverageCreditsAction
 
 function stripeFakedBiller(): StripeFakedOverageBiller
 {
-    return new StripeFakedOverageBiller(app(CreditOverage::class));
+    return new StripeFakedOverageBiller(app(CreditOverage::class), app(StripeClient::class));
 }
 
 function recordingBiller(?Throwable $failWith = null): RecordingOverageBiller
 {
-    $biller = new RecordingOverageBiller(app(CreditOverage::class));
+    $biller = new RecordingOverageBiller(app(CreditOverage::class), app(StripeClient::class));
     $biller->failWith = $failWith;
 
     app()->instance(BillOverageCreditsAction::class, $biller);
@@ -117,7 +118,7 @@ function workspaceWithUnbilledOverage(int $credits, bool $withStripeCustomer = t
     ])->save();
 
     if ($withStripeCustomer) {
-        $workspace->forceFill(['stripe_id' => 'cus_test_overage'])->save();
+        withBillingCustomer($workspace, 'cus_test_overage');
     }
 
     return $workspace->fresh();
@@ -294,7 +295,7 @@ it('records a pending attempt before calling Stripe and settles it afterwards', 
     $attempt = OverageInvoiceAttempt::query()->sole();
 
     expect($attempt->status)->toBe(OverageInvoiceAttemptStatus::Succeeded)
-        ->and($attempt->stripe_invoice_id)->toBe('in_test_1')
+        ->and($attempt->invoice_reference)->toBe('in_test_1')
         ->and($biller->invoiced[0]['metadata']['overage_attempt_id'])->toBe($attempt->id);
 });
 
@@ -314,7 +315,7 @@ it('keeps an interrupted attempt billed when Stripe did create its invoice', fun
     $biller->execute($workspace, currentOveragePeriod());
 
     expect($attempt->fresh()->status)->toBe(OverageInvoiceAttemptStatus::Succeeded)
-        ->and($attempt->fresh()->stripe_invoice_id)->toBe('in_found')
+        ->and($attempt->fresh()->invoice_reference)->toBe('in_found')
         ->and(currentOveragePeriod()->overage_credits_billed)->toBe(1_000)
         ->and($biller->invoiced)->toBeEmpty();
 });
@@ -387,6 +388,6 @@ it('treats a missing or unpaid invoice as not billed', function (?array $created
     expect($biller->releases)->toBe(1)
         ->and(currentOveragePeriod()->overage_credits_billed)->toBe(0);
 })->with([
-    'Cashier returned false' => [null],
+    'Stripe returned no invoice' => [null],
     'invoice left open' => [['id' => 'in_open', 'status' => 'open']],
 ]);

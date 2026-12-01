@@ -10,6 +10,7 @@ use App\Services\SuperAdmin\System\Checks\HealthCheck;
 use App\Services\SuperAdmin\System\Checks\HorizonCheck;
 use App\Services\SuperAdmin\System\Checks\MailCheck;
 use App\Services\SuperAdmin\System\Checks\QueueCheck;
+use App\Services\SuperAdmin\System\Checks\RazorpayCheck;
 use App\Services\SuperAdmin\System\Checks\RedisCheck;
 use App\Services\SuperAdmin\System\Checks\ReverbCheck;
 use App\Services\SuperAdmin\System\Checks\SchedulerCheck;
@@ -39,6 +40,7 @@ class HealthChecker
         ReverbCheck::class,
         MailCheck::class,
         StripeCheck::class,
+        RazorpayCheck::class,
         StorageCheck::class,
         DiskCheck::class,
         StuckWorkCheck::class,

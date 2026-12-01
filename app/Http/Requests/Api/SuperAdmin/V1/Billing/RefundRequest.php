@@ -13,7 +13,8 @@ class RefundRequest extends StepUpRequest
     {
         return [
             ...parent::rules(),
-            'payment_intent' => ['required', 'string', 'regex:/^pi_[A-Za-z0-9_]+$/'],
+            // A Stripe payment intent (`pi_`) or a Razorpay payment (`pay_`).
+            'payment_intent' => ['required', 'string', 'regex:/^(pi|pay)_[A-Za-z0-9_]+$/'],
             'amount_cents' => ['nullable', 'integer', 'min:1'],
         ];
     }

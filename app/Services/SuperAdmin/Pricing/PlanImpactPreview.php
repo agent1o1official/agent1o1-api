@@ -3,6 +3,7 @@
 namespace App\Services\SuperAdmin\Pricing;
 
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Billing\PlanLimit;
 use App\Models\Agents\Agent;
 use App\Models\Billing\Plan;
@@ -58,7 +59,7 @@ class PlanImpactPreview
      */
     private function subscribers(Plan $plan): Builder
     {
-        return Subscription::query()->where('plan_id', $plan->id)->whereIn('stripe_status', self::LIVE_STATUSES);
+        return Subscription::query()->where('plan_id', $plan->id)->whereIn('status', self::LIVE_STATUSES);
     }
 
     /**
@@ -192,12 +193,15 @@ class PlanImpactPreview
                 continue;
             }
 
-            $priceId = $plan->stripePriceId($interval);
+            $priceIds = array_values(array_filter(array_map(
+                fn (PaymentGateway $gateway): ?string => $plan->gatewayPriceId($gateway, $interval),
+                PaymentGateway::cases(),
+            )));
 
             $report[$interval->value] = [
                 'current' => $plan->priceFor($interval),
                 'proposed' => (int) $proposedPrices[$interval->value],
-                'grandfathered_subscribers' => $priceId === null ? 0 : $this->subscribers($plan)->where('stripe_price', $priceId)->count(),
+                'grandfathered_subscribers' => $priceIds === [] ? 0 : $this->subscribers($plan)->whereIn('gateway_price', $priceIds)->count(),
             ];
         }
 

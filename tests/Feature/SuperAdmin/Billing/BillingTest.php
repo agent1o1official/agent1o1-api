@@ -5,15 +5,19 @@ use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Billing\CreditGrant;
+use App\Models\Billing\CreditPack;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
+use App\Services\Billing\Gateways\Razorpay\RazorpayClient;
 use App\Services\SuperAdmin\Billing\SuperAdminRefunds;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Stripe\StripeClient;
 
 beforeEach(function () {
     $this->finance = superAdmin(SuperAdminRole::Finance);
@@ -182,7 +186,7 @@ it('refuses a refund for a workspace with no Stripe customer', function () {
 });
 
 it('refunds through Stripe, and withdraws the lifetime grant a full refund pays back', function () {
-    $fake = new class extends SuperAdminRefunds
+    $fake = new class(app(StripeClient::class), app(RazorpayClient::class)) extends SuperAdminRefunds
     {
         /** @var list<array{pi: string, amount: ?int}> */
         public array $calls = [];
@@ -197,7 +201,7 @@ it('refunds through Stripe, and withdraws the lifetime grant a full refund pays 
     app()->instance(SuperAdminRefunds::class, $fake);
 
     $plan = Plan::factory()->create();
-    $grant = PlanGrant::factory()->forWorkspace($this->workspace)->forPlan($plan)->active()->create(['stripe_payment_intent_id' => 'pi_full']);
+    $grant = PlanGrant::factory()->forWorkspace($this->workspace)->forPlan($plan)->active()->create(['payment_reference' => 'pi_full']);
     $url = saUrl("billing/workspaces/{$this->workspace->id}/refunds");
 
     // A partial refund leaves the grant alone.
@@ -211,6 +215,38 @@ it('refunds through Stripe, and withdraws the lifetime grant a full refund pays 
     expect($grant->fresh()->status)->toBe(PlanGrantStatus::Revoked)
         ->and($fake->calls)->toBe([['pi' => 'pi_full', 'amount' => 500], ['pi' => 'pi_full', 'amount' => null]])
         ->and(SuperAdminAuditLog::query()->where('action', 'billing.refunded')->count())->toBe(2);
+});
+
+it('refunds a razorpay payment the workspace made through razorpay', function () {
+    configureGateways(['razorpay' => true]);
+    $pack = CreditPack::factory()->forWorkspace($this->workspace)->create(['payment_reference' => 'pay_rzp_refund']);
+
+    Http::fake([
+        'api.razorpay.com/v1/payments/pay_rzp_refund' => Http::response(['id' => 'pay_rzp_refund', 'amount' => 900]),
+        'api.razorpay.com/v1/payments/pay_rzp_refund/refund' => Http::response(['id' => 'rfnd_rzp_1']),
+    ]);
+
+    $this->withHeaders($this->headers)
+        ->postJson(saUrl("billing/workspaces/{$this->workspace->id}/refunds"), stepUp($this->finance, ['payment_intent' => 'pay_rzp_refund']))
+        ->assertOk()
+        ->assertJsonPath('data.refund_id', 'rfnd_rzp_1');
+
+    Http::assertSent(fn ($request): bool => $request->url() === 'https://api.razorpay.com/v1/payments/pay_rzp_refund/refund');
+    expect($pack->workspace_id)->toBe($this->workspace->id);
+});
+
+it('refuses to refund a razorpay payment of another workspace', function () {
+    configureGateways(['razorpay' => true]);
+
+    Http::fake([
+        'api.razorpay.com/v1/payments/pay_rzp_theirs' => Http::response(['id' => 'pay_rzp_theirs', 'customer_id' => 'cust_someone_else']),
+    ]);
+
+    $this->withHeaders($this->headers)
+        ->postJson(saUrl("billing/workspaces/{$this->workspace->id}/refunds"), stepUp($this->finance, ['payment_intent' => 'pay_rzp_theirs']))
+        ->assertStatus(422);
+
+    Http::assertNotSent(fn ($request): bool => str_ends_with($request->url(), '/refund'));
 });
 
 it('validates a refund and keeps it to finance and owners', function () {

@@ -3,6 +3,8 @@
 namespace App\Services\SuperAdmin\Pricing;
 
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanPriceHistory;
 use App\Models\Billing\PricingCoupon;
@@ -64,10 +66,10 @@ class PricingOverview
     private function subscribersByPlan(): array
     {
         $rows = Subscription::query()
-            ->whereIn('stripe_status', ['active', 'trialing'])
+            ->whereIn('status', SubscriptionStatus::entitlingValues())
             ->whereNotNull('plan_id')
-            ->selectRaw('plan_id, stripe_price, count(*) as aggregate')
-            ->groupBy('plan_id', 'stripe_price')
+            ->selectRaw('plan_id, gateway_price, count(*) as aggregate')
+            ->groupBy('plan_id', 'gateway_price')
             ->get();
 
         $monthly = $this->monthlyEquivalentByPriceId();
@@ -77,14 +79,15 @@ class PricingOverview
         foreach ($rows as $row) {
             $report[$row->plan_id] ??= ['subscribers' => 0, 'mrr_cents' => 0];
             $report[$row->plan_id]['subscribers'] += (int) $row->aggregate;
-            $report[$row->plan_id]['mrr_cents'] += (int) round(($monthly[$row->stripe_price] ?? 0) * (int) $row->aggregate);
+            $report[$row->plan_id]['mrr_cents'] += (int) round(($monthly[$row->gateway_price] ?? 0) * (int) $row->aggregate);
         }
 
         return $report;
     }
 
     /**
-     * Every known Stripe price id (current and retired) as cents per month.
+     * Every known gateway price id (Stripe prices current and retired,
+     * Razorpay plans) as cents per month.
      * Lifetime is a one-off purchase, not recurring revenue, so it is left out.
      *
      * @return array<string, float>
@@ -95,10 +98,16 @@ class PricingOverview
 
         foreach (Plan::query()->get() as $plan) {
             foreach (BillingInterval::cases() as $interval) {
-                $priceId = $plan->stripePriceId($interval);
+                if (! $interval->isRecurring()) {
+                    continue;
+                }
 
-                if ($priceId !== null && $interval->isRecurring()) {
-                    $monthly[$priceId] = $this->perMonth($interval, $plan->priceFor($interval));
+                foreach (PaymentGateway::cases() as $gateway) {
+                    $priceId = $plan->gatewayPriceId($gateway, $interval);
+
+                    if ($priceId !== null) {
+                        $monthly[$priceId] = $this->perMonth($interval, $plan->priceFor($interval));
+                    }
                 }
             }
         }

@@ -43,7 +43,7 @@ function paidReferralSetup(array $programAttributes = []): array
     $referral = referUser($referrer, referralUser(), $program);
 
     $referredWorkspace = $referral->referredWorkspace;
-    $referredWorkspace->forceFill(['stripe_id' => 'cus_referred'])->save();
+    withBillingCustomer($referredWorkspace, 'cus_referred');
 
     return [
         'program' => $program,
@@ -60,9 +60,10 @@ function subscribeReferredWorkspace(Workspace $workspace, Plan $plan): void
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_'.fake()->uuid(),
-        'stripe_status' => 'active',
-        'stripe_price' => $plan->stripe_price_id_monthly,
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_'.fake()->uuid(),
+        'status' => 'active',
+        'gateway_price' => $plan->stripe_price_id_monthly,
         'quantity' => 1,
     ]);
 }
@@ -127,7 +128,7 @@ it('stacks a second plan-time reward onto the same grant', function () {
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_a', 'cus_referred', 9900))->assertOk();
 
     $second = referUser($referrerWorkspace->owner, referralUser(), $program);
-    $second->referredWorkspace->forceFill(['stripe_id' => 'cus_second'])->save();
+    withBillingCustomer($second->referredWorkspace, 'cus_second');
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_b', 'cus_second', 9900))->assertOk();
 
     $grants = PlanGrant::query()->where('workspace_id', $referrerWorkspace->id)->get();
@@ -142,7 +143,7 @@ it('caps stacked plan time for the referrer', function () {
 
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_a', 'cus_referred', 9900))->assertOk();
     $second = referUser($referrerWorkspace->owner, referralUser(), $program);
-    $second->referredWorkspace->forceFill(['stripe_id' => 'cus_second'])->save();
+    withBillingCustomer($second->referredWorkspace, 'cus_second');
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_b', 'cus_second', 9900))->assertOk();
 
     $grant = PlanGrant::query()->where('workspace_id', $referrerWorkspace->id)->first();
@@ -290,7 +291,7 @@ it('trims referrer credits to the monthly cap', function () {
 
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_a', 'cus_referred', 9900))->assertOk();
     $second = referUser($referrerWorkspace->owner, referralUser(), $program);
-    $second->referredWorkspace->forceFill(['stripe_id' => 'cus_second'])->save();
+    withBillingCustomer($second->referredWorkspace, 'cus_second');
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_b', 'cus_second', 9900))->assertOk();
 
     expect($referrerWorkspace->fresh()->topup_credits)->toBe(1500);
@@ -305,7 +306,7 @@ it('pays a milestone once when the referrer reaches it', function () {
 
     foreach (['cus_second', 'cus_third'] as $customer) {
         $next = referUser($referrerWorkspace->owner, referralUser(), $program);
-        $next->referredWorkspace->forceFill(['stripe_id' => $customer])->save();
+        withBillingCustomer($next->referredWorkspace, $customer);
         $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload("evt_{$customer}", $customer, 9900))->assertOk();
     }
 
@@ -370,7 +371,7 @@ it('counts a later workspace the referred user owns toward their referral', func
     ReferralRewardRule::factory()->forProgram($program)->on(ReferralTrigger::FirstPayment)->credits(1000)->create();
 
     $second = app(WorkspaceService::class)->create($referral->referredUser, ['name' => 'Side project']);
-    $second->forceFill(['stripe_id' => 'cus_side'])->save();
+    withBillingCustomer($second, 'cus_side');
 
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_side', 'cus_side', 9900))->assertOk();
 

@@ -32,7 +32,7 @@ class SubscriptionCancellationController extends Controller
     {
         $this->requirePermission(Permission::BillingManage);
 
-        $subscription = $workspace->subscription('default');
+        $subscription = $workspace->subscription();
 
         abort_if($subscription === null, 404, 'Workspace has no active subscription to cancel.');
 
@@ -80,7 +80,7 @@ class SubscriptionCancellationController extends Controller
             'outcome' => $record->outcome->value,
             'percent_off' => $record->discount_percent,
             'months' => $record->discount_months,
-            'subscription' => SubscriptionResource::make($workspace->subscription('default')?->load('plan')),
+            'subscription' => SubscriptionResource::make($workspace->subscription()?->load('plan')),
         ], $offer === CancellationOffer::Discount ? 'Discount applied.' : 'Help requested.');
     }
 }

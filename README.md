@@ -14,7 +14,7 @@ Multi-tenancy is workspace-based, with two API surfaces sharing the same underly
 - **`/api/internal`** — session-authenticated (Sanctum), used by the first-party React canvas/editor. Includes editor-only endpoints (node placement, autosave, etc.).
 - **`/api/v1`** — API-key-authenticated, versioned, external-developer-facing. Narrower: run/list/inspect only (Workflows, Runs, Agents, Artifacts, Skills).
 
-Usage is metered via a credit ledger (`CreditTransaction`), billed through [Laravel Cashier](https://laravel.com/docs/billing) + Stripe (subscriptions, credit packs, lifetime plans, dunning on failed payments).
+Usage is metered via a credit ledger (`CreditTransaction`), billed through Stripe and/or Razorpay behind one gateway layer (`app/Services/Billing/Gateways`): subscriptions, credit packs, lifetime plans, dunning on failed payments. Each gateway is switched on or off from `.env` (`STRIPE_ENABLED`, `RAZORPAY_ENABLED`); with both on, customers choose at checkout.
 
 See `docs/` for the full architecture and phased build plans (`PLAN.md`, `STRUCTURE.md`, `WORKFLOWS_PLAN.md`, `AGENTS_PLAN.md`, `AUTH_PLAN.md`, `TRIGGERS_PLAN.md`, `WORKSPACE_PLAN.md`, `ONBOARDING_PLAN.md`, `NODES_CATALOG.md`).
 
@@ -22,7 +22,7 @@ See `docs/` for the full architecture and phased build plans (`PLAN.md`, `STRUCT
 
 - **PHP 8.5** / **Laravel 13**
 - [Laravel AI](https://laravel.com/docs/ai) — LLM orchestration & agent tool-calling
-- [Laravel Cashier](https://laravel.com/docs/billing) — Stripe subscriptions & billing
+- [stripe/stripe-php](https://github.com/stripe/stripe-php) and Razorpay's REST API: payment gateways
 - [Laravel Horizon](https://laravel.com/docs/horizon) — queue monitoring (Redis-backed)
 - [Laravel Passport](https://laravel.com/docs/passport) — OAuth2 API authentication
 - [Laravel Reverb](https://laravel.com/docs/reverb) — real-time WebSocket broadcasting
@@ -43,7 +43,7 @@ npm install
 npm run build
 ```
 
-Fill in `.env` with real values for Stripe (keys, webhook secret, plan/price IDs), Passport OAuth client, Google/GitHub OAuth apps, Reverb, and your AI provider key(s) (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
+Fill in `.env` with real values for Stripe and/or Razorpay (keys, webhook secret, plan/price IDs), Passport OAuth client, Google/GitHub OAuth apps, Reverb, and your AI provider key(s) (`OPENAI_API_KEY` / `ANTHROPIC_API_KEY`).
 
 ### Local development
 

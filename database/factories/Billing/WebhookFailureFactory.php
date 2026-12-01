@@ -2,16 +2,17 @@
 
 namespace Database\Factories\Billing;
 
-use App\Models\Billing\StripeWebhookFailure;
+use App\Enums\Billing\PaymentGateway;
+use App\Models\Billing\WebhookFailure;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends Factory<StripeWebhookFailure>
+ * @extends Factory<WebhookFailure>
  */
-class StripeWebhookFailureFactory extends Factory
+class WebhookFailureFactory extends Factory
 {
-    protected $model = StripeWebhookFailure::class;
+    protected $model = WebhookFailure::class;
 
     /**
      * @return array<string, mixed>
@@ -19,13 +20,24 @@ class StripeWebhookFailureFactory extends Factory
     public function definition(): array
     {
         return [
-            'stripe_event_id' => 'evt_'.Str::random(24),
+            'gateway' => PaymentGateway::Stripe,
+            'event_id' => 'evt_'.Str::random(24),
             'type' => 'checkout.session.completed',
             'error' => 'database unavailable',
             'attempts' => 1,
             'first_failed_at' => now()->subHour(),
             'last_failed_at' => now()->subHour(),
         ];
+    }
+
+    public function razorpay(): static
+    {
+        return $this->state(fn (): array => [
+            'gateway' => PaymentGateway::Razorpay,
+            'event_id' => 'evt_'.Str::random(14),
+            'type' => 'order.paid',
+            'payload' => ['event' => 'order.paid', 'payload' => []],
+        ]);
     }
 
     public function resolved(): static

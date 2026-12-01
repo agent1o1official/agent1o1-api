@@ -48,7 +48,7 @@ it('keeps Horizon and Pulse closed on a public host even when APP_ENV is left on
 });
 
 it('refuses the unsigned Stripe webhook on a public host even when APP_ENV is left on local', function () {
-    config(['cashier.webhook.secret' => null]);
+    config(['payments.gateways.stripe.webhook.secret' => null]);
     app()->detectEnvironment(fn () => 'local');
 
     $this->postJson('https://api.agent1o1.com/api/stripe/webhook', ['id' => 'evt_forged'])->assertStatus(503);

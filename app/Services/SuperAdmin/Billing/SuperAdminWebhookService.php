@@ -2,78 +2,84 @@
 
 namespace App\Services\SuperAdmin\Billing;
 
-use App\Http\Controllers\Webhooks\StripeWebhookController;
-use App\Models\Billing\ProcessedWebhookEvent;
-use App\Models\Billing\StripeWebhookFailure;
+use App\Enums\Billing\PaymentGateway;
+use App\Models\Billing\WebhookFailure;
 use App\Models\SuperAdmin\SuperAdmin;
+use App\Services\Billing\Webhooks\WebhookDelivery;
+use App\Services\Billing\Webhooks\WebhookIngestor;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
-use Illuminate\Http\Request;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\InvalidRequestException;
 use Throwable;
 
-/**
- * Replays a Stripe event whose handler failed. The event is fetched from
- * Stripe again (Stripe keeps them for 30 days) and run through the very same
- * controller a live delivery uses, so it gets the same idempotency check and
- * the same handlers: nothing about fulfilment is duplicated here.
- */
 class SuperAdminWebhookService
 {
     public function __construct(
         private readonly StripeEvents $events,
+        private readonly WebhookIngestor $ingestor,
         private readonly SuperAdminAuditLogger $audit,
     ) {}
 
     /**
-     * @return array{event_id: string, type: string}
+     * Runs a gateway event through the billing webhook pipeline again, for
+     * one the gateway gave up retrying. Called directly rather than through
+     * the route, so no signature applies: a Stripe event is fetched back from
+     * Stripe's API with our key, and a Razorpay one (Razorpay cannot hand an
+     * event back) comes from the payload stored when it first failed.
+     *
+     * @return array{gateway: string, event_id: string, type: string}
      */
-    public function replay(SuperAdmin $actor, string $eventId, string $reason): array
+    public function replay(SuperAdmin $actor, PaymentGateway $gateway, string $eventId, string $reason): array
     {
         abort_if(
-            ProcessedWebhookEvent::query()->where('stripe_event_id', $eventId)->exists(),
+            $this->ingestor->alreadyProcessed($gateway, $eventId),
             409,
             'This event was already processed, so replaying it would do nothing.',
         );
 
-        $event = $this->fetch($eventId);
-
-        $request = Request::create('/api/stripe/webhook', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode($event));
+        $failure = WebhookFailure::query()->where('gateway', $gateway)->where('event_id', $eventId)->first();
+        $payload = $this->payload($gateway, $eventId, $failure);
+        $type = (string) ($payload['type'] ?? $payload['event'] ?? $failure?->type ?? 'unknown');
 
         try {
-            // Called directly rather than through the router, so Cashier's
-            // signature middleware does not apply: this body came from
-            // Stripe's API using our key, not from the open internet.
-            $response = app(StripeWebhookController::class)->handleWebhook($request);
+            $this->ingestor->ingest(new WebhookDelivery($gateway, $eventId, $type, $payload));
         } catch (Throwable $e) {
             report($e);
 
             abort(502, 'The handler failed again: '.str($e->getMessage())->limit(200, ''));
         }
 
-        abort_if($response->getStatusCode() >= 400, 502, 'The handler answered HTTP '.$response->getStatusCode().'.');
-
         $this->audit->record(
             $actor,
             'billing.webhook_replayed',
-            StripeWebhookFailure::query()->where('stripe_event_id', $eventId)->first(),
+            $failure,
             null,
-            ['event_id' => $eventId, 'type' => $event['type'] ?? 'unknown'],
+            ['gateway' => $gateway->value, 'event_id' => $eventId, 'type' => $type],
             $reason,
         );
 
-        return ['event_id' => $eventId, 'type' => $event['type'] ?? 'unknown'];
+        return ['gateway' => $gateway->value, 'event_id' => $eventId, 'type' => $type];
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function fetch(string $eventId): array
+    private function payload(PaymentGateway $gateway, string $eventId, ?WebhookFailure $failure): array
     {
+        if ($gateway === PaymentGateway::Razorpay) {
+            abort_if($failure?->payload === null, 404, 'No stored payload for this Razorpay event, and Razorpay cannot send it again.');
+
+            return $failure->payload;
+        }
+
         try {
             return $this->events->retrieve($eventId);
         } catch (InvalidRequestException) {
-            abort(404, 'Stripe has no such event (it keeps events for 30 days).');
+            // Stripe keeps events for 30 days; past that, the stored copy is
+            // all there is.
+            abort_if($failure?->payload === null, 404, 'Stripe has no such event (it keeps events for 30 days).');
+
+            return $failure->payload;
         } catch (ApiErrorException) {
             abort(502, 'Stripe could not be reached. Try again in a moment.');
         }

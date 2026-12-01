@@ -178,7 +178,8 @@ class SuperAdminPlanService
         return DB::transaction(function () use ($actor, $plan, $name, $slug): Plan {
             $copy = $plan->replicate([
                 'stripe_product_id', 'stripe_price_id_monthly', 'stripe_price_id_quarterly',
-                'stripe_price_id_yearly', 'stripe_price_id_lifetime', 'archived_at',
+                'stripe_price_id_yearly', 'stripe_price_id_lifetime', 'razorpay_plan_id_monthly',
+                'razorpay_plan_id_quarterly', 'razorpay_plan_id_yearly', 'archived_at',
             ]);
 
             $copy->forceFill([

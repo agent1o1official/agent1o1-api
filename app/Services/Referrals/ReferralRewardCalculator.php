@@ -2,6 +2,7 @@
 
 namespace App\Services\Referrals;
 
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Referrals\AlreadyOnPlanBehavior;
 use App\Enums\Referrals\ReferralRecipient;
@@ -115,7 +116,10 @@ class ReferralRewardCalculator
         $days = (int) $values['duration_days'];
         $behavior = $rule->if_already_on_plan;
 
-        if ($behavior === AlreadyOnPlanBehavior::StripeBalanceCredit && $workspace->stripe_id === null) {
+        // A balance credit only exists at Stripe: a workspace billed elsewhere
+        // (or not at all) gets credits instead.
+        if ($behavior === AlreadyOnPlanBehavior::StripeBalanceCredit
+            && (! $workspace->hasBillingCustomer(PaymentGateway::Stripe) || $workspace->billingGateway() === PaymentGateway::Razorpay)) {
             $behavior = AlreadyOnPlanBehavior::ConvertToCredits;
         }
 

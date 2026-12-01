@@ -1,9 +1,10 @@
 <?php
 
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\RunStatus;
 use App\Models\Ai\AiProviderPause;
-use App\Models\Billing\StripeWebhookFailure;
 use App\Models\Billing\Subscription;
+use App\Models\Billing\WebhookFailure;
 use App\Models\Runs\Run;
 use App\Models\SuperAdmin\AlertEvent;
 use App\Models\SuperAdmin\AlertRule;
@@ -56,14 +57,14 @@ it('flags a failed-run spike against the same hour of previous weeks', function 
 });
 
 it('reports each failing Stripe webhook event, and critical once it keeps failing', function () {
-    StripeWebhookFailure::record('evt_a', 'invoice.paid', 'boom');
-    StripeWebhookFailure::record('evt_b', 'invoice.paid', 'boom')->forceFill(['attempts' => 4])->save();
+    WebhookFailure::record(PaymentGateway::Stripe, 'evt_a', 'invoice.paid', 'boom');
+    WebhookFailure::record(PaymentGateway::Stripe, 'evt_b', 'invoice.paid', 'boom')->forceFill(['attempts' => 4])->save();
 
     $signals = collect(dryRun('webhook_failure')['signals'])->keyBy('fingerprint');
 
     expect($signals)->toHaveCount(2)
-        ->and($signals['evt_a']['severity'])->toBe('warning')
-        ->and($signals['evt_b']['severity'])->toBe('critical');
+        ->and($signals['stripe:evt_a']['severity'])->toBe('warning')
+        ->and($signals['stripe:evt_b']['severity'])->toBe('critical');
 });
 
 it('flags a backed-up queue', function () {
@@ -96,7 +97,7 @@ it('flags a burst of payment failures', function () {
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
     foreach (range(1, 3) as $i) {
-        Subscription::query()->create(['workspace_id' => app(WorkspaceService::class)->create(User::factory()->create(), ['name' => "W{$i}"])->id, 'type' => 'default', 'stripe_id' => "sub_{$i}", 'stripe_status' => 'past_due', 'stripe_price' => 'price_x', 'dunning_started_at' => now()->subHour()]);
+        Subscription::query()->create(['workspace_id' => app(WorkspaceService::class)->create(User::factory()->create(), ['name' => "W{$i}"])->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => "sub_{$i}", 'status' => 'past_due', 'gateway_price' => 'price_x', 'dunning_started_at' => now()->subHour()]);
     }
 
     expect(dryRun('payment_failures')['would_fire'])->toBe(1);
@@ -149,7 +150,7 @@ it('reports a service that is down', function () {
 });
 
 it('does not record anything on a dry run', function () {
-    StripeWebhookFailure::record('evt_a', 'invoice.paid', 'boom');
+    WebhookFailure::record(PaymentGateway::Stripe, 'evt_a', 'invoice.paid', 'boom');
 
     $result = dryRun('webhook_failure');
 

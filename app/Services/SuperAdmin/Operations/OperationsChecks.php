@@ -7,8 +7,8 @@ use App\Services\SuperAdmin\Operations\Checks\BackupsCheck;
 use App\Services\SuperAdmin\Operations\Checks\FailedJobsCheck;
 use App\Services\SuperAdmin\Operations\Checks\MaintenanceWindowCheck;
 use App\Services\SuperAdmin\Operations\Checks\OpenAlertsCheck;
+use App\Services\SuperAdmin\Operations\Checks\PaymentWebhooksCheck;
 use App\Services\SuperAdmin\Operations\Checks\SchedulerHeartbeatCheck;
-use App\Services\SuperAdmin\Operations\Checks\StripeWebhooksCheck;
 use App\Services\SuperAdmin\Operations\Checks\StuckWorkCheck;
 use App\Services\SuperAdmin\Operations\Checks\SystemHealthCheck;
 use Throwable;
@@ -28,7 +28,7 @@ class OperationsChecks
         FailedJobsCheck::class,
         StuckWorkCheck::class,
         OpenAlertsCheck::class,
-        StripeWebhooksCheck::class,
+        PaymentWebhooksCheck::class,
         AuditChainCheck::class,
         MaintenanceWindowCheck::class,
     ];

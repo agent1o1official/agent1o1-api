@@ -20,9 +20,10 @@ function trialSubscription(Workspace $workspace): Subscription
     return Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_'.Str::random(10),
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_trial',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_'.Str::random(10),
+        'status' => 'trialing',
+        'gateway_price' => 'price_trial',
         'trial_ends_at' => now()->addDays(14),
     ]);
 }

@@ -6,7 +6,6 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 use Stripe\BillingPortal\Session as StripePortalSession;
-use Stripe\StripeClient;
 
 /**
  * The Stripe-hosted Billing Portal, where a customer manages what this API
@@ -39,10 +38,7 @@ function stubStripeBillingPortal(string $url = 'https://billing.stripe.com/sessi
         public function __construct(public object $sessions) {}
     };
 
-    app()->bind(StripeClient::class, fn (): object => new class($billingPortal)
-    {
-        public function __construct(public object $billingPortal) {}
-    });
+    fakeStripeClient(['billingPortal' => $billingPortal]);
 
     return $sessions;
 }
@@ -52,7 +48,7 @@ function portalWorkspace(?string $stripeId = 'cus_acme'): Workspace
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
     if ($stripeId !== null) {
-        $workspace->forceFill(['stripe_id' => $stripeId])->save();
+        withBillingCustomer($workspace, $stripeId);
     }
 
     Passport::actingAs($workspace->owner);
@@ -109,10 +105,9 @@ it('ignores a return url supplied by the caller', function () {
 });
 
 /**
- * A Free workspace that never reached checkout has no Stripe customer.
- * Cashier's `billingPortalUrl()` throws `InvalidCustomer` for that, which
- * would surface as a 500: it's an ordinary state, so it answers 409 and the
- * frontend can send them to checkout instead.
+ * A Free workspace that never reached checkout has no billing customer. That
+ * is an ordinary state, not a fault, so it answers 409 and the frontend can
+ * send them to checkout instead.
  */
 it('409s for a workspace that has never been to checkout', function () {
     $workspace = portalWorkspace(stripeId: null);

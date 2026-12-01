@@ -19,7 +19,7 @@ class SystemHealthController extends Controller
      *
      * @var list<string>
      */
-    private const SERVICES = ['database', 'cache', 'redis', 'reverb', 'mail', 'stripe', 'storage', 'disk'];
+    private const SERVICES = ['database', 'cache', 'redis', 'reverb', 'mail', 'stripe', 'razorpay', 'storage', 'disk'];
 
     public function __construct(
         private readonly HealthChecker $checker,

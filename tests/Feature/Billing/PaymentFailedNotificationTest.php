@@ -11,7 +11,7 @@ it('notifies workspace owners and admins, but not other members, on a failed inv
 
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_test_failed'])->save();
+    withBillingCustomer($workspace, 'cus_test_failed');
 
     $admin = User::factory()->create();
     $workspace->members()->create(['user_id' => $admin->id, 'role' => Role::Admin, 'joined_at' => now()]);

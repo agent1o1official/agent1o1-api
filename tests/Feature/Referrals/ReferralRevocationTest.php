@@ -24,7 +24,7 @@ function refundableReferral(array $programAttributes = []): array
 
     $program = ReferralProgram::factory()->asDefault()->create($programAttributes);
     $referral = referUser(referralUser(), referralUser(), $program);
-    $referral->referredWorkspace->forceFill(['stripe_id' => 'cus_refund'])->save();
+    withBillingCustomer($referral->referredWorkspace, 'cus_refund');
 
     return ['program' => $program, 'referral' => $referral->fresh()];
 }
@@ -126,7 +126,7 @@ it('keeps stacked time from other rewards when one is refunded', function () {
 
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_pay', 'cus_refund', 9900))->assertOk();
     $second = referUser($referral->referrer, referralUser(), $program);
-    $second->referredWorkspace->forceFill(['stripe_id' => 'cus_other'])->save();
+    withBillingCustomer($second->referredWorkspace, 'cus_other');
     $this->postJson('/api/stripe/webhook', referralInvoicePaidPayload('evt_other', 'cus_other', 9900))->assertOk();
 
     $this->postJson('/api/stripe/webhook', refundPayload('evt_refund', 'pi_evt_pay'))->assertOk();

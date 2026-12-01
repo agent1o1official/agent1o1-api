@@ -32,7 +32,9 @@ return new class extends Migration
             $table->timestamp('revoked_at')->nullable();
             $table->string('revoke_reason')->nullable();
             $table->nullableUuidMorphs('reference');
-            $table->string('stripe_reference')->nullable()->index();
+            // The gateway payment that bought these credits, so a refund or
+            // dispute can claw them back.
+            $table->string('payment_reference')->nullable()->index();
             $table->string('idempotency_key')->unique();
             $table->foreignUuid('granted_by')->nullable();
             $table->string('reason')->nullable();

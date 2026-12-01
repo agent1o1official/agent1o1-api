@@ -74,4 +74,16 @@ class PlanFactory extends Factory
     {
         return $this->state(fn (): array => ['enabled_intervals' => $intervals]);
     }
+
+    /**
+     * Also sold through Razorpay on every recurring interval.
+     */
+    public function onRazorpay(): static
+    {
+        return $this->state(fn (): array => [
+            'razorpay_plan_id_monthly' => 'plan_'.Str::random(14),
+            'razorpay_plan_id_quarterly' => 'plan_'.Str::random(14),
+            'razorpay_plan_id_yearly' => 'plan_'.Str::random(14),
+        ]);
+    }
 }

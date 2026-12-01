@@ -18,7 +18,7 @@ function purchasingWorkspace(string $customerId): array
 {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => $customerId])->save();
+    withBillingCustomer($workspace, $customerId);
 
     Plan::factory()->create(['slug' => 'free', 'credits_monthly' => 100]);
     config(['billing.default_plan' => 'free']);
@@ -79,9 +79,10 @@ it('notifies the owner when a new subscription starts', function () {
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_buy_1',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_pro_monthly',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_buy_1',
+        'status' => 'active',
+        'gateway_price' => 'price_pro_monthly',
     ]);
 
     $this->postJson('/api/stripe/webhook', [

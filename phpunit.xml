@@ -37,7 +37,13 @@
         <env name="ASSISTANT_QUEUE_CONNECTION" value="sync"/>
         <env name="LONG_QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
+        <env name="STRIPE_ENABLED" value="true"/>
+        <env name="STRIPE_SECRET" value="sk_test_phpunit"/>
         <env name="STRIPE_WEBHOOK_SECRET" value=""/>
+        <env name="RAZORPAY_ENABLED" value="false"/>
+        <env name="RAZORPAY_KEY_ID" value=""/>
+        <env name="RAZORPAY_KEY_SECRET" value=""/>
+        <env name="RAZORPAY_WEBHOOK_SECRET" value=""/>
         <env name="PASSPORT_PASSWORD_CLIENT_ID" value="00000000-0000-4000-8000-000000000001"/>
         <env name="PASSPORT_PASSWORD_CLIENT_SECRET" value="testing-password-grant-client-secret"/>
         <env name="PULSE_ENABLED" value="false"/>

@@ -32,17 +32,23 @@ class SubscriptionController extends Controller
     {
         $this->requirePermission(Permission::BillingView);
 
-        $subscription = $workspace->subscription('default')?->load('plan');
+        $subscription = $workspace->subscription()?->load('plan');
 
         return ApiResponse::success(['subscription' => $subscription ? SubscriptionResource::make($subscription) : null]);
     }
 
     /**
-     * Starts checkout for any of the four billing intervals. The three
-     * recurring ones open (or swap) a Stripe subscription; `lifetime` is a
+     * Starts checkout for any of the four billing intervals, through the
+     * gateway the customer picked (`gateway`) or the default one. The three
+     * recurring intervals open (or swap) a subscription; `lifetime` is a
      * one-off payment that entitles the workspace through a `PlanGrant`
      * instead, so it takes a different action and returns that grant
-     * alongside the Checkout URL.
+     * alongside the checkout.
+     *
+     * `checkout` is the same shape for every gateway: redirect to
+     * `checkout.url` when `checkout.flow` is `redirect` (Stripe), or open the
+     * gateway's modal with `checkout.options` when it is `modal` (Razorpay).
+     * `checkout_url` is kept for redirect flows so older clients still work.
      */
     public function checkout(
         CheckoutSubscriptionRequest $request,
@@ -54,36 +60,49 @@ class SubscriptionController extends Controller
 
         $plan = Plan::findOrFail($request->validated('plan_id'));
         $interval = BillingInterval::from($request->validated('interval'));
-        $this->audit->record($workspace->id, AuditAction::SubscriptionCheckoutStarted, metadata: ['plan' => $plan->slug, 'interval' => $interval->value]);
+        $gateway = $request->gateway();
+        $this->audit->record($workspace->id, AuditAction::SubscriptionCheckoutStarted, metadata: array_filter([
+            'plan' => $plan->slug,
+            'interval' => $interval->value,
+            'gateway' => $gateway?->value,
+        ]));
 
         if (! $interval->isRecurring()) {
-            $result = $lifetimeCheckout->execute($workspace, $plan, $request->user());
+            $result = $lifetimeCheckout->execute($workspace, $plan, $request->user(), $gateway);
 
             return ApiResponse::success([
                 'plan_grant' => PlanGrantResource::make($result['grant']->load('plan')),
-                'checkout_url' => $result['checkout_url'],
+                'checkout' => $result['checkout']->toArray(),
+                'checkout_url' => $result['checkout']->url,
             ], 'Checkout session created.');
         }
 
-        $checkoutUrl = $checkout->execute(
+        $session = $checkout->execute(
             $workspace,
             $plan,
             $interval,
             $request->user(),
             returnToOnboarding: $request->validated('return_to') === 'onboarding',
+            gateway: $gateway,
         );
 
-        if ($checkoutUrl === null) {
-            return ApiResponse::success(['subscription' => SubscriptionResource::make($workspace->subscription('default')?->load('plan'))], 'Subscription updated.');
+        if ($session === null) {
+            $workspace->unsetRelation('subscriptions');
+
+            return ApiResponse::success(['subscription' => SubscriptionResource::make($workspace->subscription()?->load('plan'))], 'Subscription updated.');
         }
 
-        return ApiResponse::success(['checkout_url' => $checkoutUrl], 'Checkout session created.');
+        return ApiResponse::success([
+            'checkout' => $session->toArray(),
+            'checkout_url' => $session->url,
+        ], 'Checkout session created.');
     }
 
     /**
      * The prorated invoice a plan/interval swap would produce, so a customer
      * can see the charge before `checkout()` puts it through. Read-only:
-     * nothing here touches the subscription.
+     * nothing here touches the subscription. `invoice` is null when the
+     * subscription's gateway can't preview one.
      */
     public function previewSwap(
         PreviewSubscriptionSwapRequest $request,

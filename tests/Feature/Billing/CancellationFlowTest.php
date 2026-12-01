@@ -14,7 +14,6 @@ use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 use Stripe\Coupon as StripeCoupon;
 use Stripe\Exception\InvalidRequestException;
-use Stripe\StripeClient;
 use Stripe\Subscription as StripeSubscription;
 
 /**
@@ -80,10 +79,7 @@ function stubStripeForCancellation(array $existingCoupons = [], array $existingD
         }
     };
 
-    app()->bind(StripeClient::class, fn (): object => new class($subscriptions, $coupons)
-    {
-        public function __construct(public object $subscriptions, public object $coupons) {}
-    });
+    fakeStripeClient(['subscriptions' => $subscriptions, 'coupons' => $coupons]);
 
     return $recorder;
 }
@@ -96,7 +92,7 @@ function stubStripeForCancellation(array $existingCoupons = [], array $existingD
 function cancellationWorkspace(string $interval = 'monthly', array $subscription = []): Workspace
 {
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_cancellation'])->save();
+    withBillingCustomer($workspace, 'cus_cancellation');
 
     $plan = Plan::factory()->create([
         'price_monthly' => 4900,
@@ -109,9 +105,10 @@ function cancellationWorkspace(string $interval = 'monthly', array $subscription
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_cancellation',
-        'stripe_status' => 'active',
-        'stripe_price' => "price_pro_{$interval}",
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_cancellation',
+        'status' => 'active',
+        'gateway_price' => "price_pro_{$interval}",
     ], $subscription));
 
     Passport::actingAs($workspace->owner);
@@ -188,7 +185,7 @@ it('makes no offer to a subscription that is on trial, failing payment, or alrea
     expect(offerShownFor($workspace, 'too_expensive'))->toBeNull();
     expect(offerShownFor($workspace, 'too_hard'))->toBeNull();
 })->with([
-    'on trial' => [['stripe_status' => 'trialing', 'trial_ends_at' => '2099-01-01 00:00:00']],
+    'on trial' => [['status' => 'trialing', 'trial_ends_at' => '2099-01-01 00:00:00']],
     'failing payment' => [['dunning_started_at' => '2026-11-01 00:00:00']],
     'already ending' => [['ends_at' => '2099-01-01 00:00:00']],
 ]);

@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * A lifetime plan is bought outright: a `mode=payment` Checkout Session, no
  * Stripe subscription, no `customer.subscription.*` webhook. Entitlement
  * therefore has to come from a `PlanGrant`, which is a second source of truth
- * alongside Cashier. These cover that second path end to end.
+ * alongside subscriptions. These cover that second path end to end.
  *
  * @return array{0: Workspace, 1: User}
  */
@@ -92,9 +92,10 @@ it('keeps the more generous subscription when a cheaper lifetime plan is bought'
         'workspace_id' => $workspace->id,
         'plan_id' => $pro->id,
         'type' => 'default',
-        'stripe_id' => 'sub_lifetime_mix_1',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_lifetime_mix_1',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     PlanGrant::factory()->forWorkspace($workspace)->forPlan($starter)->active()->create();
@@ -115,9 +116,10 @@ it('keeps the more generous lifetime grant when a cheaper subscription is opened
         'workspace_id' => $workspace->id,
         'plan_id' => $starter->id,
         'type' => 'default',
-        'stripe_id' => 'sub_lifetime_mix_2',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_lifetime_mix_2',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     PlanGrant::factory()->forWorkspace($workspace)->forPlan($pro)->active()->create();
@@ -194,9 +196,10 @@ it('does not cut the allowance when a lifetime grant is worth less than the subs
         'workspace_id' => $workspace->id,
         'plan_id' => $pro->id,
         'type' => 'default',
-        'stripe_id' => 'sub_lifetime_mix_3',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_pro_m',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_lifetime_mix_3',
+        'status' => 'active',
+        'gateway_price' => 'price_pro_m',
     ]);
 
     $workspace->currentUsagePeriod()->update([

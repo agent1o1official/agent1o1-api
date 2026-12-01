@@ -7,7 +7,6 @@ use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 use Stripe\Checkout\Session as StripeCheckoutSession;
 use Stripe\Customer as StripeCustomer;
-use Stripe\StripeClient;
 
 /**
  * Where Stripe Checkout sends the buyer back. A checkout started from the
@@ -43,10 +42,7 @@ function stubStripeSubscriptionCheckout(): object
         public function __construct(public object $sessions) {}
     };
 
-    app()->bind(StripeClient::class, fn (): object => new class($checkout, $customers)
-    {
-        public function __construct(public object $checkout, public object $customers) {}
-    });
+    fakeStripeClient(['checkout' => $checkout, 'customers' => $customers]);
 
     return $sessions;
 }
@@ -55,7 +51,7 @@ function checkoutReturnWorkspace(): Workspace
 {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_acme'])->save();
+    withBillingCustomer($workspace, 'cus_acme');
 
     Passport::actingAs($owner);
 

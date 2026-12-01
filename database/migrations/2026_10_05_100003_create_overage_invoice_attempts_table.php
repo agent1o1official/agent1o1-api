@@ -21,7 +21,10 @@ return new class extends Migration
             $table->unsignedBigInteger('credits');
             $table->unsignedBigInteger('amount_cents');
             $table->json('allocations');
-            $table->string('stripe_invoice_id')->nullable();
+            $table->string('gateway', 32)->nullable();
+            // Stripe invoice id, or the Razorpay subscription add-on id the
+            // overage was billed through.
+            $table->string('invoice_reference')->nullable();
             $table->timestamps();
 
             $table->index(['workspace_id', 'status']);

@@ -14,9 +14,10 @@ function trialingWorkspace(string $stripeId, $trialEndsAt, ?string $notifiedAt =
     $subscription = Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => $stripeId,
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => $stripeId,
+        'status' => 'trialing',
+        'gateway_price' => 'price_test',
         'trial_ends_at' => $trialEndsAt,
         'trial_ending_notified_at' => $notifiedAt,
     ]);
@@ -81,9 +82,10 @@ it('ignores a subscription that is no longer trialing', function () {
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_active',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_active',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
         'trial_ends_at' => now()->addDay(),
     ]);
 

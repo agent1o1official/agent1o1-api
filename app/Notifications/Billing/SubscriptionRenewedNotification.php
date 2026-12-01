@@ -7,7 +7,7 @@ use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;
 
 /**
- * Sent only for an ordinary renewal charge (Stripe's `billing_reason:
+ * Sent only for an ordinary renewal charge (a gateway's cycle charge, Stripe's `billing_reason:
  * subscription_cycle`), never for the first charge on checkout, and never
  * for a recovered dunning cycle, which already gets
  * `PaymentRecoveredNotification`. `DEFAULT_EMAIL` is `false` on
@@ -30,7 +30,7 @@ class SubscriptionRenewedNotification extends AppNotification
     }
 
     /**
-     * Stripe retries its webhooks: each renewal invoice is reported once.
+     * Gateways retry their webhooks: each renewal invoice is reported once.
      */
     public function idempotencyKey(): ?string
     {

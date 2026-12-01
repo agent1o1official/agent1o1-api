@@ -3,19 +3,25 @@
 namespace App\Actions\Billing;
 
 use App\Enums\Billing\OverageInvoiceAttemptStatus;
+use App\Enums\Billing\PaymentGateway;
 use App\Exceptions\BillingAccountNotFoundException;
 use App\Models\Billing\OverageInvoiceAttempt;
+use App\Models\Billing\Subscription;
 use App\Models\Billing\UsagePeriod;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CreditOverage;
+use App\Services\Billing\Gateways\Razorpay\RazorpayGateway;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
+use Stripe\Exception\CardException;
 use Stripe\Invoice;
+use Stripe\StripeClient;
 use Throwable;
 
 /**
- * Turns accrued overage into a Stripe invoice: the second half of
+ * Turns accrued overage into a charge: a Stripe invoice for a Stripe
+ * customer, or an add-on on a Razorpay subscriber's next renewal. The second half of
  * keeping a workspace running past its monthly credits, billed at $0.005 per
  * credit. Overage is metered as it is spent (`DeductCreditsAction` writes
  * `usage_periods.overage_credits_used`) and charged after the fact, because
@@ -38,16 +44,19 @@ class BillOverageCreditsAction
     /** Minutes before a still-pending attempt is presumed to have been interrupted. */
     private const int STALE_ATTEMPT_MINUTES = 30;
 
-    public function __construct(private readonly CreditOverage $overage) {}
+    public function __construct(
+        private readonly CreditOverage $overage,
+        private readonly StripeClient $stripe,
+    ) {}
 
     /**
      * Bills everything `$period` has accrued and not yet been invoiced for.
      *
      * @return array{credits: int, amount_cents: int, invoice_id: string|null, periods: int}|null
      *
-     * @throws BillingAccountNotFoundException when the workspace never became
-     *                                         a Stripe customer, which means
-     *                                         its overage cannot be collected.
+     * @throws BillingAccountNotFoundException when the workspace has no
+     *                                         billing account at any gateway,
+     *                                         so its overage cannot be collected.
      */
     public function execute(Workspace $workspace, UsagePeriod $period): ?array
     {
@@ -66,8 +75,9 @@ class BillOverageCreditsAction
     public function executeForPeriods(Workspace $workspace, Collection $periods): ?array
     {
         $minimumCents = (int) config('billing.overage.minimum_invoice_cents');
+        $razorpaySubscription = $this->razorpaySubscription($workspace);
 
-        if ($workspace->hasStripeId()) {
+        if ($razorpaySubscription === null && $this->stripeCustomerId($workspace) !== null) {
             $this->reconcileInterruptedAttempts($workspace);
         }
 
@@ -78,9 +88,9 @@ class BillOverageCreditsAction
             return null;
         }
 
-        if (! $workspace->hasStripeId()) {
+        if ($razorpaySubscription === null && $this->stripeCustomerId($workspace) === null) {
             throw new BillingAccountNotFoundException(
-                'This workspace accrued overage credits but has no Stripe customer to invoice.',
+                'This workspace accrued overage credits but has no billing account to invoice.',
             );
         }
 
@@ -90,18 +100,23 @@ class BillOverageCreditsAction
             return null;
         }
 
+        $gateway = $razorpaySubscription !== null ? PaymentGateway::Razorpay : PaymentGateway::Stripe;
+        $description = $this->description($attempt->credits, $periods);
+
         try {
-            $invoiceId = $this->invoice(
-                $workspace,
-                $this->description($attempt->credits, $periods),
-                $attempt->amount_cents,
-                [
-                    'type' => 'credit_overage',
-                    'overage_attempt_id' => $attempt->id,
-                    'usage_period_ids' => implode(',', array_keys($attempt->allocations)),
-                    'overage_credits' => (string) $attempt->credits,
-                ],
-            );
+            $invoiceId = $razorpaySubscription !== null
+                ? $this->addToRazorpaySubscription($razorpaySubscription, $description, $attempt->amount_cents)
+                : $this->invoice(
+                    $workspace,
+                    $description,
+                    $attempt->amount_cents,
+                    [
+                        'type' => 'credit_overage',
+                        'overage_attempt_id' => $attempt->id,
+                        'usage_period_ids' => implode(',', array_keys($attempt->allocations)),
+                        'overage_credits' => (string) $attempt->credits,
+                    ],
+                );
         } catch (Throwable $e) {
             $this->abandon($attempt);
 
@@ -110,7 +125,8 @@ class BillOverageCreditsAction
 
         $attempt->forceFill([
             'status' => OverageInvoiceAttemptStatus::Succeeded,
-            'stripe_invoice_id' => $invoiceId,
+            'gateway' => $gateway,
+            'invoice_reference' => $invoiceId,
         ])->save();
 
         return [
@@ -122,9 +138,35 @@ class BillOverageCreditsAction
     }
 
     /**
-     * The one Stripe call this action makes: a single invoice line for the
-     * overage, charged to the workspace's default payment method through
-     * Cashier. The metadata goes on both the line and the invoice, so an
+     * Razorpay cannot charge a saved mandate outside its billing cycle, so a
+     * Razorpay subscriber's overage rides on their next renewal as a
+     * subscription add-on. Returns the add-on id.
+     */
+    protected function addToRazorpaySubscription(Subscription $subscription, string $description, int $amountCents): string
+    {
+        return app(RazorpayGateway::class)->addOn($subscription, 'Overage credits', $amountCents, $description);
+    }
+
+    /**
+     * The live Razorpay subscription that bills this workspace, if that is
+     * how it pays.
+     */
+    private function razorpaySubscription(Workspace $workspace): ?Subscription
+    {
+        $subscription = $workspace->subscription();
+
+        return $subscription?->gateway === PaymentGateway::Razorpay && $subscription->valid() ? $subscription : null;
+    }
+
+    private function stripeCustomerId(Workspace $workspace): ?string
+    {
+        return $workspace->billingCustomerId(PaymentGateway::Stripe);
+    }
+
+    /**
+     * The Stripe call this action makes for a Stripe customer: a single
+     * invoice line for the overage, charged to the workspace's default
+     * payment method. The metadata goes on both the line and the invoice, so an
      * interrupted attempt can be traced either way. Isolated behind its own
      * method so the bookkeeping around it can be exercised without a Stripe
      * account.
@@ -156,8 +198,8 @@ class BillOverageCreditsAction
             return $created['id'];
         }
 
-        // Cashier returns `false` rather than throwing for some refusals, and
-        // a declined charge can leave an open invoice behind. Neither is
+        // A declined charge leaves an open invoice behind rather than
+        // throwing. Neither is
         // billed, and an open invoice left to Stripe's own retries would
         // collect the same credits a second time once the next run
         // re-invoices them.
@@ -170,13 +212,37 @@ class BillOverageCreditsAction
      * Creates the invoice and asks Stripe to collect it now.
      *
      * @param  array<string, string>  $metadata
-     * @return array{id: string|null, status: string|null}|null null when Cashier reports no invoice
+     * @return array{id: string|null, status: string|null}|null null when Stripe reports no invoice
      */
     protected function createAndPayInvoice(Workspace $workspace, string $description, int $amountCents, array $metadata): ?array
     {
-        $invoice = $workspace->invoiceFor($description, $amountCents, ['metadata' => $metadata], ['metadata' => $metadata]);
+        $customerId = (string) $this->stripeCustomerId($workspace);
 
-        return $invoice ? ['id' => $invoice->id ?? null, 'status' => $invoice->status ?? null] : null;
+        $this->stripe->invoiceItems->create([
+            'customer' => $customerId,
+            'amount' => $amountCents,
+            'currency' => (string) config('payments.currency'),
+            'description' => $description,
+            'metadata' => $metadata,
+        ]);
+
+        $invoice = $this->stripe->invoices->create([
+            'customer' => $customerId,
+            'pending_invoice_items_behavior' => 'include',
+            'auto_advance' => false,
+            'metadata' => $metadata,
+        ]);
+
+        $invoice = $this->stripe->invoices->finalizeInvoice($invoice->id);
+
+        try {
+            $invoice = $this->stripe->invoices->pay($invoice->id);
+        } catch (CardException) {
+            // Declined: the invoice stays open and is reported as unpaid.
+            $invoice = $this->stripe->invoices->retrieve($invoice->id);
+        }
+
+        return ['id' => $invoice->id ?? null, 'status' => $invoice->status ?? null];
     }
 
     /**
@@ -202,9 +268,9 @@ class BillOverageCreditsAction
     {
         foreach ($this->invoicesForAttempt($workspace, $attemptId) as $invoice) {
             if ($invoice->status === 'open') {
-                $workspace->stripe()->invoices->voidInvoice($invoice->id);
+                $this->stripe->invoices->voidInvoice($invoice->id);
             } elseif ($invoice->status === 'draft') {
-                $workspace->stripe()->invoices->delete($invoice->id);
+                $this->stripe->invoices->delete($invoice->id);
             }
         }
     }
@@ -218,7 +284,13 @@ class BillOverageCreditsAction
             return [];
         }
 
-        $invoices = $workspace->stripe()->invoices->all(['customer' => $workspace->stripe_id, 'limit' => 100]);
+        $customerId = $this->stripeCustomerId($workspace);
+
+        if ($customerId === null) {
+            return [];
+        }
+
+        $invoices = $this->stripe->invoices->all(['customer' => $customerId, 'limit' => 100]);
 
         return array_values(array_filter(
             $invoices->data,
@@ -232,11 +304,17 @@ class BillOverageCreditsAction
      */
     protected function discardOrphanedInvoiceItems(Workspace $workspace, string $attemptId): void
     {
-        $items = $workspace->stripe()->invoiceItems->all(['customer' => $workspace->stripe_id, 'pending' => true, 'limit' => 100]);
+        $customerId = $this->stripeCustomerId($workspace);
+
+        if ($customerId === null) {
+            return;
+        }
+
+        $items = $this->stripe->invoiceItems->all(['customer' => $customerId, 'pending' => true, 'limit' => 100]);
 
         foreach ($items->data as $item) {
             if (($item->metadata['overage_attempt_id'] ?? null) === $attemptId) {
-                $workspace->stripe()->invoiceItems->delete($item->id);
+                $this->stripe->invoiceItems->delete($item->id);
             }
         }
     }
@@ -257,7 +335,8 @@ class BillOverageCreditsAction
                 if ($invoiceId !== null) {
                     $attempt->forceFill([
                         'status' => OverageInvoiceAttemptStatus::Succeeded,
-                        'stripe_invoice_id' => $invoiceId,
+                        'gateway' => PaymentGateway::Stripe,
+                        'invoice_reference' => $invoiceId,
                     ])->save();
 
                     return;

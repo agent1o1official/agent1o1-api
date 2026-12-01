@@ -5,6 +5,7 @@ use App\Http\Controllers\Webhooks\AssistantSlackEventsController;
 use App\Http\Controllers\Webhooks\AssistantSlackOAuthController;
 use App\Http\Controllers\Webhooks\AssistantSmsWebhookController;
 use App\Http\Controllers\Webhooks\AssistantWebhookController;
+use App\Http\Controllers\Webhooks\BillingWebhookController;
 use App\Http\Controllers\Webhooks\DiscordInteractionsController;
 use App\Http\Controllers\Webhooks\DiscordOAuthController;
 use App\Http\Controllers\Webhooks\ProviderIngressController;
@@ -12,7 +13,6 @@ use App\Http\Controllers\Webhooks\SlackAgentActionController;
 use App\Http\Controllers\Webhooks\SlackAppWebhookController;
 use App\Http\Controllers\Webhooks\SlackCommandController;
 use App\Http\Controllers\Webhooks\SlackInteractionsController;
-use App\Http\Controllers\Webhooks\StripeWebhookController;
 use App\Http\Controllers\Webhooks\TeamsMessagesController;
 use App\Http\Controllers\Webhooks\TelegramWebhookController;
 use App\Http\Controllers\Webhooks\WaitCallbackController;
@@ -150,14 +150,19 @@ Route::post('slack/agent-actions', SlackAgentActionController::class)
 
 /*
 |--------------------------------------------------------------------------
-| Stripe
+| Payment Gateways
 |--------------------------------------------------------------------------
 |
-| Cashier's auto-registration is disabled (AppServiceProvider::configureCashier)
-| so this resolves to our own controller: idempotency guard plus plan and
-| usage-period sync, instead of Cashier's default one.
+| One controller for every gateway's billing webhooks; each verifies its
+| own signature (`Stripe-Signature`, `X-Razorpay-Signature`). Point the
+| Stripe and Razorpay dashboards at these URLs.
 |
 */
 
-Route::post('stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])
-    ->name('cashier.webhook');
+Route::post('stripe/webhook', BillingWebhookController::class)
+    ->defaults('gateway', 'stripe')
+    ->name('billing.webhooks.stripe');
+
+Route::post('razorpay/webhook', BillingWebhookController::class)
+    ->defaults('gateway', 'razorpay')
+    ->name('billing.webhooks.razorpay');

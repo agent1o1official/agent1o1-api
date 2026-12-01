@@ -2,6 +2,7 @@
 
 namespace App\Models\Billing;
 
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
 use App\Models\User;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Plan entitlement held outside Cashier: a lifetime purchase, or a comped
+ * Plan entitlement held outside a subscription: a lifetime purchase, or a comped
  * grant. `Workspace::currentPlan()` weighs the active grant's plan against
  * any active subscription's, so this is a genuine second source of truth for
  * what a workspace is allowed to do.
@@ -28,8 +29,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'status',
     'price_cents',
     'currency',
-    'stripe_checkout_session_id',
-    'stripe_payment_intent_id',
+    'gateway',
+    'checkout_reference',
+    'payment_reference',
     'granted_at',
     'expires_at',
     'expiry_notified_at',
@@ -54,6 +56,7 @@ class PlanGrant extends Model
     protected function casts(): array
     {
         return [
+            'gateway' => PaymentGateway::class,
             'status' => PlanGrantStatus::class,
             'source' => PlanGrantSource::class,
             'price_cents' => 'integer',

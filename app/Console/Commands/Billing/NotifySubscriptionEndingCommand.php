@@ -4,6 +4,7 @@ namespace App\Console\Commands\Billing;
 
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\PlanGrant;
 use App\Models\Billing\Subscription;
 use App\Notifications\Billing\SubscriptionEndingNotification;
@@ -33,7 +34,7 @@ class NotifySubscriptionEndingCommand extends Command
         $notified = 0;
 
         Subscription::query()
-            ->where('stripe_status', 'active')
+            ->where('status', SubscriptionStatus::Active)
             ->whereNotNull('ends_at')
             ->whereNull('ending_notified_at')
             ->whereBetween('ends_at', [now(), $windowEnd])

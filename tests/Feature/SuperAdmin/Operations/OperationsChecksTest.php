@@ -1,9 +1,10 @@
 <?php
 
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Notifications\AlertSeverity;
 use App\Enums\Operations\TaskStatus;
 use App\Enums\System\BackupStatus;
-use App\Models\Billing\StripeWebhookFailure;
+use App\Models\Billing\WebhookFailure;
 use App\Models\Broadcasts\Announcement;
 use App\Models\SuperAdmin\AlertEvent;
 use App\Models\SuperAdmin\ScheduledCommandRun;
@@ -24,7 +25,7 @@ function check(string $key): array
 
 it('knows every automatic check by its key', function () {
     expect(app(OperationsChecks::class)->keys())->toBe([
-        'scheduler_heartbeat', 'system_health', 'backups', 'failed_jobs', 'stuck_work', 'open_alerts', 'stripe_webhooks', 'audit_chain', 'maintenance_window',
+        'scheduler_heartbeat', 'system_health', 'backups', 'failed_jobs', 'stuck_work', 'open_alerts', 'payment_webhooks', 'audit_chain', 'maintenance_window',
     ]);
 });
 
@@ -116,17 +117,17 @@ it('looks at open alerts, and a critical one is a failure', function () {
     expect(check('open_alerts')[0])->toBe(TaskStatus::Overdue);
 });
 
-it('looks at Stripe events that failed and are still unresolved', function () {
-    expect(check('stripe_webhooks')[0])->toBe(TaskStatus::Done);
+it('looks at payment gateway events that failed and are still unresolved', function () {
+    expect(check('payment_webhooks')[0])->toBe(TaskStatus::Done);
 
-    StripeWebhookFailure::record('evt_recent', 'invoice.paid', 'Timeout');
-    expect(check('stripe_webhooks')[0])->toBe(TaskStatus::Due);
+    WebhookFailure::record(PaymentGateway::Stripe, 'evt_recent', 'invoice.paid', 'Timeout');
+    expect(check('payment_webhooks')[0])->toBe(TaskStatus::Due);
 
-    StripeWebhookFailure::query()->update(['first_failed_at' => now()->subHours(30)]);
-    expect(check('stripe_webhooks')[0])->toBe(TaskStatus::Overdue);
+    WebhookFailure::query()->update(['first_failed_at' => now()->subHours(30)]);
+    expect(check('payment_webhooks')[0])->toBe(TaskStatus::Overdue);
 
-    StripeWebhookFailure::resolve('evt_recent');
-    expect(check('stripe_webhooks')[0])->toBe(TaskStatus::Done);
+    WebhookFailure::resolve(PaymentGateway::Stripe, 'evt_recent');
+    expect(check('payment_webhooks')[0])->toBe(TaskStatus::Done);
 });
 
 it('reads how the last audit-log integrity check went', function () {

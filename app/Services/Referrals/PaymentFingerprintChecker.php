@@ -2,16 +2,19 @@
 
 namespace App\Services\Referrals;
 
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Referrals\Referral;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Support\Collection;
+use Stripe\StripeClient;
 use Throwable;
 
 /**
  * The `card_fingerprint` fraud check: does the referred workspace pay with
  * a card the referrer has also used? Stripe gives the same card the same
  * fingerprint across customers, so a match means one person referred
- * themselves. Any Stripe error counts as "no match" (a failed lookup must
+ * themselves. Razorpay exposes no card fingerprint, so only Stripe
+ * customers are compared. Any Stripe error counts as "no match" (a failed lookup must
  * never cost an honest referrer their reward) and is reported.
  */
 class PaymentFingerprintChecker
@@ -21,7 +24,7 @@ class PaymentFingerprintChecker
         try {
             $referred = $referral->referredWorkspace;
 
-            if ($referred === null || $referred->stripe_id === null || $referral->referrer === null) {
+            if ($referred === null || ! $referred->hasBillingCustomer(PaymentGateway::Stripe) || $referral->referrer === null) {
                 return false;
             }
 
@@ -32,7 +35,7 @@ class PaymentFingerprintChecker
             }
 
             return $referral->referrer->ownedWorkspaces()
-                ->whereNotNull('stripe_id')
+                ->whereHas('billingCustomers', fn ($query) => $query->where('gateway', PaymentGateway::Stripe))
                 ->whereKeyNot($referred->id)
                 ->get()
                 ->contains(fn (Workspace $workspace): bool => $this->fingerprints($workspace)->intersect($referredFingerprints)->isNotEmpty());
@@ -48,7 +51,13 @@ class PaymentFingerprintChecker
      */
     protected function fingerprints(Workspace $workspace): Collection
     {
-        return $workspace->paymentMethods('card')
+        $customerId = $workspace->billingCustomerId(PaymentGateway::Stripe);
+
+        if ($customerId === null) {
+            return collect();
+        }
+
+        return collect(app(StripeClient::class)->customers->allPaymentMethods($customerId, ['type' => 'card', 'limit' => 100])->data)
             ->map(fn ($paymentMethod): ?string => $paymentMethod->card?->fingerprint)
             ->filter()
             ->values();

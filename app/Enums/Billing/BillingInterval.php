@@ -12,10 +12,10 @@ enum BillingInterval: string
     case Lifetime = 'lifetime';
 
     /**
-     * Whether Stripe bills this interval on a repeating cycle. `Lifetime` is
-     * a single payment, so it is bought through a `mode=payment` Checkout
-     * Session and entitles the workspace via a `PlanGrant` rather than a
-     * `Subscription` row: see `CheckoutLifetimePlanAction`.
+     * Whether this interval bills on a repeating cycle. `Lifetime` is a
+     * single payment, so it is bought as a one-off checkout and entitles the
+     * workspace via a `PlanGrant` rather than a `Subscription` row: see
+     * `CheckoutLifetimePlanAction`.
      */
     public function isRecurring(): bool
     {
@@ -47,6 +47,39 @@ enum BillingInterval: string
             self::Quarterly => 'stripe_price_id_quarterly',
             self::Yearly => 'stripe_price_id_yearly',
             self::Lifetime => 'stripe_price_id_lifetime',
+        };
+    }
+
+    /**
+     * The `plans` column holding this interval's catalogue id at `$gateway`:
+     * a Stripe price, or a Razorpay plan. Null where the gateway sells the
+     * interval without one: Razorpay charges a lifetime purchase as a plain
+     * order for `price_lifetime`.
+     */
+    public function gatewayPriceColumn(PaymentGateway $gateway): ?string
+    {
+        return match ($gateway) {
+            PaymentGateway::Stripe => $this->stripePriceColumn(),
+            PaymentGateway::Razorpay => match ($this) {
+                self::Monthly => 'razorpay_plan_id_monthly',
+                self::Quarterly => 'razorpay_plan_id_quarterly',
+                self::Yearly => 'razorpay_plan_id_yearly',
+                self::Lifetime => null,
+            },
+        };
+    }
+
+    /**
+     * How many months one billing cycle covers, for Razorpay's plan
+     * `period`/`interval` pair and for monthly-equivalent revenue maths.
+     */
+    public function months(): ?int
+    {
+        return match ($this) {
+            self::Monthly => 1,
+            self::Quarterly => 3,
+            self::Yearly => 12,
+            self::Lifetime => null,
         };
     }
 

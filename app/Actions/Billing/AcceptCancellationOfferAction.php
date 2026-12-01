@@ -46,7 +46,7 @@ class AcceptCancellationOfferAction
                 'That offer is not available for this subscription.',
             );
 
-            $subscription = $workspace->subscription('default');
+            $subscription = $workspace->subscription();
 
             if ($offer === CancellationOffer::Discount) {
                 $this->discount->apply($subscription, (int) $available['percent_off'], (int) $available['months']);

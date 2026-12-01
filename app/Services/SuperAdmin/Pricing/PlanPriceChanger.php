@@ -3,6 +3,7 @@
 namespace App\Services\SuperAdmin\Pricing;
 
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanPriceHistory;
 use App\Models\SuperAdmin\SuperAdmin;
@@ -198,6 +199,17 @@ class PlanPriceChanger
 
             $locked->setAttribute("price_{$value}", $change['new_amount']);
             $locked->setAttribute($column, $created[$value]);
+
+            // A Razorpay plan has a fixed amount too, and it can't be
+            // replaced from here: the interval comes off sale on Razorpay
+            // until `RazorpayPlanSync` creates a plan at the new amount.
+            $razorpayColumn = $interval->gatewayPriceColumn(PaymentGateway::Razorpay);
+
+            if ($razorpayColumn !== null && $locked->getAttribute($razorpayColumn) !== null) {
+                $before[$razorpayColumn] = $locked->getAttribute($razorpayColumn);
+                $after[$razorpayColumn] = null;
+                $locked->setAttribute($razorpayColumn, null);
+            }
         }
 
         $locked->updated_by = $actor->id;

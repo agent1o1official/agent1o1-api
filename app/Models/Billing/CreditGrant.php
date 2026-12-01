@@ -33,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'revoke_reason',
     'reference_type',
     'reference_id',
-    'stripe_reference',
+    'payment_reference',
     'idempotency_key',
     'granted_by',
     'reason',

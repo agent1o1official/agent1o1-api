@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Internal\V1\Billing\CreditOverageController;
 use App\Http\Controllers\Api\Internal\V1\Billing\CreditPackController;
 use App\Http\Controllers\Api\Internal\V1\Billing\InvoiceController;
 use App\Http\Controllers\Api\Internal\V1\Billing\PlanController;
+use App\Http\Controllers\Api\Internal\V1\Billing\RazorpayCheckoutController;
 use App\Http\Controllers\Api\Internal\V1\Billing\SubscriptionCancellationController;
 use App\Http\Controllers\Api\Internal\V1\Billing\SubscriptionController;
 use App\Http\Controllers\Api\Internal\V1\Billing\UsageInsightsController;
@@ -48,4 +49,9 @@ Route::middleware(['auth:api', 'workspace.context'])
         Route::get('invoices/{invoiceId}', [InvoiceController::class, 'show'])->name('invoices.show');
 
         Route::post('portal', [BillingPortalController::class, 'store'])->name('portal.store');
+
+        // Razorpay's checkout modal reports success to the browser, which
+        // hands it here so the purchase is settled without waiting for the
+        // webhook.
+        Route::post('razorpay/confirm', [RazorpayCheckoutController::class, 'confirm'])->name('razorpay.confirm');
     });

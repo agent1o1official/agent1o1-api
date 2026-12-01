@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Billing;
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\Subscription;
 use App\Notifications\Billing\TrialEndingNotification;
 use App\Services\Notifications\NotificationDispatcher;
@@ -29,7 +30,7 @@ class NotifyTrialEndingCommand extends Command
         $warningDays = (int) config('billing.trial_ending_warning_days', 3);
 
         $ending = Subscription::query()
-            ->where('stripe_status', 'trialing')
+            ->where('status', SubscriptionStatus::Trialing)
             ->whereNotNull('trial_ends_at')
             ->whereNull('trial_ending_notified_at')
             ->whereBetween('trial_ends_at', [now(), now()->addDays($warningDays)])

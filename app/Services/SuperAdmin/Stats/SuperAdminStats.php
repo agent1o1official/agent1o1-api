@@ -64,7 +64,7 @@ class SuperAdminStats
                     'success_rate' => $completed + $failed === 0 ? null : round($completed / ($completed + $failed), 4),
                 ],
                 'credits_consumed' => (int) CreditTransaction::query()->where('created_at', '>=', $since)->sum('credits'),
-                'paid_subscriptions' => Subscription::query()->whereIn('stripe_status', ['active', 'trialing'])->count(),
+                'paid_subscriptions' => Subscription::query()->entitling()->count(),
             ];
         });
     }

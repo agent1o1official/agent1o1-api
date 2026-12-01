@@ -7,17 +7,14 @@ use Laravel\Passport\Passport;
 use Stripe\Collection as StripeCollection;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Invoice as StripeInvoice;
-use Stripe\StripeClient;
 
 /**
  * Billing history: what Stripe charged, as distinct from `CreditController`'s
  * ledger of what the workspace consumed. Invoices live in Stripe, not in our
  * database, so every one of these reads is a live API call in production.
  *
- * `Cashier::stripe()` resolves the client out of the container, which is the
- * seam these tests use: binding a stub means no test ever reaches Stripe (it
- * couldn't anyway: `cashier.secret` is empty in the test environment, and a
- * real resolution throws on the empty api key).
+ * The Stripe driver resolves `StripeClient` out of the container, which is
+ * the seam these tests use: binding a stub means no test ever reaches Stripe.
  */
 function stubStripeInvoices(array $invoices = [], mixed $upcoming = null): void
 {
@@ -27,7 +24,7 @@ function stubStripeInvoices(array $invoices = [], mixed $upcoming = null): void
 
         public function all(array $params = []): StripeCollection
         {
-            // Cashier asks for perPage + 1 to decide whether more pages exist.
+            // The driver asks for perPage + 1 to decide whether more pages exist.
             $limit = $params['limit'] ?? 24;
 
             return StripeCollection::constructFrom([
@@ -58,10 +55,7 @@ function stubStripeInvoices(array $invoices = [], mixed $upcoming = null): void
         }
     };
 
-    app()->bind(StripeClient::class, fn (): object => new class($service)
-    {
-        public function __construct(public object $invoices) {}
-    });
+    fakeStripeClient(['invoices' => $service]);
 }
 
 function stripeInvoice(string $id, string $customer, array $overrides = []): StripeInvoice
@@ -90,7 +84,7 @@ function billableWorkspace(?string $stripeId = 'cus_acme'): Workspace
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
     if ($stripeId !== null) {
-        $workspace->forceFill(['stripe_id' => $stripeId])->save();
+        withBillingCustomer($workspace, $stripeId);
     }
 
     Passport::actingAs($workspace->owner);
@@ -168,8 +162,7 @@ it('describes each invoice by its memo, else its first line item', function () {
 
 /**
  * An unpaid invoice is exactly what a customer needs to see when a charge has
- * failed, so the list must not filter down to paid ones: Cashier's default
- * `invoices()` does, which is why the controller goes through the paginator.
+ * failed, so the list must not filter down to paid ones.
  */
 it('includes open invoices, not just paid ones', function () {
     $workspace = billableWorkspace();
@@ -226,9 +219,9 @@ it('404s an invoice stripe does not have', function () {
 });
 
 /**
- * The tenant-safety case. Cashier's `Invoice` constructor rejects a customer
- * mismatch; the endpoint collapses that into 404 rather than 403 so it never
- * confirms that another workspace's invoice id exists.
+ * The tenant-safety case. The driver rejects a customer mismatch; the
+ * endpoint answers 404 rather than 403 so it never confirms that another
+ * workspace's invoice id exists.
  */
 it('404s an invoice belonging to another workspace', function () {
     $workspace = billableWorkspace();

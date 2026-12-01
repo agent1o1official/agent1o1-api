@@ -35,9 +35,10 @@ function subscribe(Plan $plan, string $priceKey = 'm', array $attributes = [], ?
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_'.Str::random(12),
-        'stripe_status' => 'active',
-        'stripe_price' => "price_{$plan->slug}_{$priceKey}",
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_'.Str::random(12),
+        'status' => 'active',
+        'gateway_price' => "price_{$plan->slug}_{$priceKey}",
         ...$attributes,
     ]);
 }
@@ -66,10 +67,10 @@ it('works out MRR, ARR and ARPU from the active subscriptions', function () {
     subscribe($this->starter);                       // 1000 / month
     subscribe($this->starter, 'y');                  // 12000 / year = 1000
     subscribe($this->pro, 'q');                      // 14000 / quarter = 4667
-    subscribe($this->pro, 'm', ['stripe_status' => 'past_due']);  // still revenue: 5000
-    subscribe($this->pro, 'm', ['stripe_status' => 'incomplete']);                                   // never paid
-    subscribe($this->pro, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subDay()]);       // gone
-    subscribe($this->pro, 'm', ['stripe_status' => 'trialing', 'trial_ends_at' => now()->addDays(7)]); // not paying yet
+    subscribe($this->pro, 'm', ['status' => 'past_due']);  // still revenue: 5000
+    subscribe($this->pro, 'm', ['status' => 'incomplete']);                                   // never paid
+    subscribe($this->pro, 'm', ['status' => 'canceled', 'ends_at' => now()->subDay()]);       // gone
+    subscribe($this->pro, 'm', ['status' => 'trialing', 'trial_ends_at' => now()->addDays(7)]); // not paying yet
 
     $data = $this->withHeaders($this->headers)->getJson(saUrl('revenue/overview'))->assertOk()->json('data');
 
@@ -102,11 +103,11 @@ it('breaks the month down into new, returning and lost revenue', function () {
 
     $thisMonth = subscribe($this->pro);                                                                    // new: 5000
     $lastMonth = backdate(subscribe($this->starter), now()->subMonth()->startOfMonth()->addDays(3));      // started before: not new now
-    $churned = backdate(subscribe($this->starter, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subDays(2)]), now()->subMonths(3)); // lost: 1000
+    $churned = backdate(subscribe($this->starter, 'm', ['status' => 'canceled', 'ends_at' => now()->subDays(2)]), now()->subMonths(3)); // lost: 1000
 
     // A workspace that left and came back.
     $returning = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Boomerang']);
-    backdate(subscribe($this->starter, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subMonths(2)], $returning), now()->subMonths(4));
+    backdate(subscribe($this->starter, 'm', ['status' => 'canceled', 'ends_at' => now()->subMonths(2)], $returning), now()->subMonths(4));
     subscribe($this->starter, 'm', [], $returning);                                                        // returning: 1000
 
     $month = collect($this->withHeaders($this->headers)->getJson(saUrl('revenue/mrr-movement?months=2'))->assertOk()->json('data.months'))->last();
@@ -165,8 +166,8 @@ it('splits subscribers and revenue by plan', function () {
 it('measures churn in customers and in revenue', function () {
     backdate(subscribe($this->starter), now()->subDays(90));
     backdate(subscribe($this->pro), now()->subDays(90));
-    backdate(subscribe($this->starter, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subDays(5)]), now()->subDays(90));
-    backdate(subscribe($this->starter, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subDays(60)]), now()->subDays(90));
+    backdate(subscribe($this->starter, 'm', ['status' => 'canceled', 'ends_at' => now()->subDays(5)]), now()->subDays(90));
+    backdate(subscribe($this->starter, 'm', ['status' => 'canceled', 'ends_at' => now()->subDays(60)]), now()->subDays(90));
 
     $data = $this->withHeaders($this->headers)->getJson(saUrl('revenue/churn?days=30'))->assertOk()->json('data');
 
@@ -206,8 +207,8 @@ it('measures how many trials convert', function () {
     $trial = fn (array $attributes, int $startedDaysAgo) => backdate(subscribe($this->pro, 'm', $attributes), now()->subDays($startedDaysAgo));
 
     $trial(['trial_ends_at' => now()->subDays(10)], 24);                                                           // converted after 14 days
-    $trial(['trial_ends_at' => now()->subDays(10), 'stripe_status' => 'canceled', 'ends_at' => now()->subDays(10)], 24); // lapsed at trial end
-    $trial(['trial_ends_at' => now()->addDays(4), 'stripe_status' => 'trialing'], 10);                              // still trialing
+    $trial(['trial_ends_at' => now()->subDays(10), 'status' => 'canceled', 'ends_at' => now()->subDays(10)], 24); // lapsed at trial end
+    $trial(['trial_ends_at' => now()->addDays(4), 'status' => 'trialing'], 10);                              // still trialing
 
     $data = $this->withHeaders($this->headers)->getJson(saUrl('revenue/trials?days=60'))->assertOk()->json('data');
 
@@ -222,8 +223,8 @@ it('measures how many trials convert', function () {
 });
 
 it('lists subscriptions that cannot be charged, with the amount at risk', function () {
-    subscribe($this->pro, 'm', ['stripe_status' => 'past_due', 'dunning_started_at' => now()->subDays(6), 'dunning_attempts' => 3]);
-    subscribe($this->starter, 'y', ['stripe_status' => 'past_due', 'dunning_started_at' => now()->subDays(2), 'dunning_attempts' => 1]);
+    subscribe($this->pro, 'm', ['status' => 'past_due', 'dunning_started_at' => now()->subDays(6), 'dunning_attempts' => 3]);
+    subscribe($this->starter, 'y', ['status' => 'past_due', 'dunning_started_at' => now()->subDays(2), 'dunning_attempts' => 1]);
     subscribe($this->pro);
 
     $data = $this->withHeaders($this->headers)->getJson(saUrl('revenue/failed-payments'))->assertOk()->json('data');
@@ -239,7 +240,7 @@ it('builds paid-retention cohorts by the month a workspace started paying', func
 
     // Two workspaces started two months ago; one is still paying.
     backdate(subscribe($this->pro), now()->subMonths(2)->startOfMonth()->addDay());
-    backdate(subscribe($this->pro, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subMonth()->startOfMonth()->addDays(5)]), now()->subMonths(2)->startOfMonth()->addDay());
+    backdate(subscribe($this->pro, 'm', ['status' => 'canceled', 'ends_at' => now()->subMonth()->startOfMonth()->addDays(5)]), now()->subMonths(2)->startOfMonth()->addDay());
 
     $cohorts = collect($this->withHeaders($this->headers)->getJson(saUrl('revenue/cohorts?months=3'))->assertOk()->json('data.cohorts'))->keyBy('cohort');
 
@@ -249,7 +250,7 @@ it('builds paid-retention cohorts by the month a workspace started paying', func
 
 it('estimates lifetime value from ARPU and churn, and says nothing without churn', function () {
     backdate(subscribe($this->starter, 'm', [], null, ['discovery_source' => 'google_search']), now()->subDays(200));
-    backdate(subscribe($this->starter, 'm', ['stripe_status' => 'canceled', 'ends_at' => now()->subDays(30)], null, ['discovery_source' => 'google_search']), now()->subDays(200));
+    backdate(subscribe($this->starter, 'm', ['status' => 'canceled', 'ends_at' => now()->subDays(30)], null, ['discovery_source' => 'google_search']), now()->subDays(200));
     backdate(subscribe($this->pro, 'm', [], null, ['discovery_source' => 'x_twitter']), now()->subDays(200));
 
     $data = $this->withHeaders($this->headers)->getJson(saUrl('revenue/ltv'))->assertOk()->json('data');

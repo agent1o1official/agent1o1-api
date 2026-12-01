@@ -24,7 +24,7 @@ use Laravel\Passport\Passport;
 function subscribedWorkspace(string $customerId = 'cus_dunning', string $status = 'active'): Workspace
 {
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => $customerId])->save();
+    withBillingCustomer($workspace, $customerId);
 
     $plan = Plan::factory()->create(['credits_monthly' => 5000, 'stripe_price_id_monthly' => 'price_dunning']);
 
@@ -32,9 +32,10 @@ function subscribedWorkspace(string $customerId = 'cus_dunning', string $status 
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_dunning',
-        'stripe_status' => $status,
-        'stripe_price' => 'price_dunning',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_dunning',
+        'status' => $status,
+        'gateway_price' => 'price_dunning',
     ]);
 
     return $workspace->fresh();
@@ -155,7 +156,7 @@ it('tells the customer when stripe will retry', function () {
 it('notifies without a dunning cycle when a one-off charge fails', function () {
     Notification::fake();
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_nosub'])->save();
+    withBillingCustomer($workspace, 'cus_nosub');
 
     $this->postJson('/api/stripe/webhook', invoiceEventPayload(
         'evt_fail_1', 'invoice.payment_failed', 'cus_nosub',

@@ -3,6 +3,7 @@
 namespace App\Models\Billing;
 
 use App\Enums\Billing\OverageInvoiceAttemptStatus;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Billing\OverageInvoiceAttemptFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * usage periods it claimed, and whether Stripe took it. See
  * `BillOverageCreditsAction`.
  */
-#[Fillable(['workspace_id', 'status', 'credits', 'amount_cents', 'allocations', 'stripe_invoice_id'])]
+#[Fillable(['workspace_id', 'status', 'credits', 'amount_cents', 'allocations', 'gateway', 'invoice_reference'])]
 class OverageInvoiceAttempt extends Model
 {
     /** @use HasFactory<OverageInvoiceAttemptFactory> */
@@ -28,6 +29,7 @@ class OverageInvoiceAttempt extends Model
     protected function casts(): array
     {
         return [
+            'gateway' => PaymentGateway::class,
             'status' => OverageInvoiceAttemptStatus::class,
             'credits' => 'integer',
             'amount_cents' => 'integer',
