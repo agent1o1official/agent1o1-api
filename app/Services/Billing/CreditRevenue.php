@@ -70,7 +70,9 @@ class CreditRevenue
         $plan = $subscription?->plan;
 
         if ($plan instanceof Plan && $plan->creditsMonthly() > 0) {
-            $interval = $this->intervalFor($plan, (string) $subscription->stripe_price) ?? BillingInterval::Monthly;
+            $interval = $subscription->interval
+                ?? $plan->intervalForGatewayPrice($subscription->gateway, (string) $subscription->gateway_price)
+                ?? BillingInterval::Monthly;
 
             return $this->perCredit($plan, $interval);
         }
@@ -100,16 +102,5 @@ class CreditRevenue
         $credits = $plan->creditsMonthly() * $this->floor->months($interval);
 
         return $credits > 0 ? $plan->priceFor($interval) / 100 / $credits : 0.0;
-    }
-
-    private function intervalFor(Plan $plan, string $stripePrice): ?BillingInterval
-    {
-        foreach (BillingInterval::cases() as $interval) {
-            if ($stripePrice !== '' && $plan->stripePriceId($interval) === $stripePrice) {
-                return $interval;
-            }
-        }
-
-        return null;
     }
 }

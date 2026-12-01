@@ -34,7 +34,7 @@ class RevokePlanGrantAction
             $this->openUsagePeriod->execute(
                 $workspace,
                 $workspace->currentPlan(),
-                $workspace->activeSubscription()?->stripe_id,
+                $workspace->activeSubscription(),
             );
         });
     }

@@ -1,0 +1,41 @@
+meta {
+  name: Razorpay Webhook
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/razorpay/webhook
+  body: json
+  auth: none
+}
+
+headers {
+  X-Razorpay-Signature: {{razorpaySignature}}
+  X-Razorpay-Event-Id: evt_00000000000000
+}
+
+body:json {
+  {
+    "entity": "event",
+    "event": "subscription.charged",
+    "payload": {}
+  }
+}
+
+docs {
+  Razorpay's billing callback: the URL configured under Razorpay
+  Dashboard > Webhooks, not something a client calls.
+
+  `X-Razorpay-Signature` is an HMAC-SHA256 of the raw body keyed with
+  `RAZORPAY_WEBHOOK_SECRET`; a mismatch is `403`, and with no secret
+  configured the endpoint answers `503` outside `local`/`testing`.
+  `X-Razorpay-Event-Id` deduplicates redeliveries.
+
+  Subscribe the webhook to: `subscription.authenticated`,
+  `subscription.activated`, `subscription.charged`, `subscription.pending`,
+  `subscription.halted`, `subscription.paused`, `subscription.resumed`,
+  `subscription.updated`, `subscription.cancelled`,
+  `subscription.completed`, `order.paid`, `refund.processed`,
+  `payment.dispute.created`.
+}

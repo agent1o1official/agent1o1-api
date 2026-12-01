@@ -22,6 +22,7 @@ class PlanGrantResource extends JsonResource
             'status' => $this->status,
             'price_cents' => $this->price_cents,
             'currency' => $this->currency,
+            'gateway' => $this->gateway?->value,
             'granted_at' => $this->granted_at,
             'expires_at' => $this->expires_at,
             'plan' => PlanResource::make($this->whenLoaded('plan')),

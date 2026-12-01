@@ -15,6 +15,7 @@ use App\Models\Billing\Plan;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CreditOverage;
 use App\Services\Billing\CreditWallet;
+use App\Services\Billing\Gateways\GatewayManager;
 use App\Services\Billing\PlanLimitGate;
 use App\Services\Billing\Policies\FreeCreditPolicy;
 
@@ -57,13 +58,17 @@ class BillingController extends Controller
      * a workspace showing `credits_available: 0` is only actually blocked
      * when this is `0` too. `PUT /billing/overage` changes it.
      *
-     * `dunning` is non-null only while Stripe is failing to collect. Because
-     * this app grants no grace period, `subscription` will already be null at
-     * that point (the workspace has been dropped to the free plan) so this
-     * is the only thing on the response that can explain why. Render it as a
-     * banner pointing at `POST /billing/portal`.
+     * `dunning` is non-null only while the gateway is failing to collect.
+     * Because this app grants no grace period, `subscription` will already be
+     * null at that point (the workspace has been dropped to the free plan) so
+     * this is the only thing on the response that can explain why. Render it
+     * as a banner pointing at `POST /billing/portal` where the gateway has
+     * one (`dunning.gateway`).
+     *
+     * `payments` lists the gateways that can take a new payment right now;
+     * `payments.enabled: false` means purchases are switched off.
      */
-    public function overview(Workspace $workspace, PlanLimitGate $limits, CreditOverage $overage, CreditWallet $wallet, FreeCreditPolicy $freeCredits)
+    public function overview(Workspace $workspace, PlanLimitGate $limits, CreditOverage $overage, CreditWallet $wallet, FreeCreditPolicy $freeCredits, GatewayManager $gateways)
     {
         $this->requirePermission(Permission::BillingView);
 
@@ -84,6 +89,7 @@ class BillingController extends Controller
             'limits' => $this->limitUsage($workspace, $currentPlan, $limits),
             'overage' => $this->overage($workspace, $overage),
             'dunning' => $this->dunning($workspace),
+            'payments' => $gateways->summary(),
         ]);
     }
 
@@ -125,11 +131,11 @@ class BillingController extends Controller
      * Read off the raw subscription row rather than `activeSubscription()`,
      * which is null precisely when this matters.
      *
-     * @return array{started_at: string, attempts: int, invoice_id: string|null}|null
+     * @return array{started_at: string, attempts: int, invoice_id: string|null, gateway: string}|null
      */
     private function dunning(Workspace $workspace): ?array
     {
-        $subscription = $workspace->subscription('default');
+        $subscription = $workspace->subscription();
 
         if (! $subscription?->inDunning()) {
             return null;
@@ -139,6 +145,7 @@ class BillingController extends Controller
             'started_at' => $subscription->dunning_started_at->toIso8601String(),
             'attempts' => $subscription->dunning_attempts,
             'invoice_id' => $subscription->dunning_invoice_id,
+            'gateway' => $subscription->gateway->value,
         ];
     }
 

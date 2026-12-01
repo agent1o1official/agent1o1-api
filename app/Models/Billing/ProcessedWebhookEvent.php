@@ -2,15 +2,19 @@
 
 namespace App\Models\Billing;
 
+use App\Enums\Billing\PaymentGateway;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Dedupes inbound Stripe webhook deliveries by event ID: Stripe retries
- * delivery, so `StripeWebhookController` checks this before processing.
+ * Dedupes inbound gateway webhook deliveries by event id: every gateway
+ * retries delivery, so `BillingWebhookController` claims an event here before
+ * processing it.
+ *
+ * @property PaymentGateway $gateway
  */
-#[Fillable(['stripe_event_id', 'type', 'processed_at'])]
+#[Fillable(['gateway', 'event_id', 'type', 'processed_at'])]
 class ProcessedWebhookEvent extends Model
 {
     use HasUuids;
@@ -21,6 +25,7 @@ class ProcessedWebhookEvent extends Model
     protected function casts(): array
     {
         return [
+            'gateway' => PaymentGateway::class,
             'processed_at' => 'datetime',
         ];
     }

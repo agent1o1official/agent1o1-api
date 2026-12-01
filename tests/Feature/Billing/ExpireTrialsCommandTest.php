@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\Subscription;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
@@ -11,9 +12,10 @@ it('leaves subscriptions with a future trial_ends_at untouched', function () {
     $subscription = Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_trial_future',
-        'stripe_status' => 'trialing',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_trial_future',
+        'status' => 'trialing',
+        'gateway_price' => 'price_test',
         'trial_ends_at' => now()->addDays(5),
     ]);
 
@@ -21,7 +23,7 @@ it('leaves subscriptions with a future trial_ends_at untouched', function () {
         ->expectsOutputToContain('Re-synced 0 stale trial subscription(s).')
         ->assertSuccessful();
 
-    expect($subscription->fresh()->stripe_status)->toBe('trialing');
+    expect($subscription->fresh()->status)->toBe(SubscriptionStatus::Trialing);
 });
 
 it('leaves already-active subscriptions untouched regardless of trial_ends_at', function () {
@@ -31,9 +33,10 @@ it('leaves already-active subscriptions untouched regardless of trial_ends_at', 
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_trial_active',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_trial_active',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
         'trial_ends_at' => now()->subDays(2),
     ]);
 

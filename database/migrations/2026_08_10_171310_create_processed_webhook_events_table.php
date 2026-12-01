@@ -13,10 +13,13 @@ return new class extends Migration
     {
         Schema::create('processed_webhook_events', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('stripe_event_id')->unique();
+            $table->string('gateway', 32);
+            $table->string('event_id');
             $table->string('type');
             $table->timestamp('processed_at');
             $table->timestamps();
+
+            $table->unique(['gateway', 'event_id']);
         });
     }
 

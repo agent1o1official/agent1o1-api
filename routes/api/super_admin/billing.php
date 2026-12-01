@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\SuperAdmin\V1\Billing\SuperAdminBillingController;
+use App\Http\Controllers\Api\SuperAdmin\V1\Billing\SuperAdminPaymentGatewayController;
 use App\Http\Controllers\Api\SuperAdmin\V1\Billing\SuperAdminWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,7 @@ $base = [
 Route::prefix('billing')->as('billing.')->group(function () use ($base) {
     Route::middleware([...$base, 'super-admin.can:billing.view'])->group(function () {
         Route::get('plans', [SuperAdminBillingController::class, 'plans'])->name('plans');
+        Route::get('gateways', [SuperAdminPaymentGatewayController::class, 'index'])->name('gateways');
         Route::get('webhooks/failures', [SuperAdminWebhookController::class, 'failures'])->name('webhooks.failures');
         Route::get('workspaces/{workspace}', [SuperAdminBillingController::class, 'show'])->whereUuid('workspace')->name('show');
         Route::get('workspaces/{workspace}/credit-transactions', [SuperAdminBillingController::class, 'creditTransactions'])->whereUuid('workspace')->name('credit-transactions');
@@ -34,7 +36,7 @@ Route::prefix('billing')->as('billing.')->group(function () use ($base) {
 
     Route::post('webhooks/{eventId}/replay', [SuperAdminWebhookController::class, 'replay'])
         ->middleware([...$base, 'super-admin.can:billing.replay-webhooks', 'throttle:super-admin-sensitive'])
-        ->where('eventId', 'evt_[A-Za-z0-9_]+')
+        ->where('eventId', '[A-Za-z0-9_]+')
         ->name('webhooks.replay');
 
     Route::middleware([...$base, 'super-admin.can:billing.refund', ...$moving])->group(function () {

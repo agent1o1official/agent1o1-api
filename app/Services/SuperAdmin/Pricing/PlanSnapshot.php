@@ -19,6 +19,7 @@ class PlanSnapshot
         'price_monthly', 'price_quarterly', 'price_yearly', 'price_lifetime',
         'stripe_product_id', 'stripe_price_id_monthly', 'stripe_price_id_quarterly',
         'stripe_price_id_yearly', 'stripe_price_id_lifetime',
+        'razorpay_plan_id_monthly', 'razorpay_plan_id_quarterly', 'razorpay_plan_id_yearly',
     ];
 
     /**

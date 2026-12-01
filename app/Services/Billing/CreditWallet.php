@@ -46,7 +46,7 @@ class CreditWallet
      *     expires_at?: CarbonInterface|null,
      *     usage_period_id?: string|null,
      *     reference?: Model|null,
-     *     stripe_reference?: string|null,
+     *     payment_reference?: string|null,
      *     granted_by?: string|null,
      *     reason?: string|null,
      *     priority?: int|null,
@@ -98,7 +98,7 @@ class CreditWallet
                     'expires_at' => $options['expires_at'] ?? null,
                     'reference_type' => $reference?->getMorphClass(),
                     'reference_id' => $reference?->getKey(),
-                    'stripe_reference' => $options['stripe_reference'] ?? null,
+                    'payment_reference' => $options['payment_reference'] ?? null,
                     'idempotency_key' => $key,
                     'granted_by' => $options['granted_by'] ?? null,
                     'reason' => $settled > 0

@@ -39,12 +39,12 @@ class ActivatePlanGrantAction
             $workspace = $grant->workspace;
 
             // Reads the grant we just wrote, so `currentPlan()` already
-            // accounts for it. Passing the live subscription's Stripe ID
-            // keeps the period pointed at whatever still pays for it.
+            // accounts for it. Passing the live subscription keeps the
+            // period pointed at whatever still pays for it.
             $this->openUsagePeriod->execute(
                 $workspace,
                 $workspace->currentPlan(),
-                $workspace->activeSubscription()?->stripe_id,
+                $workspace->activeSubscription(),
             );
         });
     }

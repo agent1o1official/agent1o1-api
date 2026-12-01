@@ -30,7 +30,7 @@ class SuperAdminWorkspaceController extends Controller
         $request->validate(['status' => ['nullable', Rule::in(['active', 'suspended'])], 'tag' => ['nullable', 'string', 'max:24']]);
 
         $workspaces = Workspace::query()
-            ->with('owner:id,name,email')
+            ->with(['owner:id,name,email', 'billingCustomers', 'subscriptions'])
             ->withCount('members')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = '%'.$request->string('q').'%';
@@ -51,7 +51,7 @@ class SuperAdminWorkspaceController extends Controller
 
     public function show(Request $request, Workspace $workspace)
     {
-        $workspace->load('owner:id,name,email')->loadCount('members');
+        $workspace->load(['owner:id,name,email', 'billingCustomers', 'subscriptions'])->loadCount('members');
         $this->annotations->attach(CustomerSubjects::WORKSPACE, [$workspace]);
 
         $this->audit->record($request->user('super-admin'), 'workspaces.viewed', $workspace);

@@ -43,7 +43,7 @@ class ActivateCreditPackAction
             $this->wallet->grant($workspace, CreditGrantSource::Topup, $pack->credits_amount, [
                 'idempotency_key' => 'pack:'.$pack->id,
                 'reference' => $pack,
-                'stripe_reference' => $pack->stripe_payment_intent_id,
+                'payment_reference' => $pack->payment_reference,
                 'granted_by' => $pack->purchased_by,
                 'reason' => 'Credit pack: '.$pack->pack_key,
             ]);

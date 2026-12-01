@@ -8,8 +8,8 @@ use App\Notifications\AppNotification;
 
 /**
  * Sent when a workspace subscribes to a plan or buys one outright. The
- * `$reference` (a Stripe subscription id or a plan grant id) makes it
- * idempotent: Stripe retries its webhooks, a purchase is announced once.
+ * `$reference` (a gateway subscription id or a plan grant id) makes it
+ * idempotent: gateways retry their webhooks, a purchase is announced once.
  */
 class PlanPurchasedNotification extends AppNotification
 {

@@ -36,7 +36,7 @@ function newcomer(array $user = [], ?string $reached = null): array
 
     if ($reached === 'paid') {
         $plan = Plan::query()->first() ?? Plan::factory()->create();
-        Subscription::query()->create(['workspace_id' => $workspace->id, 'plan_id' => $plan->id, 'type' => 'default', 'stripe_id' => 'sub_'.$owner->id, 'stripe_status' => 'active', 'stripe_price' => $plan->stripe_price_id_monthly]);
+        Subscription::query()->create(['workspace_id' => $workspace->id, 'plan_id' => $plan->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => 'sub_'.$owner->id, 'status' => 'active', 'gateway_price' => $plan->stripe_price_id_monthly]);
     }
 
     return [$owner, $workspace];
@@ -141,7 +141,7 @@ it('lists paying workspaces whose activity fell away', function () {
 
     $subscribeWithRuns = function (string $name, int $before, int $after) use ($plan): Workspace {
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => $name]);
-        Subscription::query()->create(['workspace_id' => $workspace->id, 'plan_id' => $plan->id, 'type' => 'default', 'stripe_id' => 'sub_'.$name, 'stripe_status' => 'active', 'stripe_price' => 'price_x']);
+        Subscription::query()->create(['workspace_id' => $workspace->id, 'plan_id' => $plan->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => 'sub_'.$name, 'status' => 'active', 'gateway_price' => 'price_x']);
         Run::factory()->forWorkspace($workspace)->count($before)->create(['created_at' => now()->subDays(10)]);
         Run::factory()->forWorkspace($workspace)->count($after)->create(['created_at' => now()->subDays(2)]);
 
@@ -168,7 +168,7 @@ it('lists free workspaces close to their allowance as upgrade candidates', funct
     [, $near] = newcomer();
     [, $low] = newcomer();
     [, $paying] = newcomer();
-    Subscription::query()->create(['workspace_id' => $paying->id, 'plan_id' => $plan->id, 'type' => 'default', 'stripe_id' => 'sub_p', 'stripe_status' => 'active', 'stripe_price' => 'price_x']);
+    Subscription::query()->create(['workspace_id' => $paying->id, 'plan_id' => $plan->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => 'sub_p', 'status' => 'active', 'gateway_price' => 'price_x']);
 
     $period($near, 95, 100);
     $period($low, 10, 100);

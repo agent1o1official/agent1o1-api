@@ -4,6 +4,7 @@ namespace App\Models\Workspaces;
 
 use App\Casts\Timezone;
 use App\Enums\Billing\Feature;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentSession;
@@ -15,6 +16,7 @@ use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Artifacts\Artifact;
 use App\Models\Auth\ApiKey;
+use App\Models\Billing\BillingCustomer;
 use App\Models\Billing\CreditGrant;
 use App\Models\Billing\CreditPack;
 use App\Models\Billing\CreditTransaction;
@@ -56,12 +58,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Laravel\Cashier\Billable;
 
 #[Fillable(['name', 'slug', 'avatar', 'timezone', 'owner_id'])]
 class Workspace extends Model
 {
-    use Billable, HasFactory, HasUuids, ResolvesScopedRouteBindings, SoftDeletes;
+    use HasFactory, HasUuids, ResolvesScopedRouteBindings, SoftDeletes;
 
     /**
      * @var array<string, mixed>
@@ -468,32 +469,71 @@ class Workspace extends Model
     }
 
     /**
-     * Cashier's own method, retyped: `Cashier::useSubscriptionModel()` makes
-     * every subscription an `App\Models\Billing\Subscription`, but the trait
-     * declares Cashier's base class, which hides the app's methods from analysis.
+     * Every subscription the workspace has held, at any gateway, newest first.
      *
      * @return HasMany<Subscription, $this>
      */
     public function subscriptions(): HasMany
     {
-        return $this->hasMany(Subscription::class, $this->getForeignKey())->orderBy('created_at', 'desc');
+        return $this->hasMany(Subscription::class)->orderBy('created_at', 'desc');
     }
 
-    public function subscription(string $type = 'default'): ?Subscription
+    /**
+     * The workspace's most recent subscription of `$type`, whatever its
+     * status: the one a customer manages (cancels, resumes, swaps) from the
+     * billing screen. Read entitlement from `activeSubscription()` instead.
+     */
+    public function subscription(string $type = Subscription::DEFAULT_TYPE): ?Subscription
     {
         return $this->subscriptions->where('type', $type)->first();
     }
 
     /**
+     * The workspace's customer records at each payment gateway.
+     *
+     * @return HasMany<BillingCustomer, $this>
+     */
+    public function billingCustomers(): HasMany
+    {
+        return $this->hasMany(BillingCustomer::class);
+    }
+
+    /**
+     * The workspace's customer id at `$gateway`, or null when it has never
+     * paid there.
+     */
+    public function billingCustomerId(PaymentGateway $gateway): ?string
+    {
+        return $this->billingCustomers()->where('gateway', $gateway)->value('gateway_customer_id');
+    }
+
+    public function hasBillingCustomer(PaymentGateway $gateway): bool
+    {
+        return $this->billingCustomerId($gateway) !== null;
+    }
+
+    /**
+     * The gateway this workspace is billed through, which is where its
+     * invoices, portal and recurring charges live: its subscription's, else
+     * the gateway it most recently became a customer of (a one-off purchase).
+     * Null for a workspace that has never paid.
+     */
+    public function billingGateway(): ?PaymentGateway
+    {
+        return $this->subscription()?->gateway
+            ?? $this->billingCustomers()->latest()->first()?->gateway;
+    }
+
+    /**
      * The subscription whose plan currently entitles this workspace:
-     * `null` unless Cashier considers it `valid()` (active, on trial, or on
-     * its grace period). Cashier's `subscription()` returns the row whatever
-     * its status, so reading entitlements straight off it would keep a
-     * canceled or `past_due` workspace on its paid plan indefinitely.
+     * `null` unless it is `valid()` (trialing or active, and not past a
+     * scheduled end). `subscription()` returns the row whatever its status,
+     * so reading entitlements straight off it would keep a canceled or
+     * `past_due` workspace on its paid plan indefinitely.
      */
     public function activeSubscription(): ?Subscription
     {
-        $subscription = $this->subscription('default');
+        $subscription = $this->subscription();
 
         return $subscription?->valid() ? $subscription : null;
     }
@@ -501,7 +541,7 @@ class Workspace extends Model
     /**
      * The plan whose credits and limits apply right now, resolved from two
      * independent sources: an active `PlanGrant` (a lifetime purchase or a
-     * comp) and a valid Cashier subscription. When a workspace holds both,
+     * comp) and a valid subscription. When a workspace holds both,
      * the *more generous* of the two applies: a lifetime Starter holder who
      * later subscribes to Pro must not be silently downgraded to what they
      * bought outright, and a Pro subscriber who buys a lifetime Starter must

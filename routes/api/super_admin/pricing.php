@@ -57,6 +57,8 @@ Route::prefix('pricing')->as('pricing.')->group(function () use ($base) {
     Route::middleware([...$base, 'super-admin.can:pricing.prices', ...$moving])->group(function () {
         Route::put('plans/{plan}/prices', [PricingPlanPriceController::class, 'update'])->whereUuid('plan')->name('plans.prices.update');
         Route::post('plans/{plan}/stripe/sync', [PricingPlanPriceController::class, 'sync'])->whereUuid('plan')->name('plans.stripe.sync');
+        Route::post('plans/{plan}/razorpay/sync', [PricingPlanPriceController::class, 'razorpaySync'])->whereUuid('plan')->name('plans.razorpay.sync');
+        Route::put('plans/{plan}/razorpay', [PricingPlanPriceController::class, 'razorpayLink'])->whereUuid('plan')->name('plans.razorpay.link');
 
         Route::post('packs', [PricingPackController::class, 'store'])->name('packs.store');
         Route::patch('packs/{pack}', [PricingPackController::class, 'update'])->whereUuid('pack')->name('packs.update');

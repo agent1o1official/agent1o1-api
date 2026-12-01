@@ -2,31 +2,15 @@
 
 namespace App\Services\SuperAdmin\System\Checks;
 
-use App\Models\Billing\StripeWebhookFailure;
+use App\Enums\Billing\PaymentGateway;
 
 /**
- * Keys present and no webhook events our handler is failing on. It does not
- * call Stripe: a live API call on every snapshot would cost rate limit.
+ * Stripe's keys are present and none of its webhook events are failing.
  */
-class StripeCheck implements HealthCheck
+class StripeCheck extends PaymentGatewayCheck
 {
-    public function name(): string
+    protected function gateway(): PaymentGateway
     {
-        return 'stripe';
-    }
-
-    public function run(): array
-    {
-        if (blank(config('cashier.secret'))) {
-            return ['status' => self::SKIPPED, 'message' => 'Stripe is not configured.'];
-        }
-
-        $open = StripeWebhookFailure::query()->unresolved()->count();
-
-        if ($open > 0) {
-            return ['status' => self::DEGRADED, 'message' => "{$open} Stripe webhook event(s) failed and are unresolved.", 'details' => ['unresolved_webhook_failures' => $open]];
-        }
-
-        return ['status' => self::HEALTHY, 'message' => 'Stripe is configured and no webhook events are failing.'];
+        return PaymentGateway::Stripe;
     }
 }

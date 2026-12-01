@@ -5,6 +5,7 @@ namespace App\Services\SuperAdmin\Billing;
 use App\Actions\Billing\ActivatePlanGrantAction;
 use App\Actions\Billing\RevokePlanGrantAction;
 use App\Enums\Billing\CreditGrantSource;
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
 use App\Models\Billing\Plan;
@@ -145,7 +146,7 @@ class SuperAdminBillingService
     }
 
     /**
-     * Refunds a payment through Stripe. A full refund of the payment that
+     * Refunds a payment through its gateway. A full refund of the payment that
      * bought a (lifetime) plan grant also withdraws that grant, since it has
      * no expiry of its own and would otherwise entitle the workspace forever.
      *
@@ -159,7 +160,7 @@ class SuperAdminBillingService
 
         if ($amountCents === null) {
             $grant = $workspace->planGrants()
-                ->where('stripe_payment_intent_id', $paymentIntentId)
+                ->where('payment_reference', $paymentIntentId)
                 ->where('status', PlanGrantStatus::Active)
                 ->first();
 
@@ -199,7 +200,9 @@ class SuperAdminBillingService
             'workspace_id' => $workspace->id,
             'plan' => $plan === null ? null : ['id' => $plan->id, 'name' => $plan->name, 'slug' => $plan->slug],
             'subscription' => $subscription === null ? null : [
-                'stripe_status' => $subscription->stripe_status,
+                'gateway' => $subscription->gateway->value,
+                'status' => $subscription->status->value,
+                'interval' => $subscription->interval?->value,
                 'ends_at' => $subscription->ends_at,
                 'trial_ends_at' => $subscription->trial_ends_at,
             ],
@@ -211,7 +214,11 @@ class SuperAdminBillingService
                 'credits_limit' => $period->credits_limit,
                 'overage_credits_used' => $period->overage_credits_used,
             ],
-            'stripe_customer' => $workspace->stripe_id !== null,
+            'stripe_customer' => $workspace->hasBillingCustomer(PaymentGateway::Stripe),
+            'billing_customers' => $workspace->billingCustomers()
+                ->get(['gateway', 'gateway_customer_id'])
+                ->map(fn ($customer): array => ['gateway' => $customer->gateway->value, 'customer_id' => $customer->gateway_customer_id])
+                ->all(),
         ];
     }
 }

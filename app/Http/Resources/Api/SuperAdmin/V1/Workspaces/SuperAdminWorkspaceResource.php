@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Api\SuperAdmin\V1\Workspaces;
 
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -30,7 +31,8 @@ class SuperAdminWorkspaceResource extends JsonResource
             ]),
             'members_count' => $this->whenCounted('members'),
             'topup_credits' => $this->topup_credits,
-            'stripe_customer' => $this->stripe_id !== null,
+            'stripe_customer' => $this->billingCustomers->contains('gateway', PaymentGateway::Stripe),
+            'billing_gateway' => $this->subscription()?->gateway->value,
             'suspended_at' => $this->suspended_at,
             'suspended_reason' => $this->suspended_reason,
             'tags' => $this->when($this->resource->offsetExists('account_tags'), fn () => $this->account_tags),

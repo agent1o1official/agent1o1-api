@@ -17,37 +17,46 @@ params:path {
 body:json {
   {
     "plan_id": "{{planId}}",
-    "interval": "monthly"
+    "interval": "monthly",
+    "gateway": "stripe"
   }
 }
 
 docs {
-  Starts a Stripe Checkout session for the given plan and billing interval:
-  `monthly`, `quarterly`, `yearly`, or `lifetime`. Requires the
-  `billing.manage` permission.
+  Starts a checkout for the given plan and billing interval: `monthly`,
+  `quarterly`, `yearly`, or `lifetime`, through the payment gateway in
+  `gateway` (`stripe` or `razorpay`; optional, the configured default is
+  used when omitted). Requires the `billing.manage` permission. Read which
+  gateways are on from `payments.gateways` in `Billing/Plans - List`.
 
-  The three recurring intervals open (or swap) a Stripe subscription:
+  The three recurring intervals open (or swap) a subscription:
 
-  - No subscription yet: returns `data.checkout_url` to redirect the user
-    to Stripe Checkout (trial days are applied if the plan has any).
-  - Existing subscription: swaps its price in place and returns the updated
-    `data.subscription` instead of a checkout URL.
+  - No live subscription yet: returns `data.checkout`. When
+    `checkout.flow` is `redirect` (Stripe) send the user to `checkout.url`;
+    when it is `modal` (Razorpay) open Razorpay's checkout.js with
+    `checkout.options`, then post its result to
+    `Billing/Razorpay - Confirm Checkout`. Trial days are applied if the
+    plan has any. `data.checkout_url` mirrors `checkout.url` for redirects.
+  - Existing subscription: swaps its plan in place on the gateway that
+    already bills it and returns the updated `data.subscription` instead.
+    Asking for a different gateway is a `422`.
 
-  `lifetime` is a one-time purchase instead — a `mode=payment` Checkout
-  Session with no subscription behind it. It returns `data.checkout_url`
-  alongside the `data.plan_grant` recorded for it, which stays `pending`
-  until Stripe confirms payment via `checkout.session.completed`. Read the
-  resulting entitlement from `GET /billing`'s `current_plan`, since no
-  subscription exists to read a plan off.
+  `lifetime` is a one-time purchase with no subscription behind it. It
+  returns `data.checkout` alongside the `data.plan_grant` recorded for it,
+  which stays `pending` until the gateway confirms payment. Read the
+  resulting entitlement from `GET /billing`'s `current_plan`.
 
-  - Returns `422` if the interval is not on sale for that plan — because
-    the plan is inactive, the interval is switched off (per plan or
-    estate-wide), or no Stripe price is set. The `message` says which.
-    Check `available_intervals` from `Billing/Plans - List` first.
-  - Returns `422` on a lifetime purchase of a plan the workspace already
-    holds an active grant for.
+  - `503` with `errors.reason: payments_unavailable` when every gateway is
+    switched off.
+  - `422` with `errors.reason: gateway_unavailable` when the requested
+    gateway is off while another is on.
+  - `422` if the interval is not on sale for that plan (inactive plan,
+    interval switched off, or no price on that gateway). Check
+    `gateway_intervals` from `Billing/Plans - List` first.
+  - `422` on a lifetime purchase of a plan the workspace already holds.
 
-  Always `200`. Response is wrapped: `{ success, statusCode, message, data }`
-  where `data` is `{ checkout_url }` (new subscription), `{ subscription }`
-  (swap) or `{ plan_grant, checkout_url }` (lifetime).
+  Response is wrapped: `{ success, statusCode, message, data }` where
+  `data` is `{ checkout, checkout_url }` (new subscription),
+  `{ subscription }` (swap) or `{ plan_grant, checkout, checkout_url }`
+  (lifetime).
 }

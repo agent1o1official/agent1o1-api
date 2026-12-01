@@ -1,6 +1,10 @@
 <?php
 
 use App\Exceptions\AiProviderConnectException;
+use App\Exceptions\Billing\PaymentGatewayException;
+use App\Exceptions\Billing\PaymentGatewayUnavailableException;
+use App\Exceptions\Billing\PaymentsUnavailableException;
+use App\Exceptions\Billing\UnsupportedGatewayOperationException;
 use App\Exceptions\BillingAccountNotFoundException;
 use App\Exceptions\ConnectorException;
 use App\Exceptions\CostLimitReachedException;
@@ -178,6 +182,39 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (BillingAccountNotFoundException $e, Request $request) {
             if ($request->is('api/*')) {
                 return ApiResponse::error($e->getMessage(), 409);
+            }
+        });
+
+        $exceptions->render(function (PaymentsUnavailableException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error($e->getMessage(), 503, ['reason' => PaymentsUnavailableException::REASON]);
+            }
+        });
+
+        $exceptions->render(function (PaymentGatewayUnavailableException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error($e->getMessage(), 422, [
+                    'reason' => PaymentGatewayUnavailableException::REASON,
+                    'gateway' => $e->gateway->value,
+                ]);
+            }
+        });
+
+        $exceptions->render(function (UnsupportedGatewayOperationException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error($e->getMessage(), 422, [
+                    'reason' => UnsupportedGatewayOperationException::REASON,
+                    'gateway' => $e->gateway->value,
+                ]);
+            }
+        });
+
+        $exceptions->render(function (PaymentGatewayException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return ApiResponse::error("{$e->gateway->label()} could not complete the request: {$e->getMessage()}", 502, [
+                    'reason' => 'gateway_error',
+                    'gateway' => $e->gateway->value,
+                ]);
             }
         });
 

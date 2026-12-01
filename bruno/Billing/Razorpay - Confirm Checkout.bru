@@ -1,0 +1,39 @@
+meta {
+  name: Razorpay - Confirm Checkout
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/v1/workspaces/:workspace/billing/razorpay/confirm
+  body: json
+  auth: inherit
+}
+
+params:path {
+  workspace: {{workspaceId}}
+}
+
+body:json {
+  {
+    "razorpay_payment_id": "pay_00000000000000",
+    "razorpay_subscription_id": "sub_00000000000000",
+    "razorpay_signature": ""
+  }
+}
+
+docs {
+  Settles a Razorpay checkout as soon as the checkout.js modal reports
+  success, instead of waiting for the webhook. Post exactly what the
+  modal's `handler` received: `razorpay_payment_id`, `razorpay_signature`
+  and either `razorpay_subscription_id` (a subscription) or
+  `razorpay_order_id` (a credit pack or lifetime plan). Requires the
+  `billing.manage` permission.
+
+  The signature is verified against `RAZORPAY_KEY_SECRET` (`422` when it
+  does not match) and the subscription or order is re-read from Razorpay
+  before anything is granted.
+
+  Response is wrapped: `data` is `{ subscription }`, `{ credit_pack }` or
+  `{ plan_grant }` in its new state.
+}

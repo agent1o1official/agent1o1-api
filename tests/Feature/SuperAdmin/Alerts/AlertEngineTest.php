@@ -1,7 +1,8 @@
 <?php
 
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\Notifications\AlertSeverity;
-use App\Models\Billing\StripeWebhookFailure;
+use App\Models\Billing\WebhookFailure;
 use App\Models\SuperAdmin\AlertEvent;
 use App\Models\SuperAdmin\AlertRule;
 use App\Services\Notifications\AdminAlerts;
@@ -48,9 +49,9 @@ function webhookRule(): AlertRule
     return AlertRule::query()->where('key', 'webhook_failure')->firstOrFail();
 }
 
-function failWebhook(string $id = 'evt_one', int $attempts = 1): StripeWebhookFailure
+function failWebhook(string $id = 'evt_one', int $attempts = 1): WebhookFailure
 {
-    $failure = StripeWebhookFailure::record($id, 'invoice.paid', 'handler blew up');
+    $failure = WebhookFailure::record(PaymentGateway::Stripe, $id, 'invoice.paid', 'handler blew up');
     $failure->forceFill(['attempts' => $attempts])->save();
 
     return $failure;
@@ -80,7 +81,7 @@ it('opens one event per problem and notifies once', function () {
     $event = AlertEvent::query()->sole();
 
     expect($event)->status->toBe('open')
-        ->and($event->fingerprint)->toBe('evt_one')
+        ->and($event->fingerprint)->toBe('stripe:evt_one')
         ->and($event->occurrences)->toBe(3)
         ->and($alerts->raised)->toHaveCount(1)
         ->and($alerts->raised[0]['key'])->toBe('super-admin.alert.webhook_failure');
@@ -109,7 +110,7 @@ it('resolves an event when the condition clears and sends a recovery notice', fu
 
     $this->artisan('alerts:evaluate');
 
-    StripeWebhookFailure::resolve('evt_one');
+    WebhookFailure::resolve(PaymentGateway::Stripe, 'evt_one');
     $this->artisan('alerts:evaluate');
 
     $event = AlertEvent::query()->sole();
@@ -126,7 +127,7 @@ it('opens a fresh event if the problem comes back after resolving', function () 
     failWebhook();
 
     $this->artisan('alerts:evaluate');
-    StripeWebhookFailure::resolve('evt_one');
+    WebhookFailure::resolve(PaymentGateway::Stripe, 'evt_one');
     $this->artisan('alerts:evaluate');
     failWebhook();
     $this->artisan('alerts:evaluate');
@@ -228,7 +229,7 @@ it('survives a rule that throws, and says monitoring is broken', function () {
 
     $this->artisan('alerts:evaluate')->assertFailed();
 
-    expect(AlertEvent::query()->where('fingerprint', 'evt_one')->exists())->toBeTrue()
+    expect(AlertEvent::query()->where('fingerprint', 'stripe:evt_one')->exists())->toBeTrue()
         ->and(collect($alerts->raised)->pluck('key'))->toContain('super-admin.alert.monitoring_failed');
 });
 

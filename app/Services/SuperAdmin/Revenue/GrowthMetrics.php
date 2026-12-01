@@ -38,7 +38,7 @@ class GrowthMetrics
             'created_workflow' => (clone $signups)->whereExists($this->ownedWorkspaceHas('workflows'))->count(),
             'started_run' => (clone $signups)->whereExists($this->ownedWorkspaceHas('runs'))->count(),
             'completed_run' => (clone $signups)->whereExists($this->ownedWorkspaceHas('runs', fn (QueryBuilder $query) => $query->where('runs.status', RunStatus::Completed->value)))->count(),
-            'paid' => (clone $signups)->whereExists($this->ownedWorkspaceHas('subscriptions', fn (QueryBuilder $query) => $query->whereIn('subscriptions.stripe_status', ['active', 'past_due', 'canceled'])))->count(),
+            'paid' => (clone $signups)->whereExists($this->ownedWorkspaceHas('subscriptions', fn (QueryBuilder $query) => $query->whereIn('subscriptions.status', ['active', 'past_due', 'canceled'])))->count(),
         ];
 
         $steps = [];
@@ -157,7 +157,7 @@ class GrowthMetrics
         $sources = (clone $signups)->get(['id', 'discovery_source'])->groupBy(fn (User $user): string => $user->discovery_source->value ?? 'unknown');
 
         $activated = (clone $signups)->whereExists($this->ownedWorkspaceHas('runs', fn (QueryBuilder $query) => $query->where('runs.status', RunStatus::Completed->value)))->pluck('id')->flip();
-        $paid = (clone $signups)->whereExists($this->ownedWorkspaceHas('subscriptions', fn (QueryBuilder $query) => $query->whereIn('subscriptions.stripe_status', ['active', 'past_due', 'canceled'])))->pluck('id')->flip();
+        $paid = (clone $signups)->whereExists($this->ownedWorkspaceHas('subscriptions', fn (QueryBuilder $query) => $query->whereIn('subscriptions.status', ['active', 'past_due', 'canceled'])))->pluck('id')->flip();
 
         $rows = $sources->map(fn ($users, string $source): array => [
             'source' => $source,

@@ -25,8 +25,6 @@ use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Auth\ApiKey;
 use App\Models\Auth\PassportToken;
 use App\Models\Billing\CreditPack;
-use App\Models\Billing\Subscription as BillingSubscription;
-use App\Models\Billing\SubscriptionItem as BillingSubscriptionItem;
 use App\Models\Channels\DiscordGuild;
 use App\Models\Channels\SlackAppConnection;
 use App\Models\Channels\TeamsTenant;
@@ -67,6 +65,7 @@ use App\Services\Assistant\Tools\ConnectorToolProvider;
 use App\Services\Assistant\Tools\KnowledgeToolProvider;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Auth\Grants\SocialExchangeGrant;
+use App\Services\Billing\Gateways\GatewayManager;
 use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\ChannelSettings;
 use App\Services\Notifications\PreferenceResolver;
@@ -87,11 +86,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use Laravel\Cashier\Cashier;
 use Laravel\Passport\Bridge\RefreshTokenRepository;
 use Laravel\Passport\Passport;
 use League\OAuth2\Server\AuthorizationServer;
 use Livewire\Livewire;
+use Stripe\StripeClient;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -113,10 +112,15 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(SandboxDriver::class, E2BSandboxDriver::class);
         $this->app->tag([ConnectorToolProvider::class, KnowledgeToolProvider::class, ComputerToolProvider::class], ToolCatalog::TAG);
 
-        // Must run in register(), not boot(): CashierServiceProvider's own
-        // boot() (which registers its default routes unless this flag is
-        // already set) runs before this provider's boot() does.
-        Cashier::ignoreRoutes();
+        $this->app->singleton(GatewayManager::class);
+
+        // One Stripe API client for the whole app, built from
+        // `config/payments.php`. Bound rather than constructed inline so
+        // tests can swap it for a fake that never reaches Stripe.
+        $this->app->singleton(StripeClient::class, fn (): StripeClient => new StripeClient(array_filter([
+            'api_key' => config('payments.gateways.stripe.secret'),
+            'stripe_version' => config('payments.gateways.stripe.api_version'),
+        ])));
     }
 
     /**
@@ -133,7 +137,6 @@ class AppServiceProvider extends ServiceProvider
         $this->configureObservers();
         $this->configurePulseCards();
         $this->configureMorphMap();
-        $this->configureCashier();
         $this->configureSchedulerRecording();
         $this->configureAiCallLedger();
         $this->configureAiProviderRetries();
@@ -506,12 +509,5 @@ class AppServiceProvider extends ServiceProvider
             'telegram_bot' => TelegramBot::class,
             'whatsapp_number' => WhatsAppNumber::class,
         ]);
-    }
-
-    private function configureCashier(): void
-    {
-        Cashier::useCustomerModel(Workspace::class);
-        Cashier::useSubscriptionModel(BillingSubscription::class);
-        Cashier::useSubscriptionItemModel(BillingSubscriptionItem::class);
     }
 }

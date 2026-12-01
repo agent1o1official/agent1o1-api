@@ -14,7 +14,7 @@ function workspaceAndLifetimePlan(string $customerId): array
 {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => $customerId])->save();
+    withBillingCustomer($workspace, $customerId);
 
     Plan::factory()->create(['slug' => 'free', 'credits_monthly' => 100]);
     config(['billing.default_plan' => 'free']);
@@ -56,7 +56,7 @@ it('activates a lifetime grant via the checkout.session.completed webhook', func
     $fresh = $grant->fresh();
 
     expect($fresh->status)->toBe(PlanGrantStatus::Active)
-        ->and($fresh->stripe_payment_intent_id)->toBe('pi_lifetime_1')
+        ->and($fresh->payment_reference)->toBe('pi_lifetime_1')
         ->and($workspace->currentPlan()->id)->toBe($plan->id)
         ->and($workspace->currentUsagePeriod()->fresh()->credits_limit)->toBe(25000);
 });

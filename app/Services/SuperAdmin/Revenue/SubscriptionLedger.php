@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
  * Every subscription as one flat row with its monthly recurring revenue
  * worked out, which is all the revenue and growth numbers are built from.
  *
- * Money is integer minor units (cents) in `config('cashier.currency')`: the
+ * Money is integer minor units (cents) in `config('payments.currency')`: the
  * only currency this app sells in, so nothing is converted or summed across
  * currencies. A plan's price is read as it is today, so a past month is
  * valued at current prices; the nightly `revenue:snapshot` is what keeps a
@@ -32,7 +32,7 @@ class SubscriptionLedger
 
     public function currency(): string
     {
-        return strtoupper((string) config('cashier.currency', 'usd'));
+        return strtoupper((string) config('payments.currency', 'usd'));
     }
 
     /**
@@ -72,14 +72,15 @@ class SubscriptionLedger
             ->leftJoin('plans as p', 'p.id', '=', 's.plan_id')
             ->leftJoin('workspaces as w', 'w.id', '=', 's.workspace_id')
             ->leftJoin('users as u', 'u.id', '=', 'w.owner_id')
-            ->whereIn('s.stripe_status', self::COUNTED)
+            ->whereIn('s.status', self::COUNTED)
             ->select([
-                's.id', 's.workspace_id', 's.stripe_status', 's.stripe_price', 's.trial_ends_at', 's.ends_at', 's.created_at',
+                's.id', 's.workspace_id', 's.gateway', 's.status', 's.gateway_price', 's.interval', 's.trial_ends_at', 's.ends_at', 's.created_at',
                 's.dunning_started_at', 's.dunning_attempts',
                 'w.name as workspace_name', 'u.discovery_source',
                 'p.id as plan_id', 'p.slug as plan_slug', 'p.name as plan_name',
                 'p.price_monthly', 'p.price_quarterly', 'p.price_yearly',
                 'p.stripe_price_id_monthly', 'p.stripe_price_id_quarterly', 'p.stripe_price_id_yearly', 'p.stripe_price_id_lifetime',
+                'p.razorpay_plan_id_quarterly', 'p.razorpay_plan_id_yearly',
             ])
             ->orderBy('s.created_at')
             ->cursor();
@@ -108,7 +109,7 @@ class SubscriptionLedger
                 'interval' => $interval,
                 'price' => $price,
                 'mrr' => $this->monthly($price, $interval),
-                'status' => $row->stripe_status,
+                'status' => $row->status,
                 'created_at' => $createdAt,
                 'billable_from' => $trialEndsAt !== null && $trialEndsAt->gt($createdAt) ? $trialEndsAt : $createdAt,
                 'ended_at' => $row->ends_at === null ? null : CarbonImmutable::parse($row->ends_at),
@@ -122,9 +123,26 @@ class SubscriptionLedger
         return $ledger;
     }
 
+    /**
+     * The interval the subscription bills on: recorded on the row since the
+     * gateway reported it, else inferred from which of the plan's gateway
+     * prices it holds.
+     */
     private function interval(object $row): string
     {
-        return match ($row->stripe_price) {
+        if (is_string($row->interval) && $row->interval !== '') {
+            return $row->interval;
+        }
+
+        if ($row->gateway === 'razorpay') {
+            return match ($row->gateway_price) {
+                $row->razorpay_plan_id_quarterly => BillingInterval::Quarterly->value,
+                $row->razorpay_plan_id_yearly => BillingInterval::Yearly->value,
+                default => BillingInterval::Monthly->value,
+            };
+        }
+
+        return match ($row->gateway_price) {
             $row->stripe_price_id_quarterly => BillingInterval::Quarterly->value,
             $row->stripe_price_id_yearly => BillingInterval::Yearly->value,
             $row->stripe_price_id_lifetime => BillingInterval::Lifetime->value,

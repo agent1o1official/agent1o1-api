@@ -32,6 +32,12 @@ return new class extends Migration
             $table->unsignedInteger('price_lifetime')->default(0);
             $table->string('stripe_price_id_quarterly')->nullable();
             $table->string('stripe_price_id_lifetime')->nullable();
+            // Razorpay sells recurring intervals through its own Plans; a
+            // lifetime purchase is a plain order for `price_lifetime`, so it
+            // needs no Razorpay id.
+            $table->string('razorpay_plan_id_monthly')->nullable();
+            $table->string('razorpay_plan_id_quarterly')->nullable();
+            $table->string('razorpay_plan_id_yearly')->nullable();
             $table->json('enabled_intervals')->nullable();
             $table->timestamp('archived_at')->nullable();
             $table->boolean('is_public')->default(true);

@@ -17,9 +17,10 @@ function endingWorkspace(string $stripeId, $endsAt, ?string $notifiedAt = null):
     $subscription = Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => $stripeId,
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => $stripeId,
+        'status' => 'active',
+        'gateway_price' => 'price_test',
         'ends_at' => $endsAt,
         'ending_notified_at' => $notifiedAt,
     ]);
@@ -62,9 +63,10 @@ it('leaves subscriptions that are renewing or ending later alone', function () {
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_renewing',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_renewing',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
         'ends_at' => null,
     ]);
 

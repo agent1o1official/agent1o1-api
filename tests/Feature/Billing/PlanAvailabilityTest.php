@@ -2,6 +2,7 @@
 
 use App\Actions\Billing\CheckoutSubscriptionAction;
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\Billing\Subscription;
@@ -115,9 +116,10 @@ it('blocks a swap onto a withdrawn interval before touching stripe', function ()
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_availability_1',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_availability_1',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     // Guarding in the action, not just the controller, is what stops an
@@ -147,7 +149,8 @@ it('explains why an interval cannot be bought', function () {
     expect($withdrawn->unavailableReasonFor(BillingInterval::Lifetime))->toContain('not sold on');
 
     $unpriced = Plan::factory()->withoutLifetime()->create();
-    expect($unpriced->unavailableReasonFor(BillingInterval::Lifetime))->toContain('no Stripe price');
+    expect($unpriced->unavailableReasonFor(BillingInterval::Lifetime))->toContain('no price configured')
+        ->and($unpriced->unavailableReasonFor(BillingInterval::Lifetime, PaymentGateway::Stripe))->toContain('no Stripe price');
 
     $inactive = Plan::factory()->soldForLifetime()->create(['is_active' => false]);
     expect($inactive->unavailableReasonFor(BillingInterval::Lifetime))->toContain('not available');
@@ -179,9 +182,10 @@ it('does not revoke an existing subscription when its plan is deactivated', func
         'workspace_id' => $workspace->id,
         'plan_id' => $pro->id,
         'type' => 'default',
-        'stripe_id' => 'sub_availability_2',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_availability_2',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     $pro->update(['is_active' => false]);

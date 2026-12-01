@@ -40,9 +40,10 @@ it('marks the pack catalog available when the plan has the credit_packs feature'
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_pack_1',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_pack_1',
+        'status' => 'active',
+        'gateway_price' => 'price_test',
     ]);
 
     Passport::actingAs($owner);
@@ -144,7 +145,7 @@ it('keeps purchased credits when the usage period rolls over to the next month',
 
 it('activates a credit pack via the checkout.session.completed webhook', function () {
     [$workspace] = ownerWorkspaceForCreditPack();
-    $workspace->forceFill(['stripe_id' => 'cus_test_pack'])->save();
+    withBillingCustomer($workspace, 'cus_test_pack');
     $workspace->currentUsagePeriod()->update(['credits_limit' => 1000]);
 
     $pack = CreditPack::factory()->forWorkspace($workspace)->create(['credits_amount' => 250]);
@@ -169,13 +170,13 @@ it('activates a credit pack via the checkout.session.completed webhook', functio
 
     $fresh = $pack->fresh();
     expect($fresh->status)->toBe(CreditPackStatus::Active);
-    expect($fresh->stripe_payment_intent_id)->toBe('pi_test_1');
+    expect($fresh->payment_reference)->toBe('pi_test_1');
     expect($workspace->fresh()->topup_credits)->toBe(250);
 });
 
 it('ignores checkout.session.completed sessions without credit_pack metadata', function () {
     [$workspace] = ownerWorkspaceForCreditPack();
-    $workspace->forceFill(['stripe_id' => 'cus_test_other'])->save();
+    withBillingCustomer($workspace, 'cus_test_other');
 
     $payload = [
         'id' => 'evt_test_checkout_2',
@@ -194,7 +195,7 @@ it('ignores checkout.session.completed sessions without credit_pack metadata', f
 
 it('waits for the async payment before crediting a pack paid by a delayed method', function () {
     [$workspace] = ownerWorkspaceForCreditPack();
-    $workspace->forceFill(['stripe_id' => 'cus_test_async'])->save();
+    withBillingCustomer($workspace, 'cus_test_async');
 
     $pack = CreditPack::factory()->forWorkspace($workspace)->create(['credits_amount' => 250]);
 

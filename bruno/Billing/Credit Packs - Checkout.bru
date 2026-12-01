@@ -16,7 +16,8 @@ params:path {
 
 body:json {
   {
-    "pack_key": "small"
+    "pack_key": "small",
+    "gateway": "stripe"
   }
 }
 
@@ -30,21 +31,22 @@ script:post-response {
 }
 
 docs {
-  Starts a Stripe Checkout session (mode=payment, priced straight from
-  `config('billing.packs')` — no pre-created Stripe price needed) for a
-  one-time credit top-up. `pack_key` must be one of the catalog keys
-  (`small`, `medium`, `large` by default). Requires the `billing.manage`
-  permission.
+  Starts a one-time credit top-up through the payment gateway in `gateway`
+  (`stripe` or `razorpay`; optional, the default is used when omitted),
+  priced straight from the pack catalog. `pack_key` must be one of the
+  catalog keys (`small`, `medium`, `large` by default). Requires the
+  `billing.manage` permission.
 
   Returns `403` if the workspace's current plan lacks the `credit_packs`
-  feature — check `Credit Packs - List Catalog`'s `available` flag first.
+  feature, and `503` (`payments_unavailable`) when every gateway is off.
 
-  The pack is created `pending`; it flips to `active` (crediting the
-  workspace's current usage period) once Stripe's
-  `checkout.session.completed` webhook lands — nothing more to call here.
+  The pack is created `pending`; it flips to `active` once the gateway
+  confirms payment (Stripe's `checkout.session.completed`, Razorpay's
+  `order.paid` or `Billing/Razorpay - Confirm Checkout`).
 
   Stores the new pack's ID in the `creditPackId` collection variable.
 
   Response is wrapped:
-  `{ success, statusCode, message, data: { credit_pack, checkout_url } }`.
+  `{ success, statusCode, message, data: { credit_pack, checkout, checkout_url } }`.
+  See `Subscription - Checkout` for the `checkout` shape.
 }

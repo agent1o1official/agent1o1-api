@@ -57,11 +57,12 @@ class CreditPackController extends Controller
     {
         $this->requirePermission(Permission::BillingManage);
 
-        $result = $checkout->execute($workspace, $request->validated('pack_key'), $request->user());
+        $result = $checkout->execute($workspace, $request->validated('pack_key'), $request->user(), $request->gateway());
 
         return ApiResponse::created([
             'credit_pack' => CreditPackResource::make($result['pack']),
-            'checkout_url' => $result['checkout_url'],
+            'checkout' => $result['checkout']->toArray(),
+            'checkout_url' => $result['checkout']->url,
         ], 'Checkout session created.');
     }
 }

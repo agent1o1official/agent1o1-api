@@ -3,6 +3,7 @@
 namespace App\Models\Billing;
 
 use App\Enums\Billing\CreditPackStatus;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Billing\CreditPackFactory;
@@ -19,8 +20,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'credits_amount',
     'price_cents',
     'currency',
-    'stripe_checkout_session_id',
-    'stripe_payment_intent_id',
+    'gateway',
+    'checkout_reference',
+    'payment_reference',
     'status',
     'purchased_at',
 ])]
@@ -43,6 +45,7 @@ class CreditPack extends Model
     protected function casts(): array
     {
         return [
+            'gateway' => PaymentGateway::class,
             'status' => CreditPackStatus::class,
             'credits_amount' => 'integer',
             'price_cents' => 'integer',

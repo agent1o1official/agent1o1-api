@@ -12,7 +12,7 @@ it('takes back unspent pack credits and records the spent part as debt when the 
     Plan::factory()->create(['slug' => 'free', 'credits_monthly' => 0]);
     config(['billing.default_plan' => 'free']);
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $pack = CreditPack::factory()->forWorkspace($workspace)->create(['credits_amount' => 500, 'stripe_payment_intent_id' => 'pi_refund_1']);
+    $pack = CreditPack::factory()->forWorkspace($workspace)->create(['credits_amount' => 500, 'payment_reference' => 'pi_refund_1']);
     app(ActivateCreditPackAction::class)->execute($pack);
     app(DeductCreditsAction::class)->execute($workspace, CreditTransactionType::NodeRun, 'run-1', 120);
 

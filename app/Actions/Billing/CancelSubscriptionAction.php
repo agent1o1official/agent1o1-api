@@ -9,10 +9,14 @@ use App\Models\Billing\SubscriptionCancellation;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CancellationOffers;
+use App\Services\Billing\Gateways\GatewayManager;
 
 class CancelSubscriptionAction
 {
-    public function __construct(private readonly CancellationOffers $offers) {}
+    public function __construct(
+        private readonly CancellationOffers $offers,
+        private readonly GatewayManager $gateways,
+    ) {}
 
     /**
      * Schedules the subscription to end with its paid period and records why.
@@ -25,15 +29,15 @@ class CancelSubscriptionAction
         ?CancellationReason $reason = null,
         ?string $comment = null,
     ): Subscription {
-        $subscription = $workspace->subscription('default');
+        $subscription = $workspace->subscription();
 
-        abort_if($subscription === null, 404, 'Workspace has no active subscription to cancel.');
+        abort_if($subscription === null || ! $subscription->isLive(), 404, 'Workspace has no active subscription to cancel.');
 
         // Read before cancelling: once the subscription is on its grace
         // period nothing is on offer, which would hide what was shown.
         $offerShown = $this->offers->offerFor($workspace, $reason);
 
-        $subscription->cancel();
+        $this->gateways->forSubscription($subscription)->cancel($subscription);
 
         SubscriptionCancellation::query()->create([
             'workspace_id' => $workspace->id,

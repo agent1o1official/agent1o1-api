@@ -555,4 +555,29 @@ return [
         'STRIPE_PLAN_STARTER_YEARLY_PRICE_ID' => env('STRIPE_PLAN_STARTER_YEARLY_PRICE_ID'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Razorpay Plan Ids
+    |--------------------------------------------------------------------------
+    |
+    | The Razorpay Plan (`plan_...`) behind each paid plan's recurring
+    | intervals, seeded into `plans.razorpay_plan_id_*` by `database/setup/
+    | plans.php`. Create each in the Razorpay dashboard (Subscriptions >
+    | Plans) with the same amount and currency as the plan's `price_*`. A
+    | lifetime purchase needs none: Razorpay charges it as a plain order.
+    |
+    */
+
+    'razorpay_plan_ids' => [
+        'RAZORPAY_PLAN_BUSINESS_MONTHLY_ID' => env('RAZORPAY_PLAN_BUSINESS_MONTHLY_ID'),
+        'RAZORPAY_PLAN_BUSINESS_QUARTERLY_ID' => env('RAZORPAY_PLAN_BUSINESS_QUARTERLY_ID'),
+        'RAZORPAY_PLAN_BUSINESS_YEARLY_ID' => env('RAZORPAY_PLAN_BUSINESS_YEARLY_ID'),
+        'RAZORPAY_PLAN_PRO_MONTHLY_ID' => env('RAZORPAY_PLAN_PRO_MONTHLY_ID'),
+        'RAZORPAY_PLAN_PRO_QUARTERLY_ID' => env('RAZORPAY_PLAN_PRO_QUARTERLY_ID'),
+        'RAZORPAY_PLAN_PRO_YEARLY_ID' => env('RAZORPAY_PLAN_PRO_YEARLY_ID'),
+        'RAZORPAY_PLAN_STARTER_MONTHLY_ID' => env('RAZORPAY_PLAN_STARTER_MONTHLY_ID'),
+        'RAZORPAY_PLAN_STARTER_QUARTERLY_ID' => env('RAZORPAY_PLAN_STARTER_QUARTERLY_ID'),
+        'RAZORPAY_PLAN_STARTER_YEARLY_ID' => env('RAZORPAY_PLAN_STARTER_YEARLY_ID'),
+    ],
+
 ];

@@ -3,8 +3,8 @@
 namespace App\Services\SuperAdmin\Pricing;
 
 use App\Enums\Billing\BillingInterval;
-use Laravel\Cashier\Cashier;
 use Stripe\Exception\InvalidRequestException;
+use Stripe\StripeClient;
 
 /**
  * The one place the pricing manager talks to Stripe, kept apart from the
@@ -15,9 +15,11 @@ use Stripe\Exception\InvalidRequestException;
  */
 class PricingStripe
 {
+    public function __construct(private readonly StripeClient $stripe) {}
+
     public function createProduct(string $name, string $planSlug, string $idempotencyKey): string
     {
-        return Cashier::stripe()->products->create(
+        return $this->stripe->products->create(
             ['name' => $name, 'metadata' => ['plan_slug' => $planSlug]],
             ['idempotency_key' => $idempotencyKey],
         )->id;
@@ -25,7 +27,7 @@ class PricingStripe
 
     public function renameProduct(string $productId, string $name): void
     {
-        Cashier::stripe()->products->update($productId, ['name' => $name]);
+        $this->stripe->products->update($productId, ['name' => $name]);
     }
 
     /**
@@ -46,7 +48,7 @@ class PricingStripe
             $params['recurring'] = $recurring;
         }
 
-        return Cashier::stripe()->prices->create($params, ['idempotency_key' => $idempotencyKey])->id;
+        return $this->stripe->prices->create($params, ['idempotency_key' => $idempotencyKey])->id;
     }
 
     /**
@@ -55,7 +57,7 @@ class PricingStripe
      */
     public function archivePrice(string $priceId): void
     {
-        Cashier::stripe()->prices->update($priceId, ['active' => false]);
+        $this->stripe->prices->update($priceId, ['active' => false]);
     }
 
     /**
@@ -64,7 +66,7 @@ class PricingStripe
     public function inspectPrice(string $priceId): array
     {
         try {
-            $price = Cashier::stripe()->prices->retrieve($priceId);
+            $price = $this->stripe->prices->retrieve($priceId);
         } catch (InvalidRequestException) {
             return ['exists' => false, 'active' => false, 'amount_cents' => null];
         }
@@ -77,7 +79,7 @@ class PricingStripe
      */
     public function createCoupon(array $params, string $idempotencyKey): string
     {
-        return Cashier::stripe()->coupons->create($params, ['idempotency_key' => $idempotencyKey])->id;
+        return $this->stripe->coupons->create($params, ['idempotency_key' => $idempotencyKey])->id;
     }
 
     /**
@@ -85,16 +87,16 @@ class PricingStripe
      */
     public function createPromotionCode(array $params, string $idempotencyKey): string
     {
-        return Cashier::stripe()->promotionCodes->create($params, ['idempotency_key' => $idempotencyKey])->id;
+        return $this->stripe->promotionCodes->create($params, ['idempotency_key' => $idempotencyKey])->id;
     }
 
     public function setPromotionCodeActive(string $promotionCodeId, bool $active): void
     {
-        Cashier::stripe()->promotionCodes->update($promotionCodeId, ['active' => $active]);
+        $this->stripe->promotionCodes->update($promotionCodeId, ['active' => $active]);
     }
 
     public function timesRedeemed(string $promotionCodeId): int
     {
-        return (int) Cashier::stripe()->promotionCodes->retrieve($promotionCodeId)->times_redeemed;
+        return (int) $this->stripe->promotionCodes->retrieve($promotionCodeId)->times_redeemed;
     }
 }

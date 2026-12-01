@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Api\SuperAdmin\V1\Pricing;
 
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
 use App\Models\Billing\Plan;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -22,10 +23,15 @@ class PlanAdminResource extends JsonResource
     {
         $prices = [];
         $stripePrices = [];
+        $razorpayPlans = [];
 
         foreach (BillingInterval::cases() as $interval) {
             $prices[$interval->value] = $this->priceFor($interval);
             $stripePrices[$interval->value] = $this->stripePriceId($interval);
+
+            if ($interval->gatewayPriceColumn(PaymentGateway::Razorpay) !== null) {
+                $razorpayPlans[$interval->value] = $this->gatewayPriceId(PaymentGateway::Razorpay, $interval);
+            }
         }
 
         return [
@@ -48,6 +54,14 @@ class PlanAdminResource extends JsonResource
             'enabled_intervals' => $this->enabled_intervals,
             'available_intervals' => array_map(fn (BillingInterval $interval): string => $interval->value, $this->availableIntervals()),
             'stripe' => ['product_id' => $this->stripe_product_id, 'prices' => $stripePrices],
+            // Razorpay sells lifetime as a plain order, so only the recurring
+            // intervals have a Razorpay plan.
+            'razorpay' => ['plans' => $razorpayPlans],
+            'gateway_intervals' => collect(PaymentGateway::cases())
+                ->mapWithKeys(fn (PaymentGateway $gateway): array => [
+                    $gateway->value => array_map(fn (BillingInterval $interval): string => $interval->value, $this->availableIntervals($gateway)),
+                ])
+                ->all(),
             'subscribers_count' => $this->whenCounted('subscribers'),
             'grants_count' => $this->whenCounted('activeGrants'),
             'price_history' => $this->whenLoaded('priceHistory', fn () => $this->priceHistory->map(fn ($row): array => [

@@ -2,8 +2,8 @@
 
 namespace App\Services\SuperAdmin\Billing;
 
-use Laravel\Cashier\Cashier;
 use Stripe\Exception\ApiErrorException;
+use Stripe\StripeClient;
 
 /**
  * Fetches a Stripe event by id. Kept apart so tests can swap it for a fake
@@ -11,6 +11,8 @@ use Stripe\Exception\ApiErrorException;
  */
 class StripeEvents
 {
+    public function __construct(private readonly StripeClient $stripe) {}
+
     /**
      * @return array<string, mixed>
      *
@@ -18,6 +20,6 @@ class StripeEvents
      */
     public function retrieve(string $eventId): array
     {
-        return Cashier::stripe()->events->retrieve($eventId)->toArray();
+        return $this->stripe->events->retrieve($eventId)->toArray();
     }
 }

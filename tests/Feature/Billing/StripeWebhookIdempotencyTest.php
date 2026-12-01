@@ -33,35 +33,36 @@ function subscriptionCreatedPayload(string $eventId, string $customerId, string 
 it('processes a webhook event exactly once even if redelivered', function () {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_test_123'])->save();
+    withBillingCustomer($workspace, 'cus_test_123');
 
     $plan = Plan::factory()->create(['credits_monthly' => 5000, 'stripe_price_id_monthly' => 'price_test_123']);
 
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_123',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test_123',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_123',
+        'status' => 'active',
+        'gateway_price' => 'price_test_123',
     ]);
 
     $payload = subscriptionCreatedPayload('evt_test_1', 'cus_test_123', 'sub_test_123', 'price_test_123');
 
     $this->postJson('/api/stripe/webhook', $payload)->assertOk();
 
-    expect(ProcessedWebhookEvent::query()->where('stripe_event_id', 'evt_test_1')->count())->toBe(1);
+    expect(ProcessedWebhookEvent::query()->where('event_id', 'evt_test_1')->count())->toBe(1);
     expect($workspace->currentUsagePeriod()->fresh()->credits_limit)->toBe(5000);
 
     // Stripe redelivers the same event: must not process it twice.
     $this->postJson('/api/stripe/webhook', $payload)->assertOk();
 
-    expect(ProcessedWebhookEvent::query()->where('stripe_event_id', 'evt_test_1')->count())->toBe(1);
+    expect(ProcessedWebhookEvent::query()->where('event_id', 'evt_test_1')->count())->toBe(1);
 });
 
 it('opens the usage period sized to the plan when a subscription is created', function () {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_test_456'])->save();
+    withBillingCustomer($workspace, 'cus_test_456');
 
     // Consume some credits before subscribing: the pre-existing period should
     // gain a limit, not lose its recorded usage.
@@ -73,9 +74,10 @@ it('opens the usage period sized to the plan when a subscription is created', fu
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_456',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test_456',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_456',
+        'status' => 'active',
+        'gateway_price' => 'price_test_456',
     ]);
 
     $payload = subscriptionCreatedPayload('evt_test_2', 'cus_test_456', 'sub_test_456', 'price_test_456');
@@ -92,16 +94,17 @@ it('opens the usage period sized to the plan when a subscription is created', fu
 it('lets Stripe retry an event whose handler failed instead of reporting it already processed', function () {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_test_retry'])->save();
+    withBillingCustomer($workspace, 'cus_test_retry');
 
     Plan::factory()->create(['credits_monthly' => 5000, 'stripe_price_id_monthly' => 'price_test_retry']);
 
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => 'sub_test_retry',
-        'stripe_status' => 'active',
-        'stripe_price' => 'price_test_retry',
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_test_retry',
+        'status' => 'active',
+        'gateway_price' => 'price_test_retry',
     ]);
 
     $payload = subscriptionCreatedPayload('evt_test_retry', 'cus_test_retry', 'sub_test_retry', 'price_test_retry');
@@ -115,7 +118,7 @@ it('lets Stripe retry an event whose handler failed instead of reporting it alre
 
     expect(fn () => $this->postJson('/api/stripe/webhook', $payload))->toThrow(RuntimeException::class);
 
-    expect(ProcessedWebhookEvent::query()->where('stripe_event_id', 'evt_test_retry')->exists())->toBeFalse();
+    expect(ProcessedWebhookEvent::query()->where('event_id', 'evt_test_retry')->exists())->toBeFalse();
 
     $this->mock(OpenUsagePeriodForSubscriptionAction::class)
         ->shouldReceive('execute')
@@ -123,5 +126,5 @@ it('lets Stripe retry an event whose handler failed instead of reporting it alre
 
     $this->postJson('/api/stripe/webhook', $payload)->assertOk();
 
-    expect(ProcessedWebhookEvent::query()->where('stripe_event_id', 'evt_test_retry')->exists())->toBeTrue();
+    expect(ProcessedWebhookEvent::query()->where('event_id', 'evt_test_retry')->exists())->toBeTrue();
 });

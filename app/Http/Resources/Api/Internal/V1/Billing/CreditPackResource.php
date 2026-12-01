@@ -22,6 +22,7 @@ class CreditPackResource extends JsonResource
             'credits_amount' => $this->credits_amount,
             'price_cents' => $this->price_cents,
             'currency' => $this->currency,
+            'gateway' => $this->gateway?->value,
             'status' => $this->status,
             'purchased_at' => $this->purchased_at,
             'created_at' => $this->created_at,

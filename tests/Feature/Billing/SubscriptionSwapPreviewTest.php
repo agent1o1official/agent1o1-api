@@ -8,16 +8,15 @@ use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Invoice as StripeInvoice;
-use Stripe\StripeClient;
 use Stripe\Subscription as StripeSubscription;
 
 /**
- * `previewInvoice()` swaps nothing: it asks Stripe's Create Preview Invoice
+ * The swap preview changes nothing: it asks Stripe's Create Preview Invoice
  * API what a swap *would* charge, so the customer can see the prorated
  * amount before `checkout()` puts it through. Stubbing `StripeClient` keeps
- * these off the network the same way `InvoiceControllerTest` does; Cashier
- * additionally fetches the live subscription (`asStripeSubscription()`) to
- * work out which items a swap would delete, so the stub covers both
+ * these off the network the same way `InvoiceControllerTest` does; the driver
+ * additionally fetches the live subscription to find the item a swap
+ * would replace, so the stub covers both
  * `subscriptions->retrieve` and `invoices->createPreview`.
  */
 function stubStripeSwapPreview(string $subscriptionId, string $currentPriceId, ?StripeInvoice $preview = null): void
@@ -64,10 +63,7 @@ function stubStripeSwapPreview(string $subscriptionId, string $currentPriceId, ?
         }
     };
 
-    app()->bind(StripeClient::class, fn (): object => new class($subscriptions, $invoices)
-    {
-        public function __construct(public object $subscriptions, public object $invoices) {}
-    });
+    fakeStripeClient(['subscriptions' => $subscriptions, 'invoices' => $invoices]);
 }
 
 function stripePreviewInvoice(string $id, string $customer, array $overrides = []): StripeInvoice
@@ -95,15 +91,16 @@ function subscribedWorkspaceForSwap(Plan $plan, string $stripePriceId): Workspac
 {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => 'cus_acme'])->save();
+    withBillingCustomer($workspace, 'cus_acme');
 
     Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_preview_1',
-        'stripe_status' => 'active',
-        'stripe_price' => $stripePriceId,
+        'gateway' => 'stripe',
+        'gateway_id' => 'sub_preview_1',
+        'status' => 'active',
+        'gateway_price' => $stripePriceId,
     ]);
 
     Passport::actingAs($owner);

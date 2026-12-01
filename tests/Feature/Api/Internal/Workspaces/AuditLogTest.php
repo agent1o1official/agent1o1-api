@@ -144,7 +144,7 @@ describe('recording', function () {
         expect(auditEntries($this->workspace, AuditAction::WorkspaceUpdated)->sole()->metadata)->toBe(['changed' => ['name']]);
 
         AuditLog::query()->delete();
-        $this->workspace->fresh()->update(['stripe_id' => 'cus_123']);
+        $this->workspace->fresh()->forceFill(['topup_credits' => 500])->save();
 
         expect(AuditLog::query()->count())->toBe(0);
     });

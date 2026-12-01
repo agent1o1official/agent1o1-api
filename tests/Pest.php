@@ -3,8 +3,10 @@
 use App\Actions\Referrals\AttributeReferralAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\Billing\BillingInterval;
+use App\Enums\Billing\PaymentGateway;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Jobs\Triggers\PollTrigger;
+use App\Models\Billing\BillingCustomer;
 use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\Referrals\Referral;
@@ -30,6 +32,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Laravel\Passport\Client;
 use PragmaRX\Google2FA\Google2FA;
+use Stripe\StripeClient;
 use Tests\TestCase;
 
 /*
@@ -336,7 +339,7 @@ function stepUp(SuperAdmin $admin, array $payload = []): array
  */
 function fakePricingStripe(): PricingStripe
 {
-    $fake = new class extends PricingStripe
+    $fake = new class(new StripeClient(['api_key' => 'sk_test_fake'])) extends PricingStripe
     {
         /** @var list<array<string, mixed>> */
         public array $calls = [];
@@ -428,6 +431,84 @@ function fakePricingStripe(): PricingStripe
 }
 
 /**
+ * Makes `$workspace` a customer of `$gateway` with the given customer id, as
+ * its first checkout there would.
+ */
+function withBillingCustomer(Workspace $workspace, string $customerId, PaymentGateway $gateway = PaymentGateway::Stripe): Workspace
+{
+    BillingCustomer::query()->updateOrCreate(
+        ['workspace_id' => $workspace->id, 'gateway' => $gateway],
+        ['gateway_customer_id' => $customerId],
+    );
+
+    return $workspace;
+}
+
+/**
+ * Binds a `StripeClient` whose named services (`invoices`, `subscriptions`,
+ * `checkout`, ...) are the given stand-ins, so nothing reaches Stripe. Any
+ * service not given falls through to the real client and fails loudly on
+ * the fake key.
+ *
+ * @param  array<string, object>  $services
+ */
+function fakeStripeClient(array $services): StripeClient
+{
+    $client = new class($services) extends StripeClient
+    {
+        /**
+         * @param  array<string, object>  $services
+         */
+        public function __construct(private array $services)
+        {
+            parent::__construct(['api_key' => 'sk_test_fake']);
+        }
+
+        public function __get($name)
+        {
+            return $this->services[$name] ?? parent::__get($name);
+        }
+    };
+
+    app()->instance(StripeClient::class, $client);
+
+    return $client;
+}
+
+/**
+ * The workspace's Stripe customer id, or null.
+ */
+function stripeCustomerId(Workspace $workspace): ?string
+{
+    return $workspace->billingCustomerId(PaymentGateway::Stripe);
+}
+
+/**
+ * Switches payment gateways on and off for one test, with keys present for
+ * each one switched on.
+ *
+ * @param  array<string, bool>  $gateways  Gateway value => enabled.
+ */
+function configureGateways(array $gateways, ?string $default = null): void
+{
+    foreach ($gateways as $gateway => $enabled) {
+        config(["payments.gateways.{$gateway}.enabled" => $enabled]);
+    }
+
+    if (array_key_exists('razorpay', $gateways)) {
+        config([
+            'payments.gateways.razorpay.key_id' => 'rzp_test_key',
+            'payments.gateways.razorpay.key_secret' => 'rzp_test_secret',
+            'payments.gateways.razorpay.webhook_secret' => 'rzp_webhook_secret',
+        ]);
+    }
+
+    if ($default !== null) {
+        config(['payments.default_gateway' => $default]);
+    }
+}
+
+/**
  * A fresh workspace with a live subscription on `$plan`, optionally at a given Stripe price.
  */
 function subscribeWorkspaceTo(Plan $plan, string $status = 'active', ?string $price = null): Workspace
@@ -438,9 +519,10 @@ function subscribeWorkspaceTo(Plan $plan, string $status = 'active', ?string $pr
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
-        'stripe_id' => 'sub_'.fake()->unique()->uuid(),
-        'stripe_status' => $status,
-        'stripe_price' => $price ?? $plan->stripe_price_id_monthly,
+        'gateway' => PaymentGateway::Stripe,
+        'gateway_id' => 'sub_'.fake()->unique()->uuid(),
+        'status' => $status,
+        'gateway_price' => $price ?? $plan->stripe_price_id_monthly,
     ]);
 
     return $workspace;

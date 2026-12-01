@@ -8,7 +8,7 @@ use App\Notifications\AppNotification;
 use Carbon\CarbonInterface;
 
 /**
- * Sent on every failed collection attempt, escalating with Stripe's own
+ * Sent on every failed collection attempt, escalating with the gateway's own
  * `attempt_count` rather than a timer of ours.
  *
  * The wording is blunt about access because this app grants no grace period:
@@ -44,19 +44,19 @@ class PaymentFailedNotification extends AppNotification
     {
         $opening = $attempt > 1
             ? 'We still could not charge your payment method.'
-            : 'Stripe could not charge your payment method.';
+            : 'We could not charge your payment method.';
 
         $consequence = ' Paid features are suspended until the payment succeeds: workflow runs and agent turns will be refused in the meantime.';
 
         $next = $nextAttemptAt !== null
-            ? " Stripe will try again on {$nextAttemptAt->toFormattedDateString()}, or you can update your card now to restore access immediately."
+            ? " We will try again on {$nextAttemptAt->toFormattedDateString()}, or you can update your card now to restore access immediately."
             : ' Update your card to restore access.';
 
         return $opening.$consequence.$next;
     }
 
     /**
-     * Stripe retries its webhooks: each failed attempt on an invoice is reported once.
+     * Gateways retry their webhooks: each failed attempt on an invoice is reported once.
      */
     public function idempotencyKey(): ?string
     {

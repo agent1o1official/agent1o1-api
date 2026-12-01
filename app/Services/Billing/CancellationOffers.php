@@ -10,6 +10,7 @@ use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionCancellation;
 use App\Models\Workspaces\Workspace;
+use App\Services\Billing\Gateways\GatewayManager;
 
 /**
  * Decides the single alternative the cancellation flow shows for a reason.
@@ -28,7 +29,7 @@ class CancellationOffers
      */
     public function offerFor(Workspace $workspace, ?CancellationReason $reason): ?array
     {
-        $subscription = $workspace->subscription('default');
+        $subscription = $workspace->subscription();
 
         if ($reason === null || $subscription === null || ! $this->canBeOffered($subscription)) {
             return null;
@@ -43,25 +44,24 @@ class CancellationOffers
     }
 
     /**
-     * The interval a subscription renews on, read from which of its plan's
-     * Stripe prices it holds. Null when the price is no longer on the plan.
+     * The interval a subscription renews on: recorded on the row when the
+     * gateway reported it, else read from which of its plan's gateway prices
+     * it holds. Null when neither tells.
      */
     public function intervalOf(Subscription $subscription): ?BillingInterval
     {
-        $plan = $subscription->plan;
-        $stripePrice = (string) $subscription->stripe_price;
+        if ($subscription->interval !== null) {
+            return $subscription->interval;
+        }
 
-        if ($plan === null || $stripePrice === '') {
+        $plan = $subscription->plan;
+        $price = (string) $subscription->gateway_price;
+
+        if ($plan === null || $price === '') {
             return null;
         }
 
-        foreach (BillingInterval::cases() as $interval) {
-            if ($plan->stripePriceId($interval) === $stripePrice) {
-                return $interval;
-            }
-        }
-
-        return null;
+        return $plan->intervalForGatewayPrice($subscription->gateway, $price);
     }
 
     private function canBeOffered(Subscription $subscription): bool
@@ -85,6 +85,12 @@ class CancellationOffers
         }
 
         if ($this->intervalOf($subscription) !== BillingInterval::Monthly) {
+            return null;
+        }
+
+        // A retention discount is a coupon on the live subscription, which
+        // only some gateways support (not Razorpay).
+        if (! app(GatewayManager::class)->driver($subscription->gateway)->capabilities()->retentionDiscount) {
             return null;
         }
 

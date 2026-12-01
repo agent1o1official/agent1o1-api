@@ -19,7 +19,7 @@ use App\Services\Workspaces\WorkspaceService;
 function planSyncWorkspace(string $customerId): Workspace
 {
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-    $workspace->forceFill(['stripe_id' => $customerId])->save();
+    withBillingCustomer($workspace, $customerId);
 
     return $workspace->fresh();
 }
@@ -29,9 +29,10 @@ function planSyncSubscription(Workspace $workspace, string $subscriptionId, stri
     return Subscription::query()->create([
         'workspace_id' => $workspace->id,
         'type' => 'default',
-        'stripe_id' => $subscriptionId,
-        'stripe_status' => 'active',
-        'stripe_price' => $priceId,
+        'gateway' => 'stripe',
+        'gateway_id' => $subscriptionId,
+        'status' => 'active',
+        'gateway_price' => $priceId,
     ]);
 }
 
@@ -67,8 +68,8 @@ it('resolves the plan behind a price on every interval it is sold on', function 
 
     $this->postJson('/api/stripe/webhook', planSyncPayload(
         "evt_sync_{$interval->value}",
-        $workspace->stripe_id,
-        $subscription->stripe_id,
+        stripeCustomerId($workspace),
+        $subscription->gateway_id,
         $priceId,
     ))->assertOk();
 
@@ -90,8 +91,8 @@ it('falls back to the default plan when the price belongs to no plan', function 
 
     $this->postJson('/api/stripe/webhook', planSyncPayload(
         'evt_sync_unknown',
-        $workspace->stripe_id,
-        $subscription->stripe_id,
+        stripeCustomerId($workspace),
+        $subscription->gateway_id,
         'price_not_ours',
     ))->assertOk();
 
