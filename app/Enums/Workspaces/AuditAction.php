@@ -58,6 +58,10 @@ enum AuditAction: string
     case PageLinkRotated = 'page.link_rotated';
     case PageDeleted = 'page.deleted';
 
+    case RunShared = 'run.shared';
+    case RunShareUpdated = 'run.share_updated';
+    case RunShareRevoked = 'run.share_revoked';
+
     case SubscriptionCheckoutStarted = 'billing.checkout_started';
     case SubscriptionCanceled = 'billing.subscription_canceled';
     case SubscriptionResumed = 'billing.subscription_resumed';

@@ -40,6 +40,7 @@ enum NotificationType: string
     case SessionEvaluationNotify = 'agent.session_evaluation_notify';
     case EvalRegressed = 'agent.eval_regressed';
     case ReflectionRunCompleted = 'agent.reflection_run_completed';
+    case AgentReportReady = 'agent.report_ready';
     case PlanPurchased = 'billing.plan_purchased';
     case CreditPackPurchased = 'billing.credit_pack_purchased';
     case PaymentFailed = 'billing.payment_failed';
@@ -174,6 +175,14 @@ enum NotificationType: string
                 category: NotificationCategory::Agents,
                 severity: NotificationSeverity::Info,
                 actionLabel: 'Review suggestions',
+            ),
+            // The report is the point, so it's emailed unless the member
+            // turns that off.
+            self::AgentReportReady => new NotificationDefinition(
+                category: NotificationCategory::Agents,
+                severity: NotificationSeverity::Info,
+                defaultEmail: true,
+                actionLabel: 'Open the report',
             ),
             self::PlanPurchased, self::CreditPackPurchased => new NotificationDefinition(
                 category: NotificationCategory::Billing,
@@ -317,6 +326,7 @@ enum NotificationType: string
             self::SessionEvaluationNotify => 'Agent session needs attention',
             self::EvalRegressed => 'Agent eval got worse',
             self::ReflectionRunCompleted => 'Agent reflection completed',
+            self::AgentReportReady => 'Scheduled agent report',
             self::PlanPurchased => 'Plan purchased',
             self::CreditPackPurchased => 'Credit pack purchased',
             self::PaymentFailed => 'Payment failed',
@@ -364,6 +374,7 @@ enum NotificationType: string
             self::SessionEvaluationNotify => 'An automatic session evaluation fails a criterion configured to notify.',
             self::EvalRegressed => 'An eval suite that re-ran after an agent change passes fewer of its cases than before.',
             self::ReflectionRunCompleted => 'A scheduled reflection run finishes analyzing an agent\'s recent conversations.',
+            self::AgentReportReady => 'An agent you were added to as a report recipient finishes a scheduled report.',
             self::PlanPurchased => 'A workspace subscribes to a plan, or buys one for good.',
             self::CreditPackPurchased => 'A credit pack purchase completes and its credits are added.',
             self::PaymentFailed => 'A subscription invoice charge fails.',
@@ -429,6 +440,9 @@ enum NotificationType: string
             self::SessionEvaluationNotify => self::agentInsights($workspace, $id('agent_id'), 'grading'),
             self::EvalRegressed => self::agentInsights($workspace, $id('agent_id'), 'evals'),
             self::ReflectionRunCompleted => self::agentInsights($workspace, $id('agent_id'), 'reflections'),
+            self::AgentReportReady => $id('agent_id') === null ? null
+                : "{$workspace}/agents/".rawurlencode($id('agent_id')).'/edit'
+                    .($id('agent_session_id') !== null ? '?session='.rawurlencode($id('agent_session_id')) : ''),
             self::PlanPurchased, self::PaymentFailed, self::PaymentRecovered, self::SubscriptionRenewed => "{$workspace}/settings/billing",
             self::SubscriptionCanceled, self::TrialEnding, self::SubscriptionEnding, self::ReferralPlanTimeEnding => "{$workspace}/settings/billing/plans",
             self::CreditPackPurchased, self::CreditsLow, self::CreditsExhausted, self::OverageCapReached => "{$workspace}/settings/billing/credits",

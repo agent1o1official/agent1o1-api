@@ -164,6 +164,24 @@ it('reads a PDF and extracts the fields asked for', function () {
     AdHocPromptAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->attachments->count() === 1);
 });
 
+it('reads an invoice with the preset fields plus any the builder adds, and transcribes with the transcribe preset', function () {
+    AdHocPromptAgent::fake([
+        '{"invoice_number": "INV-7", "total": 99.5, "line_items": [{"description": "Widget", "amount": 99.5}], "po": "PO-1"}',
+        "# Heading\n\nAll the text.",
+    ]);
+    $pdf = base64_encode("%PDF-1.4\n%%EOF");
+
+    $invoice = runNodeStep('ai_read_file', ['file_base64' => $pdf, 'mime_type' => 'application/pdf', 'preset' => 'invoice', 'fields' => ['po' => 'the PO number'], 'provider' => 'openai', 'model' => 'gpt-4o']);
+    $transcript = runNodeStep('ai_read_file', ['file_base64' => $pdf, 'mime_type' => 'application/pdf', 'preset' => 'transcribe', 'provider' => 'openai', 'model' => 'gpt-4o']);
+
+    expect($invoice->output)->toMatchArray(['invoice_number' => 'INV-7', 'total' => 99.5, 'due_date' => null, 'po' => 'PO-1', 'line_items' => [['description' => 'Widget', 'amount' => 99.5]]])
+        ->and($invoice->output['data'])->toHaveKeys(['invoice_number', 'vendor_name', 'currency', 'total', 'line_items', 'po'])
+        ->and($transcript->output['text'])->toBe("# Heading\n\nAll the text.");
+
+    AdHocPromptAgent::assertPrompted(fn (AgentPrompt $prompt): bool => str_contains((string) $prompt->prompt, 'due_date') && str_contains((string) $prompt->prompt, 'po: the PO number'));
+    AdHocPromptAgent::assertPrompted(fn (AgentPrompt $prompt): bool => str_contains((string) $prompt->prompt, 'Transcribe all of the text'));
+});
+
 it('reads a file handed on from an earlier step and downloads one from a link through the outbound guard', function () {
     AdHocPromptAgent::fake(['A receipt.', 'A receipt.']);
     Http::fake(['203.0.113.7/*' => Http::response(base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='), 200, ['Content-Type' => 'image/png'])]);

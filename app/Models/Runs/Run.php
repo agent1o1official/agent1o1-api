@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
 
@@ -103,6 +104,16 @@ class Run extends Model
     public function parentRun(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_run_id');
+    }
+
+    /**
+     * The run's public link, when it has (or had) one: see `RunShares`.
+     *
+     * @return HasOne<RunShare, $this>
+     */
+    public function share(): HasOne
+    {
+        return $this->hasOne(RunShare::class);
     }
 
     /**

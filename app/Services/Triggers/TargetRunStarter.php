@@ -136,7 +136,8 @@ class TargetRunStarter implements RunStarter
      *
      * A new session per event, so one event's conversation never leaks into
      * the next one's context. With `config.post_to`, the reply is posted on
-     * that channel too: see `TriggerChannelPosts`.
+     * that channel too: see `TriggerChannelPosts`. With `config.email_report`,
+     * it is emailed to the people picked: see `SendAgentReport`.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -155,6 +156,9 @@ class TargetRunStarter implements RunStarter
         // A trigger can run the agent in a different mode than chat, usually
         // stricter, since nobody is watching a triggered turn.
         $session->forceFill([
+            // Who started it: a scheduled report emails its reply to the
+            // trigger's recipients when the turn completes (`SendAgentReport`).
+            'trigger_id' => $trigger->id,
             'autonomy_mode' => AutonomyMode::tryFrom((string) ($trigger->config['autonomy_mode'] ?? '')),
             'test_mode' => isset($trigger->config['test_mode']) ? (bool) $trigger->config['test_mode'] : null,
         ])->save();
