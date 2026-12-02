@@ -28,6 +28,7 @@ use App\Nodes\DataTransform\CallApiNode;
 use App\Nodes\DataTransform\CsvParseNode;
 use App\Nodes\DataTransform\DataStoreNode;
 use App\Nodes\DataTransform\DateTimeNode;
+use App\Nodes\DataTransform\DocumentReadNode;
 use App\Nodes\DataTransform\HtmlToTextNode;
 use App\Nodes\DataTransform\JsonNode;
 use App\Nodes\DataTransform\LookupNode;
@@ -38,11 +39,13 @@ use App\Nodes\DataTransform\PiiRedactNode;
 use App\Nodes\DataTransform\RssReadNode;
 use App\Nodes\DataTransform\RunCodeNode;
 use App\Nodes\DataTransform\SetVariableNode;
+use App\Nodes\DataTransform\SpreadsheetCreateNode;
 use App\Nodes\DataTransform\StringNode;
 use App\Nodes\DataTransform\TableFormatNode;
 use App\Nodes\DataTransform\TableNode;
 use App\Nodes\DataTransform\TransformNode;
 use App\Nodes\DataTransform\WebScrapeNode;
+use App\Nodes\DataTransform\WordCreateNode;
 use App\Nodes\FlowLogic\DelayNode;
 use App\Nodes\FlowLogic\FilterNode;
 use App\Nodes\FlowLogic\RouterNode;
@@ -1348,6 +1351,9 @@ class NodeRegistryServiceProvider extends ServiceProvider
             'rss_read' => RssReadNode::class,
             'web_scrape' => WebScrapeNode::class,
             'pdf_create' => PdfCreateNode::class,
+            'spreadsheet_create' => SpreadsheetCreateNode::class,
+            'word_create' => WordCreateNode::class,
+            'document_read' => DocumentReadNode::class,
             'pii_redact' => PiiRedactNode::class,
             'table' => TableNode::class,
             'table_format' => TableFormatNode::class,

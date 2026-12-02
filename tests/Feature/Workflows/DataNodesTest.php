@@ -10,8 +10,11 @@ use App\Services\Web\SelectorToXPath;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpWord\IOFactory as WordIOFactory;
+use PhpOffice\PhpWord\PhpWord;
 
 beforeEach(function () {
     // Nothing here may reach an outside service for real: an unfaked call fails the test.
@@ -282,6 +285,156 @@ it('strips raw HTML from Markdown instead of rendering it', function () {
 
 it('refuses an empty document and a pasted HTML page with nothing in it', function () {
     expect(fn () => executeNode('pdf_create', ['content' => '  ']))->toThrow(InvalidArgumentException::class, 'nothing to put');
+});
+
+/* -------------------------------------------------------- spreadsheet_create */
+
+/**
+ * @return array<string, list<list<mixed>>>
+ */
+function readXlsx(array $file): array
+{
+    $path = tempnam(sys_get_temp_dir(), 'x');
+    file_put_contents($path, base64_decode($file['content_base64']));
+    $book = IOFactory::load($path);
+    unlink($path);
+
+    $sheets = [];
+
+    foreach ($book->getAllSheets() as $sheet) {
+        $sheets[$sheet->getTitle()] = $sheet->toArray(null, false, false, false);
+    }
+
+    return $sheets;
+}
+
+it('makes an Excel file from objects, with every key as a column and formulas kept as text', function () {
+    $nodeRun = runNodeStep('spreadsheet_create', [
+        'rows' => [['name' => 'Ada', 'age' => 36], ['name' => 'Bob', 'note' => '=WEBSERVICE("x")', 'tags' => ['a', 'b']]],
+        'filename' => 'Weekly Export',
+        'sheet_name' => 'People',
+    ]);
+
+    expect($nodeRun->status)->toBe(NodeRunStatus::Completed)
+        ->and($nodeRun->output)->toMatchArray(['row_count' => 2, 'sheet_count' => 1])
+        ->and($nodeRun->output['file'])->toMatchArray(['filename' => 'weekly-export.xlsx', 'mime_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'])
+        ->and(readXlsx($nodeRun->output['file']))->toBe(['People' => [
+            ['name', 'age', 'note', 'tags'],
+            ['Ada', 36, null, null],
+            ['Bob', null, '=WEBSERVICE("x")', '["a","b"]'],
+        ]]);
+});
+
+it('makes one sheet per name, picks columns, and reads rows given as JSON text', function () {
+    $sheets = runNodeStep('spreadsheet_create', ['sheets' => ['Won' => [['deal' => 'A', 'value' => 10]], 'Lost' => [['deal' => 'B', 'value' => 5]]]]);
+    $columns = runNodeStep('spreadsheet_create', ['rows' => [['a' => 1, 'b' => 2, 'c' => 3]], 'columns' => ['c', 'a']]);
+    $fromText = executeNode('spreadsheet_create', ['rows' => '[{"a": 1}]']);
+
+    expect(readXlsx($sheets->output['file']))->toBe(['Won' => [['deal', 'value'], ['A', 10]], 'Lost' => [['deal', 'value'], ['B', 5]]])
+        ->and($sheets->output['sheet_count'])->toBe(2)
+        ->and($sheets->output['file']['filename'])->toBe('spreadsheet.xlsx')
+        ->and(array_values(readXlsx($columns->output['file']))[0])->toBe([['c', 'a'], [3, 1]])
+        ->and(array_values(readXlsx($fromText['file']))[0])->toBe([['a'], [1]]);
+});
+
+it('refuses no rows and rows that are not a list', function () {
+    expect(fn () => executeNode('spreadsheet_create', ['rows' => []]))->toThrow(InvalidArgumentException::class, 'no rows')
+        ->and(fn () => executeNode('spreadsheet_create', ['rows' => 'not json']))->toThrow(InvalidArgumentException::class, 'as a list')
+        ->and(fn () => executeNode('spreadsheet_create', ['rows' => ['Sheet' => 'x']]))->toThrow(InvalidArgumentException::class, 'must be a list');
+});
+
+/* --------------------------------------------------------------- word_create */
+
+it('makes a Word document from Markdown with the title as its first heading', function () {
+    $nodeRun = runNodeStep('word_create', ['content' => "Intro <script>x</script>\n\n- one\n- [ ] two\n\n| a | b |\n|---|---|\n| 1 | 2 |", 'title' => 'Project Proposal']);
+
+    expect($nodeRun->status)->toBe(NodeRunStatus::Completed)
+        ->and($nodeRun->output['file'])->toMatchArray(['filename' => 'project-proposal.docx', 'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']);
+
+    $read = executeNode('document_read', ['file' => $nodeRun->output['file']]);
+
+    expect($read['text'])->toStartWith('# Project Proposal')
+        ->and($read['text'])->toContain('Intro')
+        ->and($read['text'])->not->toContain('<script>')
+        ->and($read['text'])->toContain('| 1 | 2 |');
+});
+
+it('refuses an empty Word document', function () {
+    expect(fn () => executeNode('word_create', ['content' => ' ']))->toThrow(InvalidArgumentException::class, 'nothing to put');
+});
+
+/* ------------------------------------------------------------- document_read */
+
+it('reads a Word file as light Markdown: headings, list items, tables and its saved title', function () {
+    $word = new PhpWord;
+    $word->getDocInfo()->setTitle('Quarterly Plan');
+    $word->addTitleStyle(1, ['bold' => true]);
+    $section = $word->addSection();
+    $section->addTitle('Goals', 1);
+    $section->addText('Grow revenue.');
+    $section->addListItem('Hire two people');
+    $table = $section->addTable();
+    $table->addRow();
+    $table->addCell()->addText('Owner');
+    $table->addCell()->addText('Due');
+    $table->addRow();
+    $table->addCell()->addText('Ada');
+    $table->addCell()->addText('Q3');
+    $path = tempnam(sys_get_temp_dir(), 'w');
+    WordIOFactory::createWriter($word, 'Word2007')->save($path);
+    $base64 = base64_encode(file_get_contents($path));
+    unlink($path);
+
+    $nodeRun = runNodeStep('document_read', ['file' => ['content_base64' => $base64, 'filename' => 'plan.docx', 'mime_type' => 'application/octet-stream']]);
+
+    expect($nodeRun->output)->toMatchArray(['format' => 'docx', 'title' => 'Quarterly Plan', 'truncated' => false])
+        ->and($nodeRun->output['text'])->toBe("# Goals\n\nGrow revenue.\n\n- Hire two people\n\n| Owner | Due |\n| --- | --- |\n| Ada | Q3 |")
+        ->and($nodeRun->output['word_count'])->toBe(10);
+});
+
+it('reads an OpenDocument text file and a PowerPoint deck', function () {
+    $word = new PhpWord;
+    $word->addTitleStyle(2, ['bold' => true]);
+    $section = $word->addSection();
+    $section->addTitle('Notes', 2);
+    $section->addText('First line.');
+    $path = tempnam(sys_get_temp_dir(), 'o');
+    WordIOFactory::createWriter($word, 'ODText')->save($path);
+    $odt = base64_encode(file_get_contents($path));
+
+    $zip = new ZipArchive;
+    $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+    $zip->addFromString('ppt/presentation.xml', '<p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"/>');
+    $slide = fn (string $body): string => '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><p:cSld><p:spTree>'.$body.'</p:spTree></p:cSld></p:sld>';
+    $zip->addFromString('ppt/slides/slide2.xml', $slide('<p:sp><p:txBody><a:p><a:r><a:t>Next steps</a:t></a:r></a:p></p:txBody></p:sp>'));
+    $zip->addFromString('ppt/slides/slide1.xml', $slide('<p:sp><p:txBody><a:p><a:r><a:t>Welcome</a:t></a:r></a:p><a:p><a:r><a:t>to the </a:t></a:r><a:r><a:t>deck</a:t></a:r></a:p></p:txBody></p:sp>'));
+    $zip->close();
+    $pptx = base64_encode(file_get_contents($path));
+    unlink($path);
+
+    $fromOdt = runNodeStep('document_read', ['file_base64' => $odt, 'mime_type' => 'application/vnd.oasis.opendocument.text']);
+    $fromPptx = runNodeStep('document_read', ['file_base64' => $pptx, 'mime_type' => 'application/zip']);
+
+    expect($fromOdt->output['format'])->toBe('odt')
+        ->and($fromOdt->output['text'])->toContain('## Notes')
+        ->and($fromOdt->output['text'])->toContain('First line.')
+        ->and($fromPptx->output)->toMatchArray(['format' => 'pptx', 'title' => 'Slide 1', 'text' => "## Slide 1\n\nWelcome\nto the deck\n\n## Slide 2\n\nNext steps"]);
+});
+
+it('reads HTML as Markdown without running it, and plain text as it is', function () {
+    $html = runNodeStep('document_read', ['file_base64' => base64_encode('<html><head><title>Hi</title><script>alert(1)</script></head><body><h1>Hello</h1><p>World</p></body></html>'), 'mime_type' => 'text/html']);
+    $text = runNodeStep('document_read', ['file' => ['content_base64' => base64_encode("\xEF\xBB\xBFline one\nline two"), 'filename' => 'notes.md']]);
+
+    expect($html->output)->toMatchArray(['format' => 'html', 'title' => 'Hi'])
+        ->and($html->output['text'])->toContain('# Hello')
+        ->and($html->output['text'])->not->toContain('alert')
+        ->and($text->output)->toMatchArray(['format' => 'text', 'text' => "line one\nline two", 'word_count' => 4]);
+});
+
+it('sends PDFs and binary files to AI Read File, and refuses a damaged Office file', function () {
+    expect(fn () => executeNode('document_read', ['file_base64' => base64_encode("%PDF-1.4\n%%EOF"), 'mime_type' => 'application/pdf']))->toThrow(InvalidArgumentException::class, 'AI Read File')
+        ->and(fn () => executeNode('document_read', ['file_base64' => base64_encode("\x89PNG\r\n\x1a\n\x00\x00\xff\xfe"), 'mime_type' => 'image/png']))->toThrow(InvalidArgumentException::class, 'AI Read File')
+        ->and(fn () => executeNode('document_read', ['file_base64' => base64_encode('PK not really a zip'), 'mime_type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']))->toThrow(InvalidArgumentException::class, 'damaged');
 });
 
 /* ---------------------------------------------------------------- data_store */
