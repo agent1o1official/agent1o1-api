@@ -66,6 +66,7 @@ enum Permission: string
 
     case RunView = 'run.view';
     case RunTrigger = 'run.trigger';
+    case RunShare = 'run.share';
 
     case TriggerView = 'trigger.view';
     case TriggerManage = 'trigger.manage';
@@ -137,6 +138,7 @@ enum Permission: string
             self::AgentSkillManage,
             self::AgentApprove,
             self::ArtifactManage,
+            self::RunShare,
             self::TriggerManage,
             self::TemplateManage,
         ];
