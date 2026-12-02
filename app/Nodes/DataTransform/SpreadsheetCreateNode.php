@@ -160,7 +160,7 @@ class SpreadsheetCreateNode extends PureDataNode
         $objects = array_filter($rows, fn (mixed $row): bool => is_array($row) && $row !== [] && ! array_is_list($row));
 
         if ($objects === []) {
-            return array_values(array_map(fn (mixed $row): array => array_map($this->cell(...), is_array($row) ? array_values($row) : [$row]), $rows));
+            return array_map(fn (mixed $row): array => array_map($this->cell(...), is_array($row) ? array_values($row) : [$row]), $rows);
         }
 
         $headers = $columns;

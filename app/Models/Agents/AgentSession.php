@@ -8,6 +8,7 @@ use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Runs\Run;
+use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentSessionFactory;
@@ -65,6 +66,17 @@ class AgentSession extends Model
     public function workspace(): BelongsTo
     {
         return $this->belongsTo(Workspace::class);
+    }
+
+    /**
+     * The trigger that started the session, when one did: set by
+     * `TargetRunStarter`, read by `SendAgentReport`.
+     *
+     * @return BelongsTo<Trigger, $this>
+     */
+    public function trigger(): BelongsTo
+    {
+        return $this->belongsTo(Trigger::class);
     }
 
     /**

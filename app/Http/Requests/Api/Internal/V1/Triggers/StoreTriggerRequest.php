@@ -8,6 +8,7 @@ use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Triggers\TriggerType;
 use App\Enums\Triggers\WebhookAuthentication;
+use App\Listeners\Agents\SendAgentReport;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
 use App\Rules\SafeOutboundUrl;
@@ -81,6 +82,19 @@ class StoreTriggerRequest extends FormRequest
             ],
             'config.post_to.place' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'],
             'config.post_to.place_name' => ['nullable', 'string', 'max:255'],
+            // For an agent target: members its reply is emailed to as a
+            // report (`SendAgentReport`), optionally with a PDF of it too.
+            'config.email_report' => ['nullable', 'array', Rule::prohibitedIf(fn (): bool => $this->input('target_type') !== TriggerTargetType::Agent->value)],
+            'config.email_report.recipients' => ['required_with:config.email_report', 'array', 'min:1', 'max:'.SendAgentReport::MAX_RECIPIENTS],
+            'config.email_report.recipients.*' => [
+                'distinct',
+                'uuid',
+                Rule::exists('workspace_members', 'user_id')
+                    ->where('workspace_id', $this->workspace()?->id)
+                    ->whereNull('deleted_at'),
+            ],
+            'config.email_report.subject' => ['nullable', 'string', 'max:200'],
+            'config.email_report.attach_pdf' => ['nullable', 'boolean'],
             // A URL polling trigger: how the response is read into items.
             'config.method' => ['nullable', 'string', Rule::in(['get', 'post', 'GET', 'POST'])],
             'config.newest_first' => ['nullable', 'boolean'],

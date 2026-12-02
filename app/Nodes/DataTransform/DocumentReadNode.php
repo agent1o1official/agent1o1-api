@@ -204,7 +204,7 @@ class DocumentReadNode extends PureDataNode
             $lines = [];
             $body = $xpath->query('/w:document/w:body')->item(0);
 
-            foreach ($body?->childNodes ?? [] as $node) {
+            foreach ($body->childNodes ?? [] as $node) {
                 if (! $node instanceof DOMElement) {
                     continue;
                 }
@@ -248,7 +248,9 @@ class DocumentReadNode extends PureDataNode
             return '# '.$text;
         }
 
-        if ($xpath->query('w:pPr/w:numPr', $paragraph)?->length) {
+        $numbering = $xpath->query('w:pPr/w:numPr', $paragraph);
+
+        if ($numbering !== false && $numbering->length > 0) {
             $depth = (int) $xpath->evaluate('number(w:pPr/w:numPr/w:ilvl/@w:val)', $paragraph);
 
             return str_repeat('  ', max(0, min(8, $depth))).'- '.$text;
@@ -295,7 +297,7 @@ class DocumentReadNode extends PureDataNode
             $body = $xpath->query('//office:body/office:text')->item(0);
             $lines = [];
 
-            foreach ($body?->childNodes ?? [] as $node) {
+            foreach ($body->childNodes ?? [] as $node) {
                 if ($node instanceof DOMElement) {
                     array_push($lines, ...$this->odtBlock($node, $xpath, 0));
                 }
