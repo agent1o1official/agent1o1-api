@@ -24,6 +24,7 @@ use App\Services\Referrals\ReferralCodes;
 use App\Services\SuperAdmin\Auth\SuperAdminTokenService;
 use App\Services\SuperAdmin\Pricing\PricingStripe;
 use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\WorkflowBuilderModelAvailability;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -89,6 +90,21 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+/**
+ * Lets the workflow builder accept messages without seeding a model route
+ * on a configured provider: see `WorkflowBuilderModelAvailability`.
+ */
+function allowWorkflowBuilderModels(): void
+{
+    app()->instance(WorkflowBuilderModelAvailability::class, new class extends WorkflowBuilderModelAvailability
+    {
+        public function isAvailableFor(string $workspaceId, string $userId): bool
+        {
+            return true;
+        }
+    });
 }
 
 /*

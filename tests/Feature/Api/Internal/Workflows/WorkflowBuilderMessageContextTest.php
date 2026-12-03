@@ -15,6 +15,10 @@ use Illuminate\Support\Facades\Queue;
 use Laravel\Ai\Tools\Request as ToolRequest;
 use Laravel\Passport\Passport;
 
+beforeEach(function () {
+    allowWorkflowBuilderModels();
+});
+
 function builderMessagesUrl(WorkflowBuilderSession $session): string
 {
     return "/api/v1/workspaces/{$session->workspace_id}/workflow-builder-sessions/{$session->id}/messages";

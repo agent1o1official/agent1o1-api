@@ -17,6 +17,7 @@ use Illuminate\Support\Str;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
+    allowWorkflowBuilderModels();
     $this->owner = User::factory()->create();
     $this->workspace = app(WorkspaceService::class)->create($this->owner, ['name' => 'Acme']);
     $this->session = WorkflowBuilderSession::factory()->forWorkspace($this->workspace, $this->owner)->create();

@@ -36,6 +36,7 @@ Route::middleware(['auth:api', 'workspace.context'])->group(function () {
         ->group(function () {
             Route::get('/', [WorkflowBuilderSessionController::class, 'index'])->name('index');
             Route::post('/', [WorkflowBuilderSessionController::class, 'store'])->name('store')->middleware('throttle:workflow-builder-messages');
+            Route::get('model-availability', [WorkflowBuilderSessionController::class, 'modelAvailability'])->name('model-availability');
             Route::get('{session}', [WorkflowBuilderSessionController::class, 'show'])->name('show');
             Route::patch('{session}', [WorkflowBuilderSessionController::class, 'update'])->name('update');
             Route::delete('{session}', [WorkflowBuilderSessionController::class, 'destroy'])->name('destroy');
