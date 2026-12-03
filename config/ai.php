@@ -53,7 +53,7 @@ return [
     */
 
     'structured_output' => [
-        'forced_tool' => array_values(array_filter(explode(',', (string) env('AI_STRUCTURED_OUTPUT_FORCED_TOOL', '')))),
+        'forced_tool' => array_values(array_filter(array_map(trim(...), explode(',', (string) env('AI_STRUCTURED_OUTPUT_FORCED_TOOL', ''))))),
     ],
 
     /*
