@@ -30,6 +30,8 @@ class SubmitWorkflowInterfaceRequest extends FormRequest
 
         return [
             'input' => ['nullable', 'array'],
+            'breakpoints' => ['nullable', 'array', 'max:200'],
+            'breakpoints.*' => ['string', 'max:255', 'distinct'],
             ...($workflow instanceof Workflow ? app(WorkflowInterface::class)->rules($workflow) : []),
         ];
     }

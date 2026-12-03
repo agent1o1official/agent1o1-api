@@ -77,6 +77,7 @@ class WorkflowInterfaceController extends Controller
             $workflow,
             $this->interface->applyDefaults($workflow, $request->validated('input') ?? []),
             $request->user(),
+            breakpoints: $request->validated('breakpoints') ?? [],
         );
 
         return ApiResponse::success(['run' => RunResource::make($run)], 'Run started.', 202);

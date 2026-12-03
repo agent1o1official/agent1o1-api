@@ -36,7 +36,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 #[Fillable([
     'workspace_id', 'runnable_type', 'runnable_id', 'workflow_id', 'workflow_version_id',
     'parent_run_id', 'retried_from_run_id', 'parent_node_id', 'loop_index', 'environment_id', 'trigger_type', 'entry_node_key',
-    'input', 'triggered_by',
+    'breakpoints', 'input', 'triggered_by',
 ])]
 class Run extends Model
 {
@@ -49,6 +49,7 @@ class Run extends Model
     protected $attributes = [
         'status' => 'pending',
         'trigger_type' => 'manual',
+        'step_through' => false,
     ];
 
     /**
@@ -61,6 +62,8 @@ class Run extends Model
             'input' => 'array',
             'output' => 'array',
             'agent_context' => 'array',
+            'breakpoints' => 'array',
+            'step_through' => 'boolean',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

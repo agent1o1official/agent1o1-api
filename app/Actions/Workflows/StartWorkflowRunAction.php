@@ -34,7 +34,11 @@ class StartWorkflowRunAction
      * from: the graph's other trigger nodes are skipped (see
      * `GraphAdvancer::startEntries()`). Null starts every entry node.
      *
+     * `$breakpoints` names steps a manual top-level run stops before, for
+     * debugging from the editor: see `Engine\Breakpoints`.
+     *
      * @param  array<string, mixed>  $input
+     * @param  array<int, string>  $breakpoints
      */
     public function execute(
         Workflow $workflow,
@@ -44,7 +48,12 @@ class StartWorkflowRunAction
         ?NodeRun $parentNode = null,
         ?int $loopIndex = null,
         ?string $entryNodeKey = null,
+        array $breakpoints = [],
     ): Run {
+        $breakpoints = $parentNode === null && $triggerType === 'manual'
+            ? array_values(array_unique($breakpoints))
+            : [];
+
         if (! $workflow->isPublished()) {
             throw new WorkflowValidationException(['The workflow must be published before it can run.']);
         }
@@ -57,7 +66,7 @@ class StartWorkflowRunAction
         // already exist, so the check and the insert run under one
         // per-workspace lock: parallel starts can't all pass the gate before
         // any of them has created its run.
-        $createRun = function () use ($workflow, $input, $triggeredBy, $triggerType, $parentNode, $loopIndex, $entryNodeKey): Run {
+        $createRun = function () use ($workflow, $input, $triggeredBy, $triggerType, $parentNode, $loopIndex, $entryNodeKey, $breakpoints): Run {
             if ($parentNode === null) {
                 $this->creditGate->assertCanStartWorkflowRun($workflow->workspace);
             }
@@ -73,6 +82,7 @@ class StartWorkflowRunAction
                 'workflow_version_id' => $workflow->current_version_id,
                 'trigger_type' => $triggerType,
                 'entry_node_key' => $entryNodeKey,
+                'breakpoints' => $breakpoints === [] ? null : $breakpoints,
                 'input' => $input,
                 'triggered_by' => $triggeredBy?->id,
                 'parent_run_id' => $parentNode?->run_id,

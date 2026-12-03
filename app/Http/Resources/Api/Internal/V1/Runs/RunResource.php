@@ -28,6 +28,8 @@ class RunResource extends JsonResource
             'retried_from_run_id' => $this->retried_from_run_id,
             'status' => $this->status->value,
             'trigger_type' => $this->trigger_type,
+            'breakpoints' => $this->breakpoints ?? [],
+            'step_through' => (bool) $this->step_through,
             'input' => $this->input,
             'output' => $this->output,
             'error' => $this->error,
