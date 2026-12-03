@@ -28,7 +28,13 @@ class ExecuteNodeJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public function __construct(public string $nodeRunId)
+    /**
+     * `$pastBreakpoint` is set when someone continues a step that stopped at
+     * a breakpoint, so it runs instead of stopping again. A lost job that is
+     * queued again without it stops once more, which only asks for another
+     * Continue.
+     */
+    public function __construct(public string $nodeRunId, public bool $pastBreakpoint = false)
     {
         $this->onQueue(Queue::WorkflowExecute->value);
     }
@@ -49,7 +55,7 @@ class ExecuteNodeJob implements ShouldQueue
             'run_id' => $nodeRun->run_id,
             'subject_type' => 'node_run',
             'subject_id' => $nodeRun->id,
-        ], fn () => $runner->executeStep($nodeRun));
+        ], fn () => $runner->executeStep($nodeRun, $this->pastBreakpoint));
 
         // An AI step holds a typical charge while it runs, so other work
         // starting meanwhile sees the credits it is about to spend.

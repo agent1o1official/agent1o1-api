@@ -43,6 +43,11 @@ class RunStateException extends RuntimeException
         return new self('Only workflow runs pinned to a published version can be retried.');
     }
 
+    public static function notPaused(): self
+    {
+        return new self('No step in this run is stopped at a breakpoint: it may already have been continued.');
+    }
+
     public static function unknownNodeKey(string $key): self
     {
         return new self("The run's workflow version has no node with key '{$key}'.");

@@ -24,6 +24,7 @@ use App\Services\Notifications\NotificationDispatcher;
 use App\Services\Secrets\ResolvedSecrets;
 use App\Services\Secrets\SecretRedactor;
 use App\Services\Secrets\SecretResolver;
+use App\Services\Workflows\Engine\Breakpoints;
 use App\Services\Workflows\Engine\JoinResults;
 use App\Services\Workflows\Engine\LoopCoordinator;
 use App\Services\Workflows\Engine\RunCanceller;
@@ -59,9 +60,14 @@ class WorkflowRunner
         private readonly SecretRedactor $secretRedactor,
         private readonly RunCanceller $canceller,
         private readonly CostGuard $costGuard,
+        private readonly Breakpoints $breakpoints,
     ) {}
 
-    public function executeStep(NodeRun $nodeRun): void
+    /**
+     * `$pastBreakpoint` runs a step someone continued from a breakpoint
+     * rather than stopping it there again: see `Breakpoints`.
+     */
+    public function executeStep(NodeRun $nodeRun, bool $pastBreakpoint = false): void
     {
         // A retried or racing dispatch landing on an already-settled node is
         // a no-op, not a bug: the unique (run_id, key) constraint already
@@ -89,6 +95,14 @@ class WorkflowRunner
         // node only ever sees the values its own config asked for by name.
         $secrets = $this->secretsForNode($run, $graph, $nodeRun->key);
         $nodeDefinition = $this->resolvedNodeDefinition($graph, $nodeRun->key, [...$context, ...$secrets->context()]);
+
+        // A debug run stops here, before the step is claimed, showing the
+        // settings it is about to run with (secrets blanked out).
+        if (! $pastBreakpoint && $this->breakpoints->shouldPause($run, $nodeRun)) {
+            $this->breakpoints->pause($nodeRun, (array) $this->secretRedactor->redact($nodeDefinition['config'] ?? [], $secrets->sensitiveValues()));
+
+            return;
+        }
 
         // The status check above is on a model another worker may have loaded
         // at the same moment; the claim is the actual exclusivity check: two
@@ -564,6 +578,15 @@ class WorkflowRunner
             FlowControlNodeType::Loop->value => $this->loopCoordinator->resume($childRun, $parentNodeRun),
             default => null,
         };
+    }
+
+    /**
+     * Carries on a debug run stopped at a breakpoint: to the next breakpoint,
+     * or with `$stepThrough` one step at a time. See `Breakpoints`.
+     */
+    public function continueFromBreakpoint(Run $run, bool $stepThrough = false): int
+    {
+        return $this->breakpoints->resume($run, $stepThrough);
     }
 
     /**

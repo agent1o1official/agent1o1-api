@@ -9,6 +9,7 @@ use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\Internal\V1\Runs\ContinueRunRequest;
 use App\Http\Requests\Api\Internal\V1\Runs\IndexRunsRequest;
 use App\Http\Requests\Api\Internal\V1\Runs\RetryRunRequest;
 use App\Http\Requests\Api\Internal\V1\Runs\StartRunRequest;
@@ -22,6 +23,7 @@ use App\Models\Agents\ReflectionRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
+use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Database\Eloquent\Builder;
 
 class RunController extends Controller
@@ -122,6 +124,7 @@ class RunController extends Controller
             $workflow,
             $request->validated('input') ?? [],
             $request->user(),
+            breakpoints: $request->validated('breakpoints') ?? [],
         );
 
         return ApiResponse::success(['run' => RunResource::make($run)], 'Run started.', 202);
@@ -140,6 +143,20 @@ class RunController extends Controller
         $cancelled = $this->cancelRun->execute($run, request()->user());
 
         return ApiResponse::success(['run' => RunResource::make($cancelled->load('nodeRuns.creditTransaction'))], 'Run cancelled.');
+    }
+
+    /**
+     * Carries on a debug run stopped at a breakpoint: to the next breakpoint
+     * (`continue`) or one step at a time (`step`). Gated like starting a run.
+     */
+    public function continue(ContinueRunRequest $request, Workspace $workspace, Run $run, WorkflowRunner $runner)
+    {
+        $this->requirePermission(Permission::RunTrigger);
+        $this->ensureBelongsToWorkspace($workspace, $run);
+
+        $runner->continueFromBreakpoint($run, $request->validated('mode') === 'step');
+
+        return ApiResponse::success(['run' => RunResource::make($run->fresh()->load('nodeRuns.creditTransaction'))], 'Run continued.');
     }
 
     public function retry(RetryRunRequest $request, Workspace $workspace, Run $run)

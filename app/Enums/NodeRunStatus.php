@@ -8,6 +8,8 @@ enum NodeRunStatus: string
     case Running = 'running';
     case AwaitingApproval = 'awaiting_approval';
     case AwaitingCallback = 'awaiting_callback';
+    /** Stopped at a breakpoint in a debug run, until someone continues it: see `Engine\Breakpoints`. */
+    case Paused = 'paused';
     case Completed = 'completed';
     case Failed = 'failed';
     case Skipped = 'skipped';

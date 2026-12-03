@@ -18,6 +18,7 @@ Route::middleware(['auth:api', 'workspace.context'])
         Route::get('runs/{run}/cost', RunCostController::class)->name('cost');
         Route::post('runs/{run}/cancel', [RunController::class, 'cancel'])->name('cancel');
         Route::post('runs/{run}/retry', [RunController::class, 'retry'])->name('retry');
+        Route::post('runs/{run}/continue', [RunController::class, 'continue'])->name('continue');
 
         Route::get('runs/{run}/share', [RunShareController::class, 'show'])->name('share.show');
         Route::put('runs/{run}/share', [RunShareController::class, 'update'])->name('share.update');
