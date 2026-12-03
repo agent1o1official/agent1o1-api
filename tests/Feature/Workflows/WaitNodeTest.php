@@ -91,3 +91,29 @@ it('completes with timed_out output when continue_on_timeout is set', function (
     expect($run->nodeRuns->firstWhere('key', 'w')->output)->toBe(['timed_out' => true]);
     expect($run->nodeRuns->firstWhere('key', 'after')->status)->toBe(NodeRunStatus::Completed);
 });
+
+it('ignores a timeout that lands after the callback already resumed the wait', function () {
+    [$workflow] = waitWorkflow(['timeout_seconds' => 60]);
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+    $staleWaitNode = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'w');
+
+    app(WorkflowRunner::class)->resolveCallback($staleWaitNode->callback_token, ['ok' => true]);
+    app(WorkflowRunner::class)->expireWait($staleWaitNode);
+
+    $run = $run->fresh(['nodeRuns']);
+    expect($run->status)->toBe(RunStatus::Completed);
+    expect($run->nodeRuns->firstWhere('key', 'w')->status)->toBe(NodeRunStatus::Completed);
+    expect($run->nodeRuns->firstWhere('key', 'w')->output)->toBe(['ok' => true]);
+});
+
+it('rejects a callback that arrives after the wait\'s deadline', function () {
+    [$workflow] = waitWorkflow(['timeout_seconds' => 60]);
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+    $waitNode = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'w');
+    $waitNode->forceFill(['callback_expires_at' => now()->subSecond()])->save();
+
+    expect(fn () => app(WorkflowRunner::class)->resolveCallback($waitNode->callback_token, []))
+        ->toThrow(ModelNotFoundException::class);
+
+    expect($waitNode->fresh()->status)->toBe(NodeRunStatus::AwaitingCallback);
+});

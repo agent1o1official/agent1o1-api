@@ -59,22 +59,24 @@ class LoopCoordinator
             return;
         }
 
+        // Every settle below is conditional on the node still being
+        // `running` (claimed by `WorkflowRunner::executeStep()`): a run
+        // cancelled since then keeps its node cancelled and starts nothing.
         if ($items === []) {
-            $nodeRun->forceFill([
+            if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
                 'status' => NodeRunStatus::Completed,
                 'output' => ['results' => [], 'errors' => []],
-                'started_at' => now(),
                 'finished_at' => now(),
-            ])->save();
+            ])) {
+                return;
+            }
 
             DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
             return;
         }
 
-        $nodeRun->forceFill([
-            'status' => NodeRunStatus::Running,
-            'started_at' => now(),
+        $started = $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'state' => [
                 'items' => $items,
                 'workflow_id' => $childWorkflow->id,
@@ -85,7 +87,11 @@ class LoopCoordinator
                 'errors' => [],
                 'failed' => false,
             ],
-        ])->save();
+        ]);
+
+        if (! $started) {
+            return;
+        }
 
         $this->releaseNext($nodeRun->fresh());
     }
@@ -170,6 +176,15 @@ class LoopCoordinator
                 parentNode: $nodeRun,
                 loopIndex: $claim['index'],
             );
+
+            // A cancellation that landed between the claim and the child's
+            // creation looked for children before this one existed: stop it
+            // here, so it doesn't run (and bill) for a settled loop.
+            if (! NodeRun::query()->whereKey($nodeRun->id)->where('status', NodeRunStatus::Running)->exists()) {
+                $this->canceller->cancelChildRunsOfNode($nodeRun);
+
+                return;
+            }
         }
     }
 
@@ -299,13 +314,15 @@ class LoopCoordinator
 
     private function fail(Run $run, NodeRun $nodeRun, string $message): void
     {
-        $nodeRun->forceFill([
+        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::Failed,
             'error' => $message,
             'output' => null,
             'started_at' => $nodeRun->started_at ?? now(),
             'finished_at' => now(),
-        ])->save();
+        ])) {
+            return;
+        }
 
         $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $run->workflowVersion->graph);
     }
