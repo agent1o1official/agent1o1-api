@@ -5,6 +5,7 @@ use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
+use App\Models\Workflows\WorkflowApproval;
 use App\Services\Workflows\WorkflowRunner;
 use App\Services\Workspaces\WorkspaceService;
 
@@ -94,4 +95,34 @@ it('ignores a second decision on an already-decided approval', function () {
     app(WorkflowRunner::class)->resolveApproval($approval, false, $owner);
 
     expect($approval->fresh()->decision)->toBe('approved');
+});
+
+it('keeps the first decision when a second one arrives at the same moment', function () {
+    [$workflow, $owner] = approvalWorkflow();
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+    $approvalId = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'gate')->approval->id;
+    $first = WorkflowApproval::find($approvalId);
+    $second = WorkflowApproval::find($approvalId);
+
+    app(WorkflowRunner::class)->resolveApproval($first, true, $owner);
+    app(WorkflowRunner::class)->resolveApproval($second, false, $owner, 'no');
+
+    $run = $run->fresh(['nodeRuns']);
+    expect($run->status)->toBe(RunStatus::Completed);
+    expect($run->nodeRuns->firstWhere('key', 'gate')->status)->toBe(NodeRunStatus::Completed);
+    expect($first->fresh()->decision)->toBe('approved');
+});
+
+it('does not resume a step whose run was cancelled before the decision', function () {
+    [$workflow, $owner] = approvalWorkflow();
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+    $approval = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'gate')->approval;
+    app(WorkflowRunner::class)->cancel($run);
+
+    app(WorkflowRunner::class)->resolveApproval($approval, true, $owner);
+
+    $run = $run->fresh(['nodeRuns']);
+    expect($run->status)->toBe(RunStatus::Cancelled);
+    expect($run->nodeRuns->firstWhere('key', 'gate')->status)->toBe(NodeRunStatus::Cancelled);
+    expect($run->nodeRuns->firstWhere('key', 'after'))->toBeNull();
 });

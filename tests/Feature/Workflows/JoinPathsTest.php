@@ -77,3 +77,39 @@ it('skips the join node once every incoming branch is skipped', function () {
     expect($run->nodeRuns->where('key', 'join'))->toHaveCount(1);
     expect($run->nodeRuns->firstWhere('key', 'join')->status)->toBe(NodeRunStatus::Skipped);
 });
+
+it('runs the join when a branch that reached it first is followed by a skipped one', function () {
+    $owner = User::factory()->create();
+    $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
+    $workflow = Workflow::factory()->forWorkspace($workspace)->create();
+
+    // Two entry steps: branch_a reaches the join and settles before route
+    // runs; route then matches nothing, so branch_b is skipped last.
+    $workflow->replaceGraph([
+        'nodes' => [
+            ['key' => 'branch_a', 'type' => 'transform', 'config' => ['mapping' => []]],
+            ['key' => 'route', 'type' => 'router', 'config' => ['conditions' => [
+                ['path' => 'input.x', 'operator' => 'equals', 'value' => 1, 'result' => 'go'],
+            ]]],
+            ['key' => 'branch_b', 'type' => 'transform', 'config' => ['mapping' => []]],
+            ['key' => 'join', 'type' => 'join_paths', 'config' => []],
+            ['key' => 'after', 'type' => 'transform', 'config' => ['mapping' => []]],
+        ],
+        'edges' => [
+            ['from' => 'branch_a', 'to' => 'join'],
+            ['from' => 'route', 'to' => 'branch_b', 'condition' => 'go'],
+            ['from' => 'branch_b', 'to' => 'join'],
+            ['from' => 'join', 'to' => 'after'],
+        ],
+    ]);
+    $workflow->publishVersion(publisher: $owner);
+
+    $run = app(StartWorkflowRunAction::class)->execute($workflow->fresh(), ['x' => 2]);
+
+    $run = $run->fresh(['nodeRuns']);
+    expect($run->status)->toBe(RunStatus::Completed);
+    expect($run->nodeRuns->firstWhere('key', 'branch_b')->status)->toBe(NodeRunStatus::Skipped);
+    expect($run->nodeRuns->where('key', 'join'))->toHaveCount(1);
+    expect($run->nodeRuns->firstWhere('key', 'join')->status)->toBe(NodeRunStatus::Completed);
+    expect($run->nodeRuns->firstWhere('key', 'after')->status)->toBe(NodeRunStatus::Completed);
+});

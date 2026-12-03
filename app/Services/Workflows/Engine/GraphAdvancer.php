@@ -156,6 +156,7 @@ class GraphAdvancer
             $outgoing = array_values(array_filter($graph['edges'], fn (array $edge) => $edge['from'] === $settledNode->key));
 
             $matchedKeys = [];
+            $joinsMadeReady = [];
 
             // Every sibling `NodeRun` row (pending-to-dispatch or skipped) is
             // created before any of them is actually dispatched, with the sync
@@ -168,7 +169,7 @@ class GraphAdvancer
                 if ($this->edgeMatches($edge, $settledNode, $continueOnError)) {
                     $matchedKeys[] = $edge['to'];
                 } else {
-                    $this->skip($run, $edge['to'], $graph);
+                    $joinsMadeReady = [...$joinsMadeReady, ...$this->skip($run, $edge['to'], $graph)];
                 }
             }
 
@@ -180,7 +181,7 @@ class GraphAdvancer
                 fn (string $key) => $this->joinReadiness($run, $key, $graph) === true,
             ));
 
-            $created = $this->createPending($run, $readyKeys, $graph);
+            $created = $this->createPending($run, array_values(array_unique([...$readyKeys, ...$joinsMadeReady])), $graph);
 
             NodeRun::query()->whereKey($settledNode->id)->update(['pending_advance' => false]);
 
@@ -338,20 +339,31 @@ class GraphAdvancer
      * match, only skip the join once every incoming source is terminal and
      * none of them matched.
      *
+     * Returns the joins this skip made ready to run: a sibling branch that
+     * matched and settled earlier had its edge dropped (the join wasn't ready
+     * then), so the branch settling last, this skipped one, must create it.
+     *
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @return array<int, string>
      */
-    private function skip(Run $run, string $key, array $graph): void
+    private function skip(Run $run, string $key, array $graph): array
     {
         $type = collect($graph['nodes'])->firstWhere('key', $key)['type'] ?? null;
 
         if ($type === null) {
-            return;
+            return [];
         }
 
-        if ($type === FlowControlNodeType::JoinPaths->value && $this->joinReadiness($run, $key, $graph) !== false) {
-            // Either still waiting on a sibling branch, or a sibling already
-            // matched (and dispatched it): nothing for this branch to do.
-            return;
+        if ($type === FlowControlNodeType::JoinPaths->value) {
+            $readiness = $this->joinReadiness($run, $key, $graph);
+
+            // Still waiting on a sibling branch (null), which creates or
+            // skips the join once it settles; or ready with a matched edge
+            // (true), so it runs. `createPending()` makes that a no-op if a
+            // sibling already created it.
+            if ($readiness !== false) {
+                return $readiness === true ? [$key] : [];
+            }
         }
 
         try {
@@ -361,14 +373,18 @@ class GraphAdvancer
             // first, then forceFill the status transition.
             $nodeRun = DB::transaction(fn (): NodeRun => $run->nodeRuns()->create(['key' => $key, 'type' => $type, 'input' => $run->input]));
         } catch (UniqueConstraintViolationException) {
-            return;
+            return [];
         }
 
         $nodeRun->forceFill(['status' => NodeRunStatus::Skipped, 'finished_at' => now()])->save();
 
+        $joinsMadeReady = [];
+
         foreach (array_filter($graph['edges'], fn (array $edge) => $edge['from'] === $key) as $edge) {
-            $this->skip($run, $edge['to'], $graph);
+            $joinsMadeReady = [...$joinsMadeReady, ...$this->skip($run, $edge['to'], $graph)];
         }
+
+        return $joinsMadeReady;
     }
 
     /**

@@ -250,12 +250,15 @@ class WorkflowRunner
     {
         $output = (new JoinResults)->combine($run, $nodeRun->key, $graph, JoinResults::mode($nodeDefinition['config'] ?? []));
 
-        $nodeRun->forceFill([
+        // Conditional on still being `running`: a cancellation that landed
+        // after the claim stays cancelled.
+        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::Completed,
-            'started_at' => now(),
             'output' => $output,
             'finished_at' => now(),
-        ])->save();
+        ])) {
+            return;
+        }
 
         DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
     }
@@ -338,7 +341,9 @@ class WorkflowRunner
             $graph = $run->workflowVersion->graph;
             $nodeDefinition = collect($graph['nodes'])->firstWhere('key', $nodeRun->key) ?? ['key' => $nodeRun->key, 'type' => $nodeRun->type, 'config' => []];
 
-            $this->failureHandler->handle($run, $nodeRun, $nodeDefinition, $graph, $e);
+            // The same redaction the first attempt's failure gets: an error
+            // from the resumed turn can quote a secret this step's config used.
+            $this->failureHandler->handle($run, $nodeRun, $nodeDefinition, $graph, $e, $this->secretsForNode($run, $graph, $nodeRun->key)->sensitiveValues());
         }
     }
 
@@ -359,11 +364,14 @@ class WorkflowRunner
             'fields' => ApprovalForm::fields($config),
         ];
 
-        $nodeRun->forceFill([
+        // Conditional on still being `running`: a run cancelled after the
+        // claim must not be parked again, nor ask anyone for a decision.
+        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::AwaitingApproval,
-            'started_at' => now(),
             'output' => $form['title'] === null && $form['instructions'] === null && $form['fields'] === [] ? null : ['approval_form' => $form],
-        ])->save();
+        ])) {
+            return;
+        }
 
         $approval = $nodeRun->approval()->create([
             'run_id' => $run->id,
@@ -385,20 +393,21 @@ class WorkflowRunner
         $config = $nodeDefinition['config'] ?? [];
         $timeoutSeconds = $config['timeout_seconds'] ?? null;
 
-        $nodeRun->forceFill([
+        // Conditional on still being `running`: a run cancelled after the
+        // claim must not hand out a working callback URL.
+        $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::AwaitingCallback,
-            'started_at' => now(),
             'callback_token' => Str::random(64),
             'callback_expires_at' => $timeoutSeconds !== null ? now()->addSeconds((int) $timeoutSeconds) : null,
-        ])->save();
+        ]);
     }
 
     /**
      * Idempotent: a second decision on an already-decided approval is a
      * silent no-op rather than an error, so a double-submitted click can't
-     * fail loudly.
-     */
-    /**
+     * fail loudly. The decision is claimed with a conditional update, so two
+     * people deciding at the same moment get exactly one winner.
+     *
      * @param  array<string, mixed>  $inputs  the answers to the step's questions, already checked with `ApprovalForm::check()`
      */
     public function resolveApproval(WorkflowApproval $approval, bool $approved, ?User $decidedBy = null, ?string $message = null, array $inputs = []): void
@@ -407,12 +416,21 @@ class WorkflowRunner
             return;
         }
 
-        $approval->forceFill([
-            'decided_at' => now(),
-            'decided_by' => $decidedBy?->id,
-            'decision' => $approved ? 'approved' : 'rejected',
-            'message' => $message,
-        ])->save();
+        $claimed = WorkflowApproval::query()
+            ->whereKey($approval->id)
+            ->whereNull('decided_at')
+            ->update([
+                'decided_at' => now(),
+                'decided_by' => $decidedBy?->id,
+                'decision' => $approved ? 'approved' : 'rejected',
+                'message' => $message,
+            ]);
+
+        $approval->refresh();
+
+        if ($claimed === 0) {
+            return;
+        }
 
         $nodeRun = $approval->nodeRun;
         $run = $nodeRun->run;
@@ -420,25 +438,32 @@ class WorkflowRunner
         if ($approved) {
             $hasForm = ($nodeRun->output['approval_form']['fields'] ?? []) !== [];
 
-            $nodeRun->forceFill([
+            // Conditional on still awaiting approval: a run cancelled or
+            // failed meanwhile keeps its node settled as it was.
+            if (! $nodeRun->transitionFrom([NodeRunStatus::AwaitingApproval], [
                 'status' => NodeRunStatus::Completed,
                 'output' => [
                     'approved' => true,
                     ...($hasForm ? ['inputs' => $inputs] : []),
-                    ...($message !== null && $message !== '' ? ['message' => $message] : []),
+                    ...(filled($message) ? ['message' => $message] : []),
                 ],
                 'finished_at' => now(),
-            ])->save();
+            ])) {
+                return;
+            }
+
             DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
             return;
         }
 
-        $nodeRun->forceFill([
+        if (! $nodeRun->transitionFrom([NodeRunStatus::AwaitingApproval], [
             'status' => NodeRunStatus::Failed,
-            'error' => 'Approval rejected.'.($message !== null ? " {$message}" : ''),
+            'error' => 'Approval rejected.'.(filled($message) ? " {$message}" : ''),
             'finished_at' => now(),
-        ])->save();
+        ])) {
+            return;
+        }
 
         $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $run->workflowVersion->graph);
     }
@@ -450,20 +475,29 @@ class WorkflowRunner
      */
     public function resolveCallback(string $token, array $payload = []): NodeRun
     {
+        // A wait past its deadline is no longer resumable, even in the minute
+        // before `ExpireStaleWaitsJob` gets to it.
         $nodeRun = NodeRun::where('callback_token', $token)
             ->where('status', NodeRunStatus::AwaitingCallback)
+            ->where(fn ($query) => $query
+                ->whereNull('callback_expires_at')
+                ->orWhere('callback_expires_at', '>', now()))
             ->firstOrFail();
 
         $run = $nodeRun->run;
 
         // Single-use: null the token out so a redelivered/replayed callback
-        // 404s on the second attempt instead of double-resolving.
-        $nodeRun->forceFill([
+        // 404s on the second attempt instead of double-resolving. Claimed
+        // conditionally, so two callbacks racing (or a callback racing the
+        // timeout) settle the node exactly once.
+        if (! $nodeRun->transitionFrom([NodeRunStatus::AwaitingCallback], [
             'status' => NodeRunStatus::Completed,
             'output' => $payload,
             'finished_at' => now(),
             'callback_token' => null,
-        ])->save();
+        ])) {
+            throw (new ModelNotFoundException)->setModel(NodeRun::class);
+        }
 
         DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
@@ -482,25 +516,31 @@ class WorkflowRunner
         $nodeDefinition = $this->resolvedNodeDefinition($graph, $nodeRun->key, $context);
         $continueOnTimeout = (bool) ($nodeDefinition['config']['continue_on_timeout'] ?? false);
 
+        // Conditional on still awaiting the callback: one that arrived while
+        // this was loading wins, and the node isn't settled twice.
         if ($continueOnTimeout) {
-            $nodeRun->forceFill([
+            if (! $nodeRun->transitionFrom([NodeRunStatus::AwaitingCallback], [
                 'status' => NodeRunStatus::Completed,
                 'output' => ['timed_out' => true],
                 'finished_at' => now(),
                 'callback_token' => null,
-            ])->save();
+            ])) {
+                return;
+            }
 
             DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
             return;
         }
 
-        $nodeRun->forceFill([
+        if (! $nodeRun->transitionFrom([NodeRunStatus::AwaitingCallback], [
             'status' => NodeRunStatus::Failed,
             'error' => 'Wait timed out.',
             'finished_at' => now(),
             'callback_token' => null,
-        ])->save();
+        ])) {
+            return;
+        }
 
         $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $graph);
     }

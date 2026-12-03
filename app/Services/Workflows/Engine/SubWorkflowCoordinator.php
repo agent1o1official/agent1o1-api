@@ -26,6 +26,7 @@ class SubWorkflowCoordinator
     public function __construct(
         private readonly StartWorkflowRunAction $startWorkflowRun,
         private readonly StepFailureHandler $failureHandler,
+        private readonly RunCanceller $canceller,
     ) {}
 
     /**
@@ -48,50 +49,79 @@ class SubWorkflowCoordinator
             return;
         }
 
-        $nodeRun->forceFill(['status' => NodeRunStatus::Running, 'started_at' => now()])->save();
+        // The node was claimed `running` by `WorkflowRunner::executeStep()`;
+        // a run cancelled since then must not start a child.
+        if (! $this->isStillRunning($nodeRun)) {
+            return;
+        }
 
-        // {{ }} templating (docs/WORKFLOWS_AGENTS_BUILD_PLAN.md Stage 5) will
-        // resolve `config.input` against the run context: a literal object
-        // is all that's supported for now.
+        // `config.input` arrives already templated against the run context:
+        // see `WorkflowRunner::resolvedNodeDefinition()`.
         $this->startWorkflowRun->execute($childWorkflow, $config['input'] ?? [], parentNode: $nodeRun);
+
+        // A cancellation that landed while the child was being created
+        // looked for children before this one existed: stop it here, so it
+        // doesn't run (and bill) for a node that has already settled.
+        if (! $this->isStillRunning($nodeRun)) {
+            $this->canceller->cancelChildRunsOfNode($nodeRun);
+        }
     }
 
     public function resume(Run $childRun, NodeRun $nodeRun): void
     {
         // Idempotency: the listener fires once per child settle event, but a
-        // child that was already resolved (e.g. a replayed event) must not
-        // re-advance the parent a second time.
-        if ($nodeRun->status !== NodeRunStatus::Running) {
-            return;
-        }
-
+        // child that was already resolved (e.g. a replayed event, or two
+        // deliveries racing on separate workers) must not re-advance the
+        // parent a second time. Claimed conditionally under a row lock.
         $run = $nodeRun->run;
 
         if ($childRun->status === RunStatus::Completed) {
-            $nodeRun->forceFill(['status' => NodeRunStatus::Completed, 'output' => $childRun->output, 'finished_at' => now()])->save();
+            if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
+                'status' => NodeRunStatus::Completed,
+                'output' => $childRun->output,
+                'finished_at' => now(),
+            ])) {
+                return;
+            }
+
             DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
             return;
         }
 
-        $nodeRun->forceFill([
+        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::Failed,
             'error' => $childRun->error ?? 'Sub-workflow failed.',
             'finished_at' => now(),
-        ])->save();
+        ])) {
+            return;
+        }
 
         $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $run->workflowVersion->graph);
     }
 
     private function failImmediately(Run $run, NodeRun $nodeRun, string $message): void
     {
-        $nodeRun->forceFill([
+        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::Failed,
             'error' => $message,
-            'started_at' => now(),
             'finished_at' => now(),
-        ])->save();
+        ])) {
+            return;
+        }
 
         $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $run->workflowVersion->graph);
+    }
+
+    /**
+     * Read from the database, not the model in hand: a cancellation settles
+     * the node from another process.
+     */
+    private function isStillRunning(NodeRun $nodeRun): bool
+    {
+        return NodeRun::query()
+            ->whereKey($nodeRun->id)
+            ->where('status', NodeRunStatus::Running)
+            ->exists();
     }
 }
