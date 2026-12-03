@@ -19,6 +19,7 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
+use App\Services\Workflows\WorkflowBuilderModelAvailability;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
@@ -68,14 +69,33 @@ class WorkflowBuilderSessionController extends Controller
     }
 
     /**
+     * Whether the assistant has any model to run on for the caller: their own
+     * provider key or a platform-provided model. The editor hides the
+     * assistant when it has none: see `WorkflowBuilderModelAvailability`.
+     */
+    public function modelAvailability(Request $request, Workspace $workspace, WorkflowBuilderModelAvailability $models)
+    {
+        $this->requirePermission(Permission::WorkflowBuilderUse);
+
+        return ApiResponse::success([
+            'is_available' => $models->isAvailableFor($workspace->id, $request->user()->id),
+        ]);
+    }
+
+    /**
      * With a `prompt`, the session's first message is sent straight away:
      * "describe the workflow you want" in one request. The reply is
      * generated in the background; the pending assistant message is
      * returned so the client can follow it.
      */
-    public function store(StoreWorkflowBuilderSessionRequest $request, Workspace $workspace)
+    public function store(StoreWorkflowBuilderSessionRequest $request, Workspace $workspace, WorkflowBuilderModelAvailability $models)
     {
         $this->requirePermission(Permission::WorkflowBuilderUse);
+
+        // Checked before the session exists, so a refused prompt leaves no empty session behind.
+        if ($request->validated('prompt')) {
+            $models->assertAvailableFor($workspace->id, $request->user()->id);
+        }
 
         $workflow = null;
 

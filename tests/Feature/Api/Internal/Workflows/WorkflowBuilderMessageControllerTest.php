@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\Queue;
 use Laravel\Ai\Tools\Request as ToolRequest;
 use Laravel\Passport\Passport;
 
+beforeEach(function () {
+    allowWorkflowBuilderModels();
+});
+
 it('accepts a chat message and writes the reply in the background', function () {
     WorkflowBuilderAgent::fake(["Sure, I've added the node."]);
     WorkflowBuilderTitleAgent::fake([]);

@@ -14,6 +14,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Passport;
 
+beforeEach(function () {
+    allowWorkflowBuilderModels();
+});
+
 /**
  * @return array{0: Workspace, 1: User}
  */

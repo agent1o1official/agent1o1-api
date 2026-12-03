@@ -14,6 +14,7 @@ use Laravel\Ai\Messages\UserMessage;
 use Laravel\Passport\Passport;
 
 beforeEach(function () {
+    allowWorkflowBuilderModels();
     Storage::fake(config('artifacts.disk'));
     WorkflowBuilderTitleAgent::fake([]);
 });

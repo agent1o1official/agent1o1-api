@@ -15,6 +15,10 @@ use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Ai\Tools\Request as ToolRequest;
 
+beforeEach(function () {
+    allowWorkflowBuilderModels();
+});
+
 it('exposes the builder tools bound to the session', function () {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);

@@ -11,9 +11,11 @@ use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Services\Billing\CreditGate;
+use App\Services\Workflows\WorkflowBuilderModelAvailability;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Records the user's message and a pending assistant message, then hands the
@@ -31,6 +33,7 @@ class SendWorkflowBuilderMessageAction
     public function __construct(
         private readonly CreditGate $creditGate,
         private readonly StoreArtifactAction $storeArtifact,
+        private readonly WorkflowBuilderModelAvailability $models,
     ) {}
 
     /**
@@ -44,11 +47,13 @@ class SendWorkflowBuilderMessageAction
      * @return WorkflowBuilderMessage The pending assistant message the reply will be written to.
      *
      * @throws WorkflowBuilderConflictException
+     * @throws ValidationException when no model can run the turn for the sender
      */
     public function execute(WorkflowBuilderSession $session, string $message, ?User $sender = null, array $attachments = [], BuilderMessageMode $mode = BuilderMessageMode::Build, ?array $context = null, ?string $modelCatalogId = null): WorkflowBuilderMessage
     {
         $session->assertEditable();
         $this->creditGate->assertCanStartRun($session->workspace);
+        $this->models->assertAvailableFor($session->workspace_id, $sender->id ?? $session->user_id);
 
         [$userMessage, $assistantMessage] = DB::transaction(function () use ($session, $message, $sender, $attachments, $mode, $context, $modelCatalogId): array {
             // Serializes concurrent sends on this session, so two requests

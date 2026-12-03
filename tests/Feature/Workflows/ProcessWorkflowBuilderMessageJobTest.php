@@ -14,6 +14,10 @@ use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Event;
 use Laravel\Ai\Responses\Data\ToolCall;
 
+beforeEach(function () {
+    allowWorkflowBuilderModels();
+});
+
 function builderJobSession(array $attributes = []): WorkflowBuilderSession
 {
     $owner = User::factory()->create();

@@ -159,6 +159,22 @@ class WorkspaceModelView
     }
 
     /**
+     * Whether some enabled route of `$entry` could run from this seat right
+     * now, on the member's own key or on a configured platform provider the
+     * workspace's key policy allows. Ignores the allow-list and the plan:
+     * for internal entries no member picks, such as the workflow builder's
+     * own. `$entry->routes` must be loaded with only its enabled routes.
+     */
+    public function canServe(ModelCatalog $entry): bool
+    {
+        $routes = $entry->routes;
+        $platformAllowed = $this->platformAllowed($routes->contains(fn (ModelRoute $route): bool => $this->ownsKeyFor($route)));
+
+        return $routes->contains(fn (ModelRoute $route): bool => $this->ownsKeyFor($route)
+            || ($platformAllowed && ModelCatalogResolver::providerIsConfigured($route->execution_provider)));
+    }
+
+    /**
      * The sources one entry can run on from this seat, as the picker lists
      * them. Read from the cached catalog index, so checking a choice costs
      * no query.
