@@ -76,7 +76,7 @@ class AiTranscribeNode extends AbstractAiNode
             $pending = $pending->diarize();
         }
 
-        $response = $pending->generate();
+        $response = $pending->generate($this->mediaProvider($run, 'transcription'));
 
         return [
             'text' => trim($response->text),

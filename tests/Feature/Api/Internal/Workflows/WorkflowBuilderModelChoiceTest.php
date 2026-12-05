@@ -184,3 +184,30 @@ it('shows the model that answered when the editor reads the whole session', func
 
     expect($messages->firstWhere('role', 'assistant')['model'])->toMatchArray(['display_name' => 'Claude Fast', 'is_default' => false]);
 });
+
+it('runs the first message of a new session on the model picked for it', function () {
+    Queue::fake();
+
+    $this->postJson("/api/v1/workspaces/{$this->workspace->id}/workflow-builder-sessions", [
+        'prompt' => 'Post new orders to Slack.',
+        'model_catalog_id' => $this->model->id,
+    ])->assertCreated();
+
+    $first = WorkflowBuilderMessage::query()->where('role', 'user')->latest()->firstOrFail();
+
+    expect($first->content)->toBe('Post new orders to Slack.')
+        ->and($first->model_catalog_id)->toBe($this->model->id);
+});
+
+it('refuses an internal model for the first message of a new session, leaving no session behind', function () {
+    Queue::fake();
+    $internal = ModelCatalog::factory()->create(['is_internal' => true]);
+    $before = WorkflowBuilderSession::query()->count();
+
+    $this->postJson("/api/v1/workspaces/{$this->workspace->id}/workflow-builder-sessions", [
+        'prompt' => 'Post new orders to Slack.',
+        'model_catalog_id' => $internal->id,
+    ])->assertUnprocessable()->assertJsonValidationErrors('model_catalog_id');
+
+    expect(WorkflowBuilderSession::query()->count())->toBe($before);
+});

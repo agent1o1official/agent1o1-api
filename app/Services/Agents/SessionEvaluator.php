@@ -16,8 +16,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
 use App\Models\Runs\Run;
 use App\Notifications\Agents\SessionEvaluationNotifyNotification;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
@@ -40,8 +38,7 @@ class SessionEvaluator
         private readonly CreditGate $creditGate,
         private readonly SessionEvaluationGrader $grader,
         private readonly NotificationDispatcher $notifications,
-        private readonly ModelCatalogResolver $modelCatalog,
-        private readonly ByokProviderRegistrar $byok,
+        private readonly JudgeModel $judgeModel,
     ) {}
 
     /**
@@ -126,7 +123,7 @@ class SessionEvaluator
     {
         $agent = $session->agent;
         $transcript = $this->transcriptFor($session);
-        [$provider, $model] = $this->byok->apply(...$this->modelCatalog->forJudging($agent, $settings->model), workspaceId: $session->workspace_id, userId: $session->user_id);
+        [$provider, $model] = $this->judgeModel->for($agent, $settings->model, $session->workspace_id, $session->user_id);
 
         $startedAt = now();
 

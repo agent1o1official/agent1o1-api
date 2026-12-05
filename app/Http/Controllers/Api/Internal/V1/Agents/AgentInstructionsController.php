@@ -13,9 +13,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\ImproveAgentInstructionsRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
+use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Services\Agents\ToolRegistry;
+use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
@@ -61,6 +63,7 @@ class AgentInstructionsController extends Controller
             ...($picked !== null ? [$modelCatalog->providerChain($picked->slug), null] : $modelCatalog->forAgent($agent)),
             workspaceId: $workspace->id,
             userId: $request->user()->id,
+            preference: $this->sourceFor($request, $agent, $picked),
         );
 
         $startedAt = now();
@@ -88,6 +91,22 @@ class AgentInstructionsController extends Controller
         );
 
         return ApiResponse::success(['instructions' => trim((string) $instructions)]);
+    }
+
+    /**
+     * Where the model runs, as the agent would run it: the "Runs on" choice
+     * sent from the builder (saved or not), else the agent's saved one while
+     * it is still on its saved model, else the workspace's choice (null).
+     */
+    private function sourceFor(ImproveAgentInstructionsRequest $request, Agent $agent, ?ModelCatalog $picked): ?SourcePreference
+    {
+        if ($request->has('model_source')) {
+            return SourcePreference::fromArray($request->validated('model_source'));
+        }
+
+        return $picked === null || $picked->id === $agent->model_catalog_id
+            ? SourcePreference::fromArray($agent->model_source)
+            : null;
     }
 
     private function prompt(Agent $agent, ToolRegistry $tools, ?string $current, ?string $change): string

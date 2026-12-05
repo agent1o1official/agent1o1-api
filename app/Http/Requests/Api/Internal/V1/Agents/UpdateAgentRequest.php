@@ -8,6 +8,7 @@ use App\Http\Requests\Api\Internal\V1\Agents\Concerns\ValidatesModelSource;
 use App\Http\Requests\Api\Internal\V1\Workflows\Concerns\ValidatesWorkspaceFolder;
 use App\Models\Agents\Agent;
 use App\Rules\AllowedModel;
+use App\Rules\PublicModel;
 use App\Services\Agents\GenerationSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -36,7 +37,8 @@ class UpdateAgentRequest extends FormRequest
             'instructions' => ['sometimes', 'nullable', 'string'],
             'provider' => ['sometimes', 'string', 'max:255'],
             'model' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'model_catalog_id' => ['sometimes', 'nullable', 'uuid', 'exists:model_catalog,id', new AllowedModel($this->route('workspace'))],
+            // Sending back the agent's saved model always passes, even once it is retired.
+            'model_catalog_id' => ['bail', 'sometimes', 'nullable', 'uuid', new PublicModel(current: $this->agent()?->model_catalog_id), new AllowedModel($this->route('workspace'))],
             'temperature' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
             'settings' => ['sometimes', 'nullable', 'array'],
             'settings.max_steps' => ['nullable', 'integer', 'min:1', 'max:'.GenerationSettings::MAX_STEPS],
@@ -50,5 +52,12 @@ class UpdateAgentRequest extends FormRequest
             'allow_web_fetch' => ['sometimes', 'boolean'],
             ...$this->modelSourceRules(),
         ];
+    }
+
+    private function agent(): ?Agent
+    {
+        $agent = $this->route('agent');
+
+        return $agent instanceof Agent ? $agent : null;
     }
 }
