@@ -5,6 +5,9 @@ use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Role;
 use App\Events\Pages\PageActivity;
 use App\Jobs\Pages\GeneratePageJob;
+use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
+use App\Models\Ai\ModelCatalog;
+use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
@@ -12,6 +15,7 @@ use App\Models\Workflows\WorkflowPage;
 use App\Models\Workflows\WorkflowPageComment;
 use App\Models\Workflows\WorkflowPageGeneration;
 use App\Models\Workflows\WorkflowPageVersion;
+use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\Pages\PageVersions;
 use App\Services\Workspaces\WorkspaceService;
@@ -194,6 +198,33 @@ it('records a failed generation instead of losing it', function () {
 
     expect($generation->status)->toBe('failed');
     expect($generation->error)->toBe(GeneratePageJob::FAILURE_MESSAGE);
+});
+
+it('designs the page on the workspace\'s default model when its admin set one', function () {
+    $default = ModelCatalog::factory()->create(['slug' => 'claude-fast']);
+    WorkspaceModelSettings::query()->updateOrCreate(['workspace_id' => $this->workspace->id], ['default_model_catalog_id' => $default->id]);
+
+    $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
+    $resolver->shouldReceive('providerChain')->once()->with('claude-fast')->andReturn(['openai' => 'gpt-4o']);
+    app()->instance(ModelCatalogResolver::class, $resolver);
+
+    PageDesignerAgent::fake([['blocks' => [['type' => 'heading', 'props' => ['text' => 'Hi', 'level' => 1]]]]]);
+
+    $id = $this->postJson("{$this->base}/generations", ['prompt' => 'Anything'])->assertStatus(202)->json('data.generation.id');
+
+    expect(WorkflowPageGeneration::query()->findOrFail($id)->status)->toBe('completed');
+});
+
+it('designs the page on the workflow builder\'s own model when the workspace has no default', function () {
+    $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
+    $resolver->shouldReceive('providerChain')->once()->with(ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG)->andReturn(['openai' => 'gpt-4o']);
+    app()->instance(ModelCatalogResolver::class, $resolver);
+
+    PageDesignerAgent::fake([['blocks' => [['type' => 'heading', 'props' => ['text' => 'Hi', 'level' => 1]]]]]);
+
+    $id = $this->postJson("{$this->base}/generations", ['prompt' => 'Anything'])->assertStatus(202)->json('data.generation.id');
+
+    expect(WorkflowPageGeneration::query()->findOrFail($id)->status)->toBe('completed');
 });
 
 it('only generates version B when the page has one', function () {

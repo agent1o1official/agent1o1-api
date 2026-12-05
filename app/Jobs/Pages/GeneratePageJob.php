@@ -10,12 +10,11 @@ use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;
 use App\Events\Pages\PageActivity;
-use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
 use App\Models\Workflows\WorkflowPageGeneration;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
+use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditMeter;
 use App\Services\Workflows\Pages\PageSchema;
+use App\Services\Workflows\WorkflowBuilderModel;
 use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -23,7 +22,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -32,8 +30,9 @@ use Throwable;
  * as the generation's proposed content. Nothing on the page changes here;
  * the builder shows the proposal and the member decides.
  *
- * Runs on the workflow-builder assistant's model route, on the workspace's
- * own provider key when the member has one (see `ByokProviderRegistrar`).
+ * Runs on the workspace's default model when its admin set one, else on the
+ * workflow-builder assistant's own model (see `WorkflowBuilderModel`), on
+ * the member's own provider key when they have one.
  */
 class GeneratePageJob implements ShouldQueue
 {
@@ -56,8 +55,8 @@ class GeneratePageJob implements ShouldQueue
     public function handle(
         PageSchema $schema,
         WorkflowInterface $interface,
-        ModelCatalogResolver $modelCatalog,
-        ByokProviderRegistrar $byok,
+        WorkflowBuilderModel $builderModel,
+        WorkspaceModels $workspaceModels,
         CreditMeter $meter,
         DeductCreditsAction $deductCredits,
     ): void {
@@ -81,9 +80,11 @@ class GeneratePageJob implements ShouldQueue
         $startedAt = now();
 
         try {
+            ['provider' => $provider] = $builderModel->resolve($workspaceModels->default($page->workspace_id), $page->workspace_id, $generation->user_id);
+
             $response = (new PageDesignerAgent)->prompt(
                 $this->prompt($generation, $interface->describe($workflow)['fields'], $interface->outputs($workflow), $current),
-                provider: $this->provider($modelCatalog, $byok, $generation),
+                provider: $provider,
             );
 
             $content = $schema->bindToWorkflow(ToolSubmission::arguments($response, SubmitPageTool::NAME), $workflow);
@@ -152,22 +153,6 @@ class GeneratePageJob implements ShouldQueue
             "Workflow outputs (show with output blocks):\n".$json(array_column($outputs, 'name')),
             "Current page:\n".Str::limit($json($current), self::CURRENT_PAGE_LIMIT, ' …(cut)'),
         ]);
-    }
-
-    /**
-     * @return array<string, string>|null
-     */
-    private function provider(ModelCatalogResolver $modelCatalog, ByokProviderRegistrar $byok, WorkflowPageGeneration $generation): ?array
-    {
-        try {
-            $chain = $modelCatalog->providerChain(ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG);
-        } catch (RuntimeException) {
-            return null;
-        }
-
-        [$provider] = $byok->apply($chain, null, $generation->page->workspace_id, $generation->user_id);
-
-        return $provider;
     }
 
     private function markFailed(WorkflowPageGeneration $generation, string $error): void

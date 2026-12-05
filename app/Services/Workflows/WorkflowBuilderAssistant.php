@@ -15,17 +15,15 @@ use App\Ai\Tools\WorkflowBuilder\SubmitWorkflowImprovementsTool;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workflows\FlowControlNodeType;
-use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
+use App\Models\Ai\ModelCatalog;
+use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Billing\CreditGate;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Responses\TextResponse;
-use RuntimeException;
 
 /**
  * The builder's one-shot helpers: suggest the next nodes, configure one
@@ -38,6 +36,10 @@ use RuntimeException;
  * a single cheap round trip rather than an agent loop. Types the model
  * invents and configs that don't match their schema are filtered or flagged
  * here, never passed through. Every call is charged like an agent draft.
+ *
+ * Each runs on the model `$member` picked in the builder's model picker,
+ * like a chat turn, and on their own provider key where they have one: see
+ * `WorkflowBuilderModel`. With no pick, the builder's own default.
  */
 class WorkflowBuilderAssistant
 {
@@ -46,8 +48,7 @@ class WorkflowBuilderAssistant
         private readonly ConfigSchemaValidator $configValidator,
         private readonly GraphValidator $graphValidator,
         private readonly NodeOutputShapes $outputShapes,
-        private readonly ModelCatalogResolver $modelCatalog,
-        private readonly ByokProviderRegistrar $byok,
+        private readonly WorkflowBuilderModel $builderModel,
         private readonly CreditGate $creditGate,
         private readonly CreditMeter $meter,
         private readonly DeductCreditsAction $deductCredits,
@@ -56,9 +57,9 @@ class WorkflowBuilderAssistant
     /**
      * @return array<int, array{type: string, name: string, reason: string, connect_from: string|null}>
      */
-    public function suggestNodes(WorkflowBuilderSession $session, ?string $note = null): array
+    public function suggestNodes(WorkflowBuilderSession $session, User $member, ?ModelCatalog $model = null, ?string $note = null): array
     {
-        $arguments = $this->ask($session, new WorkflowNodeSuggestionAgent, SubmitNodeSuggestionsTool::NAME, implode("\n\n", array_filter([
+        $arguments = $this->ask($session, $member, $model, new WorkflowNodeSuggestionAgent, SubmitNodeSuggestionsTool::NAME, implode("\n\n", array_filter([
             $this->draftSection($session),
             $this->catalogSection(),
             $note ? "The user's note: {$note}" : null,
@@ -85,7 +86,7 @@ class WorkflowBuilderAssistant
      *
      * @throws InvalidArgumentException When the type or key doesn't exist.
      */
-    public function configureNode(WorkflowBuilderSession $session, string $instruction, ?string $type = null, ?string $key = null): array
+    public function configureNode(WorkflowBuilderSession $session, User $member, string $instruction, ?string $type = null, ?string $key = null, ?ModelCatalog $model = null): array
     {
         $existing = $key !== null
             ? collect($session->currentGraph()['nodes'])->firstWhere('key', $key)
@@ -103,7 +104,7 @@ class WorkflowBuilderAssistant
             throw new InvalidArgumentException("There is no node for type [{$type}].");
         }
 
-        $arguments = $this->ask($session, new WorkflowNodeConfigAgent, SubmitNodeConfigTool::NAME, implode("\n\n", array_filter([
+        $arguments = $this->ask($session, $member, $model, new WorkflowNodeConfigAgent, SubmitNodeConfigTool::NAME, implode("\n\n", array_filter([
             "Node type: {$type} ({$node['name']}): {$node['description']}",
             FlowControlNodeType::tryFrom($type)?->builderGuide(),
             'Config schema: '.json_encode($node['config_schema'], JSON_THROW_ON_ERROR),
@@ -128,9 +129,9 @@ class WorkflowBuilderAssistant
     /**
      * @return array{summary: string, steps: array<int, array{key: string, description: string}>}
      */
-    public function explain(WorkflowBuilderSession $session): array
+    public function explain(WorkflowBuilderSession $session, User $member, ?ModelCatalog $model = null): array
     {
-        $arguments = $this->ask($session, new WorkflowExplanationAgent, SubmitWorkflowExplanationTool::NAME, $this->draftSection($session));
+        $arguments = $this->ask($session, $member, $model, new WorkflowExplanationAgent, SubmitWorkflowExplanationTool::NAME, $this->draftSection($session));
 
         $keys = array_column($session->currentGraph()['nodes'], 'key');
 
@@ -147,12 +148,12 @@ class WorkflowBuilderAssistant
     /**
      * @return array<int, array{title: string, description: string, priority: string, node_keys: array<int, string>, suggested_type: string|null}>
      */
-    public function suggestImprovements(WorkflowBuilderSession $session): array
+    public function suggestImprovements(WorkflowBuilderSession $session, User $member, ?ModelCatalog $model = null): array
     {
         $graph = $session->currentGraph();
         $issues = $this->graphValidator->validate($graph['nodes'], $graph['edges']);
 
-        $arguments = $this->ask($session, new WorkflowImprovementAgent, SubmitWorkflowImprovementsTool::NAME, implode("\n\n", [
+        $arguments = $this->ask($session, $member, $model, new WorkflowImprovementAgent, SubmitWorkflowImprovementsTool::NAME, implode("\n\n", [
             $this->draftSection($session),
             'Validator findings: '.($issues === [] ? 'none' : json_encode($issues, JSON_THROW_ON_ERROR)),
             $this->catalogSection(),
@@ -181,14 +182,16 @@ class WorkflowBuilderAssistant
      *
      * @return array<string, mixed>
      */
-    private function ask(WorkflowBuilderSession $session, Agent $agent, string $toolName, string $prompt): array
+    private function ask(WorkflowBuilderSession $session, User $member, ?ModelCatalog $model, Agent $agent, string $toolName, string $prompt): array
     {
         $this->creditGate->assertCanStartRun($session->workspace);
+
+        ['provider' => $provider] = $this->builderModel->resolve($model, $session->workspace_id, $member->id);
 
         $startedAt = now();
 
         /** @var TextResponse $response */
-        $response = $agent->prompt($prompt, provider: $this->provider($session));
+        $response = $agent->prompt($prompt, provider: $provider);
 
         $arguments = ToolSubmission::arguments($response, $toolName);
 
@@ -247,25 +250,5 @@ class WorkflowBuilderAssistant
             ->implode("\n");
 
         return $lines === '' ? null : "Known output fields of the draft's nodes:\n{$lines}";
-    }
-
-    /**
-     * The same model the builder chat runs on (see
-     * `ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG`) on the
-     * session owner's own provider key where there is one.
-     *
-     * @return array<string, string>|null
-     */
-    private function provider(WorkflowBuilderSession $session): ?array
-    {
-        try {
-            $chain = $this->modelCatalog->providerChain(ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG);
-        } catch (RuntimeException) {
-            return null;
-        }
-
-        [$provider] = $this->byok->apply($chain, null, $session->workspace_id, $session->user_id);
-
-        return $provider;
     }
 }

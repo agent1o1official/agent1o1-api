@@ -14,13 +14,11 @@ use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;
 use App\Enums\Workflows\BuilderMessageStatus;
 use App\Events\Workflows\WorkflowBuilderActivity;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Billing\CreditMeter;
 use App\Services\Workflows\DraftDiff;
+use App\Services\Workflows\WorkflowBuilderModel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -82,7 +80,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         $this->onQueue(Queue::WorkflowBuilder->value);
     }
 
-    public function handle(ModelCatalogResolver $modelCatalog, ByokProviderRegistrar $byok, CreditMeter $meter, DeductCreditsAction $deductCredits): void
+    public function handle(WorkflowBuilderModel $builderModel, CreditMeter $meter, DeductCreditsAction $deductCredits): void
     {
         $session = WorkflowBuilderSession::find($this->sessionId);
         $userMessage = WorkflowBuilderMessage::find($this->userMessageId);
@@ -98,7 +96,8 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         $graphBefore = $session->currentGraph();
         $lockVersionBefore = $session->draft_lock_version;
 
-        ['provider' => $provider, 'model' => $usedModel] = $this->provider($modelCatalog, $byok, $session, $userMessage);
+        // The member's pick, else the assistant's own model: see `WorkflowBuilderModel`.
+        ['provider' => $provider, 'model' => $usedModel] = $builderModel->resolve($userMessage->modelCatalog, $session->workspace_id, $userMessage->user_id);
 
         // The model that answers is not always the one picked: a pick with no
         // working route falls back to the assistant's own, so what ran is
@@ -314,42 +313,5 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         } catch (Throwable $exception) {
             report($exception);
         }
-    }
-
-    /**
-     * Runs on the model the member picked for this turn, else on the
-     * `workflow-builder-assistant` entry. Falls back to `laravel/ai`'s own
-     * default provider (`config('ai.default')`) when neither resolves (the
-     * entry hasn't been seeded or has no enabled route), so a fresh install
-     * isn't broken by this. Runs on the workspace's own provider key where
-     * the member sending the message has one: see `ByokProviderRegistrar`.
-     *
-     * `model` is the catalog entry that was actually used, which is the one
-     * picked only when it resolved; it is null when the default provider
-     * answered with no catalog entry behind it.
-     *
-     * @return array{provider: array<string, string>|null, model: ModelCatalog|null}
-     */
-    private function provider(ModelCatalogResolver $modelCatalog, ByokProviderRegistrar $byok, WorkflowBuilderSession $session, WorkflowBuilderMessage $userMessage): array
-    {
-        $picked = $userMessage->modelCatalog;
-        $slugs = array_filter([$picked?->slug, self::MODEL_CATALOG_SLUG]);
-
-        foreach ($slugs as $slug) {
-            try {
-                $chain = $modelCatalog->providerChain($slug);
-            } catch (RuntimeException) {
-                continue;
-            }
-
-            [$provider] = $byok->apply($chain, null, $session->workspace_id, $userMessage->user_id);
-
-            return [
-                'provider' => $provider,
-                'model' => $picked?->slug === $slug ? $picked : ModelCatalog::query()->where('slug', $slug)->first(),
-            ];
-        }
-
-        return ['provider' => null, 'model' => null];
     }
 }

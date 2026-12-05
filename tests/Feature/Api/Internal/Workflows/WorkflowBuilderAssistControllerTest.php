@@ -5,9 +5,13 @@ use App\Ai\Agents\Builder\WorkflowImprovementAgent;
 use App\Ai\Agents\Builder\WorkflowNodeConfigAgent;
 use App\Ai\Agents\Builder\WorkflowNodeSuggestionAgent;
 use App\Enums\Billing\CreditTransactionType;
+use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
+use App\Models\Ai\ModelCatalog;
+use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
+use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 
@@ -142,3 +146,79 @@ it('keeps flow-control types in suggestions', function () {
         ->assertJsonPath('data.suggestions.0.type', 'human_approval')
         ->assertJsonPath('data.suggestions.0.name', 'Human Approval');
 });
+
+/**
+ * Each assist helper: its path, its request body, and a fake answer for its agent.
+ *
+ * @return array<string, array{0: string, 1: array<string, mixed>, 2: Closure(): void}>
+ */
+function assistHelpers(): array
+{
+    return [
+        'review' => ['suggest-improvements', [], fn () => WorkflowImprovementAgent::fake([['improvements' => []]])],
+        'explain' => ['explain', [], fn () => WorkflowExplanationAgent::fake([['summary' => 'Fetches data.', 'steps' => []]])],
+        'what\'s next' => ['suggest-nodes', [], fn () => WorkflowNodeSuggestionAgent::fake([['suggestions' => []]])],
+        'configure node' => ['configure-node', ['type' => 'call_api', 'instruction' => 'Fetch the orders'], fn () => WorkflowNodeConfigAgent::fake([['config_json' => '{}', 'explanation' => '', 'needs_from_user' => []]])],
+    ];
+}
+
+/**
+ * Expects the call to resolve `$slug`'s provider chain, and only that one.
+ */
+function expectBuilderModelChain(string $slug): void
+{
+    $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
+    $resolver->shouldReceive('providerChain')->once()->with($slug)->andReturn(['openai' => 'gpt-4o']);
+    app()->instance(ModelCatalogResolver::class, $resolver);
+}
+
+it('runs on the model picked in the builder', function (string $path, array $body, Closure $fake) {
+    $fake();
+    [$url] = assistSession(twoNodeGraph());
+    $model = ModelCatalog::factory()->create(['slug' => 'claude-fast']);
+    expectBuilderModelChain('claude-fast');
+
+    $this->postJson("{$url}/{$path}", [...$body, 'model_catalog_id' => $model->id])->assertOk();
+})->with(assistHelpers());
+
+it('runs on the builder\'s own default when no model is picked', function (string $path, array $body, Closure $fake) {
+    $fake();
+    [$url] = assistSession(twoNodeGraph());
+    expectBuilderModelChain(ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG);
+
+    $this->postJson("{$url}/{$path}", $body)->assertOk();
+})->with(assistHelpers());
+
+it('falls back to the builder\'s own default when the picked model has no working route', function () {
+    WorkflowImprovementAgent::fake([['improvements' => []]]);
+    [$url] = assistSession(twoNodeGraph());
+    $model = ModelCatalog::factory()->create(['slug' => 'claude-fast']);
+
+    $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
+    $resolver->shouldReceive('providerChain')->once()->with('claude-fast')->andThrow(new RuntimeException('No enabled route.'));
+    $resolver->shouldReceive('providerChain')->once()->with(ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG)->andReturn(['openai' => 'gpt-4o']);
+    app()->instance(ModelCatalogResolver::class, $resolver);
+
+    $this->postJson("{$url}/suggest-improvements", ['model_catalog_id' => $model->id])->assertOk();
+});
+
+it('refuses a model the builder may not use, without calling the model', function (string $state) {
+    [$url, $session] = assistSession(twoNodeGraph());
+
+    $model = match ($state) {
+        'internal' => ModelCatalog::factory()->create(['is_internal' => true]),
+        'inactive' => ModelCatalog::factory()->create(['is_active' => false]),
+        'not allowed in the workspace' => tap(ModelCatalog::factory()->create(), fn () => WorkspaceModelSettings::query()->updateOrCreate(
+            ['workspace_id' => $session->workspace_id],
+            ['allowed_model_catalog_ids' => [ModelCatalog::factory()->create()->id]],
+        )),
+    };
+
+    WorkflowImprovementAgent::fake([]);
+
+    $this->postJson("{$url}/suggest-improvements", ['model_catalog_id' => $model->id])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('model_catalog_id');
+
+    WorkflowImprovementAgent::assertNeverPrompted();
+})->with(['internal', 'inactive', 'not allowed in the workspace']);

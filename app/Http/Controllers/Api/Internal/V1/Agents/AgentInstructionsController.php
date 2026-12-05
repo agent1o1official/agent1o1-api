@@ -28,10 +28,12 @@ use Laravel\Ai\Providers\Tools\WebSearch;
 use Laravel\Ai\Tools\ToolNameResolver;
 
 /**
- * Rewrites an agent's instructions with its own model, from its name,
+ * Rewrites an agent's instructions with its model, from its name,
  * purpose, current instructions and the tools it can actually call, plus an
  * optional change the user asks for. `instructions`, when sent, stands in
- * for the saved ones so unsaved edits in the builder are what gets rewritten.
+ * for the saved ones so unsaved edits in the builder are what gets rewritten;
+ * likewise `model_catalog_id`, when sent, is the model picked in the builder
+ * (saved or not) and runs the rewrite in place of the agent's saved one.
  * Nothing is saved; the builder puts the result in the instructions editor
  * for the user to review.
  */
@@ -52,9 +54,14 @@ class AgentInstructionsController extends Controller
         $this->requirePermission(Permission::AgentManage);
         $this->ensureBelongsToWorkspace($workspace, $agent);
         $creditGate->assertCanStartRun($workspace);
-        $models->ensurePlanAllows($workspace->id, $agent->modelCatalog);
+        $picked = $request->pickedModel();
+        $models->ensurePlanAllows($workspace->id, $picked ?? $agent->modelCatalog);
 
-        [$provider, $model] = $byok->apply(...$modelCatalog->forAgent($agent), workspaceId: $workspace->id, userId: $request->user()->id);
+        [$provider, $model] = $byok->apply(
+            ...($picked !== null ? [$modelCatalog->providerChain($picked->slug), null] : $modelCatalog->forAgent($agent)),
+            workspaceId: $workspace->id,
+            userId: $request->user()->id,
+        );
 
         $startedAt = now();
 
