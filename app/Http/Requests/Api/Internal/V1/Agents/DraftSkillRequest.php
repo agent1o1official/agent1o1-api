@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
 use App\Rules\AllowedModel;
+use App\Rules\PublicModel;
 use Illuminate\Foundation\Http\FormRequest;
 
 class DraftSkillRequest extends FormRequest
@@ -19,7 +20,7 @@ class DraftSkillRequest extends FormRequest
     {
         return [
             'prompt' => ['required', 'string', 'max:4000'],
-            'model_catalog_id' => ['required', 'uuid', 'exists:model_catalog,id', new AllowedModel($this->route('workspace'))],
+            'model_catalog_id' => ['bail', 'required', 'uuid', new PublicModel, new AllowedModel($this->route('workspace'))],
         ];
     }
 }

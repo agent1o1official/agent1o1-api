@@ -8,8 +8,6 @@ use App\Ai\Tools\Submissions\SubmitVerdictTool;
 use App\Ai\Usage\TokenUsage;
 use App\Enums\Agents\EvalAssertionType;
 use App\Models\Agents\Agent;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use Throwable;
 
 /**
@@ -24,8 +22,7 @@ use Throwable;
 class AssertionGrader
 {
     public function __construct(
-        private readonly ModelCatalogResolver $modelCatalog,
-        private readonly ByokProviderRegistrar $byok,
+        private readonly JudgeModel $judgeModel,
     ) {}
 
     /**
@@ -88,7 +85,7 @@ class AssertionGrader
      */
     private function gradeWithJudge(string $rubric, string $output, Agent $agent): array
     {
-        [$provider, $model] = $this->byok->apply(...$this->modelCatalog->forJudging($agent, $agent->evaluationSettings?->model), workspaceId: $agent->workspace_id, userId: null);
+        [$provider, $model] = $this->judgeModel->for($agent, $agent->evaluationSettings?->model, $agent->workspace_id, null);
 
         $response = (new EvalJudgeAgent)->prompt(EvalJudgeAgent::promptFor($rubric, $output), provider: $provider, model: $model);
 

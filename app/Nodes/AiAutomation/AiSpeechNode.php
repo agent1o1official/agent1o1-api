@@ -79,7 +79,7 @@ class AiSpeechNode extends AbstractAiNode
             $pending = $pending->instructions(trim((string) $config['style']));
         }
 
-        $response = $pending->generate();
+        $response = $pending->generate($this->mediaProvider($run, 'audio'));
         $mime = $response->mimeType() ?: 'audio/mpeg';
         $file = FilePayload::make($response->content(), 'speech.'.(str_contains($mime, 'wav') ? 'wav' : (str_contains($mime, 'ogg') ? 'ogg' : 'mp3')), $mime);
 

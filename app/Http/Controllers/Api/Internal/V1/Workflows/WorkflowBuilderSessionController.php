@@ -107,7 +107,7 @@ class WorkflowBuilderSessionController extends Controller
         $session = $this->createSession->execute($workspace, $request->user(), $request->validated('title'), $workflow);
 
         $reply = $request->validated('prompt')
-            ? $this->sendMessage->execute($session, $request->validated('prompt'), $request->user(), mode: $request->mode())
+            ? $this->sendMessage->execute($session, $request->validated('prompt'), $request->user(), mode: $request->mode(), modelCatalogId: $request->validated('model_catalog_id'))
             : null;
 
         return ApiResponse::created([

@@ -8,6 +8,7 @@ use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
+use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
 use App\Nodes\Support\Field;
 use App\Services\Ai\Access\CatalogIndexRepository;
@@ -106,6 +107,12 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
             : (filled($config['provider'] ?? null) || filled($config['model'] ?? null) ? null : $this->workspaceModels->default($run->workspace_id)?->slug);
 
         if ($slug !== null) {
+            // The operator's internal models are never offered in the Model
+            // field: one written into the config some other way must not run.
+            if (ModelCatalog::query()->where('slug', $slug)->where('is_internal', true)->exists()) {
+                throw new InvalidArgumentException('This step\'s model isn\'t available. Pick another model.');
+            }
+
             // A step saved before a downgrade must not keep running a model
             // the plan no longer includes.
             $this->workspaceModels->ensurePlanAllows($run->workspace_id, $slug);
@@ -127,6 +134,19 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
             // call, so `CreditMeter` can price it at its real $ cost.
             'usage' => [...$response->usage->toArray(), ...$response->meta->toArray()],
         ];
+    }
+
+    /**
+     * The provider for an image, speech or transcription call: the
+     * platform's default for `$kind` (see `config/ai.php`), on the member's
+     * own provider key where they have one, like every text step. These
+     * steps have no Model field, so only whose account pays can change.
+     *
+     * @return string|array<string, null>
+     */
+    protected function mediaProvider(Run $run, string $kind): string|array
+    {
+        return $this->byok->mediaProvider($kind, $run->workspace_id, $run->triggered_by);
     }
 
     /**

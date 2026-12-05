@@ -80,7 +80,7 @@ class AiImageNode extends AbstractAiNode
             $pending = $pending->quality('high');
         }
 
-        $response = $pending->generate();
+        $response = $pending->generate($this->mediaProvider($run, 'images'));
         $image = $response->firstImage();
         $mime = $image->mime();
         $file = FilePayload::make($image->content(), 'image.'.match ($mime) {

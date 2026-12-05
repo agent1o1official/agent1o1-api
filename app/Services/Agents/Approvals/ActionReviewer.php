@@ -10,8 +10,7 @@ use App\Enums\Agents\ActionRisk;
 use App\Enums\Agents\AgentMessageRole;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentAction;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
+use App\Services\Agents\JudgeModel;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -34,8 +33,7 @@ class ActionReviewer
     public const int PREVIOUS_ACTIONS = 10;
 
     public function __construct(
-        private readonly ModelCatalogResolver $modelCatalog,
-        private readonly ByokProviderRegistrar $byok,
+        private readonly JudgeModel $judgeModel,
         private readonly DeductCreditsAction $deductCredits,
         private readonly CreditMeter $meter,
     ) {}
@@ -48,7 +46,7 @@ class ActionReviewer
         $agent = $context->agent;
 
         try {
-            [$provider, $model] = $this->byok->apply(...$this->modelCatalog->forJudging($agent, $agent->evaluationSettings?->model), workspaceId: $context->run->workspace_id, userId: $context->run->triggered_by);
+            [$provider, $model] = $this->judgeModel->for($agent, $agent->evaluationSettings?->model, $context->run->workspace_id, $context->run->triggered_by);
 
             $response = (new ActionReviewerAgent)->prompt(
                 ActionReviewerAgent::promptFor(

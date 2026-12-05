@@ -5,8 +5,10 @@ namespace App\Http\Requests\Api\Internal\V1\Agents;
 use App\Enums\Agents\EvaluationCriterionAction;
 use App\Enums\Agents\EvaluationCriterionType;
 use App\Enums\Agents\EvaluationDataPointType;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Rules\AllowedModel;
+use App\Rules\PublicModel;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +26,9 @@ class UpdateAgentEvaluationSettingsRequest extends FormRequest
     {
         return [
             'is_enabled' => ['sometimes', 'boolean'],
-            'model' => ['sometimes', 'nullable', 'string', 'max:255', new AllowedModel($this->route('workspace'), bySlug: true)],
+            // A catalog slug (or a raw model id on the agent's own provider). Sending
+            // back the saved one always passes, even once it is retired.
+            'model' => ['bail', 'sometimes', 'nullable', 'string', 'max:255', new PublicModel(bySlug: true, current: $this->savedGraderModel()), new AllowedModel($this->route('workspace'), bySlug: true)],
             'sentiment_enabled' => ['sometimes', 'boolean'],
             'sentiment_affects_grade' => ['sometimes', 'boolean'],
             'sentiment_guidance' => ['sometimes', 'nullable', 'string', 'max:2000'],
@@ -47,5 +51,12 @@ class UpdateAgentEvaluationSettingsRequest extends FormRequest
             'data_points.*.data_type' => ['required', Rule::enum(EvaluationDataPointType::class)],
             'data_points.*.description' => ['required', 'string', 'max:2000'],
         ];
+    }
+
+    private function savedGraderModel(): ?string
+    {
+        $agent = $this->route('agent');
+
+        return $agent instanceof Agent ? $agent->evaluationSettings?->model : null;
     }
 }

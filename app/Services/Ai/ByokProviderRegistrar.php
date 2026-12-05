@@ -266,7 +266,22 @@ class ByokProviderRegistrar
      */
     public function embeddingsProvider(string $workspaceId, ?string $userId): string|array
     {
-        $platform = (string) config('ai.default_for_embeddings');
+        return $this->mediaProvider('embeddings', $workspaceId, $userId);
+    }
+
+    /**
+     * The platform's default provider for one kind of generation
+     * (`config('ai.default_for_{$kind}')`: images, audio, transcription,
+     * embeddings), on the workspace's own key for that provider where it has
+     * one, and subject to its "own key only" policy like a text call. The
+     * provider and its model stay the platform's: only whose account pays
+     * changes. Hand the result to `->generate($provider)`.
+     *
+     * @return string|array<string, null>
+     */
+    public function mediaProvider(string $kind, string $workspaceId, ?string $userId): string|array
+    {
+        $platform = (string) config("ai.default_for_{$kind}");
 
         [$chain] = $this->apply([$platform => null], null, $workspaceId, $userId);
 
