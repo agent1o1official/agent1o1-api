@@ -224,3 +224,9 @@ it('forgets a workspace key once the queue moves on to the next job', function (
 
     expect(app(AiManager::class)->getInstanceConfig("byok-{$credential->id}"))->not->toHaveKey('key');
 });
+
+it('never queries for a key when the provider name carries a placeholder instead of a key id', function () {
+    $this->expectsDatabaseQueryCount(0);
+
+    expect(ByokProviderRegistrar::underlyingProvider(ByokProviderRegistrar::PREFIX.'estimate'))->toBeNull();
+});

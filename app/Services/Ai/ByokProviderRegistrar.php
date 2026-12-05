@@ -23,6 +23,7 @@ use App\Services\Ai\Connect\AiProviderConnectors;
 use App\Services\Ai\Connect\AiProviderTokenRefresher;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Laravel\Ai\AiManager;
 use Throwable;
 
@@ -311,7 +312,9 @@ class ByokProviderRegistrar
      * The platform provider a `byok-{credential id}` name stands in for
      * (`openai`, `anthropic`, ...), so a call served by a workspace's own key
      * can still be priced at what it would have cost on the platform's key.
-     * Null when the name is not a BYOK name or the key no longer exists.
+     * Null when the name is not a BYOK name or the key no longer exists. Price
+     * estimates pass a placeholder in place of a key id, which Postgres would
+     * reject if it reached the query.
      */
     public static function underlyingProvider(mixed $provider): ?string
     {
@@ -320,6 +323,10 @@ class ByokProviderRegistrar
         }
 
         $credentialId = substr((string) $provider, strlen(self::PREFIX));
+
+        if (! Str::isUuid($credentialId)) {
+            return null;
+        }
 
         return once(fn (): ?string => AiProviderCredential::query()->whereKey($credentialId)->value('execution_provider'));
     }
