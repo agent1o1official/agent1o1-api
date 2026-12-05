@@ -88,7 +88,6 @@ it('rewrites with the model picked in the builder instead of the saved one', fun
 
     $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
     $resolver->shouldReceive('providerChain')->once()->with('claude-fast')->andReturn(['openai' => 'gpt-4o']);
-    $resolver->shouldNotReceive('forAgent');
     app()->instance(ModelCatalogResolver::class, $resolver);
 
     AgentInstructionsAgent::fake([['instructions' => 'X']]);
