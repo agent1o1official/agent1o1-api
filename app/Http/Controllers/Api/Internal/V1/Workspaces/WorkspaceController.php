@@ -22,7 +22,10 @@ class WorkspaceController extends Controller
 
     public function index(Request $request)
     {
-        $workspaces = $request->user()->workspaces()->withCount(['workflows', 'agents'])->get();
+        $workspaces = $request->user()->workspaces()
+            ->with('subscriptions.plan')
+            ->withCount(['workflows', 'agents'])
+            ->get();
 
         return ApiResponse::success(['workspaces' => WorkspaceResource::collection($workspaces)]);
     }
@@ -39,7 +42,7 @@ class WorkspaceController extends Controller
     {
         $this->requirePermission(Permission::WorkspaceView);
 
-        $workspace->loadCount(['workflows', 'agents']);
+        $workspace->load('subscriptions.plan')->loadCount(['workflows', 'agents']);
 
         return ApiResponse::success(['workspace' => WorkspaceResource::make($workspace)->withRole($context->role)]);
     }

@@ -45,8 +45,25 @@ class WorkspaceResource extends JsonResource
                 : [],
             'workflows_count' => $this->whenCounted('workflows'),
             'agents_count' => $this->whenCounted('agents'),
+            'plan' => $this->whenLoaded('subscriptions', fn (): ?array => $this->planSummary()),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+        ];
+    }
+
+    /**
+     * The plan the workspace is entitled to right now, for labelling it.
+     *
+     * @return array{name: string, slug: string, is_default: bool}|null
+     */
+    private function planSummary(): ?array
+    {
+        $plan = $this->resource->currentPlan();
+
+        return $plan === null ? null : [
+            'name' => $plan->name,
+            'slug' => $plan->slug,
+            'is_default' => $plan->slug === config('billing.default_plan'),
         ];
     }
 

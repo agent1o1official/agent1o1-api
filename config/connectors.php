@@ -10,6 +10,11 @@ return [
         'client_secret' => env('GITHUB_CONNECTORS_CLIENT_SECRET'),
     ],
 
+    'slack' => [
+        'client_id' => env('SLACK_CONNECTORS_CLIENT_ID'),
+        'client_secret' => env('SLACK_CONNECTORS_CLIENT_SECRET'),
+    ],
+
     'gmail' => [
         'client_id' => env('GOOGLE_CONNECTORS_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CONNECTORS_CLIENT_SECRET'),
