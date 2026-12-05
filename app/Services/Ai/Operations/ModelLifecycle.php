@@ -189,7 +189,7 @@ class ModelLifecycle
             ->each(fn (Agent $agent) => $agent->update(['model_catalog_id' => $to->id, 'model_source' => null]));
 
         Assistant::query()->where('model_catalog_id', $from->id)->get()
-            ->each(fn (Assistant $assistant) => $assistant->update(['model_catalog_id' => $to->id]));
+            ->each(fn (Assistant $assistant) => $assistant->update(['model_catalog_id' => $to->id, 'model_source' => null]));
 
         WorkspaceModelSettings::query()->get()->each(function (WorkspaceModelSettings $settings) use ($from, $to): void {
             $allowed = $settings->allowed_model_catalog_ids;

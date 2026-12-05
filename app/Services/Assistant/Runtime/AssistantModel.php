@@ -4,6 +4,7 @@ namespace App\Services\Assistant\Runtime;
 
 use App\Models\Ai\ModelCatalog;
 use App\Models\Assistant\Assistant;
+use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
@@ -15,7 +16,8 @@ use RuntimeException;
  * `personal-assistant` entry; then the raw configured provider. Whichever
  * it is runs on the owner's own provider key where they have one, and on
  * the team's keys only when the workspace's policy lets them cover personal
- * assistants: see `ByokProviderRegistrar`.
+ * assistants: see `ByokProviderRegistrar`. The owner's choice of source
+ * ("Runs on") applies to their own pick only, as an agent's does.
  */
 class AssistantModel
 {
@@ -30,13 +32,16 @@ class AssistantModel
      */
     public function for(Assistant $assistant): array
     {
-        [$provider, $model] = $this->platformModelFor($assistant);
+        [$provider, $model, $isOwnersPick] = $this->platformModelFor($assistant);
+        $preference = $isOwnersPick ? SourcePreference::fromArray($assistant->model_source) : null;
 
-        return $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true);
+        return $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true, preference: $preference);
     }
 
     /**
-     * @return array{0: string|array<string, string>, 1: ?string}
+     * The provider chain and model, and whether they are the owner's own pick.
+     *
+     * @return array{0: string|array<string, string>, 1: ?string, 2: bool}
      */
     private function platformModelFor(Assistant $assistant): array
     {
@@ -48,13 +53,13 @@ class AssistantModel
             $this->workspaceModels->ensurePlanAllows($assistant->workspace_id, $catalog);
 
             try {
-                return [$this->resolver->providerChain($catalog->slug), null];
+                return [$this->resolver->providerChain($catalog->slug), null, $catalog->id === $assistant->model_catalog_id];
             } catch (RuntimeException) {
                 // No enabled route: fall through to the configured provider.
             }
         }
 
-        return [(string) config('assistant.runtime.provider'), config('assistant.runtime.model')];
+        return [(string) config('assistant.runtime.provider'), config('assistant.runtime.model'), false];
     }
 
     public function windowTokens(Assistant $assistant): int

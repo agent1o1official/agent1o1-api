@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Internal\V1\Agents\Concerns;
 
 use App\Models\Agents\Agent;
+use App\Models\Assistant\Assistant;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;
@@ -10,8 +11,8 @@ use App\Services\Ai\WorkspaceModelView;
 use Closure;
 
 /**
- * An agent's own choice of where its model runs, sent as
- * `model_source: {source, strict}` with a source id from the picker's
+ * An agent's (or a personal assistant's) own choice of where its model
+ * runs, sent as `model_source: {source, strict}` with a source id from the picker's
  * `sources[]`, or null for the workspace's choice. Stored as the plain
  * preference (`SourcePreference::toArray()`), so it outlives a change of
  * app key; a source that stops being available later falls back unless
@@ -28,7 +29,7 @@ trait ValidatesModelSource
             'model_source' => ['sometimes', 'nullable', 'array:source,strict'],
             'model_source.source' => ['required_with:model_source', 'string', 'max:80', function (string $attribute, mixed $value, Closure $fail): void {
                 if (is_string($value) && $this->resolvedModelSource() === null) {
-                    $fail('This source is not offered for the agent\'s model.');
+                    $fail('This source is not offered for this model.');
                 }
             }],
             'model_source.strict' => ['sometimes', 'boolean'],
@@ -53,8 +54,8 @@ trait ValidatesModelSource
     private function resolvedModelSource(): ?SourcePreference
     {
         $source = $this->input('model_source.source');
-        $agent = $this->route('agent');
-        $catalogId = $this->input('model_catalog_id', $agent instanceof Agent ? $agent->model_catalog_id : null);
+        $owner = $this->modelSourceOwner();
+        $catalogId = $this->input('model_catalog_id', $owner?->model_catalog_id);
 
         if (! is_string($source)) {
             return null;
@@ -69,21 +70,32 @@ trait ValidatesModelSource
         }
 
         return SourceId::resolve($source, app(CatalogIndexRepository::class)->get()->enabledRoutes($catalogId), $this->boolean('model_source.strict'))
-            ?? $this->unchangedModelSource($agent, $source, $catalogId);
+            ?? $this->unchangedModelSource($owner, $source, $catalogId);
     }
 
     /**
-     * The agent's saved choice when it is sent back as it was, on the same
-     * model: a route removed since then must not stop the agent being saved
-     * (it runs as Automatic until someone picks again).
+     * The saved record whose choice this request changes, if there is one
+     * yet: the route's agent by default.
      */
-    private function unchangedModelSource(mixed $agent, string $source, string $catalogId): ?SourcePreference
+    protected function modelSourceOwner(): Agent|Assistant|null
     {
-        if (! $agent instanceof Agent || $agent->model_catalog_id !== $catalogId) {
+        $agent = $this->route('agent');
+
+        return $agent instanceof Agent ? $agent : null;
+    }
+
+    /**
+     * The saved choice when it is sent back as it was, on the same model: a
+     * route removed since then must not stop the record being saved (it
+     * runs as Automatic until someone picks again).
+     */
+    private function unchangedModelSource(Agent|Assistant|null $owner, string $source, string $catalogId): ?SourcePreference
+    {
+        if ($owner === null || $owner->model_catalog_id !== $catalogId) {
             return null;
         }
 
-        $saved = SourcePreference::fromArray($agent->model_source);
+        $saved = SourcePreference::fromArray($owner->model_source);
 
         return $saved !== null && WorkspaceModelView::sourceIdFor($saved) === $source
             ? SourcePreference::fromArray([...$saved->toArray(), 'strict' => $this->boolean('model_source.strict')])

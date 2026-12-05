@@ -8,12 +8,14 @@ use App\Models\Ai\AiProviderPause;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Ai\WorkspaceModelPreference;
+use App\Models\Assistant\Assistant;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
+use App\Services\Assistant\Runtime\AssistantModel;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 
@@ -158,6 +160,26 @@ it('lets an agent choose its own source over the workspace\'s', function () {
 
     $this->patchJson("{$this->base}/agents/{$agent->id}", ['model_source' => ['source' => 'nope']])->assertUnprocessable();
     $this->patchJson("{$this->base}/agents/{$agent->id}", ['model_source' => null])->assertOk()->assertJsonPath('data.agent.model_source', null);
+});
+
+it('lets the personal assistant choose its own source, and forgets it with a new model', function () {
+    $this->patchJson("{$this->base}/assistant", ['model_catalog_id' => $this->claude->id, 'model_source' => ['source' => SourceId::forRoute($this->resold->id), 'strict' => true]])
+        ->assertOk()
+        ->assertJsonPath('data.assistant.model_source.source', SourceId::forRoute($this->resold->id))
+        ->assertJsonPath('data.assistant.model_source.strict', true);
+
+    $assistant = Assistant::query()->where('user_id', $this->owner->id)->firstOrFail();
+
+    expect(app(AssistantModel::class)->for($assistant))->toBe([['openrouter' => 'anthropic/claude-x'], null]);
+
+    $this->patchJson("{$this->base}/assistant", ['model_source' => ['source' => 'nope']])->assertUnprocessable();
+
+    $other = ModelCatalog::factory()->create(['slug' => 'other']);
+    $other->routes()->create(['execution_provider' => 'anthropic', 'execution_model_id' => 'other-x', 'priority' => 0]);
+
+    $this->patchJson("{$this->base}/assistant", ['model_catalog_id' => $other->id])
+        ->assertOk()
+        ->assertJsonPath('data.assistant.model_source', null);
 });
 
 it('offers a workflow step the model\'s sources', function () {
