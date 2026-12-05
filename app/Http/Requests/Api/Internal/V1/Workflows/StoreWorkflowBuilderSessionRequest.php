@@ -3,12 +3,15 @@
 namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
 use App\Enums\Workflows\BuilderMessageMode;
+use App\Http\Requests\Concerns\PicksModel;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreWorkflowBuilderSessionRequest extends FormRequest
 {
+    use PicksModel;
+
     public function authorize(): bool
     {
         return true;
@@ -31,6 +34,8 @@ class StoreWorkflowBuilderSessionRequest extends FormRequest
             'prompt' => ['nullable', 'string', 'max:10000'],
             // How the first message is sent: see `StoreWorkflowBuilderMessageRequest`.
             'mode' => ['nullable', Rule::enum(BuilderMessageMode::class)],
+            // The model the first message runs on, as for any message; left out, the builder's own default.
+            ...$this->modelRules(),
         ];
     }
 

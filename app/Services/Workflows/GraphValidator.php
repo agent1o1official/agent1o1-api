@@ -4,9 +4,11 @@ namespace App\Services\Workflows;
 
 use App\Enums\Triggers\TriggerNodeType;
 use App\Enums\Workflows\FlowControlNodeType;
+use App\Models\Ai\ModelCatalog;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\WorkflowEdge;
 use App\Rules\SafeOutboundUrl;
+use App\Services\Ai\WorkspaceModels;
 use App\Services\Secrets\SecretResolver;
 use App\Services\Timezones\Timezones;
 use App\Services\Triggers\TriggerNodes;
@@ -30,6 +32,7 @@ class GraphValidator
         private readonly NodeRegistry $registry,
         private readonly ConfigSchemaValidator $configValidator,
         private readonly SecretResolver $secrets,
+        private readonly WorkspaceModels $workspaceModels,
     ) {}
 
     /**
@@ -48,7 +51,8 @@ class GraphValidator
      *
      * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
      * @param  array<int, array{from: string, to: string, condition: string|null}>  $edges
-     * @param  string|null  $workspaceId  checks `{{ secrets.X }}` references against this workspace's store
+     * @param  string|null  $workspaceId  checks `{{ secrets.X }}` references against this workspace's store,
+     *                                    and AI steps' models against what it may pick
      * @return array<int, ValidationIssue>
      */
     public function issues(array $nodes, array $edges, ?string $workspaceId = null): array
@@ -88,7 +92,47 @@ class GraphValidator
             ...$this->triggerConfigErrors($nodes),
             ...WorkflowIo::issues($nodes),
             ...($workspaceId === null ? [] : $this->unknownSecretErrors($nodes, $workspaceId)),
+            ...($workspaceId === null ? [] : $this->unavailableModelErrors($nodes, $workspaceId)),
         ];
+    }
+
+    /**
+     * An AI step's `model_catalog_slug` must be a model the workspace's
+     * members could pick in the step's Model field: an active, public
+     * catalog entry its admin and plan allow (see `PublicModel` and
+     * `AllowedModel`). The field only offers those, but a graph saved
+     * through the API or by the builder can name any slug, so publishing
+     * checks it rather than trusting the editor.
+     *
+     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @return array<int, ValidationIssue>
+     */
+    private function unavailableModelErrors(array $nodes, string $workspaceId): array
+    {
+        $errors = [];
+
+        foreach ($nodes as $node) {
+            $slug = $node['config']['model_catalog_slug'] ?? null;
+
+            if (! is_string($slug) || $slug === '') {
+                continue;
+            }
+
+            $model = ModelCatalog::query()->where('slug', $slug)->first();
+
+            $message = match (true) {
+                $model === null => "There is no model named {$slug}. Pick another model.",
+                $model->is_internal || ! ($model->is_active || $model->hasHandedOver()) => 'This model isn\'t available. Pick another model.',
+                ! $this->workspaceModels->allows($workspaceId, $model->id) => 'This model isn\'t allowed in this workspace. Ask an admin, or pick another model.',
+                default => null,
+            };
+
+            if ($message !== null) {
+                $errors[] = new ValidationIssue($message, $node['key'], 'model_catalog_slug', "Node '{$node['key']}': config.model_catalog_slug [{$slug}] is not a model this workspace may use.");
+            }
+        }
+
+        return $errors;
     }
 
     /**

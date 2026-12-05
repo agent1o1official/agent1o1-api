@@ -213,6 +213,9 @@ it('never limits internal models or raw model ids at run time', function () {
 it('fails a workflow AI step saved before a downgrade instead of running the gated model', function () {
     AdHocPromptAgent::fake(['ok']);
 
+    // Published while the model was still open to this plan (publishing checks it).
+    $this->gated->update(['min_plan_id' => null]);
+
     $workflow = Workflow::factory()->forWorkspace($this->workspace)->create();
     $workflow->replaceGraph([
         'nodes' => [
@@ -221,6 +224,8 @@ it('fails a workflow AI step saved before a downgrade instead of running the gat
         'edges' => [],
     ]);
     $workflow->publishVersion(publisher: $this->owner);
+
+    $this->gated->update(['min_plan_id' => $this->pro->id]);
 
     $run = app(StartWorkflowRunAction::class)->execute($workflow->fresh(), []);
     $step = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'ask');

@@ -65,7 +65,10 @@ class ModelCatalogResolver
      * active catalog entry is a raw model id on the agent's own provider,
      * which is how it was stored before catalog entries could be picked.
      * Without an override it's the agent's own `forAgent()` model: the one
-     * model it's guaranteed to have access to.
+     * model it's guaranteed to have access to. That is also what grades
+     * when the override names a catalog entry with no enabled route left
+     * (deactivated, or retired with no replacement): its slug is not a model
+     * id any provider would know.
      *
      * @return array{0: string|array<string, string>, 1: ?string}
      */
@@ -79,7 +82,13 @@ class ModelCatalogResolver
 
         $this->registerEndpoints($chain);
 
-        return $chain !== [] ? [$chain, null] : [$agent->provider, $judgeModel];
+        if ($chain !== []) {
+            return [$chain, null];
+        }
+
+        return ModelCatalog::query()->where('slug', $judgeModel)->exists()
+            ? $this->forAgent($agent)
+            : [$agent->provider, $judgeModel];
     }
 
     /**

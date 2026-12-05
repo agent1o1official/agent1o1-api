@@ -4,7 +4,7 @@ namespace App\Http\Requests\Concerns;
 
 use App\Models\Ai\ModelCatalog;
 use App\Rules\AllowedModel;
-use Illuminate\Validation\Rule;
+use App\Rules\PublicModel;
 
 /**
  * An optional `model_catalog_id` the member picked to run one AI call on:
@@ -21,9 +21,10 @@ trait PicksModel
     {
         return [
             'model_catalog_id' => [
+                'bail',
                 'nullable',
                 'uuid',
-                Rule::exists('model_catalog', 'id')->where('is_active', 1)->where('is_internal', 0),
+                new PublicModel,
                 new AllowedModel($this->route('workspace')),
             ],
         ];

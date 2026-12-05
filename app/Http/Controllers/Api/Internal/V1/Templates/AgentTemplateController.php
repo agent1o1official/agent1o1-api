@@ -127,6 +127,8 @@ class AgentTemplateController extends Controller
             'provider' => $config['provider'] ?? 'anthropic',
             'model' => $config['model'] ?? null,
             'model_catalog_id' => $request->validated('model_catalog_id') ?? $config['model_catalog_id'] ?? app(WorkspaceModels::class)->default($workspace->id)?->id,
+            // Only meaningful with the model it was picked for.
+            'model_source' => $request->filled('model_catalog_id') ? $request->validated('model_source') : null,
             'temperature' => $config['temperature'] ?? null,
             'settings' => $config['settings'] ?? null,
             'created_by' => $request->user()->id,
