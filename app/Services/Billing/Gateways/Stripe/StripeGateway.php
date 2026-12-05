@@ -18,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\Paginator;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Exception\InvalidRequestException;
 use Stripe\Invoice as StripeInvoice;
@@ -215,7 +216,7 @@ class StripeGateway implements PaymentGatewayDriver
     public function invoices(Workspace $workspace, int $perPage, ?string $cursor): CursorPaginator
     {
         $decoded = Cursor::fromEncoded($cursor);
-        $options = ['path' => CursorPaginator::resolveCurrentPath(), 'cursorName' => 'cursor', 'parameters' => ['cursor']];
+        $options = ['path' => Paginator::resolveCurrentPath(), 'cursorName' => 'cursor', 'parameters' => ['cursor']];
         $customerId = $this->customers->idFor($workspace);
 
         if ($customerId === null) {

@@ -20,6 +20,7 @@ use App\Services\Billing\Gateways\Data\SubscriptionCheckout;
 use Carbon\CarbonImmutable;
 use Illuminate\Pagination\Cursor;
 use Illuminate\Pagination\CursorPaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
 
 /**
@@ -199,7 +200,7 @@ class RazorpayGateway implements PaymentGatewayDriver
     public function invoices(Workspace $workspace, int $perPage, ?string $cursor): CursorPaginator
     {
         $decoded = Cursor::fromEncoded($cursor);
-        $options = ['path' => CursorPaginator::resolveCurrentPath(), 'cursorName' => 'cursor', 'parameters' => ['cursor']];
+        $options = ['path' => Paginator::resolveCurrentPath(), 'cursorName' => 'cursor', 'parameters' => ['cursor']];
         $filter = $this->invoiceFilter($workspace);
 
         if ($filter === null) {
