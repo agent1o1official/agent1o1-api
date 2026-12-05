@@ -23,7 +23,7 @@ class UpdateFolderRequest extends FormRequest
 
         return [
             'name' => ['sometimes', 'string', 'max:255'],
-            'color' => ['sometimes', 'nullable', 'string', 'max:7'],
+            'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'parent_id' => [
                 'sometimes',
                 'nullable',

@@ -25,9 +25,8 @@ use Illuminate\Support\Str;
  *
  * The child workflow is found (and its graph kept in sync) by a
  * deterministic slug: `"loop-{$workflow->id}-{$node['key']}"`, rather than
- * a stored id, since `Workflow::replaceGraph()` deletes and recreates every
- * `workflow_nodes` row on every draft save, which would otherwise need its
- * own carry-forward logic to remember the mapping.
+ * a stored id: the slug is all a published version needs, and it survives a
+ * node being deleted and re-added under the same key.
  */
 class LoopModeCompiler
 {

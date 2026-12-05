@@ -19,6 +19,7 @@ use App\Exceptions\ProviderPausedException;
 use App\Exceptions\PublishApprovalRequiredException;
 use App\Exceptions\RunStateException;
 use App\Exceptions\WorkflowBuilderConflictException;
+use App\Exceptions\WorkflowGraphConflictException;
 use App\Exceptions\WorkflowValidationException;
 use App\Exceptions\WorkspaceSuspendedException;
 use App\Http\Middleware\AllowLongAgentTurn;
@@ -141,6 +142,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(function (RunStateException $e, Request $request) {
             if ($request->is('api/*')) {
                 return ApiResponse::error($e->getMessage(), 409);
+            }
+        });
+
+        $exceptions->render(function (WorkflowGraphConflictException $e, Request $request) {
+            if ($request->is('api/*')) {
+                $response = ApiResponse::error($e->getMessage(), 409);
+
+                return $response->setData([...$response->getData(true), 'graph_version' => $e->currentVersion]);
             }
         });
 

@@ -32,7 +32,7 @@ trait ValidatesSkillFields
             'description' => ['nullable', 'string', 'max:'.Skill::DESCRIPTION_MAX_LENGTH],
             'category' => ['nullable', 'string', 'max:255'],
             'icon' => ['nullable', 'string', 'max:255'],
-            'color' => ['nullable', 'string', 'max:255'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'tags' => ['nullable', 'array', 'max:50'],
             'tags.*' => ['string', 'max:64'],
             'instructions' => ['string', 'max:'.Skill::INSTRUCTIONS_MAX_LENGTH],

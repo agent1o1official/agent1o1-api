@@ -21,7 +21,7 @@ class StoreFolderRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(TriggerTargetType::class)],
-            'color' => ['nullable', 'string', 'max:7'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'parent_id' => [
                 'nullable',
                 'uuid',

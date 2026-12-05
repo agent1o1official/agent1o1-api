@@ -21,7 +21,7 @@ class StoreCustomNodeRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'icon' => ['nullable', 'string', 'max:50'],
-            'color' => ['nullable', 'string', 'max:20'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'config_schema' => ['required', 'array'],
             'input_schema' => ['nullable', 'array'],
             'output_schema' => ['nullable', 'array'],

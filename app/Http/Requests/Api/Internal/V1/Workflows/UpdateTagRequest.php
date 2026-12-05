@@ -18,7 +18,7 @@ class UpdateTagRequest extends FormRequest
     {
         return [
             'name' => ['sometimes', 'string', 'max:100'],
-            'color' => ['sometimes', 'nullable', 'string', 'max:7'],
+            'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
         ];
     }
 }

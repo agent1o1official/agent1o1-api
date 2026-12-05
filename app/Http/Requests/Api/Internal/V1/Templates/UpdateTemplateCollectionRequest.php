@@ -21,7 +21,7 @@ class UpdateTemplateCollectionRequest extends FormRequest
             'description' => ['sometimes', 'nullable', 'string'],
             'category' => ['sometimes', 'nullable', 'string', 'max:255'],
             'icon' => ['sometimes', 'nullable', 'string', 'max:255'],
-            'color' => ['sometimes', 'nullable', 'string', 'max:7'],
+            'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'visibility' => ['sometimes', 'string', 'in:private,public'],
         ];
     }
