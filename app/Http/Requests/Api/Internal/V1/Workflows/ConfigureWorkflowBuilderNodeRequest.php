@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
+use App\Http\Requests\Concerns\PicksModel;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -10,6 +11,8 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class ConfigureWorkflowBuilderNodeRequest extends FormRequest
 {
+    use PicksModel;
+
     public function authorize(): bool
     {
         return true;
@@ -21,6 +24,8 @@ class ConfigureWorkflowBuilderNodeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // The model picked in the builder; left out, the builder's own default.
+            ...$this->modelRules(),
             'instruction' => ['required', 'string', 'max:4000'],
             'type' => ['required_without:key', 'nullable', 'string', 'max:255'],
             'key' => ['required_without:type', 'nullable', 'string', 'max:255'],

@@ -3,8 +3,11 @@
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\Agent;
+use App\Models\Ai\ModelCatalog;
+use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
+use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Passport\Passport;
@@ -77,4 +80,32 @@ it('refuses an agent from another workspace', function () {
     $foreign = Agent::factory()->forWorkspace($other)->create();
 
     $this->postJson("/api/v1/workspaces/{$agent->workspace_id}/agents/{$foreign->id}/instructions/improve")->assertNotFound();
+});
+
+it('rewrites with the model picked in the builder instead of the saved one', function () {
+    [$url] = improveInstructionsEndpoint();
+    $model = ModelCatalog::factory()->create(['slug' => 'claude-fast']);
+
+    $resolver = Mockery::mock(ModelCatalogResolver::class)->makePartial();
+    $resolver->shouldReceive('providerChain')->once()->with('claude-fast')->andReturn(['openai' => 'gpt-4o']);
+    $resolver->shouldNotReceive('forAgent');
+    app()->instance(ModelCatalogResolver::class, $resolver);
+
+    AgentInstructionsAgent::fake([['instructions' => 'X']]);
+
+    $this->postJson($url, ['model_catalog_id' => $model->id])->assertOk();
+});
+
+it('refuses a picked model the workspace has not allowed, without calling the model', function () {
+    [$url, $agent] = improveInstructionsEndpoint();
+    $model = ModelCatalog::factory()->create();
+    WorkspaceModelSettings::query()->updateOrCreate(['workspace_id' => $agent->workspace_id], ['allowed_model_catalog_ids' => [ModelCatalog::factory()->create()->id]]);
+
+    AgentInstructionsAgent::fake([]);
+
+    $this->postJson($url, ['model_catalog_id' => $model->id])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('model_catalog_id');
+
+    AgentInstructionsAgent::assertNeverPrompted();
 });

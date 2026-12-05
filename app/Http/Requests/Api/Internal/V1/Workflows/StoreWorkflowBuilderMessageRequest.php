@@ -4,9 +4,9 @@ namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workflows\BuilderMessageMode;
+use App\Http\Requests\Concerns\PicksModel;
 use App\Http\Requests\Concerns\ValidatesMessageAttachments;
 use App\Models\Workspaces\Workspace;
-use App\Rules\AllowedModel;
 use App\Services\Workflows\NodeRegistry;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
@@ -14,7 +14,7 @@ use Illuminate\Validation\Rule;
 
 class StoreWorkflowBuilderMessageRequest extends FormRequest
 {
-    use ValidatesMessageAttachments;
+    use PicksModel, ValidatesMessageAttachments;
 
     public function authorize(): bool
     {
@@ -31,7 +31,7 @@ class StoreWorkflowBuilderMessageRequest extends FormRequest
             // `ask` answers without editing the draft. Defaults to `build`.
             'mode' => ['nullable', Rule::enum(BuilderMessageMode::class)],
             // The model to run this turn on, from the public catalog. Left out, the assistant runs on its own default.
-            'model_catalog_id' => ['nullable', 'uuid', Rule::exists('model_catalog', 'id')->where('is_active', 1)->where('is_internal', 0), new AllowedModel($this->workspace())],
+            ...$this->modelRules(),
             // Sent as multipart `attachments[]`. Each file is stored as an
             // artifact on the new message and handed to the model with it.
             // No PDFs: the builder's model routes only take images.
