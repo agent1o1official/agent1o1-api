@@ -26,6 +26,7 @@ class WorkflowResource extends JsonResource
             'status' => $this->status,
             'current_version_id' => $this->current_version_id,
             'has_unpublished_changes' => $this->has_unpublished_changes,
+            'graph_version' => $this->graph_version,
             'is_published' => $this->isPublished(),
             'nodes' => WorkflowNodeResource::collection($this->whenLoaded('nodes')),
             'edges' => WorkflowEdgeResource::collection($this->whenLoaded('edges')),

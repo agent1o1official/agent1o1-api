@@ -3,6 +3,7 @@
 namespace App\Models\Workflows;
 
 use App\Exceptions\PublishApprovalRequiredException;
+use App\Exceptions\WorkflowGraphConflictException;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Runs\Run;
 use App\Models\User;
@@ -38,6 +39,7 @@ class Workflow extends Model
     protected $attributes = [
         'status' => 'draft',
         'has_unpublished_changes' => false,
+        'graph_version' => 0,
         'is_internal' => false,
     ];
 
@@ -48,6 +50,7 @@ class Workflow extends Model
     {
         return [
             'has_unpublished_changes' => 'boolean',
+            'graph_version' => 'integer',
             'input_schema' => 'array',
             'is_internal' => 'boolean',
         ];
@@ -169,17 +172,26 @@ class Workflow extends Model
     }
 
     /**
-     * Replace the draft graph wholesale. Only per-node config-schema issues
+     * Replace the draft graph. Only per-node config-schema issues
      * are checked here (not the full `GraphValidator` sequence: a draft is
      * allowed to be mid-edit, e.g. temporarily missing an entry node, or a
      * newly added node whose required fields aren't filled in yet; publishing
      * still requires them): see docs/WORKFLOWS_PLAN.md's "Validation" section.
      *
+     * Rows are reconciled by node `key` rather than deleted and recreated:
+     * unchanged nodes and edges are not written at all, so an autosave after
+     * one field edit touches one row, and node IDs stay stable.
+     *
+     * Every save bumps `graph_version`. When `$expectedVersion` is given (the
+     * version the caller last loaded) and the graph has been saved since, the
+     * save is refused so a stale copy can't overwrite someone else's edits.
+     *
      * @param  array{nodes?: array<int, array{key: string, type: string, config?: array<string, mixed>, position?: array<string, mixed>|null}>, edges?: array<int, array{from: string, to: string, condition?: string|null}>}  $graph
      *
      * @throws WorkflowValidationException
+     * @throws WorkflowGraphConflictException
      */
-    public function replaceGraph(array $graph): void
+    public function replaceGraph(array $graph, ?int $expectedVersion = null): void
     {
         $nodes = $graph['nodes'] ?? [];
         $edges = GraphValidator::uniqueEdges($graph['edges'] ?? []);
@@ -209,44 +221,118 @@ class Workflow extends Model
             throw new WorkflowValidationException($errors);
         }
 
-        DB::transaction(function () use ($nodes, $edges): void {
-            // Pin state lives on the node row, but every save deletes and
-            // recreates the rows wholesale (fresh IDs): snapshot pinned
-            // data keyed by `key` first so it survives an ordinary canvas
-            // save. A node whose `type` changed loses its pin: the output
-            // shape it was pinned against may no longer apply.
-            $previousNodesByKey = $this->nodes()->get()->keyBy('key');
+        DB::transaction(function () use ($nodes, $edges, $expectedVersion): void {
+            // Lock the row so two saves can't both pass the version check.
+            $currentVersion = (int) static::query()->whereKey($this->getKey())->lockForUpdate()->value('graph_version');
 
-            $this->edges()->delete();
-            $this->nodes()->delete();
-
-            $nodeIdsByKey = [];
-
-            foreach ($nodes as $node) {
-                $previous = $previousNodesByKey->get($node['key']);
-                $carryPin = $previous !== null && $previous->type === $node['type'];
-
-                $nodeIdsByKey[$node['key']] = $this->nodes()->create([
-                    'key' => $node['key'],
-                    'type' => $node['type'],
-                    'config' => $node['config'] ?? [],
-                    'position' => $node['position'] ?? null,
-                    'pinned_data' => $carryPin ? $previous->pinned_data : null,
-                    'pinned_at' => $carryPin ? $previous->pinned_at : null,
-                    'pinned_by' => $carryPin ? $previous->pinned_by : null,
-                ])->id;
+            if ($expectedVersion !== null && $expectedVersion !== $currentVersion) {
+                throw new WorkflowGraphConflictException($currentVersion);
             }
 
-            foreach ($edges as $edge) {
-                $this->edges()->create([
-                    'from_node_id' => $nodeIdsByKey[$edge['from']],
-                    'to_node_id' => $nodeIdsByKey[$edge['to']],
-                    'condition' => $edge['condition'] ?? null,
-                ]);
-            }
+            $nodeIdsByKey = $this->syncNodes($nodes);
+            $this->syncEdges($edges, $nodeIdsByKey);
 
-            $this->forceFill(['has_unpublished_changes' => true])->save();
+            $this->forceFill([
+                'has_unpublished_changes' => true,
+                'graph_version' => $currentVersion + 1,
+            ])->save();
         });
+    }
+
+    /**
+     * Bring the node rows in line with `$nodes` by key: delete the ones that
+     * are gone, update the ones that changed, create the new ones. A node
+     * whose `type` changed loses its pin: the output shape it was pinned
+     * against may no longer apply.
+     *
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>, position?: array<string, mixed>|null}>  $nodes
+     * @return array<string, string> node IDs keyed by node key
+     */
+    private function syncNodes(array $nodes): array
+    {
+        $existingByKey = $this->nodes()->get()->keyBy('key');
+        $incomingKeys = array_column($nodes, 'key');
+
+        $removedIds = $existingByKey->except($incomingKeys)->pluck('id');
+
+        if ($removedIds->isNotEmpty()) {
+            // Their edges go with them (cascade on delete).
+            $this->nodes()->whereKey($removedIds)->delete();
+        }
+
+        $nodeIdsByKey = [];
+
+        foreach ($nodes as $node) {
+            $attributes = [
+                'type' => $node['type'],
+                'config' => $node['config'] ?? [],
+                'position' => $node['position'] ?? null,
+            ];
+
+            $existing = $existingByKey->get($node['key']);
+
+            if ($existing === null) {
+                $nodeIdsByKey[$node['key']] = $this->nodes()->create(['key' => $node['key'], ...$attributes])->id;
+
+                continue;
+            }
+
+            if ($existing->type !== $node['type']) {
+                $attributes += ['pinned_data' => null, 'pinned_at' => null, 'pinned_by' => null];
+            }
+
+            // Only dirty attributes are written, so an unchanged node costs nothing.
+            $existing->fill($attributes)->save();
+            $nodeIdsByKey[$node['key']] = $existing->id;
+        }
+
+        return $nodeIdsByKey;
+    }
+
+    /**
+     * Bring the edge rows in line with `$edges`: an edge is identified by
+     * its two ends and its condition, so it is either kept as is, deleted,
+     * or created.
+     *
+     * @param  array<int, array{from: string, to: string, condition?: string|null}>  $edges
+     * @param  array<string, string>  $nodeIdsByKey
+     */
+    private function syncEdges(array $edges, array $nodeIdsByKey): void
+    {
+        $signature = fn (string $fromId, string $toId, ?string $condition): string => json_encode([$fromId, $toId, $condition], JSON_THROW_ON_ERROR);
+
+        $wanted = [];
+
+        foreach ($edges as $edge) {
+            $fromId = $nodeIdsByKey[$edge['from']];
+            $toId = $nodeIdsByKey[$edge['to']];
+            $condition = $edge['condition'] ?? null;
+            $wanted[$signature($fromId, $toId, $condition)] = [$fromId, $toId, $condition];
+        }
+
+        $staleIds = [];
+
+        foreach ($this->edges()->get() as $existing) {
+            $key = $signature($existing->from_node_id, $existing->to_node_id, $existing->condition);
+
+            if (array_key_exists($key, $wanted)) {
+                unset($wanted[$key]);
+            } else {
+                $staleIds[] = $existing->id;
+            }
+        }
+
+        if ($staleIds !== []) {
+            $this->edges()->whereKey($staleIds)->delete();
+        }
+
+        foreach ($wanted as [$fromId, $toId, $condition]) {
+            $this->edges()->create([
+                'from_node_id' => $fromId,
+                'to_node_id' => $toId,
+                'condition' => $condition,
+            ]);
+        }
     }
 
     /**

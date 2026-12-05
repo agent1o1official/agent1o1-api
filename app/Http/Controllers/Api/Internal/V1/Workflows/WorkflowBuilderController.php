@@ -26,7 +26,10 @@ class WorkflowBuilderController extends Controller
         $this->requirePermission(Permission::WorkflowBuilderUse);
         $this->ensureBelongsToWorkspace($workspace, $workflow);
 
-        $workflow->replaceGraph($request->validated());
+        $workflow->replaceGraph(
+            $request->safe()->only(['nodes', 'edges']),
+            $request->validated('base_version'),
+        );
 
         return ApiResponse::success([
             'workflow' => WorkflowResource::make($workflow->fresh(['nodes', 'edges'])),
