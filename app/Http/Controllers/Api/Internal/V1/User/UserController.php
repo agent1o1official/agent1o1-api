@@ -9,6 +9,7 @@ use App\Http\Requests\Api\Internal\V1\User\UpdateUserRequest;
 use App\Http\Requests\Api\Internal\V1\User\UploadAvatarRequest;
 use App\Http\Resources\Api\Internal\V1\User\UserResource;
 use App\Http\Responses\ApiResponse;
+use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Account\AccountDeletionService;
 use App\Services\Auth\AuthService;
@@ -79,13 +80,19 @@ class UserController extends Controller
     {
         $user = $request->user();
 
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+        $path = $request->file('avatar')->store(User::AVATAR_DIRECTORY);
+
+        if ($path === false) {
+            return ApiResponse::error('The picture could not be saved. Please try again.', 502);
         }
 
-        $path = $request->file('avatar')->store('avatars', 'public');
+        $previous = $user->avatar;
 
         $user->update(['avatar' => $path]);
+
+        if ($previous) {
+            Storage::delete($previous);
+        }
 
         return ApiResponse::success(['user' => UserResource::make($user)], 'Avatar uploaded successfully.');
     }
@@ -95,7 +102,7 @@ class UserController extends Controller
         $user = $request->user();
 
         if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
+            Storage::delete($user->avatar);
             $user->update(['avatar' => null]);
         }
 

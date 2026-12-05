@@ -28,7 +28,7 @@ class WorkflowPageCommentController extends Controller
 
         $threads = $page->comments()
             ->whereNull('parent_id')
-            ->with(['author:id,name', 'resolver:id,name', 'replies.author:id,name'])
+            ->with(['author.oauthConnections', 'resolver.oauthConnections', 'replies.author.oauthConnections'])
             ->oldest()
             ->get();
 
@@ -57,7 +57,7 @@ class WorkflowPageCommentController extends Controller
 
         PageActivity::dispatch($page, 'comments', ['thread_id' => $parent->id ?? $comment->id]);
 
-        return ApiResponse::created(['comment' => WorkflowPageCommentResource::make($comment->load('author:id,name'))]);
+        return ApiResponse::created(['comment' => WorkflowPageCommentResource::make($comment->load('author.oauthConnections'))]);
     }
 
     /**
@@ -87,7 +87,7 @@ class WorkflowPageCommentController extends Controller
 
         PageActivity::dispatch($page, 'comments', ['thread_id' => $comment->parent_id ?? $comment->id]);
 
-        return ApiResponse::success(['comment' => WorkflowPageCommentResource::make($comment->load(['author:id,name', 'resolver:id,name', 'replies.author:id,name']))]);
+        return ApiResponse::success(['comment' => WorkflowPageCommentResource::make($comment->load(['author.oauthConnections', 'resolver.oauthConnections', 'replies.author.oauthConnections']))]);
     }
 
     public function destroy(Request $request, Workspace $workspace, WorkflowPage $page, WorkflowPageComment $comment)

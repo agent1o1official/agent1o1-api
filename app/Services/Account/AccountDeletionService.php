@@ -88,7 +88,7 @@ class AccountDeletionService
         });
 
         if ($avatar !== null) {
-            Storage::disk('public')->delete($avatar);
+            Storage::delete($avatar);
         }
     }
 

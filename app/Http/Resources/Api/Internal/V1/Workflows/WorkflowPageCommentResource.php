@@ -19,7 +19,7 @@ class WorkflowPageCommentResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $person = fn ($user): ?array => $user === null ? null : ['id' => $user->id, 'name' => $user->name];
+        $person = fn ($user): ?array => $user === null ? null : ['id' => $user->id, 'name' => $user->name, 'avatar' => $user->avatarUrl()];
 
         return [
             'id' => $this->id,

@@ -4,7 +4,6 @@ use App\Enums\Auth\AuthEvent;
 use App\Models\Auth\AuthEventLog;
 use App\Models\Credentials\OAuthConnection;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 use Laravel\Passport\RefreshToken;
 use PragmaRX\Google2FA\Google2FA;
 
@@ -57,7 +56,7 @@ it('prefers an uploaded picture over the provider avatar, and has none without e
 
     $this->actingAs($uploaded, 'api')
         ->getJson('/api/v1/user')
-        ->assertJsonPath('data.user.avatar', Storage::disk('public')->url('avatars/me.png'));
+        ->assertJsonPath('data.user.avatar', route('avatars.show', ['file' => 'me.png']));
 
     $this->actingAs(User::factory()->create(['avatar' => null]), 'api')
         ->getJson('/api/v1/user')

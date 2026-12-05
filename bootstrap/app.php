@@ -63,6 +63,7 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../routes/api/shares.php',
             __DIR__.'/../routes/api/hosted.php',
             __DIR__.'/../routes/api/changelog.php',
+            __DIR__.'/../routes/api/avatars.php',
             __DIR__.'/../routes/api/super_admin/index.php',
         ],
         commands: __DIR__.'/../routes/console.php',

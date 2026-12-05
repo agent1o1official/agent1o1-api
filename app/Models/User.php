@@ -35,7 +35,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
@@ -46,6 +45,9 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasUuids, MustVerifyEmailTrait, Notifiable;
+
+    /** Where uploaded profile pictures live on the default disk. */
+    public const AVATAR_DIRECTORY = 'avatars';
 
     /**
      * Get the attributes that should be cast.
@@ -116,7 +118,7 @@ class User extends Authenticatable implements MustVerifyEmail, OAuthenticatable
     public function avatarUrl(): ?string
     {
         if ($this->avatar) {
-            return Storage::disk('public')->url($this->avatar);
+            return route('avatars.show', ['file' => basename($this->avatar)]);
         }
 
         $connections = $this->relationLoaded('oauthConnections')

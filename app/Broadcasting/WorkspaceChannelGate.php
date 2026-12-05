@@ -13,7 +13,6 @@ use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowPage;
 use App\Models\Workspaces\Workspace;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Who may subscribe to what. Lives here rather than as closures inside
@@ -110,7 +109,7 @@ class WorkspaceChannelGate
         return [
             'id' => $user->id,
             'name' => $user->name,
-            'avatar' => $user->avatar ? Storage::disk('public')->url($user->avatar) : null,
+            'avatar' => $user->avatarUrl(),
         ];
     }
 
