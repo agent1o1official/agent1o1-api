@@ -46,7 +46,16 @@ class AssistantController extends Controller
         $this->requirePermission(Permission::AssistantUse);
 
         $assistant = $this->provisioner->forMember($workspace, $request->user());
-        $assistant->update($request->validated());
+        $validated = $request->validated();
+
+        $modelCatalogId = array_key_exists('model_catalog_id', $validated) ? $validated['model_catalog_id'] : $assistant->model_catalog_id;
+
+        // A source belongs to one model: a new model (or none) starts on the workspace's choice.
+        if ($modelCatalogId === null || ($modelCatalogId !== $assistant->model_catalog_id && ! array_key_exists('model_source', $validated))) {
+            $validated['model_source'] = null;
+        }
+
+        $assistant->update($validated);
 
         return ApiResponse::success([
             'assistant' => AssistantResource::make($assistant),

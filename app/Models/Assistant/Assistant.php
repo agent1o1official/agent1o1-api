@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * separate from `Agent`: see docs/ASSISTANT_PLAN.md. Its public name is not
  * stored here: it comes from `BrandRepository`.
  */
-#[Fillable(['workspace_id', 'user_id', 'model_catalog_id', 'instructions', 'settings'])]
+#[Fillable(['workspace_id', 'user_id', 'model_catalog_id', 'model_source', 'instructions', 'settings'])]
 class Assistant extends Model
 {
     /** @use HasFactory<AssistantFactory> */
@@ -32,6 +32,7 @@ class Assistant extends Model
     protected function casts(): array
     {
         return [
+            'model_source' => 'array',
             'settings' => 'array',
         ];
     }
