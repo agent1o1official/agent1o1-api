@@ -21,7 +21,7 @@ class UpdateCustomNodeRequest extends FormRequest
             'name' => ['sometimes', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string'],
             'icon' => ['sometimes', 'nullable', 'string', 'max:50'],
-            'color' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'color' => ['sometimes', 'nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'config_schema' => ['sometimes', 'array'],
             'input_schema' => ['sometimes', 'nullable', 'array'],
             'output_schema' => ['sometimes', 'nullable', 'array'],

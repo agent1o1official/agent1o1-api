@@ -22,7 +22,7 @@ class StoreAgentTemplateRequest extends FormRequest
             'description' => ['nullable', 'string'],
             'category' => ['nullable', 'string', 'max:255'],
             'icon' => ['nullable', 'string', 'max:255'],
-            'color' => ['nullable', 'string', 'max:7'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'visibility' => ['nullable', 'string', 'in:private,public'],
             'config' => ['required', 'array'],
             'config.instructions' => ['required', 'string'],
