@@ -223,6 +223,27 @@ it('keeps an admin\'s model switches when the code is re-applied', function () {
         ->and($route->fresh()->priority)->toBe(9);
 });
 
+it('switches on a route with a key for a built-in default whose seeded route has none', function (?string $xkiroKey, array $enabled) {
+    config(['ai.providers.xkiro.key' => $xkiroKey, 'ai.providers.anthropic.key' => 'platform-key']);
+
+    $this->syncSetup('model-catalog');
+
+    expect(ModelCatalog::query()->where('slug', 'personal-assistant')->firstOrFail()->routes()->where('is_enabled', true)->pluck('execution_provider')->all())->toBe($enabled);
+})->with([
+    'no xkiro key: the Claude route instead' => [null, ['anthropic']],
+    'an xkiro key: as seeded' => ['platform-key', ['xkiro']],
+]);
+
+it('leaves a built-in default\'s routes to the admin once it exists', function () {
+    config(['ai.providers.xkiro.key' => 'platform-key']);
+    $this->syncSetup('model-catalog');
+    config(['ai.providers.xkiro.key' => null]);
+
+    $this->syncSetup('model-catalog');
+
+    expect(ModelCatalog::query()->where('slug', 'personal-assistant')->firstOrFail()->routes()->where('is_enabled', true)->pluck('execution_provider')->all())->toBe(['xkiro']);
+});
+
 it('reads the starting plans\' Stripe ids from config, not env', function () {
     config(['billing.stripe_plan_ids.STRIPE_PLAN_STARTER_MONTHLY_PRICE_ID' => 'price_from_config']);
 

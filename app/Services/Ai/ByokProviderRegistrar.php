@@ -7,6 +7,7 @@ use App\Enums\Ai\ModelSourceKind;
 use App\Enums\Ai\ModelSourceUnavailable;
 use App\Enums\Ai\PlatformKeyUsage;
 use App\Exceptions\ModelBusyException;
+use App\Exceptions\ModelNotSetUpException;
 use App\Exceptions\ModelPriceUnverifiedException;
 use App\Exceptions\ModelSourceUnavailableException;
 use App\Exceptions\OwnAiKeyRequiredException;
@@ -46,7 +47,9 @@ use Throwable;
  * for (no platform key, no workspace key) is left out, so a route can be
  * enabled for a provider the platform doesn't pay for and only workspaces
  * that brought a key for it will use it; everyone else goes straight to
- * the next hop instead of failing on a keyless call. A rejected key is not
+ * the next hop instead of failing on a keyless call. When no hop has a key
+ * at all, the call is refused with `ModelNotSetUpException` before any
+ * request is sent, rather than sent keyless. A rejected key is not
  * failover-worthy to the SDK; the scheduled re-check takes such a key out
  * of rotation instead (`CheckAiProviderCredentialJob`).
  *
@@ -130,8 +133,8 @@ class ByokProviderRegistrar
                 isset($credentials[$provider]) && ($name = $this->registerById($credentials[$provider])) !== null => [$name, null],
                 ! $platformAllowed => throw $this->ownKeyRequired($chain),
                 $pauses->isPaused($provider) => throw ProviderPausedException::forProviders(),
-                $platformAllowed && ModelCatalogResolver::providerIsConfigured($provider)
-                    && ($wait = $limiter->attempt($provider, $workspaceId)) !== null => throw ModelBusyException::retryIn($wait),
+                ! ModelCatalogResolver::providerIsConfigured($provider) => throw ModelNotSetUpException::forProviders([$provider]),
+                ($wait = $limiter->attempt($provider, $workspaceId)) !== null => throw ModelBusyException::retryIn($wait),
                 default => [$provider, $model],
             };
         }
@@ -183,23 +186,22 @@ class ByokProviderRegistrar
         }
 
         if ($result === []) {
-            // Nothing here has a key at all: hand the chain over untouched, so
-            // the call fails the way it always has rather than with no provider.
-            // Unless the reason is that the operator paused them: then the call
-            // must not run on the paused key by way of this fallback.
-            if ($platformAllowed) {
-                if ($busyFor > 0) {
-                    throw ModelBusyException::retryIn($busyFor);
-                }
-
-                if (array_filter(array_keys($chain), fn (string $hop): bool => $pauses->isPaused($hop)) !== []) {
-                    throw ProviderPausedException::forProviders();
-                }
-
-                return [$provider, $model];
+            if (! $platformAllowed) {
+                throw $this->ownKeyRequired($chain);
             }
 
-            throw $this->ownKeyRequired($chain);
+            if ($busyFor > 0) {
+                throw ModelBusyException::retryIn($busyFor);
+            }
+
+            if (array_filter(array_keys($chain), fn (string $hop): bool => $pauses->isPaused($hop)) !== []) {
+                throw ProviderPausedException::forProviders();
+            }
+
+            // Nothing here has a key at all. Sending the call anyway would
+            // only reach a provider keyless and fail there (a 401 naming a
+            // provider the operator never set up), so refuse it here.
+            throw ModelNotSetUpException::forProviders(array_keys($chain));
         }
 
         return $result === $chain && ! is_array($provider) ? [$provider, $model] : [$result, null];

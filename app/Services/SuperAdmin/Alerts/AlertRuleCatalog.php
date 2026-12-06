@@ -9,6 +9,7 @@ use App\Services\SuperAdmin\Alerts\Evaluators\AuditChainBroken;
 use App\Services\SuperAdmin\Alerts\Evaluators\ChannelFailureRate;
 use App\Services\SuperAdmin\Alerts\Evaluators\FailedJobsGrowth;
 use App\Services\SuperAdmin\Alerts\Evaluators\FailedRunsSpike;
+use App\Services\SuperAdmin\Alerts\Evaluators\InternalModelCannotRun;
 use App\Services\SuperAdmin\Alerts\Evaluators\PaymentFailures;
 use App\Services\SuperAdmin\Alerts\Evaluators\ProviderPaused;
 use App\Services\SuperAdmin\Alerts\Evaluators\QueueBacklog;
@@ -43,6 +44,7 @@ class AlertRuleCatalog
         AuditChainBroken::class,
         ProviderPaused::class,
         ChannelFailureRate::class,
+        InternalModelCannotRun::class,
     ];
 
     /**
@@ -64,6 +66,7 @@ class AlertRuleCatalog
         'audit_chain_broken' => ['name' => 'Audit log integrity', 'severity' => AlertSeverity::Critical, 'cooldown' => 720],
         'provider_paused' => ['name' => 'Provider paused', 'severity' => AlertSeverity::Info, 'cooldown' => 1440],
         'channel_failure_rate' => ['name' => 'Channel replies failing', 'severity' => AlertSeverity::Warning, 'cooldown' => 60],
+        'internal_model_cannot_run' => ['name' => 'Built-in model can\'t run', 'severity' => AlertSeverity::Critical, 'cooldown' => 360],
     ];
 
     /**
