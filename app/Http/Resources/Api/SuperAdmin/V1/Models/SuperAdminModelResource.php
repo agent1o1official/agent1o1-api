@@ -57,6 +57,7 @@ class SuperAdminModelResource extends JsonResource
             // two choosable routes share (members see only the first).
             'members_preview' => $this->whenLoaded('routes', fn (): array => ['Automatic', ...$this->memberLabels()->unique()->values()->all()]),
             'duplicate_member_labels' => $this->whenLoaded('routes', fn (): array => $this->memberLabels()->duplicates()->unique()->values()->all()),
+            'runnable' => $this->whenLoaded('routes', fn (): string => $this->runnable()),
             'created_at' => $this->created_at,
         ];
     }
@@ -70,6 +71,23 @@ class SuperAdminModelResource extends JsonResource
             ->filter(fn (ModelRoute $route): bool => $route->is_enabled && $route->member_selectable && ModelCatalogResolver::providerIsConfigured($route->execution_provider))
             ->map(fn (ModelRoute $route): string => CatalogIndex::labelFor($route->member_label, $this->brand))
             ->values();
+    }
+
+    /**
+     * Who can run it, from its switched-on routes. platform: the platform has
+     * a key for at least one. own_keys_only: only workspaces that bring a key
+     * of their own. none: nobody, so every call for it is refused as "not set
+     * up" (for a built-in default, every member who hasn't picked a model).
+     */
+    private function runnable(): string
+    {
+        $enabled = $this->routes->where('is_enabled', true);
+
+        return match (true) {
+            $enabled->contains(fn (ModelRoute $route): bool => ModelCatalogResolver::providerIsConfigured($route->execution_provider)) => 'platform',
+            $enabled->contains(fn (ModelRoute $route): bool => config("byok.providers.{$route->execution_provider}") !== null) => 'own_keys_only',
+            default => 'none',
+        };
     }
 
     /**

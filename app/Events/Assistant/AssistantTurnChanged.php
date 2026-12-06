@@ -41,6 +41,7 @@ class AssistantTurnChanged implements ShouldBroadcastNow
                 'user_message_id' => $this->turn->user_message_id,
                 'assistant_message_id' => $this->turn->assistant_message_id,
                 'error' => $this->turn->error,
+                'error_code' => $this->turn->error_code?->value,
             ],
         ];
     }

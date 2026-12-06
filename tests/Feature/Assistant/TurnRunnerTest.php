@@ -7,8 +7,10 @@ use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Assistant\AssistantToolEffect;
 use App\Enums\Assistant\AssistantToolRule;
+use App\Enums\Assistant\AssistantTurnErrorCode;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Enums\Billing\CreditTransactionType;
+use App\Events\Assistant\AssistantTurnChanged;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantAction;
@@ -23,7 +25,10 @@ use App\Services\Assistant\Runtime\ConversationHistory;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Event;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Tools\Request;
@@ -279,6 +284,7 @@ it('marks a turn failed when the model call errors', function () {
     expect($turn->refresh())
         ->status->toBe(AssistantTurnStatus::Failed)
         ->error->toBe('Something went wrong while answering. Please try again.')
+        ->error_code->toBeNull()
         ->assistant_message_id->toBeNull();
 });
 
@@ -309,4 +315,68 @@ it('uses the internal assistant catalog entry when the owner has not picked a mo
     $this->loop->send($this->session, 'Hello');
 
     AssistantAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gpt-4o');
+});
+
+function assistantCatalogEntry(string $slug, string $provider, string $model, bool $internal = false): ModelCatalog
+{
+    $catalog = ModelCatalog::query()->create([
+        'slug' => $slug,
+        'display_name' => $slug,
+        'brand' => $internal ? 'internal' : 'openai',
+        'is_active' => true,
+        'is_internal' => $internal,
+    ]);
+    $catalog->routes()->create(['execution_provider' => $provider, 'execution_model_id' => $model, 'priority' => 0, 'is_enabled' => true]);
+
+    return $catalog;
+}
+
+it('skips a default model nothing has a key for and runs on the configured provider', function () {
+    config(['ai.providers.xkiro.key' => null, 'assistant.runtime.provider' => 'anthropic', 'assistant.runtime.model' => 'claude-fallback']);
+    assistantCatalogEntry('personal-assistant', 'xkiro', 'mistral-small', internal: true);
+    AssistantAgent::fake(['Hi']);
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    expect($turn->refresh()->status)->toBe(AssistantTurnStatus::Completed);
+    AssistantAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'claude-fallback');
+});
+
+it('skips the owner\'s pick when nothing has a key for it and runs on the default model', function () {
+    config(['ai.providers.mistral.key' => null]);
+    $pick = assistantCatalogEntry('mistral-pick', 'mistral', 'mistral-large');
+    $this->assistant->update(['model_catalog_id' => $pick->id]);
+    assistantCatalogEntry('personal-assistant', 'openai', 'gpt-4o', internal: true);
+    AssistantAgent::fake(['Hi']);
+
+    $this->loop->send($this->session, 'Hello');
+
+    AssistantAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gpt-4o');
+});
+
+it('fails the turn as not set up, without calling a model, when nothing has a key', function () {
+    config(['ai.providers.xkiro.key' => null, 'ai.providers.anthropic.key' => null, 'assistant.runtime.provider' => 'anthropic']);
+    assistantCatalogEntry('personal-assistant', 'xkiro', 'mistral-small', internal: true);
+    AssistantAgent::fake(['never sent']);
+    Event::fake([AssistantTurnChanged::class]);
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    expect($turn->refresh())
+        ->status->toBe(AssistantTurnStatus::Failed)
+        ->error_code->toBe(AssistantTurnErrorCode::ModelNotSetUp)
+        ->error->toStartWith('This model isn\'t set up yet');
+    AssistantAgent::assertNeverPrompted();
+    Event::assertDispatched(AssistantTurnChanged::class, fn (AssistantTurnChanged $event): bool => $event->broadcastWith()['turn']['error_code'] === 'model_not_set_up');
+});
+
+it('tells the owner a key was refused without naming the supplier', function () {
+    AssistantAgent::fake(fn () => throw new InvalidApiKeyException('xkiro', new Response(new GuzzleHttp\Psr7\Response(401))));
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    expect($turn->refresh())
+        ->status->toBe(AssistantTurnStatus::Failed)
+        ->error_code->toBe(AssistantTurnErrorCode::ModelUnavailable)
+        ->error->not->toContain('xkiro');
 });

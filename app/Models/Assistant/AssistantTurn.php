@@ -2,6 +2,7 @@
 
 namespace App\Models\Assistant;
 
+use App\Enums\Assistant\AssistantTurnErrorCode;
 use App\Enums\Assistant\AssistantTurnStatus;
 use Database\Factories\Assistant\AssistantTurnFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * `RunAssistantTurnJob`, possibly paused for approvals, then finished.
  * A turn that pauses and resumes stays one turn with one reply message.
  */
-#[Fillable(['assistant_session_id', 'user_message_id', 'assistant_message_id', 'status', 'error', 'usage', 'cancel_requested_at', 'started_at', 'finished_at'])]
+#[Fillable(['assistant_session_id', 'user_message_id', 'assistant_message_id', 'status', 'error', 'error_code', 'usage', 'cancel_requested_at', 'started_at', 'finished_at'])]
 class AssistantTurn extends Model
 {
     /** @use HasFactory<AssistantTurnFactory> */
@@ -36,6 +37,7 @@ class AssistantTurn extends Model
     {
         return [
             'status' => AssistantTurnStatus::class,
+            'error_code' => AssistantTurnErrorCode::class,
             'usage' => 'array',
             'cancel_requested_at' => 'datetime',
             'started_at' => 'datetime',

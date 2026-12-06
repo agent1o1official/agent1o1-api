@@ -364,7 +364,9 @@ return [
         // owner hasn't picked one (`TurnRunner::modelFor()`). Operator-fixed:
         // change it with `model-catalog:add-route personal-assistant …`.
         // Mistral Small 4 (via xkiro) for now; Claude Sonnet 5 is seeded
-        // disabled, ready to switch on once an Anthropic key is configured.
+        // disabled. On the first sync, when the platform has no xkiro key,
+        // the Claude route is switched on instead if it has one: see
+        // `ModelCatalogDataset::runnableFirst()`.
         [
             'slug' => 'personal-assistant',
             'display_name' => 'Personal Assistant',

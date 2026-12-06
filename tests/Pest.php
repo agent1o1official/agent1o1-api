@@ -58,6 +58,15 @@ pest()->extend(TestCase::class)
             'grant_types' => ['password', 'refresh_token', 'social_exchange'],
             'revoked' => false,
         ]);
+
+        // Like a real install, the platform has a key for every provider
+        // it is set up for, so a faked model call is planned as it would be
+        // in production. A test about a missing key sets that key to null.
+        foreach (array_keys((array) config('ai.providers')) as $provider) {
+            if (blank(config("ai.providers.{$provider}.key"))) {
+                config(["ai.providers.{$provider}.key" => "test-{$provider}-key"]);
+            }
+        }
     })
     ->in('Feature');
 

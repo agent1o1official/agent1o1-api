@@ -47,8 +47,9 @@ class ModelRouteDescriber
             // What members see it as: the label, else the model's maker.
             'members_see' => CatalogIndex::labelFor($route->member_label, $brand ?? $route->modelCatalog?->brand),
             'member_selectable' => $route->member_selectable,
+            // An endpoint with no key is as unrunnable as any other provider.
             'kind' => match (true) {
-                in_array($provider, $this->endpointSlugs(), true) => 'endpoint',
+                $configured && in_array($provider, $this->endpointSlugs(), true) => 'endpoint',
                 $configured => 'platform',
                 $byokCapable => 'own_key_only',
                 default => 'unconfigured',

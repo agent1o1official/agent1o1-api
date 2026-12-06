@@ -2,22 +2,31 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use App\Exceptions\ModelNotSetUpException;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Assistant\Assistant;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
+use Generator;
 use RuntimeException;
 
 /**
  * Which model the assistant runs on, and how big its context window is.
- * The owner's catalog pick wins; then the operator's internal
- * `personal-assistant` entry; then the raw configured provider. Whichever
- * it is runs on the owner's own provider key where they have one, and on
- * the team's keys only when the workspace's policy lets them cover personal
- * assistants: see `ByokProviderRegistrar`. The owner's choice of source
- * ("Runs on") applies to their own pick only, as an agent's does.
+ * Tried in order, each only if something can actually run it:
+ *
+ *  1. the owner's catalog pick, on their choice of source ("Runs on");
+ *  2. the operator's internal `personal-assistant` entry;
+ *  3. the raw configured provider (`assistant.runtime.provider`).
+ *
+ * "Can run" means a key covers it: the platform's, or the owner's own (the
+ * team's keys only when the workspace's policy lets them cover personal
+ * assistants: see `ByokProviderRegistrar`). A step nothing has a key for is
+ * skipped; when none is left, the turn fails with `ModelNotSetUpException`
+ * before any provider is called. Other refusals (the owner's pick isn't on
+ * the plan, a strict source is down, the workspace runs only on its own
+ * keys) are the owner's to see and stop here rather than switch models.
  */
 class AssistantModel
 {
@@ -28,38 +37,23 @@ class AssistantModel
     ) {}
 
     /**
-     * @return array{0: string|array<string, string>, 1: ?string}
+     * @return array{0: string|array<string, string|null>|null, 1: ?string}
+     *
+     * @throws ModelNotSetUpException when nothing in the order has a key
      */
     public function for(Assistant $assistant): array
     {
-        [$provider, $model, $isOwnersPick] = $this->platformModelFor($assistant);
-        $preference = $isOwnersPick ? SourcePreference::fromArray($assistant->model_source) : null;
+        $notSetUp = null;
 
-        return $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true, preference: $preference);
-    }
-
-    /**
-     * The provider chain and model, and whether they are the owner's own pick.
-     *
-     * @return array{0: string|array<string, string>, 1: ?string, 2: bool}
-     */
-    private function platformModelFor(Assistant $assistant): array
-    {
-        $catalog = $this->catalogFor($assistant);
-
-        if ($catalog !== null) {
-            // The owner's pick stops working once the plan no longer
-            // includes it; the operator's internal entry is never limited.
-            $this->workspaceModels->ensurePlanAllows($assistant->workspace_id, $catalog);
-
+        foreach ($this->candidates($assistant) as [$provider, $model, $preference]) {
             try {
-                return [$this->resolver->providerChain($catalog->slug), null, $catalog->id === $assistant->model_catalog_id];
-            } catch (RuntimeException) {
-                // No enabled route: fall through to the configured provider.
+                return $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true, preference: $preference);
+            } catch (ModelNotSetUpException $e) {
+                $notSetUp ??= $e;
             }
         }
 
-        return [(string) config('assistant.runtime.provider'), config('assistant.runtime.model'), false];
+        throw $notSetUp ?? ModelNotSetUpException::forProviders([]);
     }
 
     public function windowTokens(Assistant $assistant): int
@@ -69,12 +63,61 @@ class AssistantModel
         return is_numeric($window) && $window > 0 ? (int) $window : (int) config('assistant.context.default_window_tokens');
     }
 
+    /**
+     * The steps of the order, resolved only as far as they are needed.
+     *
+     * @return Generator<int, array{0: string|array<string, string>, 1: ?string, 2: ?SourcePreference}>
+     */
+    private function candidates(Assistant $assistant): Generator
+    {
+        $pick = $assistant->model_catalog_id !== null ? $assistant->modelCatalog : null;
+
+        if ($pick !== null) {
+            // The owner's pick stops working once the plan no longer
+            // includes it; the operator's internal entry is never limited.
+            $this->workspaceModels->ensurePlanAllows($assistant->workspace_id, $pick);
+
+            if (($chain = $this->chainFor($pick)) !== null) {
+                yield [$chain, null, SourcePreference::fromArray($assistant->model_source)];
+            }
+        }
+
+        $default = $this->internalDefault();
+
+        if ($default !== null && $default->id !== $pick?->id && ($chain = $this->chainFor($default)) !== null) {
+            yield [$chain, null, null];
+        }
+
+        $provider = (string) config('assistant.runtime.provider');
+
+        if ($provider !== '') {
+            yield [$provider, config('assistant.runtime.model'), null];
+        }
+    }
+
+    /**
+     * @return array<string, string>|null null when the entry has no enabled route
+     */
+    private function chainFor(ModelCatalog $catalog): ?array
+    {
+        try {
+            return $this->resolver->providerChain($catalog->slug);
+        } catch (RuntimeException) {
+            return null;
+        }
+    }
+
     private function catalogFor(Assistant $assistant): ?ModelCatalog
     {
         if ($assistant->model_catalog_id !== null && $assistant->modelCatalog !== null) {
             return $assistant->modelCatalog;
         }
 
+        return $this->internalDefault();
+    }
+
+    private function internalDefault(): ?ModelCatalog
+    {
         return ModelCatalog::query()
             ->where('slug', (string) config('assistant.runtime.catalog'))
             ->where('is_active', true)

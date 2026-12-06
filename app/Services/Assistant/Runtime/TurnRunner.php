@@ -9,16 +9,24 @@ use App\Ai\Tools\Assistant\AssistantTool;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
+use App\Enums\Assistant\AssistantTurnErrorCode;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Events\Assistant\AssistantToolActivity;
 use App\Events\Assistant\AssistantTurnChanged;
 use App\Events\Assistant\AssistantTurnDelta;
 use App\Exceptions\InsufficientCreditsException;
+use App\Exceptions\ModelBusyException;
+use App\Exceptions\ModelNotOnPlanException;
+use App\Exceptions\ModelNotSetUpException;
+use App\Exceptions\ModelPriceUnverifiedException;
+use App\Exceptions\OwnAiKeyRequiredException;
+use App\Exceptions\ProviderPausedException;
 use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantAction;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantTurn;
+use App\Services\Ai\Access\MemberErrorMessage;
 use App\Services\Assistant\AssistantInstructions;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Assistant\Tools\ToolGate;
@@ -26,6 +34,7 @@ use App\Services\Billing\CreditGate;
 use App\Services\Billing\CreditMeter;
 use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Approvals\Decisions;
+use Laravel\Ai\Exceptions\InvalidApiKeyException;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\Responses\Data\ToolResult;
 use Laravel\Ai\Responses\StreamableAgentResponse;
@@ -328,17 +337,40 @@ class TurnRunner
 
     private function fail(AssistantTurn $turn, Throwable $e): void
     {
+        [$code, $message] = $this->failureFor($e);
+
         $turn->forceFill([
             'status' => AssistantTurnStatus::Failed,
-            'error' => $e instanceof InsufficientCreditsException
-                ? $e->getMessage()
-                : 'Something went wrong while answering. Please try again.',
+            'error' => $message,
+            'error_code' => $code,
             'finished_at' => now(),
         ])->save();
 
         $this->expirePending($turn, 'The turn failed before this was decided.');
 
         AssistantTurnChanged::dispatch($turn);
+    }
+
+    /**
+     * What the owner is told: our own reasons a model can't run are safe to
+     * show (they never name a supplier), anything else stays generic.
+     *
+     * @return array{0: ?AssistantTurnErrorCode, 1: string}
+     */
+    private function failureFor(Throwable $e): array
+    {
+        return match (true) {
+            $e instanceof InsufficientCreditsException => [AssistantTurnErrorCode::InsufficientCredits, $e->getMessage()],
+            $e instanceof ModelNotSetUpException => [AssistantTurnErrorCode::ModelNotSetUp, $e->getMessage()],
+            $e instanceof OwnAiKeyRequiredException,
+            $e instanceof ProviderPausedException,
+            $e instanceof ModelBusyException,
+            $e instanceof ModelNotOnPlanException,
+            $e instanceof ModelPriceUnverifiedException => [AssistantTurnErrorCode::ModelUnavailable, $e->getMessage()],
+            // The provider refused the key: the SDK's message names the supplier.
+            $e instanceof InvalidApiKeyException => [AssistantTurnErrorCode::ModelUnavailable, MemberErrorMessage::for($e)],
+            default => [null, 'Something went wrong while answering. Please try again.'],
+        };
     }
 
     private function expirePending(AssistantTurn $turn, string $note): void

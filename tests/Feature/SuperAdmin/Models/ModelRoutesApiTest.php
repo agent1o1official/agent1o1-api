@@ -238,3 +238,17 @@ it('names a route for members, audited, and shows what members see', function ()
         ->assertJsonPath('data.members_preview', ['Automatic', 'Openai'])
         ->assertJsonPath('data.duplicate_member_labels', ['Openai']);
 });
+
+it('says who can run a model, from its switched-on routes', function (string $provider, string $runnable) {
+    config(['ai.providers.xkiro.key' => null]);
+    $this->first->update(['is_enabled' => false]);
+    ModelRoute::factory()->forCatalog($this->model)->create(['execution_provider' => $provider, 'execution_model_id' => 'm', 'priority' => 1]);
+
+    $this->withHeaders($this->headers)->getJson(saUrl("models/{$this->model->id}"))
+        ->assertOk()
+        ->assertJsonPath('data.runnable', $runnable);
+})->with([
+    'the platform has a key' => ['anthropic', 'platform'],
+    'only workspaces with their own key' => ['mistral', 'own_keys_only'],
+    'nobody' => ['xkiro', 'none'],
+]);

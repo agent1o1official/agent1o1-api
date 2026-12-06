@@ -3,6 +3,7 @@
 use App\Enums\Billing\PaymentGateway;
 use App\Enums\RunStatus;
 use App\Models\Ai\AiProviderPause;
+use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\WebhookFailure;
 use App\Models\Runs\Run;
@@ -129,6 +130,23 @@ it('keeps a paused provider open until it is resumed', function () {
     AiProviderPause::query()->create(['provider' => 'openai', 'reason' => 'Outage', 'paused_at' => now()]);
 
     expect(dryRun('provider_paused')['signals'][0])->toMatchArray(['fingerprint' => 'openai']);
+});
+
+it('keeps a built-in model nothing can run open until a route has a key', function () {
+    config(['ai.providers.xkiro.key' => null, 'ai.providers.anthropic.key' => 'platform-key']);
+    $assistant = ModelCatalog::factory()->create(['slug' => 'personal-assistant', 'is_internal' => true, 'is_active' => true]);
+    $assistant->routes()->create(['execution_provider' => 'xkiro', 'execution_model_id' => 'mistral-small', 'priority' => 0, 'is_enabled' => true]);
+    $builder = ModelCatalog::factory()->create(['slug' => 'workflow-builder-assistant', 'is_internal' => true, 'is_active' => true]);
+    $builder->routes()->create(['execution_provider' => 'anthropic', 'execution_model_id' => 'claude-x', 'priority' => 0, 'is_enabled' => true]);
+
+    $signals = collect(dryRun('internal_model_cannot_run')['signals']);
+
+    expect($signals->pluck('fingerprint')->all())->toBe(['personal-assistant'])
+        ->and($signals->first()['title'])->toContain('no key for xkiro');
+
+    $assistant->routes()->create(['execution_provider' => 'anthropic', 'execution_model_id' => 'claude-x', 'priority' => 1, 'is_enabled' => true]);
+
+    expect(dryRun('internal_model_cannot_run')['signals'])->toBe([]);
 });
 
 it('reports a broken audit chain as critical', function () {

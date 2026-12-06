@@ -4,6 +4,7 @@ namespace App\Services\Setup\Datasets;
 
 use App\Enums\Setup\Ownership;
 use App\Models\Ai\ModelCatalog;
+use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Setup\AbstractSetupDataset;
 
 /**
@@ -76,18 +77,50 @@ class ModelCatalogDataset extends AbstractSetupDataset
 
         $catalog->fill(['display_name' => $model['display_name'], 'brand' => $model['brand'], 'capabilities' => $model['capabilities'], 'is_internal' => $model['internal'] ?? false, ...$details]);
 
-        if (! $catalog->exists) {
+        $isNew = ! $catalog->exists;
+
+        if ($isNew) {
             $catalog->forceFill(['is_active' => true]);
         }
 
         $catalog->save();
 
-        foreach ($model['routes'] as $route) {
+        $routes = $isNew && ($model['internal'] ?? false) ? $this->runnableFirst($model['routes']) : $model['routes'];
+
+        foreach ($routes as $route) {
             $catalog->routes()->firstOrCreate(
                 ['execution_provider' => $route['execution_provider'], 'execution_model_id' => $route['execution_model_id']],
                 $route,
             );
         }
+    }
+
+    /**
+     * An internal entry (a built-in default such as the personal
+     * assistant's) must work on a fresh install: when none of the routes it
+     * is seeded with switched on has a platform key, the first seeded route
+     * that does is switched on instead. Only on the first sync: after that
+     * the enabled flags are the admin's.
+     *
+     * @param  list<array<string, mixed>>  $routes
+     * @return list<array<string, mixed>>
+     */
+    private function runnableFirst(array $routes): array
+    {
+        $hasKey = fn (array $route): bool => ModelCatalogResolver::providerIsConfigured($route['execution_provider']);
+        $enabled = array_filter($routes, fn (array $route): bool => (bool) ($route['is_enabled'] ?? true));
+
+        if (array_filter($enabled, $hasKey) !== []) {
+            return $routes;
+        }
+
+        $runnable = array_key_first(array_filter($routes, $hasKey));
+
+        if ($runnable === null) {
+            return $routes;
+        }
+
+        return array_map(fn (array $route, int $index): array => [...$route, 'is_enabled' => $index === $runnable], $routes, array_keys($routes));
     }
 
     public function problems(): array

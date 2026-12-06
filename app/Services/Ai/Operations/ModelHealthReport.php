@@ -55,7 +55,7 @@ class ModelHealthReport
         $endpoints = AiEndpoint::query()->get()->keyBy('slug');
         $findings = collect();
 
-        foreach ($this->requiredInternalSlugs() as $slug) {
+        foreach (self::requiredInternalSlugs() as $slug) {
             if (! $models->contains('slug', $slug)) {
                 $findings->push($this->finding(self::ERROR, 'internal_model_missing', "The internal model [{$slug}] does not exist, so the feature that depends on it will fail.", 'system'));
             }
@@ -118,7 +118,7 @@ class ModelHealthReport
         } elseif ($usable->isEmpty()) {
             $findings->push($byokOnly->isNotEmpty()
                 ? $this->finding(self::INFO, 'byok_only', "[{$model->slug}] can only be run by workspaces that bring their own key: the platform has none.", 'model', $model)
-                : $this->finding(self::ERROR, 'no_usable_route', "None of [{$model->slug}]'s enabled routes can run: the platform has no key for ".$enabled->pluck('execution_provider')->unique()->implode(', ').'.', 'model', $model));
+                : $this->finding(self::ERROR, 'no_usable_route', "None of [{$model->slug}]'s enabled routes can run: the platform has no key for ".$enabled->pluck('execution_provider')->unique()->implode(', ').'.'.($model->is_internal ? ' It is a built-in default, so the feature that uses it fails for everyone without a key of their own.' : ''), 'model', $model));
         }
 
         foreach ($enabled as $route) {
@@ -310,7 +310,7 @@ class ModelHealthReport
      *
      * @return array<int, string>
      */
-    private function requiredInternalSlugs(): array
+    public static function requiredInternalSlugs(): array
     {
         return array_values(array_unique(array_filter([
             ProcessWorkflowBuilderMessageJob::MODEL_CATALOG_SLUG,

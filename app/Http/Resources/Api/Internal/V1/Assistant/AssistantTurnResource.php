@@ -23,6 +23,7 @@ class AssistantTurnResource extends JsonResource
             'user_message_id' => $this->user_message_id,
             'assistant_message_id' => $this->assistant_message_id,
             'error' => $this->error,
+            'error_code' => $this->error_code?->value,
             'actions' => AssistantActionResource::collection($this->whenLoaded('actions')),
             'started_at' => $this->started_at,
             'finished_at' => $this->finished_at,

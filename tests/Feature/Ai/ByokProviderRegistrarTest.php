@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
+use App\Exceptions\ModelNotSetUpException;
 use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\User;
@@ -196,12 +197,32 @@ it('runs a route the platform has no key for on a workspace that brought one', f
     expect($provider)->toBe(["byok-{$credential->id}" => 'mistralai/mistral-small-2603', 'openai' => 'gpt-4o']);
 });
 
-it('leaves a chain nobody has any key for untouched', function () {
+it('refuses a chain nobody has any key for, before any request is sent', function (string|array $provider, ?string $model) {
+    config(['ai.providers.openrouter.key' => null, 'ai.providers.openai.key' => null]);
+    $workspace = byokRegistrarWorkspace();
+    Http::fake();
+
+    expect(fn () => app(ByokProviderRegistrar::class)->apply($provider, $model, $workspace->id, null))
+        ->toThrow(ModelNotSetUpException::class, 'This model isn\'t set up yet');
+    Http::assertNothingSent();
+})->with([
+    'a chain' => [['openrouter' => 'x', 'openai' => 'y'], null],
+    'a bare provider' => ['openai', null],
+]);
+
+it('names the providers it could have run on, for the logs', function () {
     config(['ai.providers.openrouter.key' => null, 'ai.providers.openai.key' => null]);
     $workspace = byokRegistrarWorkspace();
 
-    expect(app(ByokProviderRegistrar::class)->apply(['openrouter' => 'x', 'openai' => 'y'], null, $workspace->id, null))
-        ->toBe([['openrouter' => 'x', 'openai' => 'y'], null]);
+    try {
+        app(ByokProviderRegistrar::class)->apply(['openrouter' => 'x', 'openai' => 'y'], null, $workspace->id, null);
+    } catch (ModelNotSetUpException $e) {
+        expect($e->providers)->toBe(['openrouter', 'openai']);
+
+        return;
+    }
+
+    $this->fail('The call was not refused.');
 });
 
 it('uses a replaced key on the next call instead of the one it built before', function () {
