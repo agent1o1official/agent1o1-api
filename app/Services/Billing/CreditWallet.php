@@ -4,10 +4,12 @@ namespace App\Services\Billing;
 
 use App\Enums\Billing\CreditGrantSource;
 use App\Models\Billing\CreditGrant;
+use App\Models\Billing\CreditGrantAllocation;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Billing\UsagePeriod;
 use App\Models\Workspaces\Workspace;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -232,6 +234,24 @@ class CreditWallet
             ->sum('remaining');
 
         return $spendable + max(0, (int) $workspace->topup_credits - $unexpired);
+    }
+
+    /**
+     * The size of the pool this period's balance is drawn from: what is
+     * spendable now plus what this period's charges took from grants. It is
+     * the "of Y" in the billing page's "X of Y credits left"; the
+     * `topup_credits` mirror cannot stand in for it because it is what is
+     * left of the top-ups, so it shrinks as they are spent.
+     */
+    public function periodTotal(Workspace $workspace): int
+    {
+        $spentThisPeriod = (int) CreditGrantAllocation::query()
+            ->whereHas('transaction', fn (Builder $query) => $query
+                ->where('workspace_id', $workspace->id)
+                ->where('usage_period_id', $workspace->currentUsagePeriod()->id))
+            ->sum('credits');
+
+        return max(0, $this->balance($workspace)) + $spentThisPeriod;
     }
 
     /**
