@@ -104,6 +104,16 @@ it('tells the picker why a model is unavailable and what would unlock it', funct
         ->and($unlocked['required_plan'])->toBe(['slug' => 'pro', 'name' => 'Pro']);
 });
 
+it('asks for a key, not an upgrade, for a gated model nothing has a key for', function () {
+    config(['ai.providers.openai.key' => null]);
+
+    $gated = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($this->gated->load(['routes', 'minPlan']));
+
+    expect($gated['unavailable_reason'])->toBe('needs_key')
+        ->and($gated['connect_providers'])->toContain(['key' => 'openai', 'label' => config('byok.providers.openai.label')])
+        ->and($gated['required_plan'])->toBe(['slug' => 'pro', 'name' => 'Pro']);
+});
+
 it('does not limit anything outside a workspace', function () {
     $view = WorkspaceModelView::platform()->describe($this->gated->load(['routes', 'minPlan']));
 
