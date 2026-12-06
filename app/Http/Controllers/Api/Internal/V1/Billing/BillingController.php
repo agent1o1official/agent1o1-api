@@ -83,6 +83,7 @@ class BillingController extends Controller
             'usage_period' => UsagePeriodResource::make($workspace->currentUsagePeriod()),
             'topup_credits' => $workspace->topup_credits,
             'credits_available' => $workspace->availableCredits(),
+            'credits_total' => $workspace->currentUsagePeriod()->credits_limit === null ? null : $wallet->periodTotal($workspace),
             'credit_grants' => CreditGrantResource::collection($wallet->spendableGrants($workspace)),
             'credit_debt' => (int) $workspace->fresh()?->credit_debt,
             'free_credits' => $this->freeCredits($workspace, $freeCredits),

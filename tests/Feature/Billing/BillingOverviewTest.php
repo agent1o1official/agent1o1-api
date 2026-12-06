@@ -135,3 +135,20 @@ it('lists which credits paid for each charge', function () {
     $response->assertOk()
         ->assertJsonPath('data.0.paid_by', [['source' => 'free', 'credits' => 100], ['source' => 'topup', 'credits' => 50]]);
 });
+
+it('reports the total credits as the full pool, not what is left of the top-ups', function () {
+    Plan::factory()->create(['slug' => 'free', 'credits_monthly' => 100]);
+    config(['billing.default_plan' => 'free']);
+    $owner = User::factory()->create();
+    $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
+    app(CreditWallet::class)->grant($workspace, CreditGrantSource::Topup, 500);
+    app(DeductCreditsAction::class)->execute($workspace, CreditTransactionType::NodeRun, 'run-913', 150);
+    Passport::actingAs($owner);
+
+    $response = $this->getJson("/api/v1/workspaces/{$workspace->id}/billing");
+
+    $response->assertOk()
+        ->assertJsonPath('data.credits_available', 450)
+        ->assertJsonPath('data.topup_credits', 450)
+        ->assertJsonPath('data.credits_total', 600);
+});
