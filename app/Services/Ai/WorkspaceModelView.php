@@ -124,13 +124,15 @@ class WorkspaceModelView
 
         $connectable = $this->connectable($routes->pluck('execution_provider')->all());
 
+        // A missing key comes before the plan: upgrading doesn't help a model
+        // nothing has a key for, so "Upgrade" shows only once a key covers it.
         $reason = match (true) {
             ! $isAllowed => 'not_allowed',
+            $serving === null && $this->platformUsage === PlatformKeyUsage::Never && $connectable !== [] => 'policy_needs_key',
+            $serving === null && $connectable !== [] => 'needs_key',
+            $serving === null => 'unavailable',
             $planBlocked => 'plan_required',
-            $serving !== null => null,
-            $this->platformUsage === PlatformKeyUsage::Never && $connectable !== [] => 'policy_needs_key',
-            $connectable !== [] => 'needs_key',
-            default => 'unavailable',
+            default => null,
         };
 
         $sources = $this->sourceList($entry->id, $platformAllowed, $connectable);

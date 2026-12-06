@@ -19,6 +19,7 @@ use App\Models\Assistant\AssistantQueuedInput;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantTurn;
 use App\Models\Billing\CreditTransaction;
+use App\Models\Billing\Plan;
 use App\Models\User;
 use App\Services\Assistant\Runtime\AssistantLoop;
 use App\Services\Assistant\Runtime\ConversationHistory;
@@ -352,6 +353,36 @@ it('skips the owner\'s pick when nothing has a key for it and runs on the defaul
     $this->loop->send($this->session, 'Hello');
 
     AssistantAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gpt-4o');
+});
+
+it('runs on the default model, not an upgrade prompt, when the owner\'s pick is above the plan and nothing has a key for it', function () {
+    config(['ai.providers.mistral.key' => null]);
+    $pick = assistantCatalogEntry('mistral-pick', 'mistral', 'mistral-large');
+    $pick->update(['min_plan_id' => Plan::factory()->create(['slug' => 'pro', 'credits_monthly' => 5000])->id]);
+    $this->assistant->update(['model_catalog_id' => $pick->id]);
+    assistantCatalogEntry('personal-assistant', 'openai', 'gpt-4o', internal: true);
+    AssistantAgent::fake(['Hi']);
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    expect($turn->refresh()->status)->toBe(AssistantTurnStatus::Completed);
+    AssistantAgent::assertPrompted(fn (AgentPrompt $prompt): bool => $prompt->model === 'gpt-4o');
+});
+
+it('refuses the owner\'s pick their plan doesn\'t include once a key covers it, without switching models', function () {
+    $pick = assistantCatalogEntry('gpt-pick', 'openai', 'gpt-5');
+    $pick->update(['min_plan_id' => Plan::factory()->create(['slug' => 'pro', 'name' => 'Pro', 'credits_monthly' => 5000])->id]);
+    $this->assistant->update(['model_catalog_id' => $pick->id]);
+    assistantCatalogEntry('personal-assistant', 'openai', 'gpt-4o', internal: true);
+    AssistantAgent::fake(['never sent']);
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    expect($turn->refresh())
+        ->status->toBe(AssistantTurnStatus::Failed)
+        ->error_code->toBe(AssistantTurnErrorCode::ModelUnavailable)
+        ->error->toContain('Pro');
+    AssistantAgent::assertNeverPrompted();
 });
 
 it('fails the turn as not set up, without calling a model, when nothing has a key', function () {

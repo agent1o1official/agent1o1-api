@@ -45,12 +45,22 @@ class AssistantModel
     {
         $notSetUp = null;
 
-        foreach ($this->candidates($assistant) as [$provider, $model, $preference]) {
+        foreach ($this->candidates($assistant) as [$provider, $model, $preference, $planLimited]) {
             try {
-                return $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true, preference: $preference);
+                $resolved = $this->byok->apply($provider, $model, $assistant->workspace_id, $assistant->user_id, personal: true, preference: $preference);
             } catch (ModelNotSetUpException $e) {
                 $notSetUp ??= $e;
+
+                continue;
             }
+
+            // Checked once a key covers the pick: upgrading wouldn't make a
+            // model nothing has a key for run.
+            if ($planLimited !== null) {
+                $this->workspaceModels->ensurePlanAllows($assistant->workspace_id, $planLimited);
+            }
+
+            return $resolved;
         }
 
         throw $notSetUp ?? ModelNotSetUpException::forProviders([]);
@@ -66,32 +76,30 @@ class AssistantModel
     /**
      * The steps of the order, resolved only as far as they are needed.
      *
-     * @return Generator<int, array{0: string|array<string, string>, 1: ?string, 2: ?SourcePreference}>
+     * The owner's pick carries itself as the fourth element: it stops
+     * working once the plan no longer includes it, while the operator's
+     * internal entry and the configured provider are never limited.
+     *
+     * @return Generator<int, array{0: string|array<string, string>, 1: ?string, 2: ?SourcePreference, 3: ?ModelCatalog}>
      */
     private function candidates(Assistant $assistant): Generator
     {
         $pick = $assistant->model_catalog_id !== null ? $assistant->modelCatalog : null;
 
-        if ($pick !== null) {
-            // The owner's pick stops working once the plan no longer
-            // includes it; the operator's internal entry is never limited.
-            $this->workspaceModels->ensurePlanAllows($assistant->workspace_id, $pick);
-
-            if (($chain = $this->chainFor($pick)) !== null) {
-                yield [$chain, null, SourcePreference::fromArray($assistant->model_source)];
-            }
+        if ($pick !== null && ($chain = $this->chainFor($pick)) !== null) {
+            yield [$chain, null, SourcePreference::fromArray($assistant->model_source), $pick];
         }
 
         $default = $this->internalDefault();
 
         if ($default !== null && $default->id !== $pick?->id && ($chain = $this->chainFor($default)) !== null) {
-            yield [$chain, null, null];
+            yield [$chain, null, null, null];
         }
 
         $provider = (string) config('assistant.runtime.provider');
 
         if ($provider !== '') {
-            yield [$provider, config('assistant.runtime.model'), null];
+            yield [$provider, config('assistant.runtime.model'), null, null];
         }
     }
 
