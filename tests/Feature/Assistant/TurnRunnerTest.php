@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Tools\Assistant\AssistantTool;
+use App\Broadcasting\StreamReplay;
 use App\Contracts\Assistant\ProvidesAssistantTools;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
@@ -23,6 +24,7 @@ use App\Models\Billing\Plan;
 use App\Models\User;
 use App\Services\Assistant\Runtime\AssistantLoop;
 use App\Services\Assistant\Runtime\ConversationHistory;
+use App\Services\Assistant\Runtime\TurnRunner;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -287,6 +289,20 @@ it('marks a turn failed when the model call errors', function () {
         ->error->toBe('Something went wrong while answering. Please try again.')
         ->error_code->toBeNull()
         ->assistant_message_id->toBeNull();
+});
+
+it('ends a failed turn\'s stream with the failure, numbered and marked done', function () {
+    AssistantAgent::fake(fn () => throw new RuntimeException('provider down'));
+
+    $turn = $this->loop->send($this->session, 'Hello');
+
+    $replay = app(StreamReplay::class)->since(TurnRunner::streamId($turn), 0);
+    $events = collect($replay['events']);
+
+    expect($events->pluck('seq')->all())->toBe(range(1, $events->count()))
+        ->and($events->last()['event'])->toBe('turn.changed')
+        ->and($events->last()['data']['turn']['status'])->toBe('failed')
+        ->and($replay['done'])->toBeTrue();
 });
 
 it('expires undecided actions and resumes their turn', function () {

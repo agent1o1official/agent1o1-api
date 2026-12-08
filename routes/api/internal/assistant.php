@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\Internal\V1\Assistant\AssistantToolRuleController;
 use App\Http\Controllers\Api\Internal\V1\Assistant\AssistantTranscriptionController;
 use App\Http\Controllers\Api\Internal\V1\Assistant\AssistantTriggerController;
 use App\Http\Controllers\Api\Internal\V1\Assistant\AssistantTurnController;
+use App\Http\Controllers\Api\Internal\V1\Assistant\AssistantTurnStreamController;
 use Illuminate\Support\Facades\Route;
 
 // Public: the frontend reads the brand before anyone signs in.
@@ -108,6 +109,7 @@ Route::middleware(['auth:api', 'workspace.context'])
         Route::get('sessions/{session}/turns/{turn}', [AssistantTurnController::class, 'show'])->name('sessions.turns.show');
         Route::post('sessions/{session}/turns/{turn}/cancel', [AssistantTurnController::class, 'cancel'])->name('sessions.turns.cancel');
         Route::post('sessions/{session}/turns/{turn}/decisions', [AssistantTurnController::class, 'decide'])->name('sessions.turns.decisions');
+        Route::get('sessions/{session}/turns/{turn}/stream', AssistantTurnStreamController::class)->name('sessions.turns.stream');
 
         Route::get('tool-rules', [AssistantToolRuleController::class, 'index'])->name('tool-rules.index');
         Route::put('tool-rules', [AssistantToolRuleController::class, 'update'])->name('tool-rules.update');

@@ -3,6 +3,7 @@
 use App\Actions\Workflows\Builder\SendWorkflowBuilderMessageAction;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Ai\Agents\Builder\WorkflowBuilderTitleAgent;
+use App\Broadcasting\PayloadSize;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workflows\BuilderMessageStatus;
 use App\Events\Workflows\WorkflowBuilderActivity;
@@ -143,6 +144,25 @@ it('broadcasts the reply status as it moves', function () {
         ->all();
 
     expect($statuses)->toBe(['processing', 'completed']);
+});
+
+it('batches the reply text into a few numbered deltas instead of one per token', function () {
+    Event::fake([WorkflowBuilderActivity::class]);
+    WorkflowBuilderAgent::fake([str_repeat('word ', 200)]);
+    $session = builderJobSession(['title' => 'Signup Alerts']);
+
+    app(SendWorkflowBuilderMessageAction::class)->execute($session, 'hello');
+
+    $events = collect(Event::dispatched(WorkflowBuilderActivity::class))->map(fn (array $dispatch) => $dispatch[0]);
+    $deltas = $events->filter(fn (WorkflowBuilderActivity $event) => $event->type === 'delta');
+
+    expect($deltas->map(fn (WorkflowBuilderActivity $event) => $event->payload['delta'])->implode(''))->toBe(str_repeat('word ', 200))
+        ->and($deltas->count())->toBeLessThan(200)
+        ->and($events->map(fn (WorkflowBuilderActivity $event) => $event->seq)->values()->all())->toBe(range(1, $events->count()))
+        ->and($events->first()->payload['status'])->toBe('processing')
+        ->and($events->last()->payload['status'])->toBe('completed');
+
+    $deltas->each(fn (WorkflowBuilderActivity $event) => expect(PayloadSize::of($event->payload['delta']))->toBeLessThanOrEqual(WorkflowBuilderActivity::STRING_LIMIT));
 });
 
 it('caps oversized broadcast payloads under the socket limit', function () {

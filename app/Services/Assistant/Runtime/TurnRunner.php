@@ -5,9 +5,9 @@ namespace App\Services\Assistant\Runtime;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Runtime\PauseState;
-use App\Ai\Support\LiveEvents;
 use App\Ai\Tools\Assistant\AssistantTool;
 use App\Ai\Usage\ResponseUsage;
+use App\Broadcasting\LiveStream;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Assistant\AssistantTurnErrorCode;
@@ -55,13 +55,6 @@ use Throwable;
  */
 class TurnRunner
 {
-    /**
-     * Reply text is broadcast in chunks of about this size, not per token.
-     */
-    private const int DELTA_FLUSH_CHARS = 120;
-
-    private const float DELTA_FLUSH_SECONDS = 0.25;
-
     private const float CANCEL_CHECK_SECONDS = 1.0;
 
     public function __construct(
@@ -81,9 +74,14 @@ class TurnRunner
 
         $turn->refresh()->load(['session.assistant.user', 'session.assistant.workspace', 'userMessage', 'assistantMessage']);
 
+        $live = LiveStream::open(
+            self::streamId($turn),
+            text: fn (string $chunk): AssistantTurnDelta => new AssistantTurnDelta($turn, $chunk),
+        );
+
         try {
             if ($turn->isCancelRequested()) {
-                $this->finishCancelled($turn, '');
+                $this->finishCancelled($turn, '', $live);
 
                 return;
             }
@@ -106,7 +104,7 @@ class TurnRunner
 
             $prompt = $resuming !== null ? $this->settleDecidedActions($turn, $tools) : (string) $turn->userMessage?->content;
 
-            LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
+            $live->send(new AssistantTurnChanged($turn));
 
             $final = null;
             // Files only ride along with a fresh user message: a resumed turn's
@@ -121,22 +119,33 @@ class TurnRunner
                     $final = $response;
                 });
 
-            [$text, $cancelled] = $this->consume($turn, $stream);
+            [$text, $cancelled] = $this->consume($turn, $stream, $live);
 
             if ($cancelled || $final === null) {
-                $this->finishCancelled($turn, $text);
+                $this->finishCancelled($turn, $text, $live);
 
                 return;
             }
 
-            $this->settle($turn, $final);
+            $this->settle($turn, $final, $live);
         } catch (Throwable $e) {
-            $this->fail($turn, $e);
+            $this->fail($turn, $e, $live);
 
             if (! $e instanceof InsufficientCreditsException) {
                 report($e);
             }
+        } finally {
+            $live->finish();
         }
+    }
+
+    /**
+     * The id of a turn's live stream: what `StreamReplay` keeps it under and
+     * the catch-up endpoint reads. A paused turn resumes the same stream.
+     */
+    public static function streamId(AssistantTurn $turn): string
+    {
+        return "assistant-turn:{$turn->id}";
     }
 
     /**
@@ -158,50 +167,33 @@ class TurnRunner
      *
      * @return array{0: string, 1: bool}
      */
-    private function consume(AssistantTurn $turn, StreamableAgentResponse $stream): array
+    private function consume(AssistantTurn $turn, StreamableAgentResponse $stream, LiveStream $live): array
     {
         $text = '';
-        $buffer = '';
-        $lastFlush = microtime(true);
         $lastCancelCheck = microtime(true);
-
-        $flush = function () use ($turn, &$buffer, &$lastFlush): void {
-            foreach (LiveEvents::chunks($buffer) as $chunk) {
-                LiveEvents::send(fn () => AssistantTurnDelta::dispatch($turn, $chunk));
-            }
-
-            $buffer = '';
-
-            $lastFlush = microtime(true);
-        };
 
         foreach ($stream as $event) {
             if ($event instanceof TextDelta) {
                 $text .= $event->delta;
-                $buffer .= $event->delta;
-
-                if (mb_strlen($buffer) >= self::DELTA_FLUSH_CHARS || microtime(true) - $lastFlush >= self::DELTA_FLUSH_SECONDS) {
-                    $flush();
-                }
+                $live->text($event->delta);
             } elseif ($event instanceof ToolCallEvent) {
-                $flush();
-                LiveEvents::send(fn () => AssistantToolActivity::dispatch($turn, $event->toolCall->id, $event->toolCall->name, AssistantToolActivity::STARTED));
+                $live->send(new AssistantToolActivity($turn, $event->toolCall->id, $event->toolCall->name, AssistantToolActivity::STARTED));
             } elseif ($event instanceof ToolResultEvent && ! ($event->preliminary ?? false)) {
-                LiveEvents::send(fn () => AssistantToolActivity::dispatch($turn, $event->toolResult->id, $event->toolResult->name, AssistantToolActivity::FINISHED));
+                $live->send(new AssistantToolActivity($turn, $event->toolResult->id, $event->toolResult->name, AssistantToolActivity::FINISHED));
             }
 
             if (microtime(true) - $lastCancelCheck >= self::CANCEL_CHECK_SECONDS) {
                 $lastCancelCheck = microtime(true);
 
                 if ($turn->isCancelRequested()) {
-                    $flush();
+                    $live->flush();
 
                     return [$text, true];
                 }
             }
         }
 
-        $flush();
+        $live->flush();
 
         return [$text, false];
     }
@@ -240,7 +232,7 @@ class TurnRunner
         ])->all());
     }
 
-    private function settle(AssistantTurn $turn, StreamedAgentResponse $response): void
+    private function settle(AssistantTurn $turn, StreamedAgentResponse $response, LiveStream $live): void
     {
         $message = $this->storeReply($turn, $response);
 
@@ -250,7 +242,7 @@ class TurnRunner
             $turn->forceFill(['status' => AssistantTurnStatus::AwaitingApproval, 'assistant_message_id' => $message->id])->save();
             $this->touchSession($turn);
 
-            LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
+            $live->send(new AssistantTurnChanged($turn));
 
             return;
         }
@@ -267,7 +259,7 @@ class TurnRunner
         $this->touchSession($turn);
         $this->charge($turn);
 
-        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
+        $live->send(new AssistantTurnChanged($turn));
     }
 
     /**
@@ -312,7 +304,7 @@ class TurnRunner
         return collect($earlier)->keyBy('id')->union(collect($later)->keyBy('id'))->values()->all();
     }
 
-    private function finishCancelled(AssistantTurn $turn, string $text): void
+    private function finishCancelled(AssistantTurn $turn, string $text, LiveStream $live): void
     {
         $messageId = $turn->assistant_message_id;
 
@@ -334,10 +326,10 @@ class TurnRunner
         $this->touchSession($turn);
         $this->charge($turn);
 
-        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
+        $live->send(new AssistantTurnChanged($turn));
     }
 
-    private function fail(AssistantTurn $turn, Throwable $e): void
+    private function fail(AssistantTurn $turn, Throwable $e, LiveStream $live): void
     {
         [$code, $message] = $this->failureFor($e);
 
@@ -350,7 +342,7 @@ class TurnRunner
 
         $this->expirePending($turn, 'The turn failed before this was decided.');
 
-        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
+        $live->send(new AssistantTurnChanged($turn));
     }
 
     /**
