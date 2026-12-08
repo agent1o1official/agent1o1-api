@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
-use App\Ai\Support\ToolSubmission;
 use App\Ai\Tools\Submissions\SubmitAgentInstructionsTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -19,11 +16,10 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Agents\ToolRegistry;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
-use App\Services\Billing\CreditMeter;
-use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Providers\Tools\WebFetch;
 use Laravel\Ai\Providers\Tools\WebSearch;
@@ -49,8 +45,7 @@ class AgentInstructionsController extends Controller
         ModelCatalogResolver $modelCatalog,
         ByokProviderRegistrar $byok,
         CreditGate $creditGate,
-        CreditMeter $meter,
-        DeductCreditsAction $deductCredits,
+        ChargedPrompts $prompts,
         WorkspaceModels $models,
     ) {
         $this->requirePermission(Permission::AgentManage);
@@ -66,29 +61,20 @@ class AgentInstructionsController extends Controller
             preference: $this->sourceFor($request, $agent, $picked),
         );
 
-        $startedAt = now();
-
-        $response = (new AgentInstructionsAgent)->prompt(
+        $instructions = $prompts->run(
+            $workspace,
+            new AgentInstructionsAgent,
             $this->prompt(
                 $agent,
                 $tools,
                 $request->has('instructions') ? $request->validated('instructions') : $agent->instructions,
                 $request->validated('request'),
             ),
-            provider: $provider,
-            model: $model,
-        );
-
-        $instructions = ToolSubmission::arguments($response, SubmitAgentInstructionsTool::NAME)['instructions'] ?? '';
-
-        $deductCredits->execute(
-            $workspace,
             CreditTransactionType::AgentDraft,
-            (string) Str::orderedUuid(),
-            $meter->costForAgentDraft(ResponseUsage::from($response, $startedAt)),
             'Agent instructions',
-            allowOverdraft: true,
-        );
+            $provider,
+            $model,
+        )->submission(SubmitAgentInstructionsTool::NAME)['instructions'] ?? '';
 
         return ApiResponse::success(['instructions' => trim((string) $instructions)]);
     }

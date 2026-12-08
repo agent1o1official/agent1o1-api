@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents\Workspace;
 
+use App\Ai\Agents\Concerns\HasGivenInstructions;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Promptable;
 
@@ -13,12 +14,5 @@ use Laravel\Ai\Promptable;
  */
 class AdHocPromptAgent implements Agent
 {
-    use Promptable;
-
-    public function __construct(private readonly string $agentInstructions) {}
-
-    public function instructions(): string
-    {
-        return $this->agentInstructions;
-    }
+    use HasGivenInstructions, Promptable;
 }

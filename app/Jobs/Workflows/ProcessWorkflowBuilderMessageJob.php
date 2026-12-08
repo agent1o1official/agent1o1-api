@@ -7,7 +7,7 @@ use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Ai\Agents\Builder\WorkflowBuilderTitleAgent;
 use App\Ai\Support\BuilderMessageReferences;
 use App\Ai\Support\InlinedAttachments;
-use App\Ai\Support\ToolSubmission;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\WorkflowBuilder\SubmitWorkflowTitleTool;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
@@ -259,15 +259,10 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             return null;
         }
 
-        $startedAt = now();
-
         try {
-            $response = (new WorkflowBuilderTitleAgent)->prompt(
-                Str::limit($userMessage->content, 2000),
-                provider: $provider,
-            );
+            $result = TimedPrompt::run(new WorkflowBuilderTitleAgent, Str::limit($userMessage->content, 2000), provider: $provider);
 
-            $title = trim((string) (ToolSubmission::arguments($response, SubmitWorkflowTitleTool::NAME)['title'] ?? ''));
+            $title = trim((string) ($result->submission(SubmitWorkflowTitleTool::NAME)['title'] ?? ''));
         } catch (Throwable $exception) {
             report($exception);
 
@@ -278,7 +273,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             $session->forceFill(['title' => Str::limit($title, 80, '')])->save();
         }
 
-        return ResponseUsage::from($response, $startedAt);
+        return $result->usage;
     }
 
     /**

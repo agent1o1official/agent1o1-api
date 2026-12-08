@@ -3,7 +3,8 @@
 namespace App\Services\Assistant\Meetings;
 
 use App\Ai\Agents\Assistant\MeetingBriefAgent;
-use App\Ai\Usage\ResponseUsage;
+use App\Ai\Support\TimedPrompt;
+use App\Ai\Tools\Submissions\SubmitMeetingBriefTool;
 use App\Enums\Assistant\AssistantBriefingRunStatus;
 use App\Enums\Assistant\AssistantMeetingPrepStatus;
 use App\Enums\Assistant\AssistantStyleKind;
@@ -65,13 +66,17 @@ class MeetingPrepRunner
 
             $run->forceFill(['status' => AssistantBriefingRunStatus::Writing, 'source_results' => $results->values()->all()])->save();
 
-            $startedAt = now();
             [$provider, $model] = $this->model->for($assistant);
 
-            $response = (new MeetingBriefAgent($this->instructions($config, $assistant)))
-                ->prompt($this->material($meeting, $items), provider: $provider, model: $model, timeout: (int) config('assistant.briefings.writer_timeout_seconds'));
-
-            $usage = ResponseUsage::from($response, $startedAt);
+            $result = TimedPrompt::run(
+                new MeetingBriefAgent($this->instructions($config, $assistant)),
+                $this->material($meeting, $items),
+                provider: $provider,
+                model: $model,
+                timeout: (int) config('assistant.briefings.writer_timeout_seconds'),
+            );
+            $response = $result->submission(SubmitMeetingBriefTool::NAME);
+            $usage = $result->usage;
 
             $run->forceFill([
                 'summary' => trim((string) ($response['summary'] ?? '')),

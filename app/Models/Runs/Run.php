@@ -4,6 +4,8 @@ namespace App\Models\Runs;
 
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\RunStatus;
+use App\Events\Runs\RunCompleted;
+use App\Events\Runs\RunFailed;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentSession;
@@ -224,6 +226,47 @@ class Run extends Model
         }
 
         return $this->started_at->diffInMilliseconds($this->finished_at);
+    }
+
+    /**
+     * Starts the run's clock: the one place a run goes `running`.
+     */
+    public function markRunning(): static
+    {
+        $this->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
+
+        return $this;
+    }
+
+    /**
+     * Closes the run as completed and announces it (`RunCompleted`). A null
+     * `$output` leaves whatever output the run already holds.
+     *
+     * @param  array<string, mixed>|null  $output
+     */
+    public function markCompleted(?array $output = null): static
+    {
+        $this->forceFill(array_filter([
+            'status' => RunStatus::Completed,
+            'output' => $output,
+            'finished_at' => now(),
+        ], fn (mixed $value): bool => $value !== null))->save();
+
+        event(new RunCompleted($this));
+
+        return $this;
+    }
+
+    /**
+     * Closes the run as failed with `$error` and announces it (`RunFailed`).
+     */
+    public function markFailed(string $error): static
+    {
+        $this->forceFill(['status' => RunStatus::Failed, 'error' => $error, 'finished_at' => now()])->save();
+
+        event(new RunFailed($this));
+
+        return $this;
     }
 
     public function isWorkflowRun(): bool

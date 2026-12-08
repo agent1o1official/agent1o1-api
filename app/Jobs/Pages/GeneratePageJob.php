@@ -2,17 +2,15 @@
 
 namespace App\Jobs\Pages;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Drafting\PageDesignerAgent;
-use App\Ai\Support\ToolSubmission;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitPageTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;
 use App\Events\Pages\PageActivity;
 use App\Models\Workflows\WorkflowPageGeneration;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Ai\WorkspaceModels;
-use App\Services\Billing\CreditMeter;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\WorkflowBuilderModel;
 use App\Services\Workflows\WorkflowInterface;
@@ -57,8 +55,7 @@ class GeneratePageJob implements ShouldQueue
         WorkflowInterface $interface,
         WorkflowBuilderModel $builderModel,
         WorkspaceModels $workspaceModels,
-        CreditMeter $meter,
-        DeductCreditsAction $deductCredits,
+        ChargedPrompts $prompts,
     ): void {
         $generation = WorkflowPageGeneration::query()->with('page.workflow', 'page.workspace')->find($this->generationId);
 
@@ -77,17 +74,17 @@ class GeneratePageJob implements ShouldQueue
 
         $generation->update(['status' => WorkflowPageGeneration::Running]);
         $current = $page->contentFor($generation->variant, published: false) ?? $page->content;
-        $startedAt = now();
 
         try {
             ['provider' => $provider] = $builderModel->resolve($workspaceModels->default($page->workspace_id), $page->workspace_id, $generation->user_id);
 
-            $response = (new PageDesignerAgent)->prompt(
+            $result = TimedPrompt::run(
+                new PageDesignerAgent,
                 $this->prompt($generation, $interface->describe($workflow)['fields'], $interface->outputs($workflow), $current),
                 provider: $provider,
             );
 
-            $content = $schema->bindToWorkflow(ToolSubmission::arguments($response, SubmitPageTool::NAME), $workflow);
+            $content = $schema->bindToWorkflow($result->submission(SubmitPageTool::NAME), $workflow);
         } catch (Throwable $exception) {
             report($exception);
             $this->markFailed($generation, self::FAILURE_MESSAGE);
@@ -101,14 +98,7 @@ class GeneratePageJob implements ShouldQueue
 
         $generation->update(['status' => WorkflowPageGeneration::Completed, 'content' => $content]);
 
-        $deductCredits->execute(
-            $page->workspace,
-            CreditTransactionType::PageGeneration,
-            $generation->id,
-            $meter->costForPageGeneration(ResponseUsage::from($response, $startedAt)),
-            'Page generation',
-            allowOverdraft: true,
-        );
+        $prompts->charge($page->workspace, CreditTransactionType::PageGeneration, $result->usage, 'Page generation', $generation->id);
 
         PageActivity::dispatch($page, 'generation', ['id' => $generation->id, 'status' => WorkflowPageGeneration::Completed]);
     }

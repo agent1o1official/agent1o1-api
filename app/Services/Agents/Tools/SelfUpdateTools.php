@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Services\Agents\Tools;
+
+use App\Ai\Tools\Workspace\UpdateInstructionsTool;
+use App\Enums\Agents\ActionToolKind;
+use App\Services\Agents\SkillInjector;
+
+/**
+ * `UpdateInstructionsTool`, gated, for an agent with `allow_self_updates`
+ * on and only in a conversation, so a stateless eval case can never rewrite
+ * the agent under test.
+ */
+class SelfUpdateTools implements ToolGroup
+{
+    public function __construct(private readonly SkillInjector $skillInjector) {}
+
+    /**
+     * @return array<int, UpdateInstructionsTool>
+     */
+    public function tools(ToolScope $scope): array
+    {
+        if ($scope->session === null || ! $scope->agent->allow_self_updates) {
+            return [];
+        }
+
+        $tool = new UpdateInstructionsTool($scope->agent, $this->skillInjector, $scope->run->triggered_by, $scope->session);
+
+        return [$tool->guardedBy($scope->guard($tool->name(), ActionToolKind::Builtin))];
+    }
+}

@@ -4,9 +4,6 @@ namespace App\Services\Agents;
 
 use App\Enums\Agents\ReflectionStatus;
 use App\Enums\Agents\ReflectionType;
-use App\Enums\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Reflection;
 use App\Models\Runs\Run;
@@ -50,11 +47,9 @@ class ReflectionApplier
 
             $reflection->forceFill(['status' => ReflectionStatus::Applied, 'applied_run_id' => $run->id])->save();
 
-            $run->forceFill(['status' => RunStatus::Completed, 'finished_at' => now()])->save();
-            event(new RunCompleted($run));
+            $run->markCompleted();
         } catch (Throwable $e) {
-            $run->forceFill(['status' => RunStatus::Failed, 'error' => $e->getMessage(), 'finished_at' => now()])->save();
-            event(new RunFailed($run));
+            $run->markFailed($e->getMessage());
 
             throw $e;
         }
@@ -104,15 +99,11 @@ class ReflectionApplier
 
     private function openRun(Reflection $reflection, Agent $agent, ?User $actor): Run
     {
-        $run = $reflection->reflectionRun->runs()->create([
+        return $reflection->reflectionRun->runs()->create([
             'workspace_id' => $agent->workspace_id,
             'trigger_type' => 'reflection_apply',
             'input' => ['reflection_id' => $reflection->id],
             'triggered_by' => $actor?->id,
-        ]);
-
-        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-        return $run;
+        ])->markRunning();
     }
 }

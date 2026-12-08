@@ -4,10 +4,7 @@ namespace App\Services\Workflows;
 
 use App\Contracts\NodeContract;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Workflows\FlowControlNodeType;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
@@ -104,13 +101,7 @@ class NodeTester
                 'finished_at' => now(),
             ])->save();
 
-            $run->forceFill([
-                'status' => RunStatus::Completed,
-                'output' => [$node->key => $output],
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunCompleted($run));
+            $run->markCompleted([$node->key => $output]);
         } catch (Throwable $e) {
             // A node that throws is a *successful* test (the editor wants to
             // see the error, not a 500) so the failure is recorded on the
@@ -123,13 +114,7 @@ class NodeTester
                 'finished_at' => now(),
             ])->save();
 
-            $run->forceFill([
-                'status' => RunStatus::Failed,
-                'error' => $message,
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunFailed($run));
+            $run->markFailed($message);
         }
 
         return $nodeRun->fresh();
@@ -181,7 +166,7 @@ class NodeTester
      */
     private function openRun(Workflow $workflow, WorkflowNode $node, array $input, ?User $triggeredBy): Run
     {
-        $run = $workflow->runs()->create([
+        return $workflow->runs()->create([
             'workspace_id' => $workflow->workspace_id,
             'runnable_type' => $workflow->getMorphClass(),
             'runnable_id' => $workflow->id,
@@ -189,10 +174,6 @@ class NodeTester
             'trigger_type' => self::TRIGGER_TYPE,
             'input' => $input,
             'triggered_by' => $triggeredBy?->id,
-        ]);
-
-        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-        return $run;
+        ])->markRunning();
     }
 }

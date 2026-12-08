@@ -5,9 +5,6 @@ namespace App\Services\Agents;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Agents\EvalRunStatus;
 use App\Enums\Agents\EvalRunTrigger;
-use App\Enums\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Jobs\Agents\RunAgentEvalJob;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalCaseResult;
@@ -105,13 +102,7 @@ class EvalRunner
                 'finished_at' => now(),
             ])->save();
 
-            $run->forceFill([
-                'status' => RunStatus::Completed,
-                'output' => ['passed' => $passed, 'failed' => $failed],
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunCompleted($run));
+            $run->markCompleted(['passed' => $passed, 'failed' => $failed]);
 
             if ($evalRun->regressed && $evalRun->trigger === EvalRunTrigger::AgentChange) {
                 $this->notifications->dispatch(
@@ -152,13 +143,7 @@ class EvalRunner
         $run = $evalRun->runs()->latest('id')->first();
 
         if ($run !== null && ! $run->status->isTerminal()) {
-            $run->forceFill([
-                'status' => RunStatus::Failed,
-                'error' => $e->getMessage(),
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunFailed($run));
+            $run->markFailed($e->getMessage());
         }
     }
 
@@ -272,15 +257,11 @@ class EvalRunner
 
     private function openRun(AgentEvalRun $evalRun, AgentEvalSuite $suite, ?User $triggeredBy): Run
     {
-        $run = $evalRun->runs()->create([
+        return $evalRun->runs()->create([
             'workspace_id' => $suite->workspace_id,
             'trigger_type' => 'eval',
             'input' => ['suite_id' => $suite->id],
             'triggered_by' => $triggeredBy?->id,
-        ]);
-
-        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-        return $run;
+        ])->markRunning();
     }
 }

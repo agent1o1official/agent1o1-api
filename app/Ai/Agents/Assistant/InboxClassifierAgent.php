@@ -2,34 +2,27 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use App\Ai\Agents\Concerns\HasGivenInstructions;
+use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use App\Ai\Tools\Submissions\SubmitInboxLabelsTool;
+use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Contracts\HasTools;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 
 /**
  * Labels one incoming email against the owner's plain-language label
  * definitions, and says whether it wants a reply from the owner.
  */
-class InboxClassifierAgent implements Agent, HasStructuredOutput
+#[MaxSteps(1)]
+class InboxClassifierAgent implements Agent, HasStructuredOutput, HasTools
 {
-    use Promptable;
+    use HasGivenInstructions, Promptable, SubmitsStructuredOutput;
 
-    public function __construct(private readonly string $instructions) {}
-
-    public function instructions(): string
+    protected function submissionTool(): Tool
     {
-        return $this->instructions;
-    }
-
-    public function schema(JsonSchema $schema): array
-    {
-        return [
-            'labels' => $schema->array()->items($schema->object(fn (JsonSchema $schema): array => [
-                'name' => $schema->string()->required(),
-                'confidence' => $schema->number()->required(),
-            ]))->required(),
-            'needs_reply' => $schema->boolean()->required(),
-        ];
+        return new SubmitInboxLabelsTool;
     }
 }

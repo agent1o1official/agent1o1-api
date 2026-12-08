@@ -2,32 +2,27 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use App\Ai\Agents\Concerns\HasGivenInstructions;
+use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use App\Ai\Tools\Submissions\SubmitReplyDraftTool;
+use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Contracts\HasTools;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 
 /**
  * Drafts the owner's reply to one email, in their voice, or declines when
  * there's nothing substantive to answer or it isn't confident.
  */
-class ReplyDrafterAgent implements Agent, HasStructuredOutput
+#[MaxSteps(1)]
+class ReplyDrafterAgent implements Agent, HasStructuredOutput, HasTools
 {
-    use Promptable;
+    use HasGivenInstructions, Promptable, SubmitsStructuredOutput;
 
-    public function __construct(private readonly string $instructions) {}
-
-    public function instructions(): string
+    protected function submissionTool(): Tool
     {
-        return $this->instructions;
-    }
-
-    public function schema(JsonSchema $schema): array
-    {
-        return [
-            'should_reply' => $schema->boolean()->required(),
-            'confident' => $schema->boolean()->required(),
-            'body' => $schema->string()->required(),
-        ];
+        return new SubmitReplyDraftTool;
     }
 }
