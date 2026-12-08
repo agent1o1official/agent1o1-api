@@ -30,7 +30,8 @@ use Throwable;
 
 /**
  * Posts an agent's turn back to the channel thread it came from: the reply
- * when it finishes (replacing the "working on it" placeholder), the error
+ * when it finishes (replacing the "working on it" placeholder) and the files
+ * it made, where the channel takes files (`SendsFiles`), the error
  * when it fails, and what it is waiting on when it pauses: approve/reject
  * buttons (where the workspace allows deciding from chat, else a link to the
  * app) or the question it asked, with its options as buttons.
@@ -94,6 +95,8 @@ class DeliverChannelReplies implements ShouldQueue
             ChannelReply::text(trim($text) !== '' ? trim($text) : 'Done.'),
             replacing: ReplyKeys::placeholder($event->run->id),
         );
+
+        $this->outbox->sendFiles($conversation, $event->run);
 
         $this->inbox->continueQueue($conversation);
     }

@@ -51,8 +51,9 @@ class UpdateTriggerRequest extends FormRequest
             // Every config key needs a rule here: validated() drops the rest.
             'config.message' => ['nullable', 'string', 'max:10000'],
             // For an agent target: a channel to post its reply in as well
-            // (`TriggerChannelPosts`): one of the agent's own Slack deployments,
-            // and the Slack channel, unless the deployment owns one.
+            // (`TriggerChannelPosts`): one of the agent's own Slack or Telegram
+            // deployments, and the Slack channel (unless the deployment owns
+            // one) or the Telegram group or channel (its id, maybe negative).
             'config.post_to' => ['nullable', 'array'],
             'config.post_to.deployment_id' => [
                 'required_with:config.post_to',
@@ -62,7 +63,7 @@ class UpdateTriggerRequest extends FormRequest
                     ->where('agent_id', $this->trigger()?->target_type === TriggerTargetType::Agent->value ? $this->trigger()->target_id : null)
                     ->whereIn('channel', array_map(fn (Channel $channel): string => $channel->value, TriggerChannelPosts::CHANNELS)),
             ],
-            'config.post_to.place' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9]+$/'],
+            'config.post_to.place' => ['nullable', 'string', 'max:64', 'regex:/^-?[A-Za-z0-9]+$/'],
             'config.post_to.place_name' => ['nullable', 'string', 'max:255'],
             // For an agent target: members its reply is emailed to as a
             // report (`SendAgentReport`), optionally with a PDF of it too.
@@ -147,7 +148,9 @@ class UpdateTriggerRequest extends FormRequest
                 $deployment = ChannelDeployment::query()->find($postTo['deployment_id'] ?? null);
 
                 if ($deployment !== null && TriggerChannelPosts::placeFor($deployment, $postTo['place'] ?? null) === null) {
-                    $validator->errors()->add('config.post_to.place', 'Pick the Slack channel to post in.');
+                    $validator->errors()->add('config.post_to.place', $deployment->channel === Channel::Telegram
+                        ? 'Pick the Telegram group or channel to post in.'
+                        : 'Pick the Slack channel to post in.');
                 }
             },
         ];

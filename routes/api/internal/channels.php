@@ -60,6 +60,7 @@ Route::middleware(['auth:api', 'workspace.context'])
 
             Route::get('telegram', [AgentTelegramController::class, 'show'])->name('telegram.show');
             Route::put('telegram', [AgentTelegramController::class, 'update'])->middleware('throttle:10,1')->name('telegram.update');
+            Route::patch('telegram', [AgentTelegramController::class, 'settings'])->name('telegram.settings');
             Route::delete('telegram', [AgentTelegramController::class, 'destroy'])->name('telegram.destroy');
 
             Route::get('whatsapp', [AgentWhatsAppController::class, 'show'])->name('whatsapp.show');
@@ -78,6 +79,8 @@ Route::middleware(['auth:api', 'workspace.context'])
             Route::patch('{deployment}', [AgentChannelController::class, 'update'])->name('update');
             // The Slack channels a scheduled agent can post its reply in, through this deployment.
             Route::get('{deployment}/slack-channels', AgentChannelPlacesController::class)->middleware('throttle:30,1')->name('slack-channels');
+            // The same for any channel that can be posted in (Slack channels, a Telegram bot's groups and channels).
+            Route::get('{deployment}/places', AgentChannelPlacesController::class)->middleware('throttle:30,1')->name('places');
             Route::delete('{deployment}', [AgentChannelController::class, 'destroy'])->name('destroy');
         });
     });
