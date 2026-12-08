@@ -206,9 +206,11 @@ return [
             'client_id' => env('ASSISTANT_SLACK_CLIENT_ID'),
             'client_secret' => env('ASSISTANT_SLACK_CLIENT_SECRET'),
             'signing_secret' => env('ASSISTANT_SLACK_SIGNING_SECRET'),
-            // `files:read` lets agents read files sent with a message; installs
-            // without it still work, and say the file couldn't be read.
-            'scopes' => 'app_mentions:read,channels:history,channels:read,chat:write,commands,files:read,groups:history,groups:read,im:history,im:read,im:write,reactions:write,users:read,users:read.email',
+            // `files:read` lets agents read files sent with a message, and
+            // `assistant:write` puts the app in Slack's Agents panel (status,
+            // suggested prompts, thread titles); installs without either still
+            // work, without that feature.
+            'scopes' => 'app_mentions:read,assistant:write,channels:history,channels:read,chat:write,commands,files:read,groups:history,groups:read,im:history,im:read,im:write,reactions:write,users:read,users:read.email',
 
             // What agents need on top of DMs: @mentions and thread replies in
             // channels, the channel list for the deploy picker, the
@@ -218,6 +220,13 @@ return [
 
             // The slash command registered on the Slack app.
             'command' => env('ASSISTANT_SLACK_COMMAND', '/agent1o1'),
+
+            // Offered when someone opens a new chat with the app in Slack's
+            // Agents panel. Slack shows at most four.
+            'suggested_prompts' => [
+                ['title' => 'What can you do?', 'message' => 'What can you help me with?'],
+                ['title' => 'Plan my day', 'message' => 'What\'s on my plate today?'],
+            ],
         ],
 
         // Texting the assistant (Twilio). Leave the SID empty to hide SMS.

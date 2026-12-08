@@ -7,6 +7,7 @@ use App\Enums\Assistant\AssistantTurnStatus;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Services\Assistant\Runtime\AssistantLoop;
+use App\Services\Channels\Slack\SlackAssistantThreads;
 use App\Services\Channels\Slack\SlackMarkdown;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -16,7 +17,8 @@ use RuntimeException;
  * DMs to the platform's Slack app. The sender is matched to their account
  * by Slack email; a top-level DM starts a conversation and replies in its
  * thread continue it. `!stop` stops the running reply, `!link` links the
- * conversation in the app.
+ * conversation in the app. In a chat in Slack's Agents panel, Slack shows
+ * "is thinking…" until the reply is posted.
  */
 class SlackChannel
 {
@@ -24,6 +26,7 @@ class SlackChannel
         private readonly ChannelUsers $users,
         private readonly ChannelInbox $inbox,
         private readonly AssistantLoop $loop,
+        private readonly SlackAssistantThreads $panelThreads,
     ) {}
 
     /**
@@ -63,6 +66,8 @@ class SlackChannel
         if ($text === '') {
             return;
         }
+
+        $this->panelThreads->showThinking($install, $channel, $threadTs, $text);
 
         $this->inbox->receive($assistant, AssistantSessionOrigin::Slack, "{$teamId}:{$channel}:{$threadTs}", $text, $context);
     }

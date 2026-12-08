@@ -66,6 +66,39 @@ class SlackApi
     }
 
     /**
+     * The status under the app's name in an Agents panel thread, such as
+     * "is thinking…". Slack clears it when the app posts in the thread;
+     * an empty status clears it now.
+     */
+    public function setAssistantStatus(SlackWorkspace $install, string $channel, string $threadTs, string $status): void
+    {
+        $this->call($install, 'assistant.threads.setStatus', ['channel_id' => $channel, 'thread_ts' => $threadTs, 'status' => $status]);
+    }
+
+    /**
+     * The prompts offered when someone opens a new Agents panel thread.
+     * Slack shows at most four.
+     *
+     * @param  list<array{title: string, message: string}>  $prompts
+     */
+    public function setAssistantSuggestedPrompts(SlackWorkspace $install, string $channel, string $threadTs, array $prompts): void
+    {
+        $this->call($install, 'assistant.threads.setSuggestedPrompts', [
+            'channel_id' => $channel,
+            'thread_ts' => $threadTs,
+            'prompts' => array_slice($prompts, 0, 4),
+        ]);
+    }
+
+    /**
+     * The thread's name in the Agents panel's history.
+     */
+    public function setAssistantTitle(SlackWorkspace $install, string $channel, string $threadTs, string $title): void
+    {
+        $this->call($install, 'assistant.threads.setTitle', ['channel_id' => $channel, 'thread_ts' => $threadTs, 'title' => $title]);
+    }
+
+    /**
      * @return array{email: string|null, name: string|null}|null null when Slack doesn't know the user
      */
     public function user(SlackWorkspace $install, string $userId): ?array

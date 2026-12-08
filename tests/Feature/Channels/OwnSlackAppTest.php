@@ -69,7 +69,11 @@ it('starts the agent\'s own app with its webhook URLs and a manifest to create i
         ->assertJsonPath('data.slack_app.urls.events', route('hooks.slack-apps.events', $app))
         ->assertJsonPath('data.slack_app.manifest.display_information.name', 'Sales Bot')
         ->assertJsonPath('data.slack_app.manifest.settings.event_subscriptions.request_url', route('hooks.slack-apps.events', $app))
-        ->assertJsonPath('data.slack_app.manifest.settings.interactivity.request_url', route('hooks.slack-apps.interactions', $app));
+        ->assertJsonPath('data.slack_app.manifest.settings.interactivity.request_url', route('hooks.slack-apps.interactions', $app))
+        ->assertJsonPath('data.slack_app.manifest.features.assistant_view.assistant_description', 'Knows the pipeline.');
+
+    expect($response->json('data.slack_app.manifest.oauth_config.scopes.bot'))->toContain('assistant:write')
+        ->and($response->json('data.slack_app.manifest.settings.event_subscriptions.bot_events'))->toContain('assistant_thread_started', 'assistant_thread_context_changed');
 
     // Starting again gives back the same app.
     $this->postJson($this->url)->assertCreated();
@@ -194,4 +198,45 @@ it('disconnects the app, keeping its conversations', function () {
     expect(SlackAppConnection::query()->count())->toBe(0)
         ->and(ChannelDeployment::query()->count())->toBe(0)
         ->and(ChannelConversation::query()->sole()->session()->exists())->toBeTrue();
+});
+
+it('shows in Slack\'s Agents panel: prompts when a chat opens, then a status and a title once', function () {
+    WorkspaceAgent::fake(['Pipeline is $1.2M.', 'EMEA leads.']);
+    Http::fake(['slack.com/api/assistant.threads.*' => Http::response(['ok' => true])]);
+    $app = ($this->connected)();
+    $sent = fn (string $method): array => collect(Http::recorded())
+        ->filter(fn (array $pair): bool => str_contains($pair[0]->url(), "slack.com/api/{$method}"))
+        ->map(fn (array $pair): array => $pair[0]->data())
+        ->values()
+        ->all();
+
+    ($this->event)($app, ['type' => 'assistant_thread_started', 'assistant_thread' => ['user_id' => 'U1', 'channel_id' => 'D9', 'thread_ts' => '30.1'], 'ts' => '30.2'])->assertOk();
+
+    expect($sent('assistant.threads.setSuggestedPrompts')[0])->toMatchArray([
+        'channel_id' => 'D9', 'thread_ts' => '30.1', 'prompts' => [['title' => 'What can you do?', 'message' => 'What can you help me with?']],
+    ]);
+    Http::assertSent(fn ($request): bool => str_contains($request->url(), 'assistant.threads.setSuggestedPrompts') && $request->hasHeader('Authorization', 'Bearer xoxb-own-app'));
+
+    $dm = fn (string $ts, string $text): array => ['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D9', 'ts' => $ts, 'thread_ts' => '30.1', 'text' => $text];
+    ($this->event)($app, $dm('31.1', 'how is the pipeline?'))->assertOk();
+    ($this->event)($app, $dm('32.1', 'and by region?'))->assertOk();
+
+    expect($sent('assistant.threads.setStatus'))->toHaveCount(2)
+        ->and($sent('assistant.threads.setTitle'))->toHaveCount(1)
+        ->and($sent('assistant.threads.setTitle')[0]['title'])->toBe('how is the pipeline?')
+        ->and($sent('reactions.add'))->toBe([])
+        ->and(ChannelConversation::query()->sole()->thread_key)->toBe('D9:30.1');
+});
+
+it('ignores Agents panel events from another Slack workspace', function () {
+    Http::fake(['slack.com/api/assistant.threads.*' => Http::response(['ok' => true])]);
+    $app = ($this->connected)();
+
+    ($this->signed)(
+        "/api/hooks/slack-apps/{$app->id}/events",
+        (string) json_encode(['type' => 'event_callback', 'team_id' => 'T-OTHER', 'event_id' => 'Ev1', 'event' => ['type' => 'assistant_thread_started', 'assistant_thread' => ['channel_id' => 'D9', 'thread_ts' => '30.1']]]),
+        'own-app-secret',
+    )->assertOk();
+
+    Http::assertNotSent(fn ($request): bool => str_contains($request->url(), 'assistant.threads'));
 });

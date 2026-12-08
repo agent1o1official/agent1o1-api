@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Webhooks;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\Channels\HandleSlackAgentEventJob;
+use App\Jobs\Channels\HandleSlackAssistantThreadJob;
 use App\Models\Channels\SlackAppConnection;
+use App\Services\Channels\Slack\SlackAssistantThreads;
 use App\Services\Channels\Slack\SlackEvents;
 use App\Services\Channels\Slack\SlackInteractions;
 use App\Services\Channels\Slack\SlackSignature;
@@ -35,7 +37,13 @@ class SlackAppWebhookController extends Controller
 
         $event = $payload['event'] ?? [];
 
-        if (is_array($event) && ($payload['team_id'] ?? null) === $connection->slack_team_id && $events->isForAgents($connection, $event)) {
+        if (! is_array($event) || ($payload['team_id'] ?? null) !== $connection->slack_team_id) {
+            return response()->json(['ok' => true]);
+        }
+
+        if (SlackAssistantThreads::isThreadEvent($event)) {
+            dispatch(HandleSlackAssistantThreadJob::for($connection, $event));
+        } elseif ($events->isForAgents($connection, $event)) {
             dispatch(HandleSlackAgentEventJob::for($connection, (string) ($payload['event_id'] ?? ''), $event));
         }
 

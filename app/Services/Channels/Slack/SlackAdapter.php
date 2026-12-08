@@ -35,6 +35,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         private readonly SlackApi $slack,
         private readonly ChatApprovalLinks $approvalLinks,
         private readonly SealedValues $sealed,
+        private readonly SlackAssistantThreads $panelThreads,
     ) {}
 
     public function channel(): Channel
@@ -67,9 +68,18 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         return null;
     }
 
+    /**
+     * "is thinking…" in a chat in Slack's Agents panel, a reaction anywhere else.
+     */
     public function acknowledge(InboundMessage $message): void
     {
-        $this->slack->addReaction($this->install($message->connection), $message->context['channel'], $message->messageRef, self::ACKNOWLEDGE_REACTION);
+        $install = $this->install($message->connection);
+
+        if ($message->isDirect && $this->panelThreads->showThinking($install, $message->context['channel'], $message->context['thread_ts'], $message->text)) {
+            return;
+        }
+
+        $this->slack->addReaction($install, $message->context['channel'], $message->messageRef, self::ACKNOWLEDGE_REACTION);
     }
 
     public function threadHistory(InboundMessage $message): array

@@ -437,3 +437,33 @@ it('hands files shared with a mention to the agent, fetching only from Slack', f
         ->and(collect(Http::recorded())->contains(fn (array $pair): bool => str_contains($pair[0]->url(), 'evil.example.test')))->toBeFalse()
         ->and(collect(Http::recorded())->first(fn (array $pair): bool => str_contains($pair[0]->url(), 'files.slack.com'))[0]->hasHeader('Authorization', 'Bearer xoxb-test'))->toBeTrue();
 });
+
+it('offers the assistant\'s prompts in a chat opened from Slack\'s Agents panel, and shows a status instead of a reaction there', function () {
+    WorkspaceAgent::fake(['Pipeline is $1.2M.']);
+    Http::fake(['slack.com/api/assistant.threads.*' => Http::response(['ok' => true])]);
+    config(['assistant.channels.slack.suggested_prompts' => [['title' => 'Plan my day', 'message' => 'What\'s on my plate today?']]]);
+    ($this->deploy)($this->agent);
+
+    ($this->event)(['type' => 'assistant_thread_started', 'assistant_thread' => ['user_id' => 'U1', 'channel_id' => 'D1', 'thread_ts' => '300.1', 'context' => ['channel_id' => 'C1']], 'event_ts' => '300.2'], 'Ev1')->assertOk();
+
+    expect(($this->sent)('assistant.threads.setSuggestedPrompts')[0])->toMatchArray([
+        'channel_id' => 'D1', 'thread_ts' => '300.1', 'prompts' => [['title' => 'Plan my day', 'message' => 'What\'s on my plate today?']],
+    ]);
+
+    ($this->event)(['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D1', 'ts' => '301.1', 'thread_ts' => '300.1', 'text' => 'ask Sales Bot for the pipeline'], 'Ev2')->assertOk();
+
+    expect(ChannelConversation::query()->sole()->thread_key)->toBe('D1:300.1')
+        ->and(($this->sent)('assistant.threads.setStatus')[0])->toMatchArray(['channel_id' => 'D1', 'thread_ts' => '300.1', 'status' => 'is thinking…'])
+        ->and(($this->sent)('assistant.threads.setTitle')[0])->toMatchArray(['channel_id' => 'D1', 'thread_ts' => '300.1', 'title' => 'ask Sales Bot for the pipeline'])
+        ->and(($this->sent)('reactions.add'))->toBe([]);
+});
+
+it('keeps the reaction for DM threads Slack\'s Agents panel didn\'t open', function () {
+    WorkspaceAgent::fake(['Pipeline is $1.2M.']);
+    ($this->deploy)($this->agent);
+
+    ($this->event)(['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D1', 'ts' => '301.1', 'text' => 'ask Sales Bot for the pipeline'])->assertOk();
+
+    expect(($this->sent)('assistant.threads.setStatus'))->toBe([])
+        ->and(($this->sent)('reactions.add')[0])->toMatchArray(['channel' => 'D1', 'timestamp' => '301.1', 'name' => 'eyes']);
+});
