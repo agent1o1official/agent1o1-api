@@ -28,6 +28,7 @@ class WorkflowResource extends JsonResource
             'has_unpublished_changes' => $this->has_unpublished_changes,
             'graph_version' => $this->graph_version,
             'is_published' => $this->isPublished(),
+            'allow_slack_runs' => (bool) $this->allow_slack_runs,
             'nodes' => WorkflowNodeResource::collection($this->whenLoaded('nodes')),
             'edges' => WorkflowEdgeResource::collection($this->whenLoaded('edges')),
             'tags' => TagResource::collection($this->whenLoaded('tags')),

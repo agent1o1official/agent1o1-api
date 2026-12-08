@@ -194,7 +194,7 @@ it('refuses a step for someone who isn\'t a member, or an agent that isn\'t on S
 });
 
 it('runs a published workflow from a step and hands back its output', function () {
-    $workflow = Workflow::factory()->forWorkspace($this->workspace)->published()->create(['name' => 'Lead intake']);
+    $workflow = Workflow::factory()->forWorkspace($this->workspace)->published()->create(['name' => 'Lead intake', 'allow_slack_runs' => true]);
 
     ($this->event)(($this->step)(SlackWorkflowSteps::RUN_WORKFLOW, ['workflow' => 'lead intake', 'input' => '{"email": "sam@example.test"}', 'asked_by' => 'U1']))->assertOk();
 
@@ -216,8 +216,17 @@ it('runs a published workflow from a step and hands back its output', function (
         ->and($outputs['run_link'])->toBe("https://app.example.test/{$this->workspace->id}/trail?run={$run->id}");
 });
 
-it('refuses a workflow step whose input isn\'t a JSON object', function () {
+it('refuses to run a workflow from Slack until it is allowed', function () {
     Workflow::factory()->forWorkspace($this->workspace)->published()->create(['name' => 'Lead intake']);
+
+    ($this->event)(($this->step)(SlackWorkflowSteps::RUN_WORKFLOW, ['workflow' => 'Lead intake', 'asked_by' => 'U1']))->assertOk();
+
+    expect(($this->sent)('functions.completeError')[0]['error'])->toContain('can\'t be run from Slack')->toContain('Allow running from Slack')
+        ->and(Run::query()->count())->toBe(0);
+});
+
+it('refuses a workflow step whose input isn\'t a JSON object', function () {
+    Workflow::factory()->forWorkspace($this->workspace)->published()->create(['name' => 'Lead intake', 'allow_slack_runs' => true]);
 
     ($this->event)(($this->step)(SlackWorkflowSteps::RUN_WORKFLOW, ['workflow' => 'Lead intake', 'input' => 'sam@example.test', 'asked_by' => 'U1']))->assertOk();
 

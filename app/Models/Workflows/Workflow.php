@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
-#[Fillable(['workspace_id', 'folder_id', 'name', 'slug', 'description', 'input_schema', 'created_by', 'is_internal'])]
+#[Fillable(['workspace_id', 'folder_id', 'name', 'slug', 'description', 'input_schema', 'created_by', 'is_internal', 'allow_slack_runs'])]
 class Workflow extends Model
 {
     /** @use HasFactory<WorkflowFactory> */
@@ -41,6 +41,7 @@ class Workflow extends Model
         'has_unpublished_changes' => false,
         'graph_version' => 0,
         'is_internal' => false,
+        'allow_slack_runs' => false,
     ];
 
     /**
@@ -53,6 +54,7 @@ class Workflow extends Model
             'graph_version' => 'integer',
             'input_schema' => 'array',
             'is_internal' => 'boolean',
+            'allow_slack_runs' => 'boolean',
         ];
     }
 

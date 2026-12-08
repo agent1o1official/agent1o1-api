@@ -42,8 +42,9 @@ use Illuminate\Support\Str;
  *   agent's own app the agent is fixed; on the platform's app the step
  *   names it. Outputs `answer` and `conversation_link`.
  * - `run_workflow` (platform app): runs a published workflow of the linked
- *   workspace with a JSON object as input. Outputs `status`, `output` and
- *   `run_link`.
+ *   workspace with a JSON object as input, only one whose managers turned
+ *   on "Allow running from Slack" (`allow_slack_runs`). Outputs `status`,
+ *   `output` and `run_link`.
  *
  * A step acts for the person in its "Asked by" input, matched to a member
  * like a channel message's sender, with that member's permissions: Slack
@@ -291,10 +292,16 @@ class SlackWorkflowSteps
             ->whereRaw('lower(name) = ?', [Str::lower($name)])
             ->get();
 
-        if ($matches->count() !== 1) {
-            throw new SlackStepRefused($matches->isEmpty()
-                ? "There's no published workflow called \"{$name}\" in Agent1o1."
-                : "More than one workflow is called \"{$name}\". Rename one in Agent1o1 so the step can tell them apart.");
+        if ($matches->count() > 1) {
+            throw new SlackStepRefused("More than one workflow is called \"{$name}\". Rename one in Agent1o1 so the step can tell them apart.");
+        }
+
+        if ($matches->isEmpty()) {
+            throw new SlackStepRefused("There's no published workflow called \"{$name}\" in Agent1o1.");
+        }
+
+        if (! $matches->sole()->allow_slack_runs) {
+            throw new SlackStepRefused("\"{$matches->sole()->name}\" can't be run from Slack. Someone who manages it can turn on \"Allow running from Slack\" under Access & Governance in Agent1o1.");
         }
 
         $input = $this->workflowInput((string) ($inputs['input'] ?? ''));

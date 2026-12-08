@@ -64,6 +64,20 @@ it('refuses renaming a workflow to a slug another workflow has, but keeps its ow
         ->assertOk()->assertJsonPath('data.workflow.slug', 'nightly-sync');
 });
 
+it('keeps a workflow from running in Slack until it is allowed', function () {
+    [$workspace, $owner] = ownerWorkspaceForWorkflow();
+    $workflow = Workflow::factory()->forWorkspace($workspace)->create();
+    Passport::actingAs($owner);
+    $url = "/api/v1/workspaces/{$workspace->id}/workflows/{$workflow->id}";
+
+    $this->getJson($url)->assertOk()->assertJsonPath('data.workflow.allow_slack_runs', false);
+
+    $this->patchJson($url, ['allow_slack_runs' => true])->assertOk()->assertJsonPath('data.workflow.allow_slack_runs', true);
+    expect($workflow->fresh()->allow_slack_runs)->toBeTrue();
+
+    $this->patchJson($url, ['allow_slack_runs' => 'sometimes'])->assertUnprocessable()->assertJsonValidationErrors('allow_slack_runs');
+});
+
 it('404s reading a workflow that belongs to a different workspace', function () {
     [$workspace, $owner] = ownerWorkspaceForWorkflow();
     [$otherWorkspace] = ownerWorkspaceForWorkflow();
