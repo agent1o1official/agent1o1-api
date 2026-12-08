@@ -4,6 +4,8 @@ use App\Ai\Observability\AiActivityRecorder;
 use Laravel\Pulse\Http\Middleware\Authorize;
 use Laravel\Pulse\Pulse;
 use Laravel\Pulse\Recorders;
+use Laravel\Reverb\Pulse\Recorders\ReverbConnections;
+use Laravel\Reverb\Pulse\Recorders\ReverbMessages;
 
 return [
 
@@ -236,6 +238,19 @@ return [
 
         AiActivityRecorder::class => [
             'enabled' => env('PULSE_AI_ACTIVITY_ENABLED', true),
+        ],
+
+        // Reverb's own recorders. Connections are sampled every 15 s by
+        // `pulse:check` through Reverb's HTTP API; messages are counted
+        // inside the `reverb:start` process, which ingests them every
+        // `reverb.servers.reverb.pulse_ingest_interval` seconds.
+        ReverbConnections::class => [
+            'enabled' => env('PULSE_REVERB_CONNECTIONS_ENABLED', true),
+        ],
+
+        ReverbMessages::class => [
+            'enabled' => env('PULSE_REVERB_MESSAGES_ENABLED', true),
+            'sample_rate' => env('PULSE_REVERB_MESSAGES_SAMPLE_RATE', 1),
         ],
     ],
 ];

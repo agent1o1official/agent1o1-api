@@ -2,7 +2,10 @@
 FROM serversideup/php:8.5-fpm-nginx
 
 USER root
-RUN install-php-extensions pcntl intl bcmath exif pdo_pgsql gd
+# `uv` gives Reverb's ReactPHP loop libuv (ExtUvLoop) instead of the
+# stream_select() fallback, which is capped at FD_SETSIZE (~1024 open
+# connections) no matter how high the open-file limit is.
+RUN install-php-extensions pcntl intl bcmath exif pdo_pgsql gd uv
 
 ENV PHP_OPCACHE_ENABLE=1 SSL_MODE=off
 
@@ -23,6 +26,18 @@ STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD curl -fsS http://localhost:8000/up || exit 1
 
-# Set REVERB_SCALING_ENABLED=true in Coolify env so overlapping instances
-# relay broadcasts via Redis during rolling deploys.
-CMD ["php", "/var/www/html/artisan", "reverb:start", "--host=0.0.0.0", "--port=8000"]
+# Scaling: set REVERB_SCALING_ENABLED=true (with the app's Redis env) in
+# Coolify whenever more than one Reverb instance can run at once, which
+# includes every rolling deploy, where old and new containers overlap.
+# Without it, a broadcast reaches only the clients connected to the
+# instance that received it, and the rest silently miss events.
+#
+# Open files: every WebSocket is a file descriptor. The shell below raises
+# the soft limit as far as the container's hard limit allows; raise the
+# hard limit itself in Coolify / compose so it can reach 10000:
+#   ulimits:
+#     nofile:
+#       soft: 10000
+#       hard: 10000
+# `exec` replaces the shell with PHP, so SIGTERM still reaches Reverb.
+CMD ["sh", "-c", "ulimit -n 10000 2>/dev/null || true; exec php /var/www/html/artisan reverb:start --host=0.0.0.0 --port=8000"]
