@@ -8,6 +8,7 @@ use App\Ai\Tools\Submissions\SubmitVerdictTool;
 use App\Ai\Usage\TokenUsage;
 use App\Enums\Agents\EvalAssertionType;
 use App\Models\Agents\Agent;
+use App\Services\Ai\Access\FailureMessage;
 use Throwable;
 
 /**
@@ -63,7 +64,7 @@ class AssertionGrader
             // A judge that couldn't be reached is a failed *assertion*, not a
             // failed suite: the rest of the cases still carry information, and
             // reporting the reason beats reporting a silent pass.
-            return $this->result($type->value, $value, false, "Judge unavailable: {$e->getMessage()}");
+            return $this->result($type->value, $value, false, 'Judge unavailable: '.FailureMessage::for($e));
         }
     }
 

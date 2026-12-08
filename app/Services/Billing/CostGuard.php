@@ -83,10 +83,13 @@ class CostGuard
             return;
         }
 
-        // Only top-level runs take a slot: a loop or sub-workflow's child runs
-        // are part of a run that already holds one (and were never gated),
-        // so counting them let one loop fill the workspace's whole limit.
+        // Only top-level workflow runs take a slot: a loop or sub-workflow's
+        // child runs are part of a run that already holds one (and were never
+        // gated), so counting them let one loop fill the workspace's whole
+        // limit. Agent work shares the `runs` table (chat turns, evals,
+        // reflections) but isn't a workflow and never asked for a slot.
         $inFlight = Run::query()
+            ->workflowRuns()
             ->where('workspace_id', $workspace->id)
             ->whereNull('parent_run_id')
             ->whereIn('status', [RunStatus::Pending, RunStatus::Running])

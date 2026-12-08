@@ -6,6 +6,7 @@ use App\Enums\Agents\SkillSourceStatus;
 use App\Enums\Queue;
 use App\Models\Agents\SkillSource;
 use App\Services\Agents\Skills\SkillSync;
+use App\Services\Ai\Access\FailureMessage;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -36,7 +37,7 @@ class SyncSkillSourceJob implements ShouldBeUnique, ShouldQueue
     {
         SkillSource::query()->whereKey($this->source->id)->update([
             'status' => SkillSourceStatus::Failed,
-            'last_error' => Str::limit($exception?->getMessage() ?? 'Skill sync did not finish. Try syncing again.', 500),
+            'last_error' => Str::limit($exception !== null ? FailureMessage::for($exception) : 'Skill sync did not finish. Try syncing again.', 500),
         ]);
     }
 

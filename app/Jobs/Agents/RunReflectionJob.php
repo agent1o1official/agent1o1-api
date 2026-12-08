@@ -2,14 +2,17 @@
 
 namespace App\Jobs\Agents;
 
+use App\Enums\Agents\ReflectionRunStatus;
 use App\Enums\Queue;
 use App\Models\Agents\Agent;
+use App\Models\Agents\ReflectionRun;
 use App\Services\Agents\ReflectionAnalyzer;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
 /**
  * Runs one scheduled reflection pass for an agent: dispatched by
@@ -30,5 +33,18 @@ class RunReflectionJob implements ShouldQueue
     public function handle(ReflectionAnalyzer $analyzer): void
     {
         $analyzer->run($this->agent);
+    }
+
+    /**
+     * The worker died mid-review (a timeout, say), so `ReflectionAnalyzer`
+     * never closed it out: the review and its `Run` are failed here rather
+     * than left `running`.
+     */
+    public function failed(Throwable $e): void
+    {
+        $this->agent->reflectionRuns()
+            ->where('status', ReflectionRunStatus::Running)
+            ->get()
+            ->each(fn (ReflectionRun $reflectionRun) => $reflectionRun->closeOutFailed($e));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Models\Agents;
 
 use App\Enums\Agents\EvalRunStatus;
 use App\Enums\Agents\EvalRunTrigger;
+use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class AgentEvalRun extends Model
 {
     /** @use HasFactory<AgentEvalRunFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasLifecycle, HasUuids;
 
     /**
      * @var array<string, mixed>
@@ -107,5 +108,22 @@ class AgentEvalRun extends Model
     public function runs(): MorphMany
     {
         return $this->morphMany(Run::class, 'runnable');
+    }
+
+    /**
+     * See `HasLifecycle`.
+     *
+     * @return array{running: EvalRunStatus, completed: EvalRunStatus, failed: EvalRunStatus, started_at: ?string, finished_at: ?string, error: string}
+     */
+    protected function lifecycle(): array
+    {
+        return [
+            'running' => EvalRunStatus::Running,
+            'completed' => EvalRunStatus::Completed,
+            'failed' => EvalRunStatus::Failed,
+            'started_at' => 'started_at',
+            'finished_at' => 'finished_at',
+            'error' => 'error',
+        ];
     }
 }

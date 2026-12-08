@@ -5,6 +5,7 @@ namespace App\Jobs\Agents;
 use App\Enums\Queue;
 use App\Listeners\Agents\ScheduleSessionEvaluation;
 use App\Models\Agents\AgentSession;
+use App\Models\Agents\AgentSessionEvaluation;
 use App\Services\Agents\SessionEvaluator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -12,6 +13,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * Runs `SessionEvaluator` for one `AgentSession`, dispatched with a delay by
@@ -49,5 +51,17 @@ class EvaluateAgentSessionJob implements ShouldQueue
         }
 
         $evaluator->evaluate($this->session);
+    }
+
+    /**
+     * Every attempt failed or the worker died mid-grading, so the grading
+     * and its `Run` are failed here rather than left `evaluating`.
+     */
+    public function failed(Throwable $e): void
+    {
+        AgentSessionEvaluation::query()
+            ->where('agent_session_id', $this->session->id)
+            ->first()
+            ?->closeOutFailed($e);
     }
 }

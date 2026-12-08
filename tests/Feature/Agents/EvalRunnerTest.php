@@ -14,6 +14,7 @@ use App\Services\Agents\AssertionGrader;
 use App\Services\Agents\EvalRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Ai\Exceptions\RateLimitedException;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Ai\Responses\Data\Meta;
 use Laravel\Ai\Responses\Data\TextUsage;
@@ -276,4 +277,19 @@ it('fails an eval run whose worker died mid-suite', function () {
 
     expect($evalRun->fresh()->status)->toBe(EvalRunStatus::Failed)
         ->and($evalRun->fresh()->error)->toBe('worker timed out');
+});
+
+it('records a provider failure in plain words without naming the supplier', function () {
+    EmbeddedAgent::fake(function () {
+        throw new RateLimitedException('OpenRouter rate limited the request.');
+    });
+
+    [$suite, $agent, $owner] = evalSuiteFor([
+        ['name' => 'only', 'input' => 'a', 'assertions' => [['type' => 'contains', 'value' => 'yes']]],
+    ]);
+
+    $error = app(EvalRunner::class)->run($suite, $owner)->results()->sole()->error;
+
+    expect($error)->toBe('The model is busy right now. Try again in a moment.')
+        ->not->toContain('OpenRouter');
 });

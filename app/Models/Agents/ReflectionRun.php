@@ -3,6 +3,7 @@
 namespace App\Models\Agents;
 
 use App\Enums\Agents\ReflectionRunStatus;
+use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\ReflectionRunFactory;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class ReflectionRun extends Model
 {
     /** @use HasFactory<ReflectionRunFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasLifecycle, HasUuids;
 
     /**
      * @var array<string, mixed>
@@ -78,5 +79,24 @@ class ReflectionRun extends Model
     public function runs(): MorphMany
     {
         return $this->morphMany(Run::class, 'runnable');
+    }
+
+    /**
+     * See `HasLifecycle`.
+     *
+     * A failed review keeps its reason in `skip_reason`, as before.
+     *
+     * @return array{running: ReflectionRunStatus, completed: ReflectionRunStatus, failed: ReflectionRunStatus, started_at: ?string, finished_at: ?string, error: string}
+     */
+    protected function lifecycle(): array
+    {
+        return [
+            'running' => ReflectionRunStatus::Running,
+            'completed' => ReflectionRunStatus::Completed,
+            'failed' => ReflectionRunStatus::Failed,
+            'started_at' => 'started_at',
+            'finished_at' => 'finished_at',
+            'error' => 'skip_reason',
+        ];
     }
 }

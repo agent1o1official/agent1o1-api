@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
 /**
  * Applies one auto-eligible `Reflection`: dispatched by
@@ -33,5 +34,15 @@ class ApplyReflectionJob implements ShouldQueue
     public function handle(ReflectionApplier $applier): void
     {
         $applier->apply($this->reflection);
+    }
+
+    /**
+     * The worker died while applying, so the apply's `Run` is failed here
+     * rather than left `running`. The review it belongs to already finished
+     * and keeps its own status.
+     */
+    public function failed(Throwable $e): void
+    {
+        $this->reflection->reflectionRun?->closeOutFailed($e);
     }
 }

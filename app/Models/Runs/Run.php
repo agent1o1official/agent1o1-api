@@ -17,9 +17,11 @@ use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowApproval;
 use App\Models\Workflows\WorkflowVersion;
 use App\Models\Workspaces\Workspace;
+use App\Services\Ai\Access\FailureMessage;
 use Closure;
 use Database\Factories\Runs\RunFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Throwable;
 
 /**
  * A single execution of either a `Workflow` (runnable_type = 'workflow')
@@ -258,15 +261,35 @@ class Run extends Model
     }
 
     /**
-     * Closes the run as failed with `$error` and announces it (`RunFailed`).
+     * Closes the run as failed and announces it (`RunFailed`). An exception
+     * is put into words the way members may see it (`FailureMessage`); a
+     * string is stored as given, for a caller that already did that.
      */
-    public function markFailed(string $error): static
+    public function markFailed(Throwable|string $error): static
     {
-        $this->forceFill(['status' => RunStatus::Failed, 'error' => $error, 'finished_at' => now()])->save();
+        $this->forceFill([
+            'status' => RunStatus::Failed,
+            'error' => $error instanceof Throwable ? FailureMessage::for($error) : $error,
+            'finished_at' => now(),
+        ])->save();
 
         event(new RunFailed($this));
 
         return $this;
+    }
+
+    /**
+     * Runs of a workflow only, not the agent work that shares this table
+     * (chat turns, evals, reflections, session gradings). `runnable_type`
+     * holds the morph alias, or the class name for a run created directly;
+     * both are matched, as in `isWorkflowRun()`.
+     *
+     * @param  Builder<Run>  $query
+     * @return Builder<Run>
+     */
+    public function scopeWorkflowRuns(Builder $query): Builder
+    {
+        return $query->whereIn('runnable_type', array_unique([(new Workflow)->getMorphClass(), Workflow::class]));
     }
 
     public function isWorkflowRun(): bool

@@ -49,7 +49,7 @@ class RunAgentEvalJob implements ShouldQueue
         $evalRun = AgentEvalRun::find($this->evalRunId);
 
         if ($evalRun !== null) {
-            app(EvalRunner::class)->fail($evalRun, $e);
+            $evalRun->closeOutFailed($e);
         }
     }
 }

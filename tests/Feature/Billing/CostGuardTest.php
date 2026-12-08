@@ -6,6 +6,10 @@ use App\Enums\Billing\CreditTransactionType;
 use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
 use App\Exceptions\CostLimitReachedException;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentEvalRun;
+use App\Models\Agents\AgentEvalSuite;
+use App\Models\Agents\AgentSession;
 use App\Models\Billing\Plan;
 use App\Models\Runs\Run;
 use App\Models\User;
@@ -73,6 +77,21 @@ it('does not count a loop\'s child runs against the plan\'s runs in flight', fun
     $workflow = guardedWorkflow($workspace);
     $parent = Run::factory()->forWorkspace($workspace)->create(['runnable_id' => $workflow->id, 'status' => RunStatus::Running]);
     Run::factory()->forWorkspace($workspace)->count(3)->create(['runnable_id' => $workflow->id, 'status' => RunStatus::Running, 'parent_run_id' => $parent->id]);
+
+    $run = app(StartWorkflowRunAction::class)->execute($workflow);
+
+    expect($run->status)->toBe(RunStatus::Completed);
+});
+
+it('does not count agent work sharing the runs table against the plan\'s runs in flight', function () {
+    $workspace = guardedWorkspace(['max_concurrent_runs' => 1]);
+    $workflow = guardedWorkflow($workspace);
+    $agent = Agent::factory()->forWorkspace($workspace)->create();
+    $session = AgentSession::factory()->forAgent($agent)->create();
+    $session->runs()->create(['workspace_id' => $workspace->id, 'trigger_type' => 'manual'])->markRunning();
+    $suite = AgentEvalSuite::factory()->create(['agent_id' => $agent->id, 'workspace_id' => $workspace->id]);
+    AgentEvalRun::factory()->create(['workspace_id' => $workspace->id, 'agent_eval_suite_id' => $suite->id])
+        ->runs()->create(['workspace_id' => $workspace->id, 'trigger_type' => 'eval'])->markRunning();
 
     $run = app(StartWorkflowRunAction::class)->execute($workflow);
 
