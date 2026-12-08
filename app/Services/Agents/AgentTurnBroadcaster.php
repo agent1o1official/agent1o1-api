@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use App\Ai\Support\LiveEvents;
 use App\Ai\Support\ToolCallMarkup;
 use App\Ai\Tools\Workspace\InvokeAgentTool;
 use App\Events\Agents\AgentTurnChanged;
@@ -35,6 +36,9 @@ use Throwable;
  *
  * The persisted transcript is written by `AgentRunner` regardless of who is
  * listening: a dropped socket loses the live view, never the conversation.
+ * So a broadcast that fails (Reverb down, an event over its 10 KB limit) is
+ * reported and the turn carries on (`LiveEvents`), and long text goes out
+ * in pieces that fit.
  */
 class AgentTurnBroadcaster
 {
@@ -90,20 +94,21 @@ class AgentTurnBroadcaster
             }
 
             // Reasoning always precedes the text it led to.
-            if ($reasoning !== '') {
-                AgentTurnReasoning::dispatch($session, $turn->run, $reasoning);
-                $reasoning = '';
+            foreach (LiveEvents::chunks($reasoning) as $chunk) {
+                LiveEvents::send(fn () => AgentTurnReasoning::dispatch($session, $turn->run, $chunk));
             }
 
-            if ($buffer !== '') {
-                AgentTurnDelta::dispatch($session, $turn->run, $buffer);
-                $buffer = '';
+            foreach (LiveEvents::chunks($buffer) as $chunk) {
+                LiveEvents::send(fn () => AgentTurnDelta::dispatch($session, $turn->run, $chunk));
             }
+
+            $reasoning = '';
+            $buffer = '';
 
             $lastFlush = microtime(true);
         };
 
-        AgentTurnChanged::dispatch($session, $turn->run);
+        LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run));
 
         // Checked on the first event too, for a stop asked before it began.
         $lastStopCheck = 0.0;
@@ -117,7 +122,7 @@ class AgentTurnBroadcaster
                         $flush(final: true);
                         $this->stops->forget($turn->run->id);
                         $this->runner->stopTurn($turn->run, $written);
-                        AgentTurnChanged::dispatch($session, $turn->run->fresh());
+                        LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run->fresh()));
 
                         return;
                     }
@@ -159,19 +164,19 @@ class AgentTurnBroadcaster
                     $needsBreak = true;
                     $flush();
 
-                    AgentTurnToolActivity::dispatch(
+                    LiveEvents::send(fn () => AgentTurnToolActivity::dispatch(
                         $session,
                         $turn->run,
                         $event->toolCall->id,
                         $event->toolCall->name,
                         AgentTurnToolActivity::STARTED,
                         arguments: $this->smallEnough($event->toolCall->arguments),
-                    );
+                    ));
                 } elseif ($event instanceof ToolResult) {
                     $needsBreak = true;
                     $flush();
 
-                    AgentTurnToolActivity::dispatch(
+                    LiveEvents::send(fn () => AgentTurnToolActivity::dispatch(
                         $session,
                         $turn->run,
                         $event->toolResult->id,
@@ -181,7 +186,7 @@ class AgentTurnBroadcaster
                         denied: (bool) $event->denied,
                         subagentTaskId: $this->subagentTaskId($event),
                         output: Str::limit((string) ($event->error ?? $event->toolResult->result), AgentTurnToolActivity::MAX_OUTPUT_CHARS),
-                    );
+                    ));
                 }
             }
 
@@ -189,7 +194,7 @@ class AgentTurnBroadcaster
 
             // The `then()` callback that persists the reply has run by now,
             // so the run's output holds the message id.
-            AgentTurnChanged::dispatch($session, $turn->run->fresh());
+            LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run->fresh()));
         } catch (Throwable $e) {
             $flush(final: true);
 
@@ -209,7 +214,7 @@ class AgentTurnBroadcaster
         $this->runner->failTurn($run, $e);
 
         if (($session = $run->runnable) instanceof AgentSession) {
-            AgentTurnChanged::dispatch($session, $run->fresh(), 'Something went wrong while answering. Please try again.');
+            LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $run->fresh(), 'Something went wrong while answering. Please try again.'));
         }
 
         report($e);
