@@ -29,6 +29,8 @@ class UpdateWorkflowRequest extends FormRequest
             ],
             'description' => ['sometimes', 'nullable', 'string'],
             'folder_id' => ['sometimes', 'nullable', 'uuid', $this->workspaceFolderExists(TriggerTargetType::Workflow)],
+            // Whether a Slack Workflow Builder step may run it (`SlackWorkflowSteps`).
+            'allow_slack_runs' => ['sometimes', 'boolean'],
         ];
     }
 }

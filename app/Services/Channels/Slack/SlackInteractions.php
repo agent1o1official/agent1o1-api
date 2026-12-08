@@ -24,6 +24,11 @@ class SlackInteractions
      */
     public function handle(SlackWorkspace&Model $connection, array $payload): void
     {
+        // A link button (a link preview's "Open in Agent1o1") only opens its URL.
+        if (isset($payload['actions'][0]['url'])) {
+            return;
+        }
+
         $responseUrl = (string) ($payload['response_url'] ?? '');
         $value = (string) ($payload['actions'][0]['value'] ?? '');
         $slackUserId = (string) ($payload['user']['id'] ?? '');

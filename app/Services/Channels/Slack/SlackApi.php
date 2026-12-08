@@ -53,6 +53,126 @@ class SlackApi
     }
 
     /**
+     * Best effort: a message that's already gone is fine.
+     */
+    public function deleteMessage(SlackWorkspace $install, string $channel, string $ts): void
+    {
+        try {
+            $this->call($install, 'chat.delete', ['channel' => $channel, 'ts' => $ts]);
+        } catch (SlackApiException $e) {
+            if ($e->isRateLimited() || $e->isRevoked()) {
+                throw $e;
+            }
+        }
+    }
+
+    /**
+     * Starts a message Slack shows as it is written (`chat.startStream`).
+     * Outside a DM, Slack needs the person it is written for.
+     *
+     * @param  array{user_id: string, team_id: string}|null  $recipient
+     * @return string the streaming message's `ts`
+     */
+    public function startStream(SlackWorkspace $install, string $channel, string $threadTs, string $markdown, ?array $recipient = null): string
+    {
+        $response = $this->call($install, 'chat.startStream', array_filter([
+            'channel' => $channel,
+            'thread_ts' => $threadTs,
+            'markdown_text' => $markdown,
+            'recipient_user_id' => $recipient['user_id'] ?? null,
+            'recipient_team_id' => $recipient['team_id'] ?? null,
+        ], fn (mixed $value): bool => $value !== null));
+
+        return (string) $response->json('ts');
+    }
+
+    public function appendStream(SlackWorkspace $install, string $channel, string $ts, string $markdown): void
+    {
+        $this->call($install, 'chat.appendStream', ['channel' => $channel, 'ts' => $ts, 'markdown_text' => $markdown]);
+    }
+
+    /**
+     * Ends the stream, adding `$markdown` and `$blocks` (buttons) last.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     */
+    public function stopStream(SlackWorkspace $install, string $channel, string $ts, string $markdown = '', array $blocks = []): void
+    {
+        $this->call($install, 'chat.stopStream', array_filter([
+            'channel' => $channel,
+            'ts' => $ts,
+            'markdown_text' => $markdown === '' ? null : $markdown,
+            'blocks' => $blocks === [] ? null : $blocks,
+        ], fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * A canvas with `$markdown` (`canvases:write`). Given a channel, the
+     * channel's members can read it.
+     *
+     * @return string the canvas id
+     */
+    public function createCanvas(SlackWorkspace $install, string $title, string $markdown): string
+    {
+        $response = $this->call($install, 'canvases.create', [
+            'title' => $title,
+            'document_content' => ['type' => 'markdown', 'markdown' => $markdown],
+        ]);
+
+        return (string) $response->json('canvas_id');
+    }
+
+    /**
+     * Lets a channel's members read a canvas. Slack refuses DM channels:
+     * share with the person instead (`shareCanvasWithUser()`).
+     */
+    public function shareCanvasWithChannel(SlackWorkspace $install, string $canvasId, string $channel): void
+    {
+        $this->call($install, 'canvases.access.set', ['canvas_id' => $canvasId, 'access_level' => 'read', 'channel_ids' => [$channel]]);
+    }
+
+    public function shareCanvasWithUser(SlackWorkspace $install, string $canvasId, string $userId): void
+    {
+        $this->call($install, 'canvases.access.set', ['canvas_id' => $canvasId, 'access_level' => 'read', 'user_ids' => [$userId]]);
+    }
+
+    /**
+     * A link to a canvas, or any file, from `files.info`.
+     */
+    public function filePermalink(SlackWorkspace $install, string $fileId): ?string
+    {
+        $response = $this->call($install, 'files.info', ['file' => $fileId], get: true);
+
+        return $response->json('file.permalink');
+    }
+
+    /**
+     * Previews for the links of a `link_shared` event (`links:write`).
+     *
+     * @param  array<string, array{blocks: list<array<string, mixed>>}>  $unfurls  by URL
+     */
+    public function unfurl(SlackWorkspace $install, string $channel, string $ts, array $unfurls): void
+    {
+        $this->call($install, 'chat.unfurl', ['channel' => $channel, 'ts' => $ts, 'unfurls' => $unfurls]);
+    }
+
+    /**
+     * Ends a Workflow Builder step (`function_executed`) with its outputs,
+     * using the token Slack gave for that execution.
+     *
+     * @param  array<string, mixed>  $outputs
+     */
+    public function completeFunction(string $executionToken, string $executionId, array $outputs): void
+    {
+        $this->callWithToken($executionToken, 'functions.completeSuccess', ['function_execution_id' => $executionId, 'outputs' => (object) $outputs]);
+    }
+
+    public function failFunction(string $executionToken, string $executionId, string $error): void
+    {
+        $this->callWithToken($executionToken, 'functions.completeError', ['function_execution_id' => $executionId, 'error' => $error]);
+    }
+
+    /**
      * Best effort: a reaction that fails (already added, missing scope)
      * changes nothing about the reply.
      */
@@ -63,6 +183,39 @@ class SlackApi
         } catch (SlackApiException) {
             // Ignored on purpose.
         }
+    }
+
+    /**
+     * The status under the app's name in an Agents panel thread, such as
+     * "is thinking…". Slack clears it when the app posts in the thread;
+     * an empty status clears it now.
+     */
+    public function setAssistantStatus(SlackWorkspace $install, string $channel, string $threadTs, string $status): void
+    {
+        $this->call($install, 'assistant.threads.setStatus', ['channel_id' => $channel, 'thread_ts' => $threadTs, 'status' => $status]);
+    }
+
+    /**
+     * The prompts offered when someone opens a new Agents panel thread.
+     * Slack shows at most four.
+     *
+     * @param  list<array{title: string, message: string}>  $prompts
+     */
+    public function setAssistantSuggestedPrompts(SlackWorkspace $install, string $channel, string $threadTs, array $prompts): void
+    {
+        $this->call($install, 'assistant.threads.setSuggestedPrompts', [
+            'channel_id' => $channel,
+            'thread_ts' => $threadTs,
+            'prompts' => array_slice($prompts, 0, 4),
+        ]);
+    }
+
+    /**
+     * The thread's name in the Agents panel's history.
+     */
+    public function setAssistantTitle(SlackWorkspace $install, string $channel, string $threadTs, string $title): void
+    {
+        $this->call($install, 'assistant.threads.setTitle', ['channel_id' => $channel, 'thread_ts' => $threadTs, 'title' => $title]);
     }
 
     /**
@@ -196,7 +349,15 @@ class SlackApi
 
     private function call(SlackWorkspace $install, string $method, array $parameters, bool $get = false): Response
     {
-        $request = Http::withToken($install->slackBotToken())->timeout(15);
+        return $this->callWithToken($install->slackBotToken(), $method, $parameters, $get);
+    }
+
+    /**
+     * @param  array<string, mixed>  $parameters
+     */
+    private function callWithToken(string $token, string $method, array $parameters, bool $get = false): Response
+    {
+        $request = Http::withToken($token)->timeout(15);
 
         $response = $get
             ? $request->get(self::BASE.$method, $parameters)
