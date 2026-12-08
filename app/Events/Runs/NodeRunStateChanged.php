@@ -2,14 +2,12 @@
 
 namespace App\Events\Runs;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
+use App\Enums\NodeRunStatus;
 use App\Models\Runs\NodeRun;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
 /**
  * One step of a run changed state: what lights a node up on an open canvas.
@@ -19,11 +17,18 @@ use Illuminate\Queue\SerializesModels;
  *
  * `output` is deliberately excluded: it can be megabytes (an API node's
  * response body) and is fetched on demand from the node-run detail endpoint
- * when a node is actually opened.
+ * when a node is actually opened. `error` is cut to `ERROR_LIMIT` characters
+ * for the same reason.
+ *
+ * A step that moves on before its queued broadcast runs is superseded: only
+ * its newest state is sent, and a terminal state always is.
  */
-class NodeRunStateChanged implements ShouldBroadcast
+class NodeRunStateChanged extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets, SerializesModels;
+    /**
+     * Most characters of the step's error sent on the wire.
+     */
+    public const int ERROR_LIMIT = 1000;
 
     /**
      * Snapshotted at construction for the same reason as
@@ -31,7 +36,7 @@ class NodeRunStateChanged implements ShouldBroadcast
      * that went running → completed before the job ran would never be seen
      * running.
      *
-     * @var array<string, mixed>
+     * @var array{id: string, run_id: string, key: string, type: string, status: string, attempt: int|null, error: string|null, started_at: string|null, finished_at: string|null}
      */
     private array $payload;
 
@@ -44,17 +49,18 @@ class NodeRunStateChanged implements ShouldBroadcast
             'type' => $nodeRun->type,
             'status' => $nodeRun->status->value,
             'attempt' => $nodeRun->attempt,
-            'error' => $nodeRun->error,
+            'error' => $nodeRun->error === null ? null : Str::limit($nodeRun->error, self::ERROR_LIMIT),
             'started_at' => $nodeRun->started_at?->toIso8601String(),
             'finished_at' => $nodeRun->finished_at?->toIso8601String(),
-            'emitted_at' => $this->emittedAt(),
         ];
+
+        parent::__construct();
     }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::run($this->nodeRun->run))];
     }
@@ -67,8 +73,18 @@ class NodeRunStateChanged implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return $this->payload;
+    }
+
+    protected function supersedeKey(): ?string
+    {
+        return "node-run:{$this->payload['id']}";
+    }
+
+    protected function isFinal(): bool
+    {
+        return NodeRunStatus::from($this->payload['status'])->isTerminal();
     }
 }

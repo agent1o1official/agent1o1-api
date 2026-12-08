@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents;
 
-use App\Ai\Support\LiveEvents;
 use App\Ai\Support\ToolCallMarkup;
 use App\Ai\Tools\Workspace\InvokeAgentTool;
+use App\Broadcasting\LiveStream;
 use App\Events\Agents\AgentTurnChanged;
 use App\Events\Agents\AgentTurnDelta;
 use App\Events\Agents\AgentTurnReasoning;
@@ -34,21 +34,17 @@ use Throwable;
  *   thinks. The finished text is stored on the reply by `AgentRunner`.
  * - `turn.tool`: a tool call started or finished.
  *
+ * Every event is part of the turn's `LiveStream` (`streamId()`): batched,
+ * numbered (`seq`) and kept for catch-up after a reconnect.
+ *
  * The persisted transcript is written by `AgentRunner` regardless of who is
  * listening: a dropped socket loses the live view, never the conversation.
  * So a broadcast that fails (Reverb down, an event over its 10 KB limit) is
- * reported and the turn carries on (`LiveEvents`), and long text goes out
+ * reported and the turn carries on (`StreamEvent`), and long text goes out
  * in pieces that fit.
  */
 class AgentTurnBroadcaster
 {
-    /**
-     * Reply text is broadcast in chunks of about this size, not per token.
-     */
-    private const int DELTA_FLUSH_CHARS = 120;
-
-    private const float DELTA_FLUSH_SECONDS = 0.25;
-
     /**
      * Longest text value kept when a tool call's arguments are cut down.
      */
@@ -72,43 +68,30 @@ class AgentTurnBroadcaster
      */
     public function broadcast(StreamedTurn $turn): void
     {
-        $session = $turn->run->runnable;
+        $run = $turn->run;
+        $session = $run->runnable;
 
         if (! $session instanceof AgentSession) {
-            $this->fail($turn->run, new InvalidArgumentException("Run [{$turn->run->id}] is not an agent conversation turn."));
+            $this->fail($run, new InvalidArgumentException("Run [{$run->id}] is not an agent conversation turn."));
 
             return;
         }
 
-        $buffer = '';
-        $reasoning = '';
-        $lastFlush = microtime(true);
+        $live = LiveStream::open(
+            self::streamId($run),
+            text: fn (string $chunk): AgentTurnDelta => new AgentTurnDelta($session, $run, $chunk),
+            reasoning: fn (string $chunk): AgentTurnReasoning => new AgentTurnReasoning($session, $run, $chunk),
+        );
         $markup = new ToolCallMarkup;
         $sentText = '';
         $written = '';
         $needsBreak = false;
 
-        $flush = function (bool $final = false) use ($session, $turn, &$buffer, &$reasoning, &$lastFlush, $markup): void {
-            if ($final) {
-                $buffer .= $markup->finish();
-            }
-
-            // Reasoning always precedes the text it led to.
-            foreach (LiveEvents::chunks($reasoning) as $chunk) {
-                LiveEvents::send(fn () => AgentTurnReasoning::dispatch($session, $turn->run, $chunk));
-            }
-
-            foreach (LiveEvents::chunks($buffer) as $chunk) {
-                LiveEvents::send(fn () => AgentTurnDelta::dispatch($session, $turn->run, $chunk));
-            }
-
-            $reasoning = '';
-            $buffer = '';
-
-            $lastFlush = microtime(true);
+        $flushAll = function () use ($live, $markup): void {
+            $live->text($markup->finish())->flush();
         };
 
-        LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run));
+        $live->send(new AgentTurnChanged($session, $run));
 
         // Checked on the first event too, for a stop asked before it began.
         $lastStopCheck = 0.0;
@@ -118,11 +101,12 @@ class AgentTurnBroadcaster
                 if (microtime(true) - $lastStopCheck >= self::STOP_CHECK_SECONDS) {
                     $lastStopCheck = microtime(true);
 
-                    if ($this->stops->requested($turn->run->id)) {
-                        $flush(final: true);
-                        $this->stops->forget($turn->run->id);
-                        $this->runner->stopTurn($turn->run, $written);
-                        LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run->fresh()));
+                    if ($this->stops->requested($run->id)) {
+                        $flushAll();
+                        $this->stops->forget($run->id);
+                        $this->runner->stopTurn($run, $written);
+                        $live->send(new AgentTurnChanged($session, $run->fresh()));
+                        $live->finish();
 
                         return;
                     }
@@ -131,17 +115,9 @@ class AgentTurnBroadcaster
                 if ($event instanceof StreamStart) {
                     $needsBreak = true;
                 } elseif ($event instanceof ReasoningDelta) {
-                    $reasoning .= $event->delta;
-
-                    if (mb_strlen($reasoning) >= self::DELTA_FLUSH_CHARS || microtime(true) - $lastFlush >= self::DELTA_FLUSH_SECONDS) {
-                        $flush();
-                    }
+                    $live->reasoning($event->delta);
                 } elseif ($event instanceof TextDelta) {
                     $visible = $markup->push($event->delta);
-
-                    if ($reasoning !== '') {
-                        $flush();
-                    }
 
                     // Text from a new step, or after a tool ran, is a new
                     // paragraph: the stored reply joins steps the same way.
@@ -153,20 +129,15 @@ class AgentTurnBroadcaster
                         }
                     }
 
-                    $buffer .= $visible;
+                    $live->text($visible);
                     $written .= $visible;
                     $sentText = $visible !== '' ? $visible : $sentText;
-
-                    if (mb_strlen($buffer) >= self::DELTA_FLUSH_CHARS || microtime(true) - $lastFlush >= self::DELTA_FLUSH_SECONDS) {
-                        $flush();
-                    }
                 } elseif ($event instanceof ToolCall) {
                     $needsBreak = true;
-                    $flush();
 
-                    LiveEvents::send(fn () => AgentTurnToolActivity::dispatch(
+                    $live->send(new AgentTurnToolActivity(
                         $session,
-                        $turn->run,
+                        $run,
                         $event->toolCall->id,
                         $event->toolCall->name,
                         AgentTurnToolActivity::STARTED,
@@ -174,11 +145,10 @@ class AgentTurnBroadcaster
                     ));
                 } elseif ($event instanceof ToolResult) {
                     $needsBreak = true;
-                    $flush();
 
-                    LiveEvents::send(fn () => AgentTurnToolActivity::dispatch(
+                    $live->send(new AgentTurnToolActivity(
                         $session,
-                        $turn->run,
+                        $run,
                         $event->toolResult->id,
                         $event->toolResult->name,
                         AgentTurnToolActivity::FINISHED,
@@ -190,16 +160,26 @@ class AgentTurnBroadcaster
                 }
             }
 
-            $flush(final: true);
+            $flushAll();
 
             // The `then()` callback that persists the reply has run by now,
             // so the run's output holds the message id.
-            LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $turn->run->fresh()));
+            $live->send(new AgentTurnChanged($session, $run->fresh()));
+            $live->finish();
         } catch (Throwable $e) {
-            $flush(final: true);
+            $flushAll();
 
-            $this->fail($turn->run, $e);
+            $this->fail($run, $e, $live);
         }
+    }
+
+    /**
+     * The id of a turn's live stream: what `StreamReplay` keeps it under and
+     * the catch-up endpoint reads.
+     */
+    public static function streamId(Run $run): string
+    {
+        return "agent-turn:{$run->id}";
     }
 
     /**
@@ -207,14 +187,17 @@ class AgentTurnBroadcaster
      * is already failed (`AgentRunner::failTurn()` is idempotent), which is
      * how a job reports a turn that never got as far as streaming. The chat
      * gets a message that is safe to show; the raw failure is on the run
-     * and goes to the exception handler.
+     * and goes to the exception handler. `$live` is the turn's stream when
+     * it was already open; otherwise it is opened (or resumed) here.
      */
-    public function fail(Run $run, Throwable $e): void
+    public function fail(Run $run, Throwable $e, ?LiveStream $live = null): void
     {
         $this->runner->failTurn($run, $e);
 
         if (($session = $run->runnable) instanceof AgentSession) {
-            LiveEvents::send(fn () => AgentTurnChanged::dispatch($session, $run->fresh(), 'Something went wrong while answering. Please try again.'));
+            $live ??= LiveStream::open(self::streamId($run));
+            $live->send(new AgentTurnChanged($session, $run->fresh(), 'Something went wrong while answering. Please try again.'));
+            $live->finish();
         }
 
         report($e);

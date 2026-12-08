@@ -10,6 +10,7 @@ use App\Ai\Support\InlinedAttachments;
 use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\WorkflowBuilder\SubmitWorkflowTitleTool;
 use App\Ai\Usage\ResponseUsage;
+use App\Broadcasting\LiveStream;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;
 use App\Enums\Workflows\BuilderMessageStatus;
@@ -38,10 +39,12 @@ use Throwable;
 
 /**
  * One workflow-builder chat turn: streams `WorkflowBuilderAgent`'s reply,
- * broadcasting each delta, tool call and draft change as it happens
- * (`WorkflowBuilderActivity`), then writes the finished reply (with a
- * summary of what it changed) onto the pending assistant message
- * `SendWorkflowBuilderMessageAction` created, and charges the turn.
+ * broadcasting its text (batched), tool calls and draft changes as they
+ * happen (`WorkflowBuilderActivity`, all on the reply's `LiveStream`, so
+ * numbered and kept for catch-up: see `streamId()`), then writes the
+ * finished reply (with a summary of what it changed) onto the pending
+ * assistant message `SendWorkflowBuilderMessageAction` created, and charges
+ * the turn.
  *
  * Never retried: the tools have already edited the draft by the time a turn
  * fails, and replaying the prompt against that half-edited draft would do
@@ -91,7 +94,9 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         }
 
         $reply->update(['processing_status' => BuilderMessageStatus::Processing]);
-        $this->broadcast($session, 'status', ['status' => BuilderMessageStatus::Processing->value]);
+
+        $live = $this->openStream($session);
+        $live->send($this->activity($session, 'status', ['status' => BuilderMessageStatus::Processing->value]));
 
         $graphBefore = $session->currentGraph();
         $lockVersionBefore = $session->draft_lock_version;
@@ -105,11 +110,11 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         $reply->update(['model_catalog_id' => $usedModel?->id]);
 
         try {
-            $response = $this->streamTurn($session, $userMessage, $provider);
+            $response = $this->streamTurn($session, $userMessage, $provider, $live);
             $titleUsage = $this->autoTitle($session, $userMessage, $provider);
         } catch (Throwable $exception) {
             report($exception);
-            $this->markFailed($session, $reply, $graphBefore);
+            $this->markFailed($session, $reply, $graphBefore, $live);
 
             return;
         }
@@ -138,11 +143,21 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             allowOverdraft: true,
         );
 
-        $this->broadcast($session, 'status', [
+        $live->send($this->activity($session, 'status', [
             'status' => BuilderMessageStatus::Completed->value,
             'title' => $session->title,
             'draft_lock_version' => $session->draft_lock_version,
-        ]);
+        ]));
+        $live->finish();
+    }
+
+    /**
+     * The id of a reply's live stream: what `StreamReplay` keeps it under
+     * and the catch-up endpoint reads.
+     */
+    public static function streamId(string $assistantMessageId): string
+    {
+        return "builder-message:{$assistantMessageId}";
     }
 
     /**
@@ -155,7 +170,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         $reply = WorkflowBuilderMessage::find($this->assistantMessageId);
 
         if ($session !== null && $reply !== null && $reply->processing_status?->isInFlight()) {
-            $this->markFailed($session, $reply, null);
+            $this->markFailed($session, $reply, null, $this->openStream($session));
         }
     }
 
@@ -165,7 +180,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
     /**
      * @param  array<string, string>|null  $provider
      */
-    private function streamTurn(WorkflowBuilderSession $session, WorkflowBuilderMessage $userMessage, ?array $provider): array
+    private function streamTurn(WorkflowBuilderSession $session, WorkflowBuilderMessage $userMessage, ?array $provider, LiveStream $live): array
     {
         $startedAt = now();
         $finished = null;
@@ -183,7 +198,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         });
 
         try {
-            $this->relayStream($session, $stream, $endReason, $lastBroadcastLockVersion);
+            $this->relayStream($session, $stream, $live, $endReason, $lastBroadcastLockVersion);
         } catch (StreamErrorException $exception) {
             throw new RuntimeException('Provider stream error: '.($exception->error->message ?? $exception->getMessage()), previous: $exception);
         }
@@ -201,11 +216,12 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
     }
 
     /**
-     * Broadcasts the stream's events to the canvas as they arrive. A
+     * Broadcasts the stream's events to the canvas as they arrive, the
+     * reply's text batched into chunks rather than one event per token. A
      * sub-agent's preliminary tool results are skipped: only the final
      * result of a call is shown.
      */
-    private function relayStream(WorkflowBuilderSession $session, StreamableAgentResponse $stream, ?string &$endReason, int &$lastBroadcastLockVersion): void
+    private function relayStream(WorkflowBuilderSession $session, StreamableAgentResponse $stream, LiveStream $live, ?string &$endReason, int &$lastBroadcastLockVersion): void
     {
         foreach ($stream as $event) {
             if ($event instanceof ToolResult && $event->preliminary) {
@@ -213,18 +229,18 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             }
 
             match (true) {
-                $event instanceof TextDelta => $this->broadcast($session, 'delta', ['delta' => $event->delta]),
-                $event instanceof ToolCall => $this->broadcast($session, 'tool-call', [
+                $event instanceof TextDelta => $live->text($event->delta),
+                $event instanceof ToolCall => $live->send($this->activity($session, 'tool-call', [
                     'id' => $event->toolCall->id,
                     'name' => $event->toolCall->name,
                     'arguments' => $event->toolCall->arguments,
-                ]),
-                $event instanceof ToolResult => $this->broadcast($session, 'tool-result', [
+                ])),
+                $event instanceof ToolResult => $live->send($this->activity($session, 'tool-result', [
                     'id' => $event->toolResult->id,
                     'name' => $event->toolResult->name,
                     'output' => (string) ($event->error ?? $event->toolResult->result),
                     'successful' => $event->successful,
-                ]),
+                ])),
                 $event instanceof StreamError && ! $event->recoverable => throw new RuntimeException("Provider stream error: {$event->message}"),
                 $event instanceof StreamEnd => $endReason = $event->reason,
                 default => null,
@@ -235,12 +251,14 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             if ($event instanceof ToolResult && $session->draft_lock_version !== $lastBroadcastLockVersion) {
                 $lastBroadcastLockVersion = $session->draft_lock_version;
 
-                $this->broadcast($session, 'draft', [
+                $live->send($this->activity($session, 'draft', [
                     'draft_lock_version' => $session->draft_lock_version,
                     'label' => $session->draftVersions()->latest()->latest('id')->value('label'),
-                ]);
+                ]));
             }
         }
+
+        $live->flush();
     }
 
     /**
@@ -279,7 +297,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
     /**
      * @param  array{nodes: array<int, array<string, mixed>>, edges: array<int, array<string, mixed>>}|null  $graphBefore
      */
-    private function markFailed(WorkflowBuilderSession $session, WorkflowBuilderMessage $reply, ?array $graphBefore): void
+    private function markFailed(WorkflowBuilderSession $session, WorkflowBuilderMessage $reply, ?array $graphBefore, LiveStream $live): void
     {
         $session->refresh();
 
@@ -289,24 +307,33 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
             'actions' => $graphBefore !== null ? DraftDiff::between($graphBefore, $session->currentGraph()) : $reply->actions,
         ]);
 
-        $this->broadcast($session, 'status', [
+        $live->send($this->activity($session, 'status', [
             'status' => BuilderMessageStatus::Failed->value,
             'error_message' => self::FAILURE_MESSAGE,
             'draft_lock_version' => $session->draft_lock_version,
-        ]);
+        ]));
+        $live->finish();
+    }
+
+    /**
+     * The reply's live stream, opened (or resumed, when a crashed turn is
+     * failed from `failed()`) under `streamId()`. Text chunks are held to
+     * what `WorkflowBuilderActivity` sends uncut.
+     */
+    private function openStream(WorkflowBuilderSession $session): LiveStream
+    {
+        return LiveStream::open(
+            self::streamId($this->assistantMessageId),
+            text: fn (string $chunk): WorkflowBuilderActivity => $this->activity($session, 'delta', ['delta' => $chunk]),
+            chunkBytes: WorkflowBuilderActivity::STRING_LIMIT,
+        );
     }
 
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function broadcast(WorkflowBuilderSession $session, string $type, array $payload): void
+    private function activity(WorkflowBuilderSession $session, string $type, array $payload): WorkflowBuilderActivity
     {
-        // A broadcaster outage must not fail a turn whose real output (the
-        // message and the draft) is persisted regardless.
-        try {
-            WorkflowBuilderActivity::dispatch($session, $this->assistantMessageId, $type, $payload);
-        } catch (Throwable $exception) {
-            report($exception);
-        }
+        return new WorkflowBuilderActivity($session, $this->assistantMessageId, $type, $payload);
     }
 }

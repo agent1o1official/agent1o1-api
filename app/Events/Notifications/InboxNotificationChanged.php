@@ -2,14 +2,12 @@
 
 namespace App\Events\Notifications;
 
-use App\Broadcasting\BroadcastsReliably;
+use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
 use App\Http\Resources\Api\Internal\V1\Notifications\NotificationResource;
 use App\Models\Notifications\InboxNotification;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A notification landed in a member's inbox, or a grouped one repeated
@@ -19,22 +17,22 @@ use Illuminate\Foundation\Events\Dispatchable;
  * Sent on the member's own private channel (`App.Models.User.{id}`).
  * Wire name: `inbox.notification`.
  */
-class InboxNotificationChanged implements ShouldBroadcast
+class InboxNotificationChanged extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets;
-
     public function __construct(
         public readonly Model $notifiable,
         public readonly InboxNotification $notification,
         public readonly bool $grouped,
-    ) {}
+    ) {
+        parent::__construct();
+    }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
-        return [new PrivateChannel(str_replace('\\', '.', $this->notifiable::class).'.'.$this->notifiable->getKey())];
+        return [new PrivateChannel(Channels::user($this->notifiable))];
     }
 
     public function broadcastAs(): string
@@ -43,14 +41,13 @@ class InboxNotificationChanged implements ShouldBroadcast
     }
 
     /**
-     * @return array{notification: array<string, mixed>, grouped: bool, emitted_at: int}
+     * @return array{notification: array<string, mixed>, grouped: bool}
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'notification' => NotificationResource::make($this->notification)->resolve(),
             'grouped' => $this->grouped,
-            'emitted_at' => $this->emittedAt(),
         ];
     }
 }

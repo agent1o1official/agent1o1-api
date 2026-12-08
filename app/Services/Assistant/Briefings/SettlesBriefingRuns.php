@@ -9,7 +9,6 @@ use App\Events\Assistant\AssistantBriefingCompleted;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantBriefingRun;
 use App\Services\Billing\CreditMeter;
-use Throwable;
 
 /**
  * The lifecycle every background report shares: claimed once, charged
@@ -36,13 +35,7 @@ trait SettlesBriefingRuns
     {
         $run->forceFill(['status' => $status, ...$attributes])->save();
 
-        // Live refresh is a convenience: the report is saved either way, so a
-        // broadcasting outage must not fail it.
-        try {
-            AssistantBriefingCompleted::dispatch($run);
-        } catch (Throwable $e) {
-            report($e);
-        }
+        AssistantBriefingCompleted::dispatch($run);
     }
 
     /**

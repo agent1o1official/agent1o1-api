@@ -3,11 +3,9 @@
 namespace App\Events\Pages;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\SignalEvent;
 use App\Models\Workflows\WorkflowPage;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * Something changed on a page that everyone building it should see without
@@ -17,10 +15,8 @@ use Illuminate\Foundation\Events\Dispatchable;
  * - `page.comments`: a comment was added, edited, resolved or deleted.
  * - `page.generation`: an AI generation finished (`id`, `status`).
  */
-class PageActivity implements ShouldBroadcastNow
+class PageActivity extends SignalEvent
 {
-    use Dispatchable, InteractsWithSockets;
-
     /**
      * @param  array<string, mixed>  $payload
      */
@@ -33,7 +29,7 @@ class PageActivity implements ShouldBroadcastNow
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::page($this->page))];
     }
@@ -46,7 +42,7 @@ class PageActivity implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return $this->payload;
     }

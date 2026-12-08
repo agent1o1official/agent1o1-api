@@ -3,7 +3,9 @@
 namespace App\Broadcasting;
 
 /**
- * For events that reach Reverb through the queue rather than inline.
+ * For events that reach Reverb through the queue rather than inline. Every
+ * `StateEvent` uses it; it is a trait rather than part of that class so a
+ * queued broadcast outside `App\Events` can share the same settings.
  *
  * A broadcast that fails once is gone: a deploy or a restart of Reverb drops
  * every event in that window. Retrying covers it. `afterCommit` stops a
@@ -11,20 +13,12 @@ namespace App\Broadcasting;
  * committed (the worker would not find the row), or at all if it rolled back.
  * A queue of their own keeps them from waiting behind mail and maintenance.
  *
- * Retries can deliver an older event after a newer one. Payloads that describe
- * a state carry `emittedAt()`, taken when the change happened, so a subscriber
- * can drop an event older than the one it already shows.
+ * Retries can deliver an older event after a newer one. `StateEvent` stamps
+ * every payload with `emitted_at`, taken when the change happened, so a
+ * subscriber can drop an event older than the one it already shows.
  */
 trait BroadcastsReliably
 {
-    /**
-     * Milliseconds since the epoch, for the payload's `emitted_at`.
-     */
-    private function emittedAt(): int
-    {
-        return (int) (microtime(true) * 1000);
-    }
-
     public int $tries = 3;
 
     /**

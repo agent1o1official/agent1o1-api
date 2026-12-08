@@ -3,12 +3,10 @@
 namespace App\Events\Workflows;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\PayloadSize;
+use App\Broadcasting\StreamEvent;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Support\Str;
 
 /**
  * One step of a builder turn, pushed live to the session's channel while
@@ -23,13 +21,16 @@ use Illuminate\Support\Str;
  * - `builder.draft`: the draft changed; carries the new lock version and
  *                            label, never the graph itself: refetch the session.
  *
- * Reverb and Pusher drop any event over 10 KB, so every string in the
- * payload is capped; the persisted message and draft are the source of truth.
+ * Reverb and Pusher drop any event over 10 KB, so every value in the payload
+ * is held to `STRING_LIMIT` bytes as sent (JSON-encoded, where one Hindi
+ * character takes six); the persisted message and draft are the source of
+ * truth.
  */
-class WorkflowBuilderActivity implements ShouldBroadcastNow
+class WorkflowBuilderActivity extends StreamEvent
 {
-    use Dispatchable, InteractsWithSockets;
-
+    /**
+     * Most bytes one payload value takes JSON-encoded.
+     */
     public const int STRING_LIMIT = 2000;
 
     /**
@@ -45,7 +46,7 @@ class WorkflowBuilderActivity implements ShouldBroadcastNow
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::workflowBuilderSession($this->session))];
     }
@@ -58,7 +59,7 @@ class WorkflowBuilderActivity implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'session_id' => $this->session->id,
@@ -68,6 +69,9 @@ class WorkflowBuilderActivity implements ShouldBroadcastNow
     }
 
     /**
+     * Each string held to `STRING_LIMIT` bytes; an array that encodes past
+     * it becomes its JSON, cut the same way.
+     *
      * @param  array<string, mixed>  $values
      * @return array<string, mixed>
      */
@@ -75,14 +79,14 @@ class WorkflowBuilderActivity implements ShouldBroadcastNow
     {
         return array_map(function (mixed $value): mixed {
             if (is_array($value)) {
-                $encoded = json_encode($value);
+                $encoded = json_encode($value, JSON_INVALID_UTF8_SUBSTITUTE);
 
-                return $encoded !== false && strlen($encoded) > self::STRING_LIMIT
-                    ? Str::limit($encoded, self::STRING_LIMIT)
+                return $encoded !== false && PayloadSize::of($encoded) > self::STRING_LIMIT
+                    ? PayloadSize::limit($encoded, self::STRING_LIMIT)
                     : $value;
             }
 
-            return is_string($value) ? Str::limit($value, self::STRING_LIMIT) : $value;
+            return is_string($value) ? PayloadSize::limit($value, self::STRING_LIMIT) : $value;
         }, $values);
     }
 }

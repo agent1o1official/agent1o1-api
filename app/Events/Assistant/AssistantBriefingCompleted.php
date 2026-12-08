@@ -3,24 +3,24 @@
 namespace App\Events\Assistant;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\SignalEvent;
 use App\Models\Assistant\AssistantBriefingRun;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A report finished (or failed): the owner's open home screen refreshes
  * its Daily and Situations tabs. Sent on the assistant's owner-only channel.
  */
-class AssistantBriefingCompleted implements ShouldBroadcastNow
+class AssistantBriefingCompleted extends SignalEvent
 {
-    use Dispatchable;
-
     public function __construct(public AssistantBriefingRun $run) {}
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::assistant($this->run->config->assistant));
+        return [new PrivateChannel(Channels::assistant($this->run->config->assistant))];
     }
 
     public function broadcastAs(): string
@@ -31,7 +31,7 @@ class AssistantBriefingCompleted implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return ['run_id' => $this->run->id, 'status' => $this->run->status->value];
     }

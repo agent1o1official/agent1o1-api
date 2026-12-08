@@ -3,24 +3,24 @@
 namespace App\Events\Assistant;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\StreamEvent;
 use App\Models\Assistant\AssistantTurn;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A chunk of the reply as the model writes it. Batched by `TurnRunner` so a
  * long reply is a handful of messages, not one per token.
  */
-class AssistantTurnDelta implements ShouldBroadcastNow
+class AssistantTurnDelta extends StreamEvent
 {
-    use Dispatchable;
-
     public function __construct(public AssistantTurn $turn, public string $text) {}
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::assistantSession($this->turn->session));
+        return [new PrivateChannel(Channels::assistantSession($this->turn->session))];
     }
 
     public function broadcastAs(): string
@@ -31,7 +31,7 @@ class AssistantTurnDelta implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return ['turn_id' => $this->turn->id, 'text' => $this->text];
     }

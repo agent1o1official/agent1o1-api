@@ -3,20 +3,17 @@
 namespace App\Events\Assistant;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\StreamEvent;
 use App\Models\Assistant\AssistantTurn;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * The assistant started or finished a tool call: shown live as "Searching
  * the web…". Carries the tool's name only; arguments and results can be
  * large and stay in the stored reply.
  */
-class AssistantToolActivity implements ShouldBroadcastNow
+class AssistantToolActivity extends StreamEvent
 {
-    use Dispatchable;
-
     public const string STARTED = 'started';
 
     public const string FINISHED = 'finished';
@@ -28,9 +25,12 @@ class AssistantToolActivity implements ShouldBroadcastNow
         public string $phase,
     ) {}
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::assistantSession($this->turn->session));
+        return [new PrivateChannel(Channels::assistantSession($this->turn->session))];
     }
 
     public function broadcastAs(): string
@@ -41,7 +41,7 @@ class AssistantToolActivity implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'turn_id' => $this->turn->id,

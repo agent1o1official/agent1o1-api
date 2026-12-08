@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\Internal\V1\Agents\AgentPlanController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentSessionController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentSessionEvaluationController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentSessionTurnController;
+use App\Http\Controllers\Api\Internal\V1\Agents\AgentSessionTurnStreamController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentSkillController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentSubagentController;
 use App\Http\Controllers\Api\Internal\V1\Agents\AgentToolBindingController;
@@ -65,6 +66,10 @@ Route::middleware(['auth:api', 'workspace.context'])
         // opens it and the reply streams to the conversation's private
         // channel: see AgentSessionTurnController.
         Route::post('{agent}/sessions/{session}/turns', [AgentSessionTurnController::class, 'store'])->name('sessions.turns.store');
+
+        // Catch-up after a gap in `seq` or a reconnect: what the turn's
+        // stream already sent. See AgentSessionTurnStreamController.
+        Route::get('{agent}/sessions/{session}/turns/{run}/stream', AgentSessionTurnStreamController::class)->name('sessions.turns.stream');
 
         // Approvals: the actions an agent took or is waiting to take; see
         // Services\Agents\Approvals\ActionGate. Deciding from the chat

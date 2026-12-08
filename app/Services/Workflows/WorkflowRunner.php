@@ -7,6 +7,7 @@ use App\Enums\Agents\AgentActionStatus;
 use App\Enums\NodeRunStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Enums\Workflows\FlowControlNodeType;
+use App\Events\Runs\NodeRunStateChanged;
 use App\Exceptions\AgentTurnPausedException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Agents\AgentAction;
@@ -307,7 +308,8 @@ class WorkflowRunner
      * with a conditional update, so a second resume of the same node is a
      * no-op. The node then settles like any other: completed and the graph
      * advances, paused again on a new action, or failed through the usual
-     * error handling.
+     * error handling. The claim bypasses `NodeRunObserver`, so the move back
+     * to `running` is broadcast here explicitly.
      */
     public function resumeAgentNode(NodeRun $nodeRun): void
     {
@@ -321,6 +323,9 @@ class WorkflowRunner
         }
 
         $nodeRun->refresh();
+
+        NodeRunStateChanged::dispatch($nodeRun);
+
         $run = $nodeRun->run;
 
         if ($run->status->isTerminal()) {

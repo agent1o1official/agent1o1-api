@@ -5,6 +5,7 @@ namespace App\Services\Workflows\Engine;
 use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
 use App\Events\Runs\RunFailed;
+use App\Events\Runs\RunStateChanged;
 use App\Exceptions\InvalidNodeInputException;
 use App\Exceptions\RunBudgetExceededException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
@@ -153,6 +154,11 @@ class StepFailureHandler
         }
 
         $run->refresh();
+
+        // The atomic claim above is a query-level update, which bypasses
+        // `RunObserver`: broadcast the transition here, or a watching Runs
+        // list keeps showing the run as running.
+        RunStateChanged::dispatch($run);
 
         // After the parent is terminal: a child settling mid-cancellation
         // resumes its parent node (`WorkflowRunner::resolveSubWorkflow()`),

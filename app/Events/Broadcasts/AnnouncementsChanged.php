@@ -2,12 +2,9 @@
 
 namespace App\Events\Broadcasts;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
-use Illuminate\Broadcasting\InteractsWithSockets;
+use App\Broadcasting\StateEvent;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * An announcement went live, changed or ended, so open apps should refetch
@@ -16,16 +13,17 @@ use Illuminate\Foundation\Events\Dispatchable;
  *
  * Wire name: `announcements.changed`.
  */
-class AnnouncementsChanged implements ShouldBroadcast
+class AnnouncementsChanged extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets;
-
-    public function __construct(public readonly string $reason = 'changed') {}
+    public function __construct(public readonly string $reason = 'changed')
+    {
+        parent::__construct();
+    }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::ANNOUNCEMENTS)];
     }
@@ -38,7 +36,7 @@ class AnnouncementsChanged implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return ['reason' => $this->reason];
     }

@@ -23,6 +23,6 @@ it('broadcasts a notice small enough for reverb however long the reply', functio
 
     $payload = (new AgentMessageCreated($message))->broadcastWith();
 
-    expect(array_keys($payload))->toBe(['id', 'agent_session_id', 'role', 'created_at']);
+    expect(array_keys($payload))->toBe(['id', 'agent_session_id', 'role', 'created_at', 'v', 'emitted_at']);
     expect(strlen(json_encode($payload)))->toBeLessThan((int) config('reverb.apps.apps.0.max_message_size'));
 });

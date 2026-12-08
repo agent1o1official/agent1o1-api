@@ -18,6 +18,7 @@ use App\Events\Agents\AgentActionsChanged;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Runs\RunCancelled;
 use App\Events\Runs\RunCompleted;
+use App\Events\Runs\RunStateChanged;
 use App\Exceptions\AgentTurnPausedException;
 use App\Exceptions\ModelNotOnPlanException;
 use App\Exceptions\RunStateException;
@@ -570,7 +571,9 @@ class AgentRunner
     /**
      * Claims a paused turn for resuming and settles its decided calls.
      * Claiming is a conditional update, so two resumes (a queued job and a
-     * streamed one, say) can't both continue the same turn.
+     * streamed one, say) can't both continue the same turn. That update
+     * bypasses `RunObserver`, so the move back to `running` is broadcast
+     * here explicitly.
      */
     private function openResume(Run $run): Resumption
     {
@@ -584,6 +587,8 @@ class AgentRunner
         }
 
         $run->refresh();
+
+        RunStateChanged::dispatch($run);
 
         return $this->orFail($run, fn (): Resumption => $this->prepareResumption(
             $this->sessionOf($run),
@@ -742,6 +747,12 @@ class AgentRunner
                 if ($claimed === 0) {
                     return;
                 }
+
+                // The claim bypasses `RunObserver`; the close-out below
+                // saves through the model and broadcasts the final state.
+                $run->refresh();
+
+                RunStateChanged::dispatch($run);
 
                 AgentAction::query()
                     ->where('run_id', $run->id)

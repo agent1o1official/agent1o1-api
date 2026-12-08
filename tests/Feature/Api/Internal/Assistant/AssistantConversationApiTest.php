@@ -188,3 +188,58 @@ it('does not show or cancel another assistant\'s follow-ups', function () {
 
     expect($theirs->refresh()->isPending())->toBeTrue();
 });
+
+it('lets the owner catch up on what a turn streamed, from any seq', function () {
+    AssistantAgent::fake(['Hi there, how can I help?']);
+
+    $turnId = $this->postJson("{$this->sessionUrl}/messages", ['content' => 'Hello'])
+        ->assertAccepted()
+        ->json('data.turn.id');
+
+    $all = $this->getJson("{$this->sessionUrl}/turns/{$turnId}/stream")
+        ->assertSuccessful()
+        ->assertJsonPath('data.done', true)
+        ->assertJsonPath('data.truncated', false)
+        ->json('data');
+
+    $events = collect($all['events']);
+
+    expect($events->pluck('seq')->all())->toBe(range(1, $events->count()))
+        ->and($all['head'])->toBe($events->count())
+        ->and($events->first()['data']['turn']['status'])->toBe('running')
+        ->and($events->last()['data']['turn']['status'])->toBe('completed')
+        ->and($events->where('event', 'turn.delta')->pluck('data.text')->implode(''))->toBe('Hi there, how can I help?');
+
+    $missed = $this->getJson("{$this->sessionUrl}/turns/{$turnId}/stream?after_seq=1")->assertSuccessful()->json('data.events');
+
+    expect(array_column($missed, 'seq'))->toBe(range(2, $events->count()));
+});
+
+it('hides a turn stream from another member and refuses it outside the workspace', function () {
+    $member = User::factory()->create();
+    $this->workspace->members()->create(['user_id' => $member->id, 'role' => Role::Member, 'joined_at' => now()]);
+    $turn = AssistantTurn::factory()->create(['assistant_session_id' => $this->session->id]);
+
+    Passport::actingAs($member);
+
+    $this->getJson("{$this->sessionUrl}/turns/{$turn->id}/stream")->assertNotFound();
+
+    Passport::actingAs(User::factory()->create());
+
+    $this->getJson("{$this->sessionUrl}/turns/{$turn->id}/stream")->assertForbidden();
+});
+
+it('404s a turn stream asked for through another conversation', function () {
+    $other = AssistantSession::factory()->create(['assistant_id' => $this->assistant->id]);
+    $turn = AssistantTurn::factory()->create(['assistant_session_id' => $other->id]);
+
+    $this->getJson("{$this->sessionUrl}/turns/{$turn->id}/stream")->assertNotFound();
+});
+
+it('rejects a negative after_seq for a turn stream', function () {
+    $turn = AssistantTurn::factory()->create(['assistant_session_id' => $this->session->id]);
+
+    $this->getJson("{$this->sessionUrl}/turns/{$turn->id}/stream?after_seq=-1")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('after_seq');
+});

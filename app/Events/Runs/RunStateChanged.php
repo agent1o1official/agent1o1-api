@@ -2,14 +2,12 @@
 
 namespace App\Events\Runs;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
+use App\Enums\RunStatus;
 use App\Models\Runs\Run;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Str;
 
 /**
  * A `Run` entered a new status. Fired from `RunObserver` rather than from the
@@ -21,11 +19,15 @@ use Illuminate\Queue\SerializesModels;
  * Distinct from the domain events `RunCompleted`/`RunFailed`/`RunCancelled`,
  * which exist for server-side listeners (billing, notifications) and carry
  * the whole model. This one is the wire format: a small, stable payload aimed
- * at a browser.
+ * at a browser. `error` is cut to `ERROR_LIMIT` characters; the full text is
+ * on the run over the REST API.
  */
-class RunStateChanged implements ShouldBroadcast
+class RunStateChanged extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets, SerializesModels;
+    /**
+     * Most characters of the run's error sent on the wire.
+     */
+    public const int ERROR_LIMIT = 1000;
 
     /**
      * The state at the moment the transition happened.
@@ -36,7 +38,7 @@ class RunStateChanged implements ShouldBroadcast
      * milliseconds would otherwise broadcast "completed" three times and
      * never show the states in between.
      *
-     * @var array<string, mixed>
+     * @var array{id: string, workflow_id: string|null, runnable_type: string|null, runnable_id: string|null, status: string, error: string|null, started_at: string|null, finished_at: string|null}
      */
     private array $payload;
 
@@ -48,17 +50,18 @@ class RunStateChanged implements ShouldBroadcast
             'runnable_type' => $run->runnable_type,
             'runnable_id' => $run->runnable_id,
             'status' => $run->status->value,
-            'error' => $run->error,
+            'error' => $run->error === null ? null : Str::limit($run->error, self::ERROR_LIMIT),
             'started_at' => $run->started_at?->toIso8601String(),
             'finished_at' => $run->finished_at?->toIso8601String(),
-            'emitted_at' => $this->emittedAt(),
         ];
+
+        parent::__construct();
     }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [
             new PrivateChannel(Channels::workspaceRuns($this->run->workspace_id)),
@@ -74,8 +77,18 @@ class RunStateChanged implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return $this->payload;
+    }
+
+    protected function supersedeKey(): ?string
+    {
+        return "run:{$this->payload['id']}";
+    }
+
+    protected function isFinal(): bool
+    {
+        return RunStatus::from($this->payload['status'])->isTerminal();
     }
 }

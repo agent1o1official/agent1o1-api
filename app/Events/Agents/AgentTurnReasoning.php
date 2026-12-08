@@ -3,11 +3,10 @@
 namespace App\Events\Agents;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\StreamEvent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A chunk of the model's reasoning, for the chat to show live while the
@@ -18,19 +17,20 @@ use Illuminate\Foundation\Events\Dispatchable;
  * reconnecting client reads it from there. Channels such as email or Slack
  * never see it.
  */
-class AgentTurnReasoning implements ShouldBroadcastNow
+class AgentTurnReasoning extends StreamEvent
 {
-    use Dispatchable;
-
     public function __construct(
         public readonly AgentSession $session,
         public readonly Run $run,
         public readonly string $text,
     ) {}
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::agentSession($this->session));
+        return [new PrivateChannel(Channels::agentSession($this->session))];
     }
 
     public function broadcastAs(): string
@@ -41,7 +41,7 @@ class AgentTurnReasoning implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return ['run_id' => $this->run->id, 'text' => $this->text];
     }

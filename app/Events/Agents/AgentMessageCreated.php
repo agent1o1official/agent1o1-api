@@ -2,14 +2,10 @@
 
 namespace App\Events\Agents;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
 use App\Models\Agents\AgentMessage;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
 /**
  * A message was appended to an agent conversation: the user's own turn, the
@@ -22,16 +18,17 @@ use Illuminate\Queue\SerializesModels;
  * easily, and a rejected event is simply lost. A listener fetches the
  * message itself.
  */
-class AgentMessageCreated implements ShouldBroadcast
+class AgentMessageCreated extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets, SerializesModels;
-
-    public function __construct(public readonly AgentMessage $message) {}
+    public function __construct(public readonly AgentMessage $message)
+    {
+        parent::__construct();
+    }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::agentSession($this->message->session))];
     }
@@ -44,7 +41,7 @@ class AgentMessageCreated implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'id' => $this->message->id,

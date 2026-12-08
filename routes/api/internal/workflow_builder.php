@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderAssistControll
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderController;
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderDraftVersionController;
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderMessageController;
+use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderMessageStreamController;
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowBuilderSessionController;
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowDiagnosticsController;
 use App\Http\Controllers\Api\Internal\V1\Workflows\WorkflowNodeTestController;
@@ -46,6 +47,7 @@ Route::middleware(['auth:api', 'workspace.context'])->group(function () {
             Route::get('{session}/messages', [WorkflowBuilderMessageController::class, 'index'])->name('messages.index');
             Route::post('{session}/messages', [WorkflowBuilderMessageController::class, 'store'])->name('messages.store')->middleware('throttle:workflow-builder-messages');
             Route::get('{session}/messages/{message}', [WorkflowBuilderMessageController::class, 'show'])->name('messages.show');
+            Route::get('{session}/messages/{message}/stream', WorkflowBuilderMessageStreamController::class)->name('messages.stream');
 
             // Undo history: see WorkflowBuilderDraftVersionController.
             Route::get('{session}/versions', [WorkflowBuilderDraftVersionController::class, 'index'])->name('versions.index');
