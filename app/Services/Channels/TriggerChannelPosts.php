@@ -10,6 +10,7 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
+use App\Models\Channels\TelegramBot;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Services\Agents\AgentRunner;
@@ -21,6 +22,10 @@ use Illuminate\Database\Eloquent\Model;
  * trigger's `config.post_to` names one of the agent's Slack deployments and
  * the Slack channel to post in (`place`; a channel deployment's own channel
  * when it has one).
+ *
+ * On Telegram, `place` is one of the groups or channels the agent's bot was
+ * added to (`TelegramBot::$chats`); a reply to the post in a group carries
+ * the conversation on, as a reply to the bot does.
  *
  * The turn becomes a channel conversation like any other, so everything a
  * Slack turn does applies (`DeliverChannelReplies`): the reply, an error,
@@ -39,7 +44,7 @@ class TriggerChannelPosts
      *
      * @var list<Channel>
      */
-    public const array CHANNELS = [Channel::Slack];
+    public const array CHANNELS = [Channel::Slack, Channel::Telegram];
 
     public function __construct(
         private readonly AgentRunner $runner,
@@ -70,7 +75,7 @@ class TriggerChannelPosts
 
         // Past the agent's monthly credits for the channel, it answers in
         // the app only, as it would refuse a message there.
-        if ($deployment === null || ! $deployment->connection instanceof SlackWorkspace || ! app(ChannelAvailability::class)->canReceive($deployment) || $this->limits->reached($agent, $deployment->channel)) {
+        if ($deployment === null || ! ($deployment->connection instanceof SlackWorkspace || $deployment->connection instanceof TelegramBot) || ! app(ChannelAvailability::class)->canReceive($deployment) || $this->limits->reached($agent, $deployment->channel)) {
             return null;
         }
 
@@ -89,7 +94,7 @@ class TriggerChannelPosts
 
     /**
      * The channel to post in: a channel deployment's own channel, else the
-     * one picked.
+     * one picked. On Telegram, only a group or channel the bot is in.
      */
     public static function placeFor(ChannelDeployment $deployment, mixed $picked): ?string
     {
@@ -97,7 +102,14 @@ class TriggerChannelPosts
             return $deployment->external_ref;
         }
 
-        return is_string($picked) && trim($picked) !== '' ? trim($picked) : null;
+        $place = is_string($picked) && trim($picked) !== '' ? trim($picked) : null;
+        $connection = $deployment->connection;
+
+        if ($place !== null && $connection instanceof TelegramBot) {
+            return collect($connection->chats ?? [])->contains(fn (array $chat): bool => (string) $chat['id'] === $place) ? $place : null;
+        }
+
+        return $place;
     }
 
     /**
@@ -110,7 +122,7 @@ class TriggerChannelPosts
     public function start(Trigger $trigger, AgentSession $session, array $destination, string $message): Run
     {
         $deployment = $destination['deployment'];
-        /** @var SlackWorkspace&Model $connection */
+        /** @var (SlackWorkspace&Model)|TelegramBot $connection */
         $connection = $deployment->connection;
 
         $run = $this->runner->beginTurn($session, $message, $trigger->type->value);
@@ -126,7 +138,12 @@ class TriggerChannelPosts
             'connection_id' => $connection->getKey(),
             // Until the first post gives the thread its real key.
             'thread_key' => "{$destination['place']}:trigger:{$run->id}",
-            'context' => array_filter([
+            'context' => array_filter($connection instanceof TelegramBot ? [
+                'chat_id' => $destination['place'],
+                'chat_type' => self::telegramChatType($connection, $destination['place']),
+                'chat_name' => $destination['place_name'],
+                'trigger_id' => $trigger->id,
+            ] : [
                 'team_id' => $connection->slackTeamId(),
                 'channel' => $destination['place'],
                 'channel_name' => $destination['place_name'],
@@ -140,5 +157,10 @@ class TriggerChannelPosts
         RunAgentTurnJob::dispatch($run->id);
 
         return $run;
+    }
+
+    private static function telegramChatType(TelegramBot $bot, string $chatId): ?string
+    {
+        return collect($bot->chats ?? [])->first(fn (array $chat): bool => (string) $chat['id'] === $chatId)['type'] ?? null;
     }
 }

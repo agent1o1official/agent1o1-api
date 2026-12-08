@@ -4,13 +4,16 @@ namespace App\Services\Channels\Telegram;
 
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
+use App\Contracts\Channels\SendsFiles;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
+use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\TelegramBot;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
+use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelFile;
 use App\Services\Channels\ChannelReply;
 use App\Services\Channels\ChannelText;
@@ -20,20 +23,26 @@ use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
 /**
- * Agents on Telegram, each through its own bot. Replies are plain text
- * (Telegram's Markdown needs every special character escaped, so the
- * agent's Markdown is shown as written), with an inline keyboard when there
- * is something to click; a placeholder is edited into the reply.
+ * Agents on Telegram, each through its own bot. Replies are the agent's
+ * Markdown as Telegram HTML (`TelegramFormat`), sent as plain text when
+ * Telegram can't parse it, with an inline keyboard when there is something
+ * to click; a placeholder is edited into the reply. Files the agent made
+ * follow the reply as photos or documents (`SendsFiles`).
  *
  * Telegram has no email to match people on: they link their account once,
  * from a private chat with the bot, never from a group, where someone else
  * could open the link.
  *
  * A conversation's `context` holds `chat_id` and, in a group, `reply_to`
- * (the message the conversation answers).
+ * (the message the conversation answers) and, in a forum, `topic_id` (the
+ * topic it was asked in). A message that replied to someone else's carries
+ * that message as `quoted`, for the agent to read.
  */
-class TelegramAdapter implements ChannelAdapter, DownloadsFiles
+class TelegramAdapter implements ChannelAdapter, DownloadsFiles, SendsFiles
 {
+    /** The reaction put on a message the agent picked up. */
+    public const string PICKED_UP = '👀';
+
     /** A long reply is split into messages this long, under Telegram's 4,096. */
     private const int PART_CHARS = 4000;
 
@@ -79,18 +88,42 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
         return $this->links->url(Channel::Telegram, $this->bot($message->connection), $message->externalUserId, $message->context['sender_name'] ?? null);
     }
 
+    /**
+     * Shows the bot typing and reacts 👀 to the message, each best effort
+     * (reactions can be switched off in a chat).
+     */
     public function acknowledge(InboundMessage $message): void
     {
+        $token = $this->token($message->connection);
+        $chatId = (string) $message->context['chat_id'];
+
         try {
-            $this->telegram->sendTyping($this->token($message->connection), $message->context['chat_id']);
+            $this->telegram->sendTyping($token, $chatId, $message->context['topic_id'] ?? null);
+        } catch (\Throwable) {
+            // Best effort.
+        }
+
+        try {
+            $this->telegram->react($token, $chatId, $message->messageRef, self::PICKED_UP);
         } catch (\Throwable) {
             // Best effort.
         }
     }
 
+    /**
+     * The message someone replied to when they asked, when it wasn't the
+     * bot's own: Telegram doesn't let bots read a chat's history, but it
+     * sends the message a reply answers.
+     */
     public function threadHistory(InboundMessage $message): array
     {
-        return [];
+        $quoted = $message->context['quoted'] ?? null;
+
+        if (! is_array($quoted) || trim((string) ($quoted['text'] ?? '')) === '') {
+            return [];
+        }
+
+        return [['author' => (string) ($quoted['author'] ?? 'Someone'), 'text' => (string) $quoted['text']]];
     }
 
     public function respond(InboundMessage $message, ChannelReply $reply): string
@@ -110,19 +143,23 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
         $chatId = (string) ($conversation->context ?? [])['chat_id'];
+        $topicId = $conversation->context['topic_id'] ?? null;
         $token = $this->token($conversation->connection);
         $parts = ChannelText::parts($this->text($reply), self::PART_CHARS);
         $keyboard = $this->keyboard($reply);
         $last = array_key_last($parts);
 
-        $reply->sentParts()->each($parts, function (string $part, int $index) use ($token, $chatId, $messageId, $keyboard, $last): string {
+        $reply->sentParts()->each($parts, function (string $part, int $index) use ($token, $chatId, $topicId, $messageId, $keyboard, $last): string {
             if ($index === 0) {
-                $this->telegram->editMessageText($token, $chatId, $this->messageIdOf($messageId), $part, ['reply_markup' => $last === 0 ? $keyboard : null]);
+                $this->formatted(fn (string $text, array $format) => $this->telegram->editMessageText($token, $chatId, $this->messageIdOf($messageId), $text, [
+                    'reply_markup' => $last === 0 ? $keyboard : null,
+                    ...$format,
+                ]), $part);
 
                 return $messageId;
             }
 
-            return $this->sendPart($token, $chatId, $part, $index === $last ? $keyboard : null);
+            return $this->sendPart($token, $chatId, $part, $index === $last ? $keyboard : null, topicId: $topicId);
         });
     }
 
@@ -160,7 +197,7 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
         $token = $this->token($connection);
         $parts = ChannelText::parts($this->text($reply), self::PART_CHARS);
         $keyboard = $this->keyboard($reply);
-        $replyTo = isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null;
+        $replyTo = $this->replyTo($context);
         $last = array_key_last($parts);
 
         return (string) $reply->sentParts()->each($parts, fn (string $part, int $index): string => "{$chatId}:".$this->sendPart(
@@ -169,7 +206,61 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
             $part,
             $index === $last ? $keyboard : null,
             $index === 0 ? $replyTo : null,
+            $context['topic_id'] ?? null,
         ));
+    }
+
+    public function canSendFile(Artifact $artifact): bool
+    {
+        return $artifact->size !== null && $artifact->size > 0 && $artifact->size <= TelegramApi::MAX_UPLOAD_BYTES;
+    }
+
+    /**
+     * Images Telegram shows inline (JPEG, PNG, WebP up to 10 MB) go as
+     * photos, so they can be seen without opening them; anything else as a
+     * document.
+     */
+    public function sendFile(ChannelConversation $conversation, Artifact $artifact, string $contents): string
+    {
+        $context = $conversation->context ?? [];
+        $chatId = (string) $context['chat_id'];
+        $asPhoto = in_array($artifact->mime_type, ['image/jpeg', 'image/png', 'image/webp'], true) && strlen($contents) <= 10 * 1024 * 1024;
+
+        return "{$chatId}:".$this->telegram->sendFile($this->token($conversation->connection), $chatId, $artifact->filename, $contents, $asPhoto, array_filter([
+            'message_thread_id' => isset($context['topic_id']) ? (int) $context['topic_id'] : null,
+            'reply_parameters' => $this->replyTo($context),
+        ]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     * @return array{message_id: int, allow_sending_without_reply: bool}|null
+     */
+    private function replyTo(array $context): ?array
+    {
+        return isset($context['reply_to']) ? ['message_id' => (int) $context['reply_to'], 'allow_sending_without_reply' => true] : null;
+    }
+
+    /**
+     * Sends `$markdown` as HTML, or as written when Telegram can't parse the
+     * HTML (tags the converter left overlapping).
+     *
+     * @template T
+     *
+     * @param  \Closure(string, array<string, string>): T  $send
+     * @return T
+     */
+    private function formatted(\Closure $send, string $markdown): mixed
+    {
+        try {
+            return $send(TelegramFormat::html($markdown), ['parse_mode' => 'HTML']);
+        } catch (ChannelApiException $e) {
+            if (! TelegramApi::isFormattingError($e)) {
+                throw $e;
+            }
+
+            return $send($markdown, []);
+        }
     }
 
     /**
@@ -180,12 +271,14 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles
      * @param  array{message_id: int, allow_sending_without_reply: bool}|null  $replyTo
      * @return string the message's id
      */
-    private function sendPart(string $token, string $chatId, string $part, ?array $keyboard, ?array $replyTo = null): string
+    private function sendPart(string $token, string $chatId, string $part, ?array $keyboard, ?array $replyTo = null, ?string $topicId = null): string
     {
-        return $this->telegram->sendMessage($token, $chatId, $part, array_filter([
+        return $this->formatted(fn (string $text, array $format): string => $this->telegram->sendMessage($token, $chatId, $text, array_filter([
             'reply_markup' => $keyboard,
             'reply_parameters' => $replyTo,
-        ]));
+            'message_thread_id' => $topicId === null ? null : (int) $topicId,
+            ...$format,
+        ])), $part);
     }
 
     /**

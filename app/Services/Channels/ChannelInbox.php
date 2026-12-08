@@ -279,10 +279,14 @@ class ChannelInbox
     private function startTurn(ChannelConversation $conversation, string $text, InboundMessage $message, ChannelAdapter $adapter, ChannelMessage $record): void
     {
         $attached = $this->attachments->collect($message, $adapter);
-        $prompt = trim($text) === '' ? 'See the attached '.(count($message->files) === 1 ? 'file' : 'files').'.' : $text;
+        $prompt = trim($text) === '' && $attached['transcripts'] === [] ? 'See the attached '.(count($message->files) === 1 ? 'file' : 'files').'.' : $text;
+
+        foreach ($attached['transcripts'] as $transcript) {
+            $prompt = trim($prompt."\n\n(Voice message, transcribed:) ".$transcript);
+        }
 
         if ($attached['skipped'] !== []) {
-            $prompt .= "\n\n(Sent with files I couldn't read: ".implode(', ', $attached['skipped']).'. Only images, PDFs and text files up to the size limit can be read.)';
+            $prompt .= "\n\n(Sent with files I couldn't read: ".implode(', ', $attached['skipped']).'. Only images, PDFs, text files and voice messages up to the size limit can be read.)';
         }
 
         try {

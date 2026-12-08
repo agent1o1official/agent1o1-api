@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;
+use App\Models\Channels\TelegramBot;
 use App\Models\Workspaces\Workspace;
 use App\Services\Channels\Slack\SlackApi;
 use App\Services\Channels\Slack\SlackApiException;
@@ -16,8 +17,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The Slack channels one of the agent's Slack deployments can post in, for
- * picking where a scheduled agent posts its reply (`TriggerChannelPosts`).
+ * Where one of the agent's deployments can post, for picking where a
+ * scheduled agent posts its reply (`TriggerChannelPosts`): the Slack
+ * channels of a Slack deployment, or the groups and channels a Telegram bot
+ * was added to (`TelegramBot::$chats`; Telegram won't list them, so only
+ * those it was told about since).
  * Through the deployment's own connection: the workspace's Slack app, or the
  * agent's own. `is_member` says whether the app is in the channel yet:
  * posting in one it isn't in fails until someone invites it.
@@ -34,8 +38,17 @@ class AgentChannelPlacesController extends Controller
 
         $connection = $deployment->connection;
 
+        if ($deployment->channel === Channel::Telegram && $connection instanceof TelegramBot) {
+            return ApiResponse::success(['channels' => collect($connection->chats ?? [])->map(fn (array $chat): array => [
+                'id' => (string) $chat['id'],
+                'name' => (string) $chat['title'],
+                'type' => (string) $chat['type'],
+                'is_member' => true,
+            ])->values()->all()]);
+        }
+
         if ($deployment->channel !== Channel::Slack || ! $connection instanceof SlackWorkspace) {
-            return ApiResponse::error('Only a Slack deployment has channels to post in.', 422);
+            return ApiResponse::error('Only a Slack or Telegram deployment has places to post in.', 422);
         }
 
         try {

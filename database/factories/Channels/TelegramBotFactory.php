@@ -27,6 +27,7 @@ class TelegramBotFactory extends Factory
             'bot_username' => 'acme_sales_bot',
             'bot_token' => '777:test-token',
             'webhook_secret' => 'tg-secret',
+            'answers_groups' => true,
             'connected_at' => now(),
         ];
     }

@@ -2,11 +2,15 @@
 
 namespace App\Services\Channels;
 
+use App\Contracts\Channels\SendsFiles;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
+use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
+use App\Models\Runs\Run;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -23,7 +27,71 @@ use Throwable;
  */
 class ChannelOutbox
 {
+    /** Most files a turn posts after its reply; the rest stay in the app. */
+    public const int MAX_FILES = 10;
+
     public function __construct(private readonly ChannelAdapters $adapters) {}
+
+    /**
+     * Posts the files the agent exported during `$run` (its newest version
+     * of each) after its reply, where the channel can take files. Each once,
+     * with the same retry rules as a reply; files the person sent aren't
+     * sent back.
+     */
+    public function sendFiles(ChannelConversation $conversation, Run $run): void
+    {
+        $adapter = $this->adapters->for($conversation->channel);
+
+        if (! $adapter instanceof SendsFiles) {
+            return;
+        }
+
+        $artifacts = Artifact::query()
+            ->where('run_id', $run->id)
+            ->whereNull('agent_message_id')
+            ->orderBy('created_at')
+            ->get()
+            ->groupBy('group_id')
+            ->map(fn ($versions): Artifact => $versions->sortByDesc('version')->first())
+            ->filter(fn (Artifact $artifact): bool => $adapter->canSendFile($artifact))
+            ->take(self::MAX_FILES);
+
+        foreach ($artifacts as $artifact) {
+            $this->sendFile($conversation, $adapter, ReplyKeys::file($run->id, $artifact->id), $artifact);
+        }
+    }
+
+    private function sendFile(ChannelConversation $conversation, SendsFiles $adapter, string $key, Artifact $artifact): void
+    {
+        $row = $this->row($conversation, $key);
+
+        if ($row->status === ChannelMessageStatus::Sent) {
+            return;
+        }
+
+        $row->forceFill(['attempts' => $row->attempts + 1])->save();
+
+        try {
+            $messageId = $adapter->sendFile($conversation, $artifact, (string) Storage::disk($artifact->disk)->get($artifact->path));
+        } catch (ChannelApiException $e) {
+            $this->fail($row, $e);
+
+            if ($e->isRetryable()) {
+                throw $e;
+            }
+
+            report($e);
+
+            return;
+        } catch (Throwable $e) {
+            $this->fail($row, $e);
+            report($e);
+
+            return;
+        }
+
+        $row->forceFill(['status' => ChannelMessageStatus::Sent, 'external_message_id' => $messageId, 'error' => null])->save();
+    }
 
     /**
      * @param  string|null  $replacing  the key of a placeholder this reply should edit, when it's still unused

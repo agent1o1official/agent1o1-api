@@ -16,6 +16,12 @@ class TelegramApi
 {
     public const int MAX_TEXT = 4096;
 
+    /** Updates an agent's bot is sent: messages, button presses, and being added to or removed from a chat. */
+    public const array AGENT_UPDATES = ['message', 'callback_query', 'my_chat_member'];
+
+    /** The largest file a bot may upload, in bytes. */
+    public const int MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
     /**
      * Who the token belongs to; throws when Telegram doesn't know it.
      *
@@ -30,15 +36,16 @@ class TelegramApi
 
     /**
      * Points the bot's updates at `$url`; Telegram sends `$secret` back in
-     * every request's `X-Telegram-Bot-Api-Secret-Token`.
+     * every request's `X-Telegram-Bot-Api-Secret-Token`. Updates waiting
+     * from before are dropped unless `$dropPending` is false.
      */
-    public function setWebhook(string $token, string $url, string $secret): void
+    public function setWebhook(string $token, string $url, string $secret, bool $dropPending = true): void
     {
         $this->call($token, 'setWebhook', [
             'url' => $url,
             'secret_token' => $secret,
-            'allowed_updates' => ['message', 'callback_query'],
-            'drop_pending_updates' => true,
+            'allowed_updates' => self::AGENT_UPDATES,
+            'drop_pending_updates' => $dropPending,
         ]);
     }
 
@@ -48,14 +55,17 @@ class TelegramApi
     }
 
     /**
-     * @param  array<string, mixed>  $extra  `reply_markup`, `reply_parameters`, …
+     * Formatted text (`parse_mode`) is sent whole: cutting it could split a
+     * tag, and Telegram counts its limit after the tags are taken out.
+     *
+     * @param  array<string, mixed>  $extra  `reply_markup`, `reply_parameters`, `parse_mode`, `message_thread_id`, …
      * @return string the sent message's id
      */
     public function sendMessage(string $token, string $chatId, string $text, array $extra = []): string
     {
         return (string) $this->call($token, 'sendMessage', [
             'chat_id' => $chatId,
-            'text' => ChannelText::cap($text, self::MAX_TEXT),
+            'text' => isset($extra['parse_mode']) ? $text : ChannelText::cap($text, self::MAX_TEXT),
             'link_preview_options' => ['is_disabled' => true],
             ...$extra,
         ])->json('result.message_id');
@@ -69,15 +79,77 @@ class TelegramApi
         $this->call($token, 'editMessageText', [
             'chat_id' => $chatId,
             'message_id' => (int) $messageId,
-            'text' => ChannelText::cap($text, self::MAX_TEXT),
+            'text' => isset($extra['parse_mode']) ? $text : ChannelText::cap($text, self::MAX_TEXT),
             'link_preview_options' => ['is_disabled' => true],
             ...$extra,
         ]);
     }
 
-    public function sendTyping(string $token, string $chatId): void
+    public function sendTyping(string $token, string $chatId, ?string $topicId = null): void
     {
-        $this->call($token, 'sendChatAction', ['chat_id' => $chatId, 'action' => 'typing']);
+        $this->call($token, 'sendChatAction', array_filter([
+            'chat_id' => $chatId,
+            'action' => 'typing',
+            'message_thread_id' => $topicId === null ? null : (int) $topicId,
+        ]));
+    }
+
+    /**
+     * Puts one emoji reaction on a message (👀: the agent picked it up).
+     */
+    public function react(string $token, string $chatId, string $messageId, string $emoji): void
+    {
+        $this->call($token, 'setMessageReaction', [
+            'chat_id' => $chatId,
+            'message_id' => (int) $messageId,
+            'reaction' => [['type' => 'emoji', 'emoji' => $emoji]],
+        ]);
+    }
+
+    /**
+     * The bot's command menu, shown under the `/` button in every chat.
+     *
+     * @param  list<array{command: string, description: string}>  $commands
+     */
+    public function setMyCommands(string $token, array $commands): void
+    {
+        $this->call($token, 'setMyCommands', ['commands' => $commands]);
+    }
+
+    /**
+     * What a private chat with the bot shows before anyone writes
+     * (`description`, up to 512 characters) and on its profile
+     * (`short_description`, up to 120).
+     */
+    public function setDescriptions(string $token, string $description, string $shortDescription): void
+    {
+        $this->call($token, 'setMyDescription', ['description' => Str::limit($description, 509)]);
+        $this->call($token, 'setMyShortDescription', ['short_description' => Str::limit($shortDescription, 117)]);
+    }
+
+    /**
+     * Uploads a file into a chat: an image as a photo, anything else as a
+     * document.
+     *
+     * @param  array<string, mixed>  $extra  `caption`, `message_thread_id`, `reply_parameters`
+     * @return string the sent message's id
+     */
+    public function sendFile(string $token, string $chatId, string $filename, string $contents, bool $asPhoto, array $extra = []): string
+    {
+        $method = $asPhoto ? 'sendPhoto' : 'sendDocument';
+        $fields = collect(['chat_id' => $chatId, ...$extra])
+            ->map(fn (mixed $value): string => is_array($value) ? (string) json_encode($value) : (string) $value)
+            ->all();
+
+        try {
+            $response = Http::timeout(60)
+                ->attach($asPhoto ? 'photo' : 'document', $contents, $filename)
+                ->post("https://api.telegram.org/bot{$token}/{$method}", $fields);
+        } catch (ConnectionException) {
+            throw new ChannelApiException('telegram', $method, ChannelApiException::CONNECTION_FAILED);
+        }
+
+        return (string) $this->checked($response, $method)->json('result.message_id');
     }
 
     public function answerCallback(string $token, string $callbackId, ?string $text = null, bool $alert = false): void
@@ -131,6 +203,20 @@ class TelegramApi
             throw new ChannelApiException('telegram', $method, ChannelApiException::CONNECTION_FAILED);
         }
 
+        return $this->checked($response, $method);
+    }
+
+    /**
+     * Whether Telegram refused a message for its formatting (a tag it
+     * couldn't parse), so it can be sent again as plain text.
+     */
+    public static function isFormattingError(ChannelApiException $e): bool
+    {
+        return $e->channel === 'telegram' && str_contains(Str::lower($e->error), "can't parse entities");
+    }
+
+    private function checked(Response $response, string $method): Response
+    {
         if ($response->status() === 429) {
             throw new ChannelApiException('telegram', $method, 'ratelimited', max(1, (int) $response->json('parameters.retry_after', 1)));
         }

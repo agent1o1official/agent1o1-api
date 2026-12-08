@@ -28,7 +28,11 @@ use Illuminate\Support\Str;
  * - A message: in a private chat, always for the agent (the whole chat is
  *   one conversation until `/new`). In a group, only when the bot is
  *   mentioned, replied to, or sent `/ask`; a reply to one of its messages
- *   carries that conversation on, anything else starts one.
+ *   carries that conversation on, anything else starts one. A bot that
+ *   doesn't answer in groups (`answers_groups`) points people to a private
+ *   chat instead. In a forum, the reply goes to the topic asked in.
+ * - The bot added to or removed from a group or channel (`my_chat_member`):
+ *   remembered, so a scheduled agent can post there.
  */
 class HandleTelegramUpdateJob implements ShouldQueue
 {
@@ -49,6 +53,12 @@ class HandleTelegramUpdateJob implements ShouldQueue
         $bot = TelegramBot::query()->find($this->botId);
 
         if ($bot === null || ! $bot->isConnected()) {
+            return;
+        }
+
+        if (is_array($this->update['my_chat_member'] ?? null)) {
+            $this->membership($bot, $this->update['my_chat_member']);
+
             return;
         }
 
@@ -74,13 +84,29 @@ class HandleTelegramUpdateJob implements ShouldQueue
 
         $chatId = (string) $message['chat']['id'];
         $isPrivate = ($message['chat']['type'] ?? null) === 'private';
+        $topicId = ($message['is_topic_message'] ?? false) && isset($message['message_thread_id']) ? (string) $message['message_thread_id'] : null;
+        $inTopic = $topicId === null ? [] : ['message_thread_id' => (int) $topicId];
         $text = $this->withoutBotName($bot, (string) $message['text']);
         $command = Str::lower(Str::before($text.' ', ' '));
+        $repliedToBot = (string) ($message['reply_to_message']['from']['id'] ?? '') === $bot->bot_id;
+        $addressed = $isPrivate || $repliedToBot || in_array($command, ['/ask', '/start', '/help'], true) || str_contains((string) $message['text'], "@{$bot->bot_username}");
+
+        if (! $isPrivate && ! collect($bot->chats ?? [])->contains(fn (array $chat): bool => (string) $chat['id'] === $chatId)) {
+            $bot->rememberChat(['id' => $chatId, 'title' => (string) ($message['chat']['title'] ?? $chatId), 'type' => (string) $message['chat']['type']], isMember: true);
+        }
+
+        if (! $isPrivate && ! $bot->answers_groups) {
+            if ($addressed) {
+                $telegram->sendMessage((string) $bot->bot_token, $chatId, "{$bot->agent->name} only answers in a private chat: https://t.me/{$bot->bot_username}", $inTopic);
+            }
+
+            return;
+        }
 
         if (in_array($command, ['/start', '/help'], true)) {
             $telegram->sendMessage((string) $bot->bot_token, $chatId, $isPrivate
-                ? "Hi! I'm {$bot->agent->name}. Ask me anything. /new starts a fresh conversation."
-                : "Mention @{$bot->bot_username} or reply to me to ask {$bot->agent->name} something.");
+                ? "Hi! I'm {$bot->agent->name}. Ask me anything: type, send a voice message, a photo or a document. /new starts a fresh conversation, /stop stops an answer."
+                : "Mention @{$bot->bot_username} or reply to me to ask {$bot->agent->name} something.", $inTopic);
 
             return;
         }
@@ -91,9 +117,6 @@ class HandleTelegramUpdateJob implements ShouldQueue
 
             return;
         }
-
-        $repliedToBot = (string) ($message['reply_to_message']['from']['id'] ?? '') === $bot->bot_id;
-        $addressed = $isPrivate || $repliedToBot || $command === '/ask' || str_contains((string) $message['text'], "@{$bot->bot_username}");
 
         if (! $addressed) {
             return;
@@ -114,6 +137,8 @@ class HandleTelegramUpdateJob implements ShouldQueue
                 'chat_id' => $chatId,
                 'chat_type' => (string) $message['chat']['type'],
                 'reply_to' => $isPrivate ? null : (string) $message['message_id'],
+                'topic_id' => $topicId,
+                'quoted' => $repliedToBot ? null : $this->quoted($message),
                 'sender_name' => trim(($message['from']['first_name'] ?? '').' '.($message['from']['last_name'] ?? '')) ?: ($message['from']['username'] ?? null),
             ], fn (mixed $value): bool => $value !== null),
             isDirect: $isPrivate,
@@ -181,6 +206,56 @@ class HandleTelegramUpdateJob implements ShouldQueue
         }
     }
 
+    /**
+     * Keeps the bot's list of groups and channels current: added (as a
+     * member or admin), or removed. Private chats aren't listed.
+     *
+     * @param  array<string, mixed>  $update
+     */
+    private function membership(TelegramBot $bot, array $update): void
+    {
+        $chat = $update['chat'] ?? [];
+        $type = (string) ($chat['type'] ?? '');
+
+        if (! isset($chat['id']) || ! in_array($type, ['group', 'supergroup', 'channel'], true)) {
+            return;
+        }
+
+        $status = (string) ($update['new_chat_member']['status'] ?? '');
+
+        $bot->rememberChat(
+            ['id' => (string) $chat['id'], 'title' => (string) ($chat['title'] ?? $chat['username'] ?? $chat['id']), 'type' => $type],
+            isMember: in_array($status, ['member', 'administrator', 'creator', 'restricted'], true),
+        );
+    }
+
+    /**
+     * The message someone replied to when asking, so the agent can read
+     * what they're asking about.
+     *
+     * @param  array<string, mixed>  $message
+     * @return array{author: string, text: string}|null
+     */
+    private function quoted(array $message): ?array
+    {
+        $quoted = $message['reply_to_message'] ?? null;
+
+        // A forum's messages "reply" to the topic's first message.
+        if (! is_array($quoted) || ($quoted['forum_topic_created'] ?? null) !== null) {
+            return null;
+        }
+
+        $text = trim((string) ($quoted['text'] ?? $quoted['caption'] ?? ''));
+
+        if ($text === '') {
+            return null;
+        }
+
+        $author = trim(($quoted['from']['first_name'] ?? '').' '.($quoted['from']['last_name'] ?? '')) ?: (string) ($quoted['from']['username'] ?? 'Someone');
+
+        return ['author' => $author, 'text' => Str::limit($text, 2000)];
+    }
+
     private function withoutBotName(TelegramBot $bot, string $text): string
     {
         $text = str_ireplace(["@{$bot->bot_username}"], '', $text);
@@ -189,7 +264,9 @@ class HandleTelegramUpdateJob implements ShouldQueue
     }
 
     /**
-     * A photo (its largest size) or a document sent with the message.
+     * A photo (its largest size), a document, or a voice message or audio
+     * file (transcribed for the agent: `ChannelAttachments`) sent with the
+     * message.
      *
      * @param  array<string, mixed>  $message
      * @return list<ChannelFile>
@@ -200,6 +277,14 @@ class HandleTelegramUpdateJob implements ShouldQueue
             $document = $message['document'];
 
             return [new ChannelFile((string) $document['file_id'], (string) ($document['file_name'] ?? 'document'), $document['mime_type'] ?? null, isset($document['file_size']) ? (int) $document['file_size'] : null)];
+        }
+
+        foreach (['voice' => 'voice.ogg', 'audio' => 'audio'] as $kind => $name) {
+            if (is_array($message[$kind] ?? null) && isset($message[$kind]['file_id'])) {
+                $audio = $message[$kind];
+
+                return [new ChannelFile((string) $audio['file_id'], (string) ($audio['file_name'] ?? $name), $audio['mime_type'] ?? 'audio/ogg', isset($audio['file_size']) ? (int) $audio['file_size'] : null)];
+            }
         }
 
         if (is_array($message['photo'] ?? null) && $message['photo'] !== []) {

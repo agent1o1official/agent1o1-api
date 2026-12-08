@@ -14,6 +14,7 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelDeployments;
 use App\Services\Channels\Telegram\TelegramApi;
+use App\Services\Channels\Telegram\TelegramBotProfile;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,7 +26,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * An agent's own Telegram bot: make a bot with @BotFather, paste its token
  * here, and the agent answers it. Connecting points the bot's webhook here
- * (with a secret only Telegram and this app know); disconnecting removes it.
+ * (with a secret only Telegram and this app know) and sets up the bot's
+ * command menu and description; disconnecting removes the webhook.
  */
 class AgentTelegramController extends Controller
 {
@@ -49,7 +51,7 @@ class AgentTelegramController extends Controller
         return ApiResponse::success(['telegram' => $bot === null ? null : $this->present($bot)]);
     }
 
-    public function update(Request $request, Workspace $workspace, Agent $agent, TelegramApi $telegram, ChannelDeployments $deployments): JsonResponse
+    public function update(Request $request, Workspace $workspace, Agent $agent, TelegramApi $telegram, ChannelDeployments $deployments, TelegramBotProfile $profile): JsonResponse
     {
         $this->requirePermission(Permission::AgentManage);
         $this->ensureChannelAvailable($workspace, Channel::Telegram);
@@ -97,7 +99,26 @@ class AgentTelegramController extends Controller
             $deployments->deploy($agent, Channel::Telegram, $bot, DeploymentScope::Default, null, null, $request->user());
         });
 
+        $profile->apply($bot);
+
         return ApiResponse::success(['telegram' => $this->present($bot)], "The agent now answers as @{$bot->bot_username}.");
+    }
+
+    /**
+     * The bot's settings: whether it answers in groups too, or only in
+     * private chats.
+     */
+    public function settings(Request $request, Workspace $workspace, Agent $agent): JsonResponse
+    {
+        $this->requirePermission(Permission::AgentManage);
+        $this->ensureBelongsToWorkspace($workspace, $agent);
+
+        $validated = $request->validate(['answers_groups' => ['required', 'boolean']]);
+
+        $bot = TelegramBot::query()->where('agent_id', $agent->id)->firstOrFail();
+        $bot->forceFill(['answers_groups' => $validated['answers_groups']])->save();
+
+        return ApiResponse::success(['telegram' => $this->present($bot)]);
     }
 
     /**
@@ -154,6 +175,8 @@ class AgentTelegramController extends Controller
             'connected' => $bot->isConnected(),
             'username' => $bot->bot_username,
             'url' => $bot->bot_username === null ? null : "https://t.me/{$bot->bot_username}",
+            'answers_groups' => $bot->answers_groups ?? true,
+            'chats' => array_values($bot->chats ?? []),
             'connected_at' => $bot->connected_at,
         ];
     }

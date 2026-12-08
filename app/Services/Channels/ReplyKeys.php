@@ -4,7 +4,8 @@ namespace App\Services\Channels;
 
 /**
  * Idempotency keys for what is posted back to a channel about a turn: one
- * placeholder, one approval card per pause, one final reply. See
+ * placeholder, one approval card per pause, one final reply, one post per
+ * file the agent made. See
  * `ChannelOutbox`.
  */
 final class ReplyKeys
@@ -36,5 +37,13 @@ final class ReplyKeys
     public static function final(string $runId): string
     {
         return "run:{$runId}:final";
+    }
+
+    /**
+     * A file the agent made, posted after the final reply.
+     */
+    public static function file(string $runId, string $artifactId): string
+    {
+        return "run:{$runId}:file:{$artifactId}";
     }
 }
