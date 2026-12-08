@@ -49,7 +49,7 @@ class ReflectionApplier
 
             $run->markCompleted();
         } catch (Throwable $e) {
-            $run->markFailed($e->getMessage());
+            $run->markFailed($e);
 
             throw $e;
         }

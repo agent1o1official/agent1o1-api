@@ -33,13 +33,11 @@ use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\Resumption;
-use App\Services\Ai\Access\MemberErrorMessage;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
-use App\Services\Secrets\PlatformSecrets;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -889,7 +887,7 @@ class AgentRunner
         }
 
         // An SDK error names the supplier: members get a plain reason.
-        $run->markFailed(app(PlatformSecrets::class)->redact(MemberErrorMessage::for($e)));
+        $run->markFailed($e);
     }
 
     /**

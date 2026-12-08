@@ -6,6 +6,7 @@ use App\Enums\Agents\SkillSourceStatus;
 use App\Exceptions\SkillPublishBlocked;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillSource;
+use App\Services\Ai\Access\FailureMessage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -85,7 +86,7 @@ class SkillSync
             ])->save();
         } catch (Throwable $e) {
             report($e);
-            $source->forceFill(['status' => $e instanceof SkillPublishBlocked ? SkillSourceStatus::CannotPublish : SkillSourceStatus::Failed, 'last_error' => Str::limit($e->getMessage(), 500)])->save();
+            $source->forceFill(['status' => $e instanceof SkillPublishBlocked ? SkillSourceStatus::CannotPublish : SkillSourceStatus::Failed, 'last_error' => Str::limit(FailureMessage::for($e), 500)])->save();
         }
     }
 

@@ -13,6 +13,7 @@ use App\Models\Agents\AgentEvalSuite;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\EvalRegressionNotification;
+use App\Services\Ai\Access\FailureMessage;
 use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
@@ -85,7 +86,7 @@ class EvalRunner
 
         $suite = $evalRun->suite;
 
-        $evalRun->forceFill(['status' => EvalRunStatus::Running, 'started_at' => now()])->save();
+        $evalRun->markRunning();
 
         $run = null;
 
@@ -94,13 +95,11 @@ class EvalRunner
 
             [$passed, $failed] = $this->gradeCases($suite, $evalRun, $run);
 
-            $evalRun->forceFill([
-                'status' => EvalRunStatus::Completed,
+            $evalRun->markCompleted([
                 'passed' => $passed,
                 'failed' => $failed,
                 'regressed' => $this->regressed($evalRun, $passed, $failed),
-                'finished_at' => now(),
-            ])->save();
+            ]);
 
             $run->markCompleted(['passed' => $passed, 'failed' => $failed]);
 
@@ -115,36 +114,10 @@ class EvalRunner
             // single case's failure is caught per case and recorded as a
             // failing result, since one broken case shouldn't discard the
             // evidence from all the others.
-            $this->fail($evalRun, $e);
+            $evalRun->closeOutFailed($e);
         }
 
         return $evalRun->fresh();
-    }
-
-    /**
-     * Marks an eval run and its `Run` failed, unless already finished. Also
-     * what `RunAgentEvalJob::failed()` calls when the worker itself dies
-     * (e.g. a timeout), so the run can't be left `running`.
-     */
-    public function fail(AgentEvalRun $evalRun, Throwable $e): void
-    {
-        $evalRun->refresh();
-
-        if (in_array($evalRun->status, [EvalRunStatus::Completed, EvalRunStatus::Failed], true)) {
-            return;
-        }
-
-        $evalRun->forceFill([
-            'status' => EvalRunStatus::Failed,
-            'error' => $e->getMessage(),
-            'finished_at' => now(),
-        ])->save();
-
-        $run = $evalRun->runs()->latest('id')->first();
-
-        if ($run !== null && ! $run->status->isTerminal()) {
-            $run->markFailed($e->getMessage());
-        }
     }
 
     /**
@@ -211,7 +184,7 @@ class EvalRunner
         try {
             $answer = $this->agentRunner->ask($evalRun->suite->agent, $run, $case->input, $evalRun->trigger->simulatesActions());
         } catch (Throwable $e) {
-            $result->forceFill(['passed' => false, 'error' => $e->getMessage()])->save();
+            $result->forceFill(['passed' => false, 'error' => FailureMessage::for($e)])->save();
 
             return $result;
         }

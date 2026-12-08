@@ -2,6 +2,7 @@
 
 use App\Jobs\System\ExpireStaleWaitsJob;
 use App\Jobs\System\FailStuckAgentTurnsJob;
+use App\Jobs\System\FailStuckAgentWorkJob;
 use App\Jobs\System\FailStuckNodeRunsJob;
 use App\Models\Channels\ChannelMessage;
 use App\Models\Notifications\InboxNotification;
@@ -132,4 +133,5 @@ Schedule::onOneServer()->withoutOverlapping()->group(function (): void {
 
 Schedule::job(new ExpireStaleWaitsJob)->everyMinute()->onOneServer();
 Schedule::job(new FailStuckAgentTurnsJob)->everyFiveMinutes()->onOneServer();
+Schedule::job(new FailStuckAgentWorkJob)->everyFiveMinutes()->onOneServer();
 Schedule::job(new FailStuckNodeRunsJob)->everyFiveMinutes()->onOneServer();

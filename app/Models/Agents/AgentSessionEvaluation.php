@@ -6,6 +6,7 @@ use App\Enums\Agents\SessionEvaluationGrade;
 use App\Enums\Agents\SessionEvaluationStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Billing\CreditTransaction;
+use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentSessionEvaluationFactory;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class AgentSessionEvaluation extends Model
 {
     /** @use HasFactory<AgentSessionEvaluationFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasLifecycle, HasUuids;
 
     /**
      * @var array<string, mixed>
@@ -96,5 +97,25 @@ class AgentSessionEvaluation extends Model
     {
         return $this->hasOne(CreditTransaction::class, 'source_id')
             ->where('source_type', CreditTransactionType::SessionEvaluation);
+    }
+
+    /**
+     * See `HasLifecycle`.
+     *
+     * A grading has no start or finish columns: `evaluated_at` is when a
+     * grade was given, set by `SessionEvaluator` on success only.
+     *
+     * @return array{running: SessionEvaluationStatus, completed: SessionEvaluationStatus, failed: SessionEvaluationStatus, started_at: ?string, finished_at: ?string, error: string}
+     */
+    protected function lifecycle(): array
+    {
+        return [
+            'running' => SessionEvaluationStatus::Evaluating,
+            'completed' => SessionEvaluationStatus::Completed,
+            'failed' => SessionEvaluationStatus::Failed,
+            'started_at' => null,
+            'finished_at' => null,
+            'error' => 'error',
+        ];
     }
 }

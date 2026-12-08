@@ -5,6 +5,7 @@ namespace App\Services\Agents\Knowledge;
 use App\Enums\Agents\KnowledgeSourceStatus;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\KnowledgeBase;
+use App\Services\Ai\Access\FailureMessage;
 use App\Services\Billing\CreditGate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -52,7 +53,7 @@ class KnowledgeSync
             ])->save();
         } catch (Throwable $e) {
             report($e);
-            $source->forceFill(['status' => KnowledgeSourceStatus::Failed, 'last_error' => Str::limit($e->getMessage(), 500)])->save();
+            $source->forceFill(['status' => KnowledgeSourceStatus::Failed, 'last_error' => Str::limit(FailureMessage::for($e), 500)])->save();
         }
 
         $source->forceFill([

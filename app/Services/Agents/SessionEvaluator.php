@@ -6,7 +6,6 @@ use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
 use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
 use App\Enums\Agents\SessionEvaluationGrade;
-use App\Enums\Agents\SessionEvaluationStatus;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
@@ -58,7 +57,7 @@ class SessionEvaluator
             ['workspace_id' => $session->workspace_id, 'agent_id' => $agent->id],
         );
 
-        $evaluation->forceFill(['status' => SessionEvaluationStatus::Evaluating, 'error' => null, 'usage' => null])->save();
+        $evaluation->markRunning(['error' => null, 'usage' => null]);
 
         $run = $this->openRun($evaluation, $session);
 
@@ -77,8 +76,7 @@ class SessionEvaluator
                 $settings->sentiment_affects_grade,
             );
 
-            $evaluation->forceFill([
-                'status' => SessionEvaluationStatus::Completed,
+            $evaluation->markCompleted([
                 'grade' => $grade,
                 'call_successful' => $callSuccessful,
                 'sentiment' => $sentiment,
@@ -88,7 +86,7 @@ class SessionEvaluator
                 'applied_tags' => is_array($decoded['tags'] ?? null) ? $decoded['tags'] : [],
                 'usage' => $usage,
                 'evaluated_at' => now(),
-            ])->save();
+            ]);
 
             $run->markCompleted(['grade' => $grade->value]);
 
@@ -96,9 +94,9 @@ class SessionEvaluator
                 $this->notifyAttention($evaluation->fresh());
             }
         } catch (Throwable $e) {
-            $evaluation->forceFill(['status' => SessionEvaluationStatus::Failed, 'error' => $e->getMessage()])->save();
+            $evaluation->markFailed($e);
 
-            $run->markFailed($e->getMessage());
+            $run->markFailed($e);
         }
 
         return $evaluation->fresh();

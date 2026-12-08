@@ -23,7 +23,6 @@ use App\Models\Runs\Run;
 use App\Notifications\Agents\ReflectionReportNotification;
 use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
-use App\Services\Secrets\PlatformSecrets;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -101,7 +100,7 @@ class ReflectionAnalyzer
             return $this->skip($agent, $settings, $reflectionRun, $sessions->count());
         }
 
-        $reflectionRun->forceFill(['status' => ReflectionRunStatus::Running, 'started_at' => now()])->save();
+        $reflectionRun->markRunning();
 
         $run = $this->openRun($reflectionRun, $agent);
 
@@ -109,12 +108,7 @@ class ReflectionAnalyzer
             [$candidates, $usage] = $this->minePatterns($agent, $settings, $sessions);
             $created = $this->proposeReflections($agent, $reflectionRun, $settings, $sessions, $candidates);
 
-            $reflectionRun->forceFill([
-                'status' => ReflectionRunStatus::Completed,
-                'sessions_analyzed_count' => $sessions->count(),
-                'usage' => $usage,
-                'finished_at' => now(),
-            ])->save();
+            $reflectionRun->markCompleted(['sessions_analyzed_count' => $sessions->count(), 'usage' => $usage]);
 
             // The window restarts where this review started, so a chat that
             // happened while the model was analyzing is still picked up next time.
@@ -122,14 +116,9 @@ class ReflectionAnalyzer
 
             $run->markCompleted(['reflections_proposed' => $created]);
         } catch (Throwable $e) {
-            $reflectionRun->forceFill([
-                'status' => ReflectionRunStatus::Failed,
-                'sessions_analyzed_count' => $sessions->count(),
-                'skip_reason' => $message = app(PlatformSecrets::class)->redact($e->getMessage()),
-                'finished_at' => now(),
-            ])->save();
+            $reflectionRun->markFailed($e, ['sessions_analyzed_count' => $sessions->count()]);
 
-            $run->markFailed($message);
+            $run->markFailed($e);
         }
 
         $this->report($agent, $settings, $reflectionRun->fresh());
