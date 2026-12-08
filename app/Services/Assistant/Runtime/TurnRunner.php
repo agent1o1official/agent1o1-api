@@ -5,6 +5,7 @@ namespace App\Services\Assistant\Runtime;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Runtime\PauseState;
+use App\Ai\Support\LiveEvents;
 use App\Ai\Tools\Assistant\AssistantTool;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Assistant\AssistantActionStatus;
@@ -105,7 +106,7 @@ class TurnRunner
 
             $prompt = $resuming !== null ? $this->settleDecidedActions($turn, $tools) : (string) $turn->userMessage?->content;
 
-            AssistantTurnChanged::dispatch($turn);
+            LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
 
             $final = null;
             // Files only ride along with a fresh user message: a resumed turn's
@@ -165,10 +166,11 @@ class TurnRunner
         $lastCancelCheck = microtime(true);
 
         $flush = function () use ($turn, &$buffer, &$lastFlush): void {
-            if ($buffer !== '') {
-                AssistantTurnDelta::dispatch($turn, $buffer);
-                $buffer = '';
+            foreach (LiveEvents::chunks($buffer) as $chunk) {
+                LiveEvents::send(fn () => AssistantTurnDelta::dispatch($turn, $chunk));
             }
+
+            $buffer = '';
 
             $lastFlush = microtime(true);
         };
@@ -183,9 +185,9 @@ class TurnRunner
                 }
             } elseif ($event instanceof ToolCallEvent) {
                 $flush();
-                AssistantToolActivity::dispatch($turn, $event->toolCall->id, $event->toolCall->name, AssistantToolActivity::STARTED);
+                LiveEvents::send(fn () => AssistantToolActivity::dispatch($turn, $event->toolCall->id, $event->toolCall->name, AssistantToolActivity::STARTED));
             } elseif ($event instanceof ToolResultEvent && ! ($event->preliminary ?? false)) {
-                AssistantToolActivity::dispatch($turn, $event->toolResult->id, $event->toolResult->name, AssistantToolActivity::FINISHED);
+                LiveEvents::send(fn () => AssistantToolActivity::dispatch($turn, $event->toolResult->id, $event->toolResult->name, AssistantToolActivity::FINISHED));
             }
 
             if (microtime(true) - $lastCancelCheck >= self::CANCEL_CHECK_SECONDS) {
@@ -248,7 +250,7 @@ class TurnRunner
             $turn->forceFill(['status' => AssistantTurnStatus::AwaitingApproval, 'assistant_message_id' => $message->id])->save();
             $this->touchSession($turn);
 
-            AssistantTurnChanged::dispatch($turn);
+            LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
 
             return;
         }
@@ -265,7 +267,7 @@ class TurnRunner
         $this->touchSession($turn);
         $this->charge($turn);
 
-        AssistantTurnChanged::dispatch($turn);
+        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
     }
 
     /**
@@ -332,7 +334,7 @@ class TurnRunner
         $this->touchSession($turn);
         $this->charge($turn);
 
-        AssistantTurnChanged::dispatch($turn);
+        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
     }
 
     private function fail(AssistantTurn $turn, Throwable $e): void
@@ -348,7 +350,7 @@ class TurnRunner
 
         $this->expirePending($turn, 'The turn failed before this was decided.');
 
-        AssistantTurnChanged::dispatch($turn);
+        LiveEvents::send(fn () => AssistantTurnChanged::dispatch($turn));
     }
 
     /**

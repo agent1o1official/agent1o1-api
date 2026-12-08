@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
@@ -88,6 +89,18 @@ it('batches reply text into chunks instead of one event per token', function () 
     expect($deltas->implode(''))->toBe(str_repeat('word ', 200));
     expect($deltas->count())->toBeLessThan(200);
     $deltas->each(fn (string $text) => expect(strlen(json_encode(['text' => $text])))->toBeLessThan(10_000));
+});
+
+it('completes the turn when the live view refuses its text', function () {
+    Event::listen(AgentTurnDelta::class, fn () => throw new BroadcastException('Pusher error: Payload too large.'));
+    WorkspaceAgent::fake(['A long answer.']);
+
+    $this->postJson($this->turnsUrl, ['message' => 'Hi!'])->assertAccepted();
+
+    $run = Run::query()->where('runnable_id', $this->session->id)->where('runnable_type', 'agent_session')->sole();
+
+    expect($run->status)->toBe(RunStatus::Completed)
+        ->and($this->session->messages()->where('role', AgentMessageRole::Assistant)->sole()->content)->toBe('A long answer.');
 });
 
 it('broadcasts each tool call with its small arguments and output, and keeps the full call on the stored reply', function () {
