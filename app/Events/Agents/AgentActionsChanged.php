@@ -2,34 +2,30 @@
 
 namespace App\Events\Agents;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 
 /**
  * Actions in a conversation were decided, expired, cancelled or settled,
  * so an approval card open in another tab (or another person's inbox) can
  * refresh rather than offer a decision that's already been made.
  */
-class AgentActionsChanged implements ShouldBroadcast
+class AgentActionsChanged extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets, SerializesModels;
-
     public function __construct(
         public readonly AgentSession $session,
         public readonly ?Run $run = null,
-    ) {}
+    ) {
+        parent::__construct();
+    }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::agentSession($this->session))];
     }
@@ -42,7 +38,7 @@ class AgentActionsChanged implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'agent_session_id' => $this->session->id,

@@ -10,7 +10,6 @@ use App\Enums\Assistant\AssistantSituationStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
-use App\Events\Assistant\AssistantBriefingCompleted;
 use App\Jobs\Assistant\RunBriefingJob;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantBriefingConfig;
@@ -26,8 +25,10 @@ use App\Services\Assistant\Briefings\BriefingRunner;
 use App\Services\Assistant\Briefings\BriefingScheduler;
 use App\Services\Assistant\Briefings\NodeReader;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Broadcasting\Broadcasters\Broadcaster;
 use Illuminate\Http\Client\Request as HttpRequest;
-use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
@@ -304,9 +305,28 @@ it('only lets the owner subscribe to the assistant channel', function () {
 it('keeps the report when the live update cannot be broadcast', function () {
     ($this->connect)('github', 'GitHub');
     ($this->fakeApis)();
-    Event::listen(AssistantBriefingCompleted::class, fn () => throw new RuntimeException('Reverb is down'));
+    Exceptions::fake();
+    Broadcast::extend('unreachable', fn (): Broadcaster => new class extends Broadcaster
+    {
+        public function auth($request): mixed
+        {
+            return null;
+        }
+
+        public function validAuthenticationResponse($request, $result): mixed
+        {
+            return null;
+        }
+
+        public function broadcast(array $channels, $event, array $payload = []): void
+        {
+            throw new RuntimeException('Reverb is down');
+        }
+    });
+    config(['broadcasting.default' => 'unreachable', 'broadcasting.connections.unreachable' => ['driver' => 'unreachable']]);
 
     expect(($this->run)()->status)->toBe(AssistantBriefingRunStatus::Completed);
+    Exceptions::assertReported(RuntimeException::class);
 });
 
 it('accepts the legacy timezone names browsers still report for the daily report, storing the current name', function () {

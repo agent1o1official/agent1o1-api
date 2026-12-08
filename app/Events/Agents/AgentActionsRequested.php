@@ -2,16 +2,12 @@
 
 namespace App\Events\Agents;
 
-use App\Broadcasting\BroadcastsReliably;
 use App\Broadcasting\Channels;
+use App\Broadcasting\StateEvent;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
-use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Foundation\Events\Dispatchable;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,10 +16,8 @@ use Illuminate\Support\Collection;
  * `NotifyAgentActionApprovers` for everyone else. Like `AgentMessageCreated`,
  * it only says which actions are waiting; a listener fetches them.
  */
-class AgentActionsRequested implements ShouldBroadcast
+class AgentActionsRequested extends StateEvent
 {
-    use BroadcastsReliably, Dispatchable, InteractsWithSockets, SerializesModels;
-
     /**
      * @param  Collection<int, AgentAction>  $actions
      */
@@ -31,12 +25,14 @@ class AgentActionsRequested implements ShouldBroadcast
         public readonly AgentSession $session,
         public readonly Run $run,
         public readonly Collection $actions,
-    ) {}
+    ) {
+        parent::__construct();
+    }
 
     /**
      * @return array<int, PrivateChannel>
      */
-    public function broadcastOn(): array
+    protected function channels(): array
     {
         return [new PrivateChannel(Channels::agentSession($this->session))];
     }
@@ -49,7 +45,7 @@ class AgentActionsRequested implements ShouldBroadcast
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'agent_session_id' => $this->session->id,

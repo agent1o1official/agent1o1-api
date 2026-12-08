@@ -100,19 +100,21 @@ final class PayloadSize
     public static function fit(array $payload, int $maxBytes = self::MAX_EVENT_BYTES): array
     {
         for ($attempt = 0; $attempt < 64 && self::ofPayload($payload) > $maxBytes; $attempt++) {
-            $path = self::longestString($payload);
+            $longest = self::longestString($payload);
 
-            if ($path === null) {
+            if ($longest === null || $longest['bytes'] <= self::of(self::ELLIPSIS) + 1) {
                 break;
             }
 
-            $value = (string) data_get($payload, $path['key']);
+            $value = &$payload;
 
-            if ($path['bytes'] <= self::of(self::ELLIPSIS) + 1) {
-                break;
+            foreach ($longest['path'] as $key) {
+                $value = &$value[$key];
             }
 
-            data_set($payload, $path['key'], self::limit($value, intdiv($path['bytes'], 2)));
+            $value = self::limit((string) $value, intdiv($longest['bytes'], 2));
+
+            unset($value);
         }
 
         return $payload;
@@ -137,20 +139,23 @@ final class PayloadSize
     }
 
     /**
-     * The dotted key and encoded size of the longest string in `$values`.
+     * The key path and encoded size of the longest string in `$values`.
+     * A path, not a dotted key: payload keys (a tool's arguments, say) may
+     * themselves contain dots.
      *
      * @param  array<array-key, mixed>  $values
-     * @return array{key: string, bytes: int}|null
+     * @param  list<array-key>  $prefix
+     * @return array{path: list<array-key>, bytes: int}|null
      */
-    private static function longestString(array $values, string $prefix = ''): ?array
+    private static function longestString(array $values, array $prefix = []): ?array
     {
         $longest = null;
 
         foreach ($values as $key => $value) {
-            $path = $prefix === '' ? (string) $key : "{$prefix}.{$key}";
+            $path = [...$prefix, $key];
 
             $candidate = match (true) {
-                is_string($value) => ['key' => $path, 'bytes' => self::of($value)],
+                is_string($value) => ['path' => $path, 'bytes' => self::of($value)],
                 is_array($value) => self::longestString($value, $path),
                 default => null,
             };

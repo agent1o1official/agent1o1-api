@@ -9,6 +9,7 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * "This thing is now in this state": a run, a node, a message, a pending
@@ -50,8 +51,16 @@ abstract class StateEvent implements ShouldBroadcast, ShouldRescue
 
         $key = $this->supersedeKey();
 
-        if ($key !== null) {
+        if ($key === null) {
+            return;
+        }
+
+        try {
             Cache::put(self::latestKey($key), $this->emittedAt, now()->addMinutes(10));
+        } catch (Throwable $exception) {
+            // Without the marker an older state may still be sent; it is
+            // never worth failing the change being announced.
+            report($exception);
         }
     }
 
@@ -116,7 +125,13 @@ abstract class StateEvent implements ShouldBroadcast, ShouldRescue
             return false;
         }
 
-        return (int) Cache::get(self::latestKey($key), 0) > $this->emittedAt;
+        try {
+            return (int) Cache::get(self::latestKey($key), 0) > $this->emittedAt;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     private static function latestKey(string $key): string

@@ -18,6 +18,7 @@ use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Ai\Responses\AgentResponse;
@@ -68,8 +69,8 @@ it('streams the reply over the conversation channel and persists it', function (
     $channel = Channels::agentSession($this->session);
 
     Event::assertDispatched(AgentTurnDelta::class, function (AgentTurnDelta $event) use ($channel, $run): bool {
-        return $event->broadcastOn() == new PrivateChannel($channel)
-            && $event->broadcastWith() === ['run_id' => $run->id, 'text' => 'Streaming hello!'];
+        return $event->broadcastOn() == [new PrivateChannel($channel)]
+            && Arr::except($event->broadcastWith(), ['v', 'emitted_at', 'seq']) === ['run_id' => $run->id, 'text' => 'Streaming hello!'];
     });
 
     $statuses = Event::dispatched(AgentTurnChanged::class)->map(fn (array $args): string => $args[0]->broadcastWith()['turn']['status']);

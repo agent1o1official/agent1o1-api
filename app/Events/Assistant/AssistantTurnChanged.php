@@ -3,24 +3,24 @@
 namespace App\Events\Assistant;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\StreamEvent;
 use App\Models\Assistant\AssistantTurn;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A turn moved: started, paused for approvals, finished, failed or was
  * cancelled. The frontend refetches the transcript on anything final.
  */
-class AssistantTurnChanged implements ShouldBroadcastNow
+class AssistantTurnChanged extends StreamEvent
 {
-    use Dispatchable;
-
     public function __construct(public AssistantTurn $turn) {}
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::assistantSession($this->turn->session));
+        return [new PrivateChannel(Channels::assistantSession($this->turn->session))];
     }
 
     public function broadcastAs(): string
@@ -31,7 +31,7 @@ class AssistantTurnChanged implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return [
             'turn' => [

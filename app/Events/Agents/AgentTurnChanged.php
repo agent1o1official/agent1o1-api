@@ -3,11 +3,10 @@
 namespace App\Events\Agents;
 
 use App\Broadcasting\Channels;
+use App\Broadcasting\StreamEvent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * A chat turn moved: started streaming, paused for approvals, finished or
@@ -18,10 +17,8 @@ use Illuminate\Foundation\Events\Dispatchable;
  * out of steps before it finished. `error` is a message that is safe to
  * show; the raw failure is on the run.
  */
-class AgentTurnChanged implements ShouldBroadcastNow
+class AgentTurnChanged extends StreamEvent
 {
-    use Dispatchable;
-
     /**
      * The payload is captured now, not when it is sent: the run keeps
      * changing as the turn settles, and this event says what it was at the
@@ -47,9 +44,12 @@ class AgentTurnChanged implements ShouldBroadcastNow
         ], fn (mixed $value): bool => $value !== null);
     }
 
-    public function broadcastOn(): PrivateChannel
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    protected function channels(): array
     {
-        return new PrivateChannel(Channels::agentSession($this->session));
+        return [new PrivateChannel(Channels::agentSession($this->session))];
     }
 
     public function broadcastAs(): string
@@ -60,7 +60,7 @@ class AgentTurnChanged implements ShouldBroadcastNow
     /**
      * @return array<string, mixed>
      */
-    public function broadcastWith(): array
+    protected function payload(): array
     {
         return ['turn' => $this->turn];
     }
