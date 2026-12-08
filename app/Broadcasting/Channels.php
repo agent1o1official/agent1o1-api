@@ -8,6 +8,7 @@ use App\Models\Assistant\AssistantSession;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\WorkflowPage;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The one place channel names are spelled out. Both halves of broadcasting:
@@ -80,9 +81,15 @@ final class Channels
     }
 
     /**
-     * One workflow-builder session's stream: the assistant's reply as it is
-     * written, its tool calls, and each change it makes to the draft.
+     * One person's own stream: their inbox notifications. Matches Laravel's
+     * default notification channel (`App.Models.User.{id}`), which
+     * `routes/channels.php` authorizes for that person alone.
      */
+    public static function user(Model $notifiable): string
+    {
+        return str_replace('\\', '.', $notifiable::class).'.'.$notifiable->getKey();
+    }
+
     /**
      * One workflow page's stream for the people building it: comments as
      * they change and AI generations as they finish. Never a visitor's.
@@ -92,6 +99,10 @@ final class Channels
         return "workspaces.{$page->workspace_id}.pages.{$page->id}";
     }
 
+    /**
+     * One workflow-builder session's stream: the assistant's reply as it is
+     * written, its tool calls, and each change it makes to the draft.
+     */
     public static function workflowBuilderSession(WorkflowBuilderSession $session): string
     {
         return "workspaces.{$session->workspace_id}.workflow-builder-sessions.{$session->id}";
