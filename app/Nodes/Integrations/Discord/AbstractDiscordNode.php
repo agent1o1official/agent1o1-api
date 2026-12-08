@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -29,9 +31,11 @@ use stdClass;
  * Every node hands back plain, flattened records with the ids next to the
  * names, which is what a following step usually wants.
  */
+#[Integration(key: 'discord', name: 'Discord')]
 abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
 {
     use BuildsDiscordMessages;
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     protected const string API_URL = 'https://discord.com/api/v10';
@@ -48,16 +52,6 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
      * Milliseconds between 1970 and the start of Discord's own epoch (2015).
      */
     private const int DISCORD_EPOCH_MS = 1420070400000;
-
-    /**
-     * Embed and button colours Discord users know by name.
-     *
-     * @var array<string, int>
-     */
-    public function category(): string
-    {
-        return 'discord';
-    }
 
     /**
      * Call the Discord API as the bot and return the decoded body (null for "no content").

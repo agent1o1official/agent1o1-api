@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Pipelines and Stages', 'Lists the pipelines with their stages and ids.', ActionEffect::Read)]
 class PipedriveListPipelinesNode extends AbstractPipedriveNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'pipedrive_list_pipelines';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: List Pipelines and Stages';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the pipelines with their stages and ids.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

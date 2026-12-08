@@ -2,40 +2,17 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Current User', 'Gets the person the Jira account belongs to.', ActionEffect::Read)]
 class JiraGetMyselfNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_get_myself';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Get Current User';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the person the Jira account belongs to.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-            ],
+            ...$this->siteFields(),
         ];
     }
 

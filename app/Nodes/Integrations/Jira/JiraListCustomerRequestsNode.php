@@ -2,46 +2,22 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Customer Requests', 'Lists Service Management requests, optionally of one service desk or status.', ActionEffect::Read)]
 class JiraListCustomerRequestsNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_list_customer_requests';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: List Customer Requests';
-    }
-
-    public function description(): string
-    {
-        return 'Lists Service Management requests, optionally of one service desk or status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'service_desk' => Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1'),
-                'status' => Field::select('Status', ['OPEN_REQUESTS' => 'Open', 'CLOSED_REQUESTS' => 'Closed', 'ALL_REQUESTS' => 'All'], default: 'ALL_REQUESTS'),
-                'query' => Field::text('Search', 'Only requests with this text.'),
-                'limit' => Field::integer('Max results', null, 25, 1, 200),
-            ],
+            ...$this->siteFields(),
+            'service_desk' => Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1'),
+            'status' => Field::select('Status', ['OPEN_REQUESTS' => 'Open', 'CLOSED_REQUESTS' => 'Closed', 'ALL_REQUESTS' => 'All'], default: 'ALL_REQUESTS'),
+            'query' => Field::text('Search', 'Only requests with this text.'),
+            'limit' => Field::integer('Max results', null, 25, 1, 200),
         ];
     }
 

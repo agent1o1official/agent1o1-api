@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\BuildsMimeMessage;
-use App\Nodes\Support\Field;
 
+#[Node('Reply to Message', 'Replies to an existing email thread.', ActionEffect::External)]
 class GmailReplyToMessageNode extends AbstractGmailNode
 {
     use BuildsMimeMessage;
 
-    public function type(): string
-    {
-        return 'gmail_reply_to_message';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Reply to Message';
-    }
-
-    public function description(): string
-    {
-        return 'Replies to an existing email thread.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'message_id', 'thread_id', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5'),
-                'thread_id' => Field::dynamic('Thread', 'gmail.threads', 'The conversation the reply belongs to.'),
-                'to' => Field::emails('To'),
-                'cc' => Field::emails('Cc'),
-                'subject' => Field::text('Subject', 'Sent as "Re: <subject>".'),
-                'body' => Field::textarea('Body'),
-                'is_html' => Field::boolean('Send as HTML', 'Treat the body as HTML instead of plain text.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5')),
+            'thread_id' => Field::required(Field::dynamic('Thread', 'gmail.threads', 'The conversation the reply belongs to.')),
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::emails('Cc'),
+            'subject' => Field::text('Subject', 'Sent as "Re: <subject>".'),
+            'body' => Field::required(Field::textarea('Body')),
+            'is_html' => Field::boolean('Send as HTML', 'Treat the body as HTML instead of plain text.'),
         ];
     }
 

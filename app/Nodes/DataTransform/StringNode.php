@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Workflows\ConditionEvaluator;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -12,6 +14,7 @@ use InvalidArgumentException;
  * One text operation per step: clean, change case, find and replace, cut,
  * split, or pull a piece out with a pattern. Returns `result`.
  */
+#[Node('Text', 'Cleans and reshapes text: trim, change case, find and replace, patterns, cut, shorten, split, count.', ActionEffect::Read)]
 class StringNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -31,42 +34,23 @@ class StringNode extends PureDataNode
 
     private const int MAX_TEXT_LENGTH = 1_000_000;
 
-    public function type(): string
-    {
-        return 'string';
-    }
-
-    public function name(): string
-    {
-        return 'Text';
-    }
-
     public function icon(): string
     {
         return 'text';
     }
 
-    public function description(): string
-    {
-        return 'Cleans and reshapes text: trim, change case, find and replace, patterns, cut, shorten, split, count.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation', 'text'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, default: 'trim'),
-                'text' => Field::textarea('Text', 'The text to work on, usually {{ ... }} from an earlier step.'),
-                'search' => Field::text('Find', 'Find and replace: the text to look for.'),
-                'pattern' => Field::text('Pattern', 'Pattern operations: a regular expression without slashes, e.g. ORD-(\d+). Up to 200 characters.', 'ORD-(\d+)'),
-                'replacement' => Field::text('Replace with', 'Find and replace, and pattern replace. Pattern replace can use $1 for the first group.'),
-                'start' => Field::integer('Start at', 'Take part of the text: the first character to keep. 0 is the first; a negative number counts from the end.', 0),
-                'length' => Field::integer('Length', 'Take part of the text / shorten: how many characters. Leave empty to take the rest.', null, 0, 100000),
-                'ending' => Field::text('Ending', 'Shorten: added when the text was cut.', '...'),
-                'separator' => Field::text('Separator', 'Split: where to cut the text, e.g. a comma.', ','),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, default: 'trim')),
+            'text' => Field::required(Field::textarea('Text', 'The text to work on, usually {{ ... }} from an earlier step.')),
+            'search' => Field::text('Find', 'Find and replace: the text to look for.'),
+            'pattern' => Field::text('Pattern', 'Pattern operations: a regular expression without slashes, e.g. ORD-(\d+). Up to 200 characters.', 'ORD-(\d+)'),
+            'replacement' => Field::text('Replace with', 'Find and replace, and pattern replace. Pattern replace can use $1 for the first group.'),
+            'start' => Field::integer('Start at', 'Take part of the text: the first character to keep. 0 is the first; a negative number counts from the end.', 0),
+            'length' => Field::integer('Length', 'Take part of the text / shorten: how many characters. Leave empty to take the rest.', null, 0, 100000),
+            'ending' => Field::text('Ending', 'Shorten: added when the text was cut.', '...'),
+            'separator' => Field::text('Separator', 'Split: where to cut the text, e.g. a comma.', ','),
         ];
     }
 

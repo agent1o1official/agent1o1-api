@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Bot Commands', 'Sets the command menu people see when they type / to the bot.', ActionEffect::Write)]
 class TelegramSetMyCommandsNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_set_my_commands';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Set Bot Commands';
-    }
-
-    public function description(): string
-    {
-        return 'Sets the command menu people see when they type / to the bot.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['commands'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'commands' => Field::json('Commands', 'A list such as [{"command": "start", "description": "Say hello"}]. Up to 100.', 'array'),
-            ],
+            'commands' => Field::required(Field::json('Commands', 'A list such as [{"command": "start", "description": "Say hello"}]. Up to 100.', 'array')),
         ];
     }
 

@@ -7,7 +7,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Loads the choices for one or more `x-options` sources (see
- * `App\Nodes\Support\Field::dynamic()`). Registered in `NodeOptionsService`.
+ * `Agent1o1\NodeKit\Schema\Field::dynamic()`). Registered in `NodeOptionsService`.
  */
 interface OptionsSource
 {

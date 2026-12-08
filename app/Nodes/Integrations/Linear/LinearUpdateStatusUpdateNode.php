@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Project Update', 'Edits the text or health of a project status update.', ActionEffect::Write)]
 class LinearUpdateStatusUpdateNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_status_update';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Project Update';
-    }
-
-    public function description(): string
-    {
-        return 'Edits the text or health of a project status update.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['update_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'update_id' => Field::text('Update id', 'The "id" of an update from List Project Updates or Create Project Update.'),
-                'body' => Field::textarea('Update', 'The new text. Markdown is supported.'),
-                'health' => Field::select('Health', ['onTrack' => 'On track', 'atRisk' => 'At risk', 'offTrack' => 'Off track']),
-            ],
+            'update_id' => Field::required(Field::text('Update id', 'The "id" of an update from List Project Updates or Create Project Update.')),
+            'body' => Field::textarea('Update', 'The new text. Markdown is supported.'),
+            'health' => Field::select('Health', ['onTrack' => 'On track', 'atRisk' => 'At risk', 'offTrack' => 'Off track']),
         ];
     }
 

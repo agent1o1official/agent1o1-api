@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Sections', 'Lists the sections (columns) of a project.', ActionEffect::Read)]
 class AsanaListSectionsNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_sections';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Sections';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the sections (columns) of a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'project_id' => $this->projectField(),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'project_id' => Field::required($this->projectField()),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Form Info', 'Changes a form\'s title or description. Only what is filled in changes.', ActionEffect::Write)]
 class GoogleFormsUpdateFormInfoNode extends AbstractGoogleFormsNode
 {
-    public function type(): string
-    {
-        return 'google_forms_update_form_info';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Update Form Info';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a form\'s title or description. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'title' => Field::text('Title', 'Leave empty to keep it.'),
-                'description' => Field::textarea('Description', 'Leave empty to keep it.'),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'title' => Field::text('Title', 'Leave empty to keep it.'),
+            'description' => Field::textarea('Description', 'Leave empty to keep it.'),
         ];
     }
 

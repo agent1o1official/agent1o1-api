@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Message', 'Gets one message, with its plain-text body.', ActionEffect::Read)]
 class OutlookGetMessageNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_get_message';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Get Message';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one message, with its plain-text body.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
         ];
     }
 

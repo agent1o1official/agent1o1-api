@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Playlist', 'Deletes a playlist. The videos in it are not deleted.', ActionEffect::Destructive)]
 class YouTubeDeletePlaylistNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_delete_playlist';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Delete Playlist';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a playlist. The videos in it are not deleted.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['playlist_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'playlist_id' => Field::dynamic('Playlist', 'google_youtube.playlists', 'Pick one of your playlists, or map a playlist ID from an earlier step.', 'PLxxxxxxxxxxxxxxxx'),
-            ],
+            'playlist_id' => Field::required(Field::dynamic('Playlist', 'google_youtube.playlists', 'Pick one of your playlists, or map a playlist ID from an earlier step.', 'PLxxxxxxxxxxxxxxxx')),
         ];
     }
 

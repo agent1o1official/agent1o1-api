@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Project', 'Deletes a project. Its issues stay, without a project.', ActionEffect::Destructive)]
 class LinearDeleteProjectNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_delete_project';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Delete Project';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a project. Its issues stay, without a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch'),
-            ],
+            'project' => Field::required(Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch')),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Segment', 'Creates a tag (a static segment), optionally with some people in it.', ActionEffect::Write)]
 class MailchimpCreateSegmentNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_create_segment';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Create Segment';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a tag (a static segment), optionally with some people in it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'name' => Field::text('Name', null, 'VIP customers'),
-                'emails' => Field::list('People to put in it', 'Email addresses.', 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'name' => Field::required(Field::text('Name', null, 'VIP customers')),
+            'emails' => Field::list('People to put in it', 'Email addresses.', 'ada@example.com'),
         ];
     }
 

@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Contact', 'Reads one contact.', ActionEffect::Read)]
 class GoogleContactsGetContactNode extends AbstractGoogleContactsNode
 {
-    public function type(): string
-    {
-        return 'google_contacts_get_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Google Contacts: Get Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['resource_name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'resource_name' => $this->resourceNameField(),
-            ],
+            'resource_name' => Field::required($this->resourceNameField()),
         ];
     }
 

@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * Reactions people have added to recent messages in a channel. As a flow
@@ -16,41 +18,18 @@ use App\Nodes\Support\Field;
  * One item per message, emoji and person, so push and poll name the same
  * reaction the same way (`ts:emoji:user`).
  */
+#[Node('Reactions', 'Lists the reactions people added to recent messages in a Slack channel.', ActionEffect::Read)]
+#[Trigger('Slack: Reaction added', 'Starts the flow when someone reacts to a message in the channel.', itemsPath: 'reactions', pollMinutes: 1, newestFirst: true)]
 class SlackReactionAddedNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'slack_reaction_added';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: Reactions';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the reactions people added to recent messages in a Slack channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789'),
-                'emoji' => Field::list('Emoji', 'Only these reactions, by name without colons (white_check_mark, eyes). Leave empty for any reaction.', 'white_check_mark'),
-                'limit' => Field::integer('Messages to look at', 'How many recent messages to check for reactions.', 100, 1, 1000),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789')),
+            'emoji' => Field::list('Emoji', 'Only these reactions, by name without colons (white_check_mark, eyes). Leave empty for any reaction.', 'white_check_mark'),
+            'limit' => Field::integer('Messages to look at', 'How many recent messages to check for reactions.', 100, 1, 1000),
         ];
     }
 
@@ -102,40 +81,12 @@ class SlackReactionAddedNode extends AbstractSlackNode implements SupportsTrigge
         ));
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'reactions';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Slack: Reaction added';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone reacts to a message in the channel.';
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 1;
-    }
-
     /**
      * Wider than the node's default so a burst is not cut off.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => max((int) ($config['limit'] ?? 0), 200)];
-    }
-
-    /**
-     * Messages come newest first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 
     /**

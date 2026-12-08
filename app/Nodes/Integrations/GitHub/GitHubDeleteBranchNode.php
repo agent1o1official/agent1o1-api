@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Branch', 'Deletes a branch.', ActionEffect::Destructive)]
 class GitHubDeleteBranchNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_delete_branch';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Delete Branch';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a branch.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'branch'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'branch' => Field::dynamic('Branch', 'github.branches', dependsOn: ['repo']),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'branch' => Field::required(Field::dynamic('Branch', 'github.branches', dependsOn: ['repo'])),
         ];
     }
 

@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Booking', 'Books a meeting for someone at an open time and sends them the calendar invite.', ActionEffect::External)]
 class CalComCreateBookingNode extends AbstractCalComNode
 {
-    public function type(): string
-    {
-        return 'cal_com_create_booking';
-    }
-
-    public function name(): string
-    {
-        return 'Cal.com: Create Booking';
-    }
-
-    public function description(): string
-    {
-        return 'Books a meeting for someone at an open time and sends them the calendar invite.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event_type_id', 'start_at', 'name', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event_type_id' => Field::integer('Meeting type', 'The number from List Event Types.', null, 1),
-                'start_at' => Field::datetime('Starts at', 'An open time, e.g. one returned by List Available Slots.'),
-                'timezone' => Field::text('Timezone of that time', 'How to read the start time. Times that end in Z or an offset ignore this. Defaults to UTC.', 'Europe/London'),
-                'name' => Field::text('Their name', null, 'Ada Lovelace'),
-                'email' => Field::text('Their email', null, 'ada@example.com'),
-                'attendee_timezone' => Field::text('Their timezone', 'For the invite. Defaults to the timezone above.', 'America/New_York'),
-                'notes' => Field::textarea('Notes', 'Added to the booking.'),
-                'guests' => Field::advanced(Field::list('Other guests', 'Email addresses to invite along.', 'guest@example.com')),
-            ],
+            'event_type_id' => Field::required(Field::integer('Meeting type', 'The number from List Event Types.', null, 1)),
+            'start_at' => Field::required(Field::datetime('Starts at', 'An open time, e.g. one returned by List Available Slots.')),
+            'timezone' => Field::text('Timezone of that time', 'How to read the start time. Times that end in Z or an offset ignore this. Defaults to UTC.', 'Europe/London'),
+            'name' => Field::required(Field::text('Their name', null, 'Ada Lovelace')),
+            'email' => Field::required(Field::text('Their email', null, 'ada@example.com')),
+            'attendee_timezone' => Field::text('Their timezone', 'For the invite. Defaults to the timezone above.', 'America/New_York'),
+            'notes' => Field::textarea('Notes', 'Added to the booking.'),
+            'guests' => Field::advanced(Field::list('Other guests', 'Email addresses to invite along.', 'guest@example.com')),
         ];
     }
 

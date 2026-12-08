@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use App\Services\Artifacts\DocumentRenderer;
 use Illuminate\Support\Str;
@@ -18,39 +20,21 @@ use Throwable;
  * Built by `DocumentRenderer::docx()`: raw HTML in the Markdown is stripped,
  * so text from an earlier step can't smuggle markup into the file.
  */
+#[Node('Create Word Document', 'Makes a Word document (.docx) from Markdown, such as a proposal, meeting notes or a report people will keep editing.', ActionEffect::Read)]
 class WordCreateNode extends PureDataNode
 {
     private const int MAX_CHARACTERS = 1000000;
-
-    public function type(): string
-    {
-        return 'word_create';
-    }
-
-    public function name(): string
-    {
-        return 'Create Word Document';
-    }
 
     public function icon(): string
     {
         return 'doc-01';
     }
 
-    public function description(): string
-    {
-        return 'Makes a Word document (.docx) from Markdown, such as a proposal, meeting notes or a report people will keep editing.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['content'],
-            'properties' => [
-                'content' => Field::textarea('Content', 'Markdown: headings, lists, tables, bold and links. Use {{templates}} to build it from earlier steps.'),
-                'title' => Field::text('Title', 'Shown as the first heading and used for the file name.', 'Project proposal'),
-            ],
+            'content' => Field::required(Field::textarea('Content', 'Markdown: headings, lists, tables, bold and links. Use {{templates}} to build it from earlier steps.')),
+            'title' => Field::text('Title', 'Shown as the first heading and used for the file name.', 'Project proposal'),
         ];
     }
 

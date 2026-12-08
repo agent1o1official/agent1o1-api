@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoMail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Message', 'Reads the content of a message. Says whether it exists.', ActionEffect::Read)]
 class ZohoMailGetMessageNode extends AbstractZohoMailNode
 {
-    public function type(): string
-    {
-        return 'zoho_mail_get_message';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Mail: Get Message';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the content of a message. Says whether it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['folder_id', 'message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'folder_id' => $this->folderField(),
-                'message_id' => Field::text('Message id', 'From a previous step (a long number).'),
-            ],
+            'folder_id' => Field::required($this->folderField()),
+            'message_id' => Field::required(Field::text('Message id', 'From a previous step (a long number).')),
         ];
     }
 

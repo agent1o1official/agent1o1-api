@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Append Content', 'Adds text blocks to the end of a page (or after a given block).', ActionEffect::Write)]
 class NotionAppendBlocksNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_append_blocks';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Append Content';
-    }
-
-    public function description(): string
-    {
-        return 'Adds text blocks to the end of a page (or after a given block).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['page'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'page' => Field::dynamic('Page or block', 'notion.pages', 'Pick a page, or paste the link or id of a page or block.'),
-                'content' => Field::textarea('Content', 'Plain text. Every line becomes a block of the type below.'),
-                'block_type' => Field::select('Block type', $this->blockTypeChoices(), default: 'paragraph'),
-                'blocks' => Field::json('Blocks (JSON)', 'Notion block objects, used instead of the content above for anything richer (tables, images, columns).', 'array'),
-                'after' => Field::advanced(Field::text('After block', 'The id of the block to add them after. Empty adds them at the end.')),
-            ],
+            'page' => Field::required(Field::dynamic('Page or block', 'notion.pages', 'Pick a page, or paste the link or id of a page or block.')),
+            'content' => Field::textarea('Content', 'Plain text. Every line becomes a block of the type below.'),
+            'block_type' => Field::select('Block type', $this->blockTypeChoices(), default: 'paragraph'),
+            'blocks' => Field::json('Blocks (JSON)', 'Notion block objects, used instead of the content above for anything richer (tables, images, columns).', 'array'),
+            'after' => Field::advanced(Field::text('After block', 'The id of the block to add them after. Empty adds them at the end.')),
         ];
     }
 

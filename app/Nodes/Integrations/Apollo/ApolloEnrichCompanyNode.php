@@ -2,36 +2,19 @@
 
 namespace App\Nodes\Integrations\Apollo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Enrich Company', 'Looks a company up from its domain and returns what it does, its industry, headcount, revenue, location and profiles.', ActionEffect::Read)]
 class ApolloEnrichCompanyNode extends AbstractApolloNode
 {
-    public function type(): string
-    {
-        return 'apollo_enrich_company';
-    }
-
-    public function name(): string
-    {
-        return 'Apollo: Enrich Company';
-    }
-
-    public function description(): string
-    {
-        return 'Looks a company up from its domain and returns what it does, its industry, headcount, revenue, location and profiles.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['domain'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::text('Company domain', 'e.g. acme.com. A web address also works.', 'acme.com'),
-            ],
+            'domain' => Field::required(Field::text('Company domain', 'e.g. acme.com. A web address also works.', 'acme.com')),
         ];
     }
 

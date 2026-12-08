@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Webhook Endpoint', 'Sets up a webhook endpoint. Its signing secret is only shown now, in the result.', ActionEffect::Write)]
 class StripeCreateWebhookEndpointNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_webhook_endpoint';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Webhook Endpoint';
-    }
-
-    public function description(): string
-    {
-        return 'Sets up a webhook endpoint. Its signing secret is only shown now, in the result.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['url', 'events'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'url' => Field::text('URL', 'Must be https.', 'https://example.com/stripe'),
-                'events' => Field::list('Events', 'Event names such as invoice.paid, or * for all of them.', 'invoice.paid'),
-                'description' => Field::advanced(Field::text('Description')),
-            ],
+            'url' => Field::required(Field::text('URL', 'Must be https.', 'https://example.com/stripe')),
+            'events' => Field::required(Field::list('Events', 'Event names such as invoice.paid, or * for all of them.', 'invoice.paid')),
+            'description' => Field::advanced(Field::text('Description')),
         ];
     }
 

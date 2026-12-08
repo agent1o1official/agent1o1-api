@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Create Promotion Code', 'Makes a code customers can type in to get a coupon.', ActionEffect::Write)]
 class StripeCreatePromotionCodeNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_promotion_code';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Promotion Code';
-    }
-
-    public function description(): string
-    {
-        return 'Makes a code customers can type in to get a coupon.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['coupon_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'coupon_id' => Field::dynamic('Coupon', 'stripe.coupons', null, 'SUMMER20'),
-                'code' => Field::text('Code', 'What the customer types. Leave empty and Stripe makes one.', 'SUMMER20'),
-                'max_redemptions' => Field::integer('Most uses', null, null, 1),
-                'expires_at' => Field::datetime('Expires'),
-                'first_time_transaction' => Field::advanced(Field::boolean('First purchase only', 'Only for customers who have never paid.')),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'coupon_id' => Field::required(Field::dynamic('Coupon', 'stripe.coupons', null, 'SUMMER20')),
+            'code' => Field::text('Code', 'What the customer types. Leave empty and Stripe makes one.', 'SUMMER20'),
+            'max_redemptions' => Field::integer('Most uses', null, null, 1),
+            'expires_at' => Field::datetime('Expires'),
+            'first_time_transaction' => Field::advanced(Field::boolean('First purchase only', 'Only for customers who have never paid.')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

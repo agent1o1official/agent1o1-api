@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Flag Message', 'Flags a message for follow-up, marks the follow-up done, or clears the flag.', ActionEffect::Write)]
 class OutlookFlagMessageNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_flag_message';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Flag Message';
-    }
-
-    public function description(): string
-    {
-        return 'Flags a message for follow-up, marks the follow-up done, or clears the flag.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-                'flag' => Field::select('Flag', ['flagged' => 'Flag for follow-up', 'complete' => 'Mark complete', 'notFlagged' => 'Clear the flag'], null, 'flagged'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
+            'flag' => Field::select('Flag', ['flagged' => 'Flag for follow-up', 'complete' => 'Mark complete', 'notFlagged' => 'Clear the flag'], null, 'flagged'),
         ];
     }
 

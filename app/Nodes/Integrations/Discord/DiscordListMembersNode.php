@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Members', 'Lists the members of a server (needs the bot\'s "Server Members" intent switched on in the Developer Portal).', ActionEffect::Read)]
 class DiscordListMembersNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_members';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the members of a server (needs the bot\'s "Server Members" intent switched on in the Developer Portal).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'after' => Field::advanced(Field::text('After person', 'Continue after this person\'s id, to read the next page.')),
-                'limit' => Field::integer('Max results', null, 100, 1, 1000),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'after' => Field::advanced(Field::text('After person', 'Continue after this person\'s id, to read the next page.')),
+            'limit' => Field::integer('Max results', null, 100, 1, 1000),
         ];
     }
 

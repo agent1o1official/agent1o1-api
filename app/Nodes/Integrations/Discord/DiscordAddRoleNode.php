@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Role to Member', 'Gives a person a role. The bot\'s own role must be above it.', ActionEffect::Write)]
 class DiscordAddRoleNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_add_role';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Add Role to Member';
-    }
-
-    public function description(): string
-    {
-        return 'Gives a person a role. The bot\'s own role must be above it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild', 'user_id', 'role_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'user_id' => Field::text('Person', 'Their id.', '123456789012345678'),
-                'role_id' => Field::dynamic('Role', 'discord.roles', 'Pick a role, or map its id.', 'Moderator', dependsOn: ['guild']),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'user_id' => Field::required(Field::text('Person', 'Their id.', '123456789012345678')),
+            'role_id' => Field::required(Field::dynamic('Role', 'discord.roles', 'Pick a role, or map its id.', 'Moderator', dependsOn: ['guild'])),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

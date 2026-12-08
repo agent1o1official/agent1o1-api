@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleTasks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Completed Tasks', 'Lists the tasks marked done lately.', ActionEffect::Read)]
+#[Trigger('Google Tasks: Task completed', 'Starts the flow when a task is marked done.', itemsPath: 'items', pollMinutes: 10)]
 class GoogleTasksListCompletedTasksNode extends AbstractGoogleTasksNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -17,37 +21,12 @@ class GoogleTasksListCompletedTasksNode extends AbstractGoogleTasksNode implemen
      */
     private const int TRIGGER_WINDOW_HOURS = 24;
 
-    public function type(): string
-    {
-        return 'google_tasks_list_completed_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'Google Tasks: List Completed Tasks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tasks marked done lately.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
-                'completed_within_hours' => Field::integer('Completed within (hours)', 'Only tasks finished this recently.', 24, 1, 720),
-                'max_results' => Field::integer('Max results', null, 50, 1, 100),
-            ],
+            'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
+            'completed_within_hours' => Field::integer('Completed within (hours)', 'Only tasks finished this recently.', 24, 1, 720),
+            'max_results' => Field::integer('Max results', null, 50, 1, 100),
         ];
     }
 
@@ -63,14 +42,6 @@ class GoogleTasksListCompletedTasksNode extends AbstractGoogleTasksNode implemen
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
-    }
-
-    /**
      * A task is completed once; reopening and finishing it again is a new
      * completion, told apart by the time it finished.
      */
@@ -80,34 +51,10 @@ class GoogleTasksListCompletedTasksNode extends AbstractGoogleTasksNode implemen
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Tasks: Task completed';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a task is marked done.';
-    }
-
-    /**
      * Look back as far as the poll window, with a wide page.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'completed_within_hours' => self::TRIGGER_WINDOW_HOURS, 'max_results' => 100];
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 10;
     }
 }

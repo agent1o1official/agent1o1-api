@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Record Purchase', 'Records a purchase for a subscriber (adding them if new), for segments and automations on buyers.', ActionEffect::External)]
 class KitCreatePurchaseNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_create_purchase';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Record Purchase';
-    }
-
-    public function description(): string
-    {
-        return 'Records a purchase for a subscriber (adding them if new), for segments and automations on buyers.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email', 'transaction_id', 'product_name', 'unit_price'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Buyer email', null, 'ada@example.com'),
-                'transaction_id' => Field::text('Transaction id', 'Your order id. A repeat of the same id is not recorded twice.', 'order-1001'),
-                'product_name' => Field::text('Product name', null, 'Course'),
-                'unit_price' => Field::text('Price', 'The price of one, e.g. 49.00.', '49.00'),
-                'quantity' => Field::integer('Quantity', null, 1, 1, 10000),
-                'currency' => Field::text('Currency', 'Three-letter code.', 'USD'),
-                'status' => Field::select('Status', ['paid' => 'Paid', 'pending' => 'Pending', 'refunded' => 'Refunded', 'failed' => 'Failed'], null, 'paid'),
-            ],
+            'email' => Field::required(Field::text('Buyer email', null, 'ada@example.com')),
+            'transaction_id' => Field::required(Field::text('Transaction id', 'Your order id. A repeat of the same id is not recorded twice.', 'order-1001')),
+            'product_name' => Field::required(Field::text('Product name', null, 'Course')),
+            'unit_price' => Field::required(Field::text('Price', 'The price of one, e.g. 49.00.', '49.00')),
+            'quantity' => Field::integer('Quantity', null, 1, 1, 10000),
+            'currency' => Field::text('Currency', 'Three-letter code.', 'USD'),
+            'status' => Field::select('Status', ['paid' => 'Paid', 'pending' => 'Pending', 'refunded' => 'Refunded', 'failed' => 'Failed'], null, 'paid'),
         ];
     }
 

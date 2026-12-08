@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Events', 'Lists calendar events between two times (the next 7 days by default).', ActionEffect::Read)]
 class OutlookListEventsNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_list_events';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: List Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists calendar events between two times (the next 7 days by default).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'time_min' => Field::datetime('From', 'Defaults to now.'),
-                'time_max' => Field::datetime('Until', 'Defaults to 7 days after From.'),
-                'max_results' => Field::integer('Max results', null, 25, 1, 100),
-            ],
+            'time_min' => Field::datetime('From', 'Defaults to now.'),
+            'time_max' => Field::datetime('Until', 'Defaults to 7 days after From.'),
+            'max_results' => Field::integer('Max results', null, 25, 1, 100),
         ];
     }
 

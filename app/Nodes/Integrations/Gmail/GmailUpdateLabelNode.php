@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Rename or Edit Label', 'Renames a label or changes where it shows. Only what is filled in changes.', ActionEffect::Write)]
 class GmailUpdateLabelNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_update_label';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Rename or Edit Label';
-    }
-
-    public function description(): string
-    {
-        return 'Renames a label or changes where it shows. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['label_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'label_id' => Field::dynamic('Label', 'gmail.labels', null, 'Clients'),
-                'name' => Field::text('New name', 'Use / for a nested label, e.g. Clients/Acme.'),
-                'label_visibility' => Field::advanced(Field::select('In the label list', ['unchanged' => 'Leave as it is', 'labelShow' => 'Show', 'labelShowIfUnread' => 'Show if unread', 'labelHide' => 'Hide'], null, 'unchanged')),
-                'message_visibility' => Field::advanced(Field::select('On messages', ['unchanged' => 'Leave as it is', 'show' => 'Show', 'hide' => 'Hide'], null, 'unchanged')),
-            ],
+            'label_id' => Field::required(Field::dynamic('Label', 'gmail.labels', null, 'Clients')),
+            'name' => Field::text('New name', 'Use / for a nested label, e.g. Clients/Acme.'),
+            'label_visibility' => Field::advanced(Field::select('In the label list', ['unchanged' => 'Leave as it is', 'labelShow' => 'Show', 'labelShowIfUnread' => 'Show if unread', 'labelHide' => 'Hide'], null, 'unchanged')),
+            'message_visibility' => Field::advanced(Field::select('On messages', ['unchanged' => 'Leave as it is', 'show' => 'Show', 'hide' => 'Hide'], null, 'unchanged')),
         ];
     }
 

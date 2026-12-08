@@ -2,41 +2,17 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
+#[Node('Get Webhook Status', 'Shows where Telegram sends the bot\'s updates, how many are waiting, and the last delivery error. Useful when a Telegram trigger is not firing.', ActionEffect::Read)]
 class TelegramGetWebhookInfoNode extends AbstractTelegramNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'telegram_get_webhook_info';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get Webhook Status';
-    }
-
-    public function description(): string
-    {
-        return 'Shows where Telegram sends the bot\'s updates, how many are waiting, and the last delivery error. Useful when a Telegram trigger is not firing.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

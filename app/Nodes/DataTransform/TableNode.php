@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Workflows\ConditionEvaluator;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
@@ -12,6 +14,7 @@ use InvalidArgumentException;
  * Works on rows (a list of objects): remove duplicates, group and total,
  * sort, keep or rename columns, filter, limit. One operation per step.
  */
+#[Node('Rows', 'Works on rows: remove duplicates, group and total, sort, filter, keep or rename columns, or take the first few.', ActionEffect::Read)]
 class TableNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -26,43 +29,24 @@ class TableNode extends PureDataNode
 
     private const int MAX_ROWS = 100000;
 
-    public function type(): string
-    {
-        return 'table';
-    }
-
-    public function name(): string
-    {
-        return 'Rows';
-    }
-
     public function icon(): string
     {
         return 'layers-01';
     }
 
-    public function description(): string
-    {
-        return 'Works on rows: remove duplicates, group and total, sort, filter, keep or rename columns, or take the first few.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation', 'rows'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, null, 'dedupe'),
-                'rows' => Field::json('Rows', 'A list of objects, usually {{ ... }} from an earlier step.', 'array'),
-                'columns' => Field::list('Columns', 'Remove duplicates: the columns that identify a duplicate (empty means the whole row). Group: the columns to group by. Keep only some columns: the ones to keep. Sort: the columns to sort by.', 'email'),
-                'aggregates' => Field::keyValue('Totals', 'Group only. Result name on the left; what to compute on the right: count, or sum:column, avg:column, min:column, max:column. E.g. orders → count, revenue → sum:amount.'),
-                'direction' => Field::select('Order', ['asc' => 'Smallest first', 'desc' => 'Largest first'], 'Sort: which way.', 'asc'),
-                'column' => Field::text('Column', 'Keep rows that match: the column to test.', 'status'),
-                'condition' => Field::select('Condition', array_combine(['equals', 'not_equals', 'contains', 'not_contains', 'starts_with', 'ends_with', 'greater_than', 'greater_or_equal', 'less_than', 'less_or_equal', 'in_list', 'matches_regex', 'is_empty', 'is_not_empty'], ['Equals', 'Does not equal', 'Contains', 'Does not contain', 'Starts with', 'Ends with', 'Greater than', 'Greater than or equal to', 'Less than', 'Less than or equal to', 'Is one of (comma-separated)', 'Matches pattern (regex)', 'Is empty', 'Is not empty']), 'Keep rows that match.', 'equals'),
-                'value' => Field::text('Compare to', 'Keep rows that match: the value to compare with.'),
-                'mapping' => Field::keyValue('New names', 'Rename columns: old name on the left, new name on the right.'),
-                'count' => Field::integer('How many', 'Take the first rows: how many to keep.', 10, 0, self::MAX_ROWS),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, null, 'dedupe')),
+            'rows' => Field::required(Field::json('Rows', 'A list of objects, usually {{ ... }} from an earlier step.', 'array')),
+            'columns' => Field::list('Columns', 'Remove duplicates: the columns that identify a duplicate (empty means the whole row). Group: the columns to group by. Keep only some columns: the ones to keep. Sort: the columns to sort by.', 'email'),
+            'aggregates' => Field::keyValue('Totals', 'Group only. Result name on the left; what to compute on the right: count, or sum:column, avg:column, min:column, max:column. E.g. orders → count, revenue → sum:amount.'),
+            'direction' => Field::select('Order', ['asc' => 'Smallest first', 'desc' => 'Largest first'], 'Sort: which way.', 'asc'),
+            'column' => Field::text('Column', 'Keep rows that match: the column to test.', 'status'),
+            'condition' => Field::select('Condition', array_combine(['equals', 'not_equals', 'contains', 'not_contains', 'starts_with', 'ends_with', 'greater_than', 'greater_or_equal', 'less_than', 'less_or_equal', 'in_list', 'matches_regex', 'is_empty', 'is_not_empty'], ['Equals', 'Does not equal', 'Contains', 'Does not contain', 'Starts with', 'Ends with', 'Greater than', 'Greater than or equal to', 'Less than', 'Less than or equal to', 'Is one of (comma-separated)', 'Matches pattern (regex)', 'Is empty', 'Is not empty']), 'Keep rows that match.', 'equals'),
+            'value' => Field::text('Compare to', 'Keep rows that match: the value to compare with.'),
+            'mapping' => Field::keyValue('New names', 'Rename columns: old name on the left, new name on the right.'),
+            'count' => Field::integer('How many', 'Take the first rows: how many to keep.', 10, 0, self::MAX_ROWS),
         ];
     }
 

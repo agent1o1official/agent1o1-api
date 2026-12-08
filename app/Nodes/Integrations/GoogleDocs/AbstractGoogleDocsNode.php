@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\GoogleDocs;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -15,16 +17,13 @@ use RuntimeException;
  * workspace-scoped `ConnectorCredential` (`gmail` connector, whose OAuth
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
+#[Integration(key: 'google_docs', name: 'Google Docs')]
 abstract class AbstractGoogleDocsNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://docs.googleapis.com/v1';
-
-    public function category(): string
-    {
-        return 'google_docs';
-    }
 
     /**
      * @param  array<string, mixed>  $config

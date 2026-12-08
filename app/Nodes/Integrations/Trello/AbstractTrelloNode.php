@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -20,16 +22,13 @@ use RuntimeException;
  * letters and digits (a board also has an 8-character short link), and are
  * checked before they go in a URL.
  */
+#[Integration(key: 'trello', name: 'Trello')]
 abstract class AbstractTrelloNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.trello.com/1';
-
-    public function category(): string
-    {
-        return 'trello';
-    }
 
     /**
      * Call Trello and return the decoded body.

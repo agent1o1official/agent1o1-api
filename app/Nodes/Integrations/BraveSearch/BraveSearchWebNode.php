@@ -2,25 +2,13 @@
 
 namespace App\Nodes\Integrations\BraveSearch;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Search Web', 'Searches the web and returns the top results: title, address and a short description of each.', ActionEffect::Read)]
 class BraveSearchWebNode extends AbstractBraveSearchNode
 {
-    public function type(): string
-    {
-        return 'brave_search_web';
-    }
-
-    public function name(): string
-    {
-        return 'Brave Search: Search Web';
-    }
-
-    public function description(): string
-    {
-        return 'Searches the web and returns the top results: title, address and a short description of each.';
-    }
-
     public function configSchema(): array
     {
         return ['type' => 'object', 'required' => ['query'], 'properties' => $this->searchFields()];

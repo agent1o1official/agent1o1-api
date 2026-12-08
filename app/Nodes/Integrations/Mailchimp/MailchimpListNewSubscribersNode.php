@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Subscribers', 'Lists the people who subscribed lately, newest first. As a trigger it starts the flow for each new subscriber.', ActionEffect::Read)]
+#[Trigger('Mailchimp: New subscriber', 'Starts the flow when someone subscribes to a Mailchimp audience.')]
 class MailchimpListNewSubscribersNode extends AbstractMailchimpMemberTriggerNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_new_subscribers';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List New Subscribers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people who subscribed lately, newest first. As a trigger it starts the flow for each new subscriber.';
-    }
-
     protected function status(): ?string
     {
         return 'subscribed';
@@ -27,15 +18,5 @@ class MailchimpListNewSubscribersNode extends AbstractMailchimpMemberTriggerNode
     protected function changedField(): string
     {
         return 'timestamp_opt';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Mailchimp: New subscriber';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone subscribes to a Mailchimp audience.';
     }
 }

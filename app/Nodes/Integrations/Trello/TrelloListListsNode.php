@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Lists on a Board', 'Lists the lists (columns) of a board in order.', ActionEffect::Read)]
 class TrelloListListsNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_list_lists';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: List Lists on a Board';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the lists (columns) of a board in order.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'include_archived' => Field::advanced(Field::boolean('Include archived lists', null, false)),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'include_archived' => Field::advanced(Field::boolean('Include archived lists', null, false)),
         ];
     }
 

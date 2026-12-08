@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -24,8 +26,10 @@ use stdClass;
  * as it is. Kit treats creating a subscriber that exists as an update, so
  * "add subscriber" is safe to run twice.
  */
+#[Integration(key: 'kit', name: 'Kit')]
 abstract class AbstractKitNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.kit.com/v4';
@@ -34,11 +38,6 @@ abstract class AbstractKitNode implements DeclaresEffect, NodeContract
      * The most Kit returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
-
-    public function category(): string
-    {
-        return 'kit';
-    }
 
     /**
      * Call Kit and return the decoded body (null for "no content").

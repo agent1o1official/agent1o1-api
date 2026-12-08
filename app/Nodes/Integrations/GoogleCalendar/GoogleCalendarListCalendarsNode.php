@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Calendars', 'Lists the calendars the account can see.', ActionEffect::Read)]
 class GoogleCalendarListCalendarsNode extends AbstractGoogleCalendarNode
 {
-    public function type(): string
-    {
-        return 'google_calendar_list_calendars';
-    }
-
-    public function name(): string
-    {
-        return 'Google Calendar: List Calendars';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the calendars the account can see.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'max_results' => Field::integer('Max results', null, 50, 1, 250),
-            ],
+            'max_results' => Field::integer('Max results', null, 50, 1, 250),
         ];
     }
 

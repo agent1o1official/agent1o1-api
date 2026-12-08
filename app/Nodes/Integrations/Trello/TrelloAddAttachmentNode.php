@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Attach Link to Card', 'Attaches a web address to a card.', ActionEffect::Write)]
 class TrelloAddAttachmentNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_add_attachment';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Attach Link to Card';
-    }
-
-    public function description(): string
-    {
-        return 'Attaches a web address to a card.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['card_id', 'url'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'card_id' => Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e'),
-                'url' => Field::text('Link', null, 'https://example.com/brief.pdf'),
-                'name' => Field::advanced(Field::text('Name')),
-            ],
+            'card_id' => Field::required(Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e')),
+            'url' => Field::required(Field::text('Link', null, 'https://example.com/brief.pdf')),
+            'name' => Field::advanced(Field::text('Name')),
         ];
     }
 

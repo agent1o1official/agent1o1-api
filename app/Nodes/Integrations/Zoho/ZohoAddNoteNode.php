@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Note', 'Adds a note to a lead, contact, account, deal or other record.', ActionEffect::External)]
 class ZohoAddNoteNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_add_note';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Add Note';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a note to a lead, contact, account, deal or other record.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['module', 'record_id', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'module' => Field::dynamic('On a', 'zoho.modules', null, 'Leads', allowCustom: true),
-                'record_id' => Field::text('Record id', 'An id from a previous step.'),
-                'title' => Field::advanced(Field::text('Title')),
-                'content' => Field::textarea('Note'),
-            ],
+            'module' => Field::required(Field::dynamic('On a', 'zoho.modules', null, 'Leads', allowCustom: true)),
+            'record_id' => Field::required(Field::text('Record id', 'An id from a previous step.')),
+            'title' => Field::advanced(Field::text('Title')),
+            'content' => Field::required(Field::textarea('Note')),
         ];
     }
 

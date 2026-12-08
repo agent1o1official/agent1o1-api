@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Global Unsubscribe', 'Stops SendGrid emailing these addresses, whatever the email.', ActionEffect::External)]
 class SendGridAddGlobalUnsubscribeNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_add_global_unsubscribe';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Add Global Unsubscribe';
-    }
-
-    public function description(): string
-    {
-        return 'Stops SendGrid emailing these addresses, whatever the email.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['emails'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'emails' => Field::emails('Emails'),
-            ],
+            'emails' => Field::required(Field::emails('Emails')),
         ];
     }
 

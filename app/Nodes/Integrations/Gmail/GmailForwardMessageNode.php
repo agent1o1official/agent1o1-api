@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\BuildsMimeMessage;
 use App\Nodes\Integrations\Gmail\Concerns\ShapesGmailMessages;
-use App\Nodes\Support\Field;
 
+#[Node('Forward Message', 'Forwards a message\'s text to other people with a note of your own. Attachments are not included.', ActionEffect::External)]
 class GmailForwardMessageNode extends AbstractGmailNode
 {
     use BuildsMimeMessage;
     use ShapesGmailMessages;
 
-    public function type(): string
-    {
-        return 'gmail_forward_message';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Forward Message';
-    }
-
-    public function description(): string
-    {
-        return 'Forwards a message\'s text to other people with a note of your own. Attachments are not included.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id', 'to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5'),
-                'to' => Field::emails('Forward to'),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'comment' => Field::textarea('Your note', 'Written above the forwarded message.'),
-                'is_html' => Field::advanced(Field::boolean('Send as HTML', 'Keep the original\'s formatting.', false)),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5')),
+            'to' => Field::required(Field::emails('Forward to')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'comment' => Field::textarea('Your note', 'Written above the forwarded message.'),
+            'is_html' => Field::advanced(Field::boolean('Send as HTML', 'Keep the original\'s formatting.', false)),
         ];
     }
 

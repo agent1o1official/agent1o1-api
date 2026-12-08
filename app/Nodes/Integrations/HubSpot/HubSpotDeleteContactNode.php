@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Contact', 'Deletes a contact. HubSpot keeps it in the recycling bin for 90 days.', ActionEffect::Destructive)]
 class HubSpotDeleteContactNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_delete_contact';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Delete Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a contact. HubSpot keeps it in the recycling bin for 90 days.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Contact id', 'The id from a previous step (a number).'),
-            ],
+            'record_id' => Field::required(Field::text('Contact id', 'The id from a previous step (a number).')),
         ];
     }
 

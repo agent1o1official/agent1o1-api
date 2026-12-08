@@ -2,50 +2,26 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Deal', 'Creates a deal in a pipeline stage for a contact.', ActionEffect::Write)]
 class ActiveCampaignCreateDealNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_create_deal';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Create Deal';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a deal in a pipeline stage for a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title', 'contact', 'pipeline_id', 'stage_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact' => $this->contactField(),
-
-                'title' => Field::text('Title', null, 'Acme annual plan'),
-                'value' => Field::text('Value', 'The amount, e.g. 4900.00.', '4900.00'),
-                'currency' => Field::text('Currency', 'Three-letter code, in lower case or upper.', 'usd'),
-                'pipeline_id' => Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer'),
-                'stage_id' => Field::dynamic('Stage', 'activecampaign.stages', 'Pick a stage of the pipeline.', 'Qualified', dependsOn: ['pipeline_id'], type: 'integer'),
-                'owner_id' => Field::advanced(Field::dynamic('Owner', 'activecampaign.users', null, 'Ada', type: 'integer')),
-                'description' => Field::advanced(Field::textarea('Description')),
-            ],
+            'contact' => Field::required($this->contactField()),
+            'title' => Field::required(Field::text('Title', null, 'Acme annual plan')),
+            'value' => Field::text('Value', 'The amount, e.g. 4900.00.', '4900.00'),
+            'currency' => Field::text('Currency', 'Three-letter code, in lower case or upper.', 'usd'),
+            'pipeline_id' => Field::required(Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer')),
+            'stage_id' => Field::required(Field::dynamic('Stage', 'activecampaign.stages', 'Pick a stage of the pipeline.', 'Qualified', dependsOn: ['pipeline_id'], type: 'integer')),
+            'owner_id' => Field::advanced(Field::dynamic('Owner', 'activecampaign.users', null, 'Ada', type: 'integer')),
+            'description' => Field::advanced(Field::textarea('Description')),
         ];
     }
 

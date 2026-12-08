@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Updated Issues', 'Lists the issues changed lately, most recently changed first. As a trigger it starts the flow each time an issue is changed (not when it is made).', ActionEffect::Read)]
+#[Trigger('Linear: Issue updated', 'Starts the flow when an existing Linear issue is changed.', itemsPath: 'issues', pollMinutes: 1, newestFirst: true)]
 class LinearListUpdatedIssuesNode extends AbstractLinearNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -24,37 +28,12 @@ class LinearListUpdatedIssuesNode extends AbstractLinearNode implements Supports
      */
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    public function type(): string
-    {
-        return 'linear_list_updated_issues';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: List Updated Issues';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the issues changed lately, most recently changed first. As a trigger it starts the flow each time an issue is changed (not when it is made).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->issueFilterFields(teamRequired: true),
-                'updated_within_minutes' => Field::advanced(Field::integer('Changed within (minutes)', 'Only issues changed this recently.', 1440, 1, 43200)),
-                'limit' => Field::integer('Max results', null, 10, 1, 250),
-            ],
+            ...$this->issueFilterFields(teamRequired: true),
+            'updated_within_minutes' => Field::advanced(Field::integer('Changed within (minutes)', 'Only issues changed this recently.', 1440, 1, 43200)),
+            'limit' => Field::integer('Max results', null, 10, 1, 250),
         ];
     }
 
@@ -65,14 +44,6 @@ class LinearListUpdatedIssuesNode extends AbstractLinearNode implements Supports
         $issues = $this->listAll($run, $config, $this->issuesQuery('updatedAt'), ['filter' => $this->issueFilter($run, $config, updatedSince: $since) ?: null], 'issues', $this->limit($config, 10));
 
         return ['issues' => array_map($this->shapeIssue(...), $issues), 'count' => count($issues)];
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'issues';
     }
 
     /**
@@ -95,43 +66,11 @@ class LinearListUpdatedIssuesNode extends AbstractLinearNode implements Supports
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Linear: Issue updated';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an existing Linear issue is changed.';
-    }
-
-    /**
      * Look back as far as the poll window, with a wide page.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'updated_within_minutes' => self::TRIGGER_WINDOW_MINUTES, 'limit' => 250];
-    }
-
-    /**
-     * Every minute.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 1;
-    }
-
-    /**
-     * Newest first, as the list is ordered by when issues changed.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 
     /**

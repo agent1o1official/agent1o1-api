@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Remind Signer', 'Sends a signer a reminder to sign. Dropbox Sign allows one reminder per signer every so often.', ActionEffect::External)]
 class DropboxSignRemindNode extends AbstractDropboxSignNode
 {
-    public function type(): string
-    {
-        return 'dropbox_sign_remind';
-    }
-
-    public function name(): string
-    {
-        return 'Dropbox Sign: Remind Signer';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a signer a reminder to sign. Dropbox Sign allows one reminder per signer every so often.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['signature_request_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'signature_request_id' => Field::text('Request ID', null, 'fa5c8a0b0f492d768749333ad6fcc214c111e967'),
-                'email' => Field::text('Signer’s email', 'Who to remind. They must be a signer on the request.', 'ada@example.com'),
-            ],
+            'signature_request_id' => Field::required(Field::text('Request ID', null, 'fa5c8a0b0f492d768749333ad6fcc214c111e967')),
+            'email' => Field::required(Field::text('Signer’s email', 'Who to remind. They must be a signer on the request.', 'ada@example.com')),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Section', 'Adds a section (column) to a project.', ActionEffect::Write)]
 class AsanaCreateSectionNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_create_section';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Create Section';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a section (column) to a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'project_id' => $this->projectField(),
-                'name' => Field::text('Name', null, 'In review'),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'project_id' => Field::required($this->projectField()),
+            'name' => Field::required(Field::text('Name', null, 'In review')),
         ];
     }
 

@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Workspaces', 'Lists the workspaces and organisations the user belongs to.', ActionEffect::Read)]
 class AsanaListWorkspacesNode extends AbstractAsanaNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'asana_list_workspaces';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Workspaces';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the workspaces and organisations the user belongs to.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

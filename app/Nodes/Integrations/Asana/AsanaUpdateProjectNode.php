@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Project', 'Renames a project, changes its description, or archives it. Only what is filled in changes.', ActionEffect::Write)]
 class AsanaUpdateProjectNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_update_project';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Update Project';
-    }
-
-    public function description(): string
-    {
-        return 'Renames a project, changes its description, or archives it. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'project_id' => $this->projectField(),
-                'name' => Field::text('New name'),
-                'notes' => Field::textarea('Description'),
-                'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'project_id' => Field::required($this->projectField()),
+            'name' => Field::text('New name'),
+            'notes' => Field::textarea('Description'),
+            'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
         ];
     }
 

@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Mentions of the App', 'Lists the messages in a channel that mention the connected app (@name).', ActionEffect::Read)]
+#[Trigger('Slack: App mentioned', 'Starts the flow when someone mentions the app (@name) in the channel.', itemsPath: 'mentions', newestFirst: true)]
 class SlackListMentionsNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -17,36 +21,11 @@ class SlackListMentionsNode extends AbstractSlackNode implements SupportsTrigger
      */
     private const int LOOKBACK_HOURS = 6;
 
-    public function type(): string
-    {
-        return 'slack_list_mentions';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: List Mentions of the App';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the messages in a channel that mention the connected app (@name).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789'),
-                'mentioned_within_hours' => Field::integer('Mentioned within (hours)', 'Only mentions this recent.', 24, 1, 720),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789')),
+            'mentioned_within_hours' => Field::integer('Mentioned within (hours)', 'Only mentions this recent.', 24, 1, 720),
         ];
     }
 
@@ -72,30 +51,6 @@ class SlackListMentionsNode extends AbstractSlackNode implements SupportsTrigger
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'mentions';
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Slack: App mentioned';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone mentions the app (@name) in the channel.';
-    }
-
-    /**
      * Look back the full window, whatever the node is set to.
      */
     public function triggerReadConfig(array $config): array
@@ -109,21 +64,5 @@ class SlackListMentionsNode extends AbstractSlackNode implements SupportsTrigger
     public function triggerItemId(array $item): string
     {
         return (string) ($item['ts'] ?? '');
-    }
-
-    /**
-     * Newest first, as the history is listed.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * Slack tells us the moment the app is mentioned: a slow check.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

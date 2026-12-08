@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -13,6 +15,7 @@ use PhpOffice\PhpSpreadsheet\Reader\Exception as ReaderException;
  * Turns a CSV, TSV or spreadsheet (xlsx, xls, ods) into rows a workflow can
  * loop over, filter and send on: one object per row, keyed by the header.
  */
+#[Node('Spreadsheet Parse', 'Turns CSV text or a CSV, Excel or OpenDocument file into rows, one object per row keyed by the column headings.', ActionEffect::Read)]
 class CsvParseNode extends PureDataNode
 {
     private const int MAX_ROWS = 20000;
@@ -26,39 +29,20 @@ class CsvParseNode extends PureDataNode
         'application/zip',
     ];
 
-    public function type(): string
-    {
-        return 'csv_parse';
-    }
-
-    public function name(): string
-    {
-        return 'Spreadsheet Parse';
-    }
-
     public function icon(): string
     {
         return 'csv-01';
     }
 
-    public function description(): string
-    {
-        return 'Turns CSV text or a CSV, Excel or OpenDocument file into rows, one object per row keyed by the column headings.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                'text' => Field::textarea('CSV text', 'Paste CSV or use {{templates}}. Leave empty to read a file instead.'),
-                ...FilePayload::inputFields('Spreadsheet'),
-                'delimiter' => Field::select('Separator', ['auto' => 'Detect', ',' => 'Comma', ';' => 'Semicolon', "\t" => 'Tab', '|' => 'Pipe'], 'CSV only.', 'auto'),
-                'has_header' => Field::boolean('First row is the headings', 'Off gives columns named column_1, column_2 and so on.', true),
-                'sheet' => Field::advanced(Field::text('Sheet', 'Excel or OpenDocument only: the sheet name. Leave empty for the first.')),
-                'skip_empty' => Field::advanced(Field::boolean('Skip empty rows', null, true)),
-            ],
+            'text' => Field::textarea('CSV text', 'Paste CSV or use {{templates}}. Leave empty to read a file instead.'),
+            ...FilePayload::inputFields('Spreadsheet'),
+            'delimiter' => Field::select('Separator', ['auto' => 'Detect', ',' => 'Comma', ';' => 'Semicolon', "\t" => 'Tab', '|' => 'Pipe'], 'CSV only.', 'auto'),
+            'has_header' => Field::boolean('First row is the headings', 'Off gives columns named column_1, column_2 and so on.', true),
+            'sheet' => Field::advanced(Field::text('Sheet', 'Excel or OpenDocument only: the sheet name. Leave empty for the first.')),
+            'skip_empty' => Field::advanced(Field::boolean('Skip empty rows', null, true)),
         ];
     }
 

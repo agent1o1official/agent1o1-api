@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Members', 'Finds people by part of an email address or name, in one audience or all of them.', ActionEffect::Read)]
 class MailchimpSearchMembersNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_search_members';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Search Members';
-    }
-
-    public function description(): string
-    {
-        return 'Finds people by part of an email address or name, in one audience or all of them.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search for', 'Part of an email address, first name or last name.', 'ada'),
-                'list_id' => Field::advanced($this->audienceField('Only this audience. Leave empty to search all.')),
-            ],
+            'query' => Field::required(Field::text('Search for', 'Part of an email address, first name or last name.', 'ada')),
+            'list_id' => Field::advanced($this->audienceField('Only this audience. Leave empty to search all.')),
         ];
     }
 

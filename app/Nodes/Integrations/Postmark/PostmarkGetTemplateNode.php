@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Template', 'Reads a template: its subject and bodies, and the values it expects.', ActionEffect::Read)]
 class PostmarkGetTemplateNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_get_template';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Get Template';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a template: its subject and bodies, and the values it expects.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['template'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'template' => Field::dynamic('Template', 'postmark.templates', null, 'welcome', allowCustom: true),
-            ],
+            'template' => Field::required(Field::dynamic('Template', 'postmark.templates', null, 'welcome', allowCustom: true)),
         ];
     }
 

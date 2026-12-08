@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Initiative', 'Changes an initiative\'s details, and links projects to it or takes them off. Only the fields you fill in change.', ActionEffect::Write)]
 class LinearUpdateInitiativeNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_initiative';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Initiative';
-    }
-
-    public function description(): string
-    {
-        return 'Changes an initiative\'s details, and links projects to it or takes them off. Only the fields you fill in change.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['initiative'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'initiative' => Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA'),
-                'name' => Field::text('Name'),
-                'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
-                'status' => Field::select('Status', ['Planned' => 'Planned', 'Active' => 'Active', 'Completed' => 'Completed']),
-                'target_date' => Field::datetime('Target date'),
-                'owner' => Field::dynamic('Owner', 'linear.users', 'Who owns it.', 'ada@acme.com'),
-                'link_projects' => Field::dynamic('Link projects', 'linear.projects', 'Projects to add to the initiative.', 'Website relaunch', multiple: true),
-                'unlink_projects' => Field::dynamic('Unlink projects', 'linear.projects', 'Projects to take off the initiative.', 'Old site', multiple: true),
-            ],
+            'initiative' => Field::required(Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA')),
+            'name' => Field::text('Name'),
+            'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
+            'status' => Field::select('Status', ['Planned' => 'Planned', 'Active' => 'Active', 'Completed' => 'Completed']),
+            'target_date' => Field::datetime('Target date'),
+            'owner' => Field::dynamic('Owner', 'linear.users', 'Who owns it.', 'ada@acme.com'),
+            'link_projects' => Field::dynamic('Link projects', 'linear.projects', 'Projects to add to the initiative.', 'Website relaunch', multiple: true),
+            'unlink_projects' => Field::dynamic('Unlink projects', 'linear.projects', 'Projects to take off the initiative.', 'Old site', multiple: true),
         ];
     }
 

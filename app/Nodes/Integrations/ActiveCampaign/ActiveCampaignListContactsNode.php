@@ -2,51 +2,30 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Contacts', 'Lists contacts, newest first, optionally of a list or tag, matching a search, or created or changed since a time. As a trigger it starts the flow for each new contact.', ActionEffect::Read)]
+#[Trigger('ActiveCampaign: New contact', 'Starts the flow when a contact is added in ActiveCampaign.', itemsPath: 'contacts', newestFirst: true)]
 class ActiveCampaignListContactsNode extends AbstractActiveCampaignNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'activecampaign_list_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists contacts, newest first, optionally of a list or tag, matching a search, or created or changed since a time. As a trigger it starts the flow for each new contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => Field::advanced($this->listField('Only on list')),
-                'tag_id' => Field::advanced(Field::dynamic('Only with tag', 'activecampaign.tags', null, 'customer', type: 'integer')),
-                'search' => Field::advanced(Field::text('Search', 'Part of an email, name or phone.')),
-                'created_after' => Field::advanced(Field::datetime('Created after')),
-                'updated_after' => Field::advanced(Field::datetime('Changed after')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'list_id' => Field::advanced($this->listField('Only on list')),
+            'tag_id' => Field::advanced(Field::dynamic('Only with tag', 'activecampaign.tags', null, 'customer', type: 'integer')),
+            'search' => Field::advanced(Field::text('Search', 'Part of an email, name or phone.')),
+            'created_after' => Field::advanced(Field::datetime('Created after')),
+            'updated_after' => Field::advanced(Field::datetime('Changed after')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -66,31 +45,11 @@ class ActiveCampaignListContactsNode extends AbstractActiveCampaignNode implemen
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'contacts';
-    }
-
-    public function triggerName(): string
-    {
-        return 'ActiveCampaign: New contact';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a contact is added in ActiveCampaign.';
-    }
-
     /**
      * Those created in the look-back window.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'created_after' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'updated_after' => null, 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

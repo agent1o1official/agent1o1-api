@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use InvalidArgumentException;
@@ -14,22 +15,14 @@ use InvalidArgumentException;
  * Shared by the Zoom nodes. Zoom signs a person in with OAuth and every call
  * is made as that person (`me`), against Zoom's one API address.
  */
+#[Integration(key: 'zoom', name: 'Zoom')]
 abstract class AbstractZoomNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
     use ParsesMeetingTimes;
 
     protected const string API_URL = 'https://api.zoom.us/v2';
-
-    public function category(): string
-    {
-        return 'zoom';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

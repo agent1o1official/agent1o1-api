@@ -2,22 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
 
 /**
  * Shared request handling for the Google Slides node family.
  */
+#[Integration(key: 'google_slides', name: 'Google Slides')]
 abstract class AbstractGoogleSlidesNode implements DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
-
-    public function category(): string
-    {
-        return 'google_slides';
-    }
+    use DescribedByAttributes;
 
     protected function baseUrl(): string
     {

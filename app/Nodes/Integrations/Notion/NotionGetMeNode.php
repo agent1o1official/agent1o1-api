@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Connected Account', 'Gets the bot behind the connection, and the workspace it is in.', ActionEffect::Read)]
 class NotionGetMeNode extends AbstractNotionNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'notion_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Get Connected Account';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the bot behind the connection, and the workspace it is in.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

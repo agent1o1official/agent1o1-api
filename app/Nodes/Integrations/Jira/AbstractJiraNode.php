@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -27,8 +29,10 @@ use RuntimeException;
  * Rich text is ADF on the wire and Markdown or plain text in a flow (JiraAdf).
  * A field that names a person takes an account id, an email or a display name.
  */
+#[Integration(key: 'jira', name: 'Jira')]
 abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string GATEWAY = 'https://api.atlassian.com';
@@ -49,11 +53,6 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
      * The most bytes of a file the attachment nodes move.
      */
     protected const int MAX_FILE_BYTES = 10_485_760;
-
-    public function category(): string
-    {
-        return 'jira';
-    }
 
     /**
      * The site setting every node starts with, after the account picker.

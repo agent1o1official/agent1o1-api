@@ -2,6 +2,9 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,8 +13,8 @@ use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use App\Services\Web\WebFetcher;
 use Carbon\Carbon;
 use RuntimeException;
@@ -23,9 +26,12 @@ use Throwable;
  * podcast, a job board. Switched on as a trigger it starts the flow for each
  * new entry.
  */
+#[Node('RSS Feed', 'Reads an RSS or Atom feed and returns its entries, newest first. As a trigger, it starts the flow for each new entry.', ActionEffect::Read, category: NodeCategory::DataTransform)]
+#[Trigger('RSS: New entry', 'Starts the flow for each new entry in an RSS or Atom feed, such as a new blog post, release or job listing.', itemsPath: 'items', pollMinutes: 15, newestFirst: true)]
 class RssReadNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract, SupportsTriggerMode
 {
     use ActsAsTrigger;
+    use DescribedByAttributes;
 
     private const int MAX_ITEMS = 200;
 
@@ -33,46 +39,17 @@ class RssReadNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, Node
 
     public function __construct(private readonly WebFetcher $fetcher) {}
 
-    public function type(): string
-    {
-        return 'rss_read';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'RSS Feed';
-    }
-
     public function icon(): string
     {
         return 'rss';
     }
 
-    public function description(): string
-    {
-        return 'Reads an RSS or Atom feed and returns its entries, newest first. As a trigger, it starts the flow for each new entry.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['url'],
-            'properties' => [
-                'url' => [...Field::text('Feed address', 'The feed’s web address, usually ending in /feed, /rss or .xml.', 'https://example.com/feed'), 'format' => 'uri'],
-                'limit' => Field::integer('Most entries', null, 20, 1, self::MAX_ITEMS),
-                'keyword' => Field::advanced(Field::text('Only entries mentioning', 'Optional. Keep entries whose title or summary contains this word or phrase.')),
-            ],
+            'url' => Field::required([...Field::text('Feed address', 'The feed’s web address, usually ending in /feed, /rss or .xml.', 'https://example.com/feed'), 'format' => 'uri']),
+            'limit' => Field::integer('Most entries', null, 20, 1, self::MAX_ITEMS),
+            'keyword' => Field::advanced(Field::text('Only entries mentioning', 'Optional. Keep entries whose title or summary contains this word or phrase.')),
         ];
     }
 
@@ -251,33 +228,8 @@ class RssReadNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, Node
         return preg_match('#^https?://#i', trim($value)) === 1 ? trim($value) : null;
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
-    }
-
-    public function triggerName(): string
-    {
-        return 'RSS: New entry';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow for each new entry in an RSS or Atom feed, such as a new blog post, release or job listing.';
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 15;
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => self::TRIGGER_ITEMS];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

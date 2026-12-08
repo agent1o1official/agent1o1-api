@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -21,16 +23,13 @@ use stdClass;
  * `X-Postmark-Account-Token`. Lists page with `count` and `offset` (Postmark
  * stops at 10 000 records in all), and every field is in PascalCase.
  */
+#[Integration(key: 'postmark', name: 'Postmark')]
 abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.postmarkapp.com';
-
-    public function category(): string
-    {
-        return 'postmark';
-    }
 
     /**
      * Call Postmark and return the decoded body (null for "no content").

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Mailing Lists', 'Lists the mailing lists with their subscriber counts, and checks the connection works.', ActionEffect::Read)]
 class ZohoCampaignsListListsNode extends AbstractZohoCampaignsNode
 {
-    public function type(): string
-    {
-        return 'zoho_campaigns_list_lists';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Campaigns: List Mailing Lists';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the mailing lists with their subscriber counts, and checks the connection works.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

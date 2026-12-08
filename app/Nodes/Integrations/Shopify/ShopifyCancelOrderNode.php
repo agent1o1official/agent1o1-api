@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Cancel Order', 'Cancels an order, optionally putting the items back in stock and telling the customer. This can\'t be undone.', ActionEffect::Destructive)]
 class ShopifyCancelOrderNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_cancel_order';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Cancel Order';
-    }
-
-    public function description(): string
-    {
-        return 'Cancels an order, optionally putting the items back in stock and telling the customer. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'order_id' => Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469'),
-                'reason' => Field::select('Reason', ['customer' => 'Customer changed their mind', 'inventory' => 'Out of stock', 'fraud' => 'Fraud', 'declined' => 'Payment declined', 'other' => 'Other'], null, 'other'),
-                'restock' => Field::boolean('Put the items back in stock'),
-                'notify_customer' => Field::boolean('Email the customer'),
-            ],
+            'order_id' => Field::required(Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469')),
+            'reason' => Field::select('Reason', ['customer' => 'Customer changed their mind', 'inventory' => 'Out of stock', 'fraud' => 'Fraud', 'declined' => 'Payment declined', 'other' => 'Other'], null, 'other'),
+            'restock' => Field::boolean('Put the items back in stock'),
+            'notify_customer' => Field::boolean('Email the customer'),
         ];
     }
 

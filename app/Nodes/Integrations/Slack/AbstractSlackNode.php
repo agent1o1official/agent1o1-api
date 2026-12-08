@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -16,16 +18,13 @@ use RuntimeException;
  * referenced by `config['credential_id']`, or a plain `access_token` config
  * field for nodes configured before `ConnectorCredential` existed.
  */
+#[Integration(key: 'slack', name: 'Slack')]
 abstract class AbstractSlackNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://slack.com/api/';
-
-    public function category(): string
-    {
-        return 'slack';
-    }
 
     /**
      * @param  array<string, mixed>  $config

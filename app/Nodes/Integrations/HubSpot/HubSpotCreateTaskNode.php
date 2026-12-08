@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Task', 'Creates a to-do, linked to a contact, company, deal or ticket, for someone to do.', ActionEffect::External)]
 class HubSpotCreateTaskNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_create_task';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Create Task';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a to-do, linked to a contact, company, deal or ticket, for someone to do.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object', 'record_id', 'subject'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::select('For', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts'),
-                'record_id' => Field::text('Record id', 'The id from a previous step (a number).'),
-                'subject' => Field::text('Title', null, 'Call back about the quote'),
-                'body' => Field::textarea('Notes'),
-                'due' => Field::advanced(Field::datetime('Due', 'Empty is now.')),
-                'priority' => Field::advanced(Field::select('Priority', ['NONE' => 'None', 'LOW' => 'Low', 'MEDIUM' => 'Medium', 'HIGH' => 'High'], null, 'NONE')),
-                'owner_id' => $this->ownerField('Assign to'),
-            ],
+            'object' => Field::required(Field::select('For', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts')),
+            'record_id' => Field::required(Field::text('Record id', 'The id from a previous step (a number).')),
+            'subject' => Field::required(Field::text('Title', null, 'Call back about the quote')),
+            'body' => Field::textarea('Notes'),
+            'due' => Field::advanced(Field::datetime('Due', 'Empty is now.')),
+            'priority' => Field::advanced(Field::select('Priority', ['NONE' => 'None', 'LOW' => 'Low', 'MEDIUM' => 'Medium', 'HIGH' => 'High'], null, 'NONE')),
+            'owner_id' => $this->ownerField('Assign to'),
         ];
     }
 

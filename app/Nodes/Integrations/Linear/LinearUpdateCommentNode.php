@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Update Comment', 'Changes the text of a comment.', ActionEffect::Write)]
 class LinearUpdateCommentNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_comment';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the text of a comment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['comment_id', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'comment_id' => Field::text('Comment id', 'The "id" of a comment from List Comments or Create Comment.'),
-                'body' => Field::textarea('Comment', 'The new text. Markdown is supported.'),
-            ],
+            'comment_id' => Field::required(Field::text('Comment id', 'The "id" of a comment from List Comments or Create Comment.')),
+            'body' => Field::required(Field::textarea('Comment', 'The new text. Markdown is supported.')),
         ];
     }
 

@@ -2,9 +2,10 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Ai\EndpointUrlGuard;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\Response;
@@ -12,46 +13,22 @@ use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
+#[Node('Upload Video', 'Uploads a video from a link to the connected account\'s channel. Costs 1,600 of your daily YouTube quota units. Videos from API projects Google has not audited stay private.', ActionEffect::Write)]
 class YouTubeUploadVideoNode extends AbstractYouTubeNode
 {
     private const int MAX_BYTES = 500 * 1024 * 1024;
 
     private const string UPLOAD_URL = 'https://www.googleapis.com/upload/youtube/v3/videos';
 
-    public function type(): string
-    {
-        return 'google_youtube_upload_video';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Upload Video';
-    }
-
-    public function description(): string
-    {
-        return 'Uploads a video from a link to the connected account\'s channel. Costs 1,600 of your daily YouTube quota units. Videos from API projects Google has not audited stay private.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['video_url', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'video_url' => Field::text('Video file link', 'A public https link to the video file (up to 500 MB).', 'https://example.com/video.mp4'),
-                'title' => Field::text('Title', null, 'Launch day recap'),
-                'description' => Field::textarea('Description'),
-                'tags' => Field::list('Tags', null, 'tutorial'),
-                'privacy' => $this->privacyField('private'),
-                'made_for_kids' => Field::boolean('Made for kids', 'YouTube requires you to say whether the video is made for children.'),
-            ],
+            'video_url' => Field::required(Field::text('Video file link', 'A public https link to the video file (up to 500 MB).', 'https://example.com/video.mp4')),
+            'title' => Field::required(Field::text('Title', null, 'Launch day recap')),
+            'description' => Field::textarea('Description'),
+            'tags' => Field::list('Tags', null, 'tutorial'),
+            'privacy' => $this->privacyField('private'),
+            'made_for_kids' => Field::boolean('Made for kids', 'YouTube requires you to say whether the video is made for children.'),
         ];
     }
 

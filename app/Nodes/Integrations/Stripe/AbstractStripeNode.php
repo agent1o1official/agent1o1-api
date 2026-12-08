@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -23,8 +25,10 @@ use RuntimeException;
  * which `encode()` takes care of. An id is checked against its prefix before it
  * goes into a URL, so a value from an earlier step can't reach another path.
  */
+#[Integration(key: 'stripe', name: 'Stripe')]
 abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential {
         credentialFields as private baseCredentialFields;
     }
@@ -35,11 +39,6 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
      * Records Stripe returns in one page.
      */
     protected const int PAGE = 100;
-
-    public function category(): string
-    {
-        return 'stripe';
-    }
 
     /**
      * Call Stripe and return the decoded body.

@@ -2,13 +2,14 @@
 
 namespace App\Nodes\Integrations\DocuSign;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -24,19 +25,11 @@ use RuntimeException;
  * The login server is the live one unless the install points at DocuSign's
  * developer sandbox (`connectors.docusign.auth_host`).
  */
+#[Integration(key: 'docusign', name: 'DocuSign')]
 abstract class AbstractDocuSignNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
-
-    public function category(): string
-    {
-        return 'docusign';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
+    use DescribedByAttributes;
 
     protected function serviceName(): string
     {

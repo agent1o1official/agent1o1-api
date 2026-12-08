@@ -6,8 +6,8 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
+use App\Nodes\Concerns\DescribedByAttributes;
 use InvalidArgumentException;
 
 /**
@@ -21,20 +21,14 @@ use InvalidArgumentException;
  */
 abstract class PureDataNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     /**
      * Every pure data node lives in Data & Transform.
      */
     public function category(): string
     {
         return NodeCategory::DataTransform->value;
-    }
-
-    /**
-     * Reshaping data changes nothing outside the run.
-     */
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
     }
 
     /**

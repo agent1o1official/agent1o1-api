@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -21,16 +23,13 @@ use RuntimeException;
  * UUID. Custom fields are named by a long generated key, so they travel as a JSON
  * map of key and value.
  */
+#[Integration(key: 'pipedrive', name: 'Pipedrive')]
 abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.pipedrive.com/v1';
-
-    public function category(): string
-    {
-        return 'pipedrive';
-    }
 
     /**
      * Call Pipedrive and return the whole decoded body.

@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Get Email Stats', 'Reads the email stats (delivered, opens, clicks, bounces...) for a date range, by day, week or month, with totals.', ActionEffect::Read)]
 class SendGridGetStatsNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_get_stats';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Get Email Stats';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the email stats (delivered, opens, clicks, bounces...) for a date range, by day, week or month, with totals.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'start_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
-                'end_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
-                'aggregated_by' => Field::advanced(Field::select('Group by', ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'], null, 'day')),
-            ],
+            'start_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
+            'end_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
+            'aggregated_by' => Field::advanced(Field::select('Group by', ['day' => 'Day', 'week' => 'Week', 'month' => 'Month'], null, 'day')),
         ];
     }
 

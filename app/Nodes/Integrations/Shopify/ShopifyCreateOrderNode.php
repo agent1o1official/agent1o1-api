@@ -2,48 +2,30 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Order', 'Creates an order from variants (or custom items), for a customer or an email address.')]
 class ShopifyCreateOrderNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_create_order';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Create Order';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an order from variants (or custom items), for a customer or an email address.';
-    }
-
     public function effect(array $config): ActionEffect
     {
         return filter_var($config['send_receipt'] ?? false, FILTER_VALIDATE_BOOLEAN) ? ActionEffect::External : ActionEffect::Write;
     }
 
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['line_items'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'line_items' => Field::json('Line items', 'A list of {"variant_id": 123, "quantity": 1}, or {"title": "Custom", "price": "9.99", "quantity": 1}.', 'array'),
-                'customer_id' => Field::dynamic('Customer', 'shopify.customers', null, '207119551'),
-                'email' => Field::text('Email', 'For an order without a customer.', 'ada@example.com'),
-                'financial_status' => Field::select('Payment', ['pending' => 'Pending', 'paid' => 'Paid'], null, 'pending'),
-                'send_receipt' => Field::boolean('Email the customer a receipt'),
-                'note' => Field::advanced(Field::text('Note')),
-                'tags' => Field::advanced(Field::list('Tags')),
-            ],
+            'line_items' => Field::required(Field::json('Line items', 'A list of {"variant_id": 123, "quantity": 1}, or {"title": "Custom", "price": "9.99", "quantity": 1}.', 'array')),
+            'customer_id' => Field::dynamic('Customer', 'shopify.customers', null, '207119551'),
+            'email' => Field::text('Email', 'For an order without a customer.', 'ada@example.com'),
+            'financial_status' => Field::select('Payment', ['pending' => 'Pending', 'paid' => 'Paid'], null, 'pending'),
+            'send_receipt' => Field::boolean('Email the customer a receipt'),
+            'note' => Field::advanced(Field::text('Note')),
+            'tags' => Field::advanced(Field::list('Tags')),
         ];
     }
 

@@ -2,46 +2,30 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
 /**
  * Compares two versions of a text and reports what changed and whether it
  * matters. Identical text is answered at once, without a model call.
  */
+#[Node('AI Compare', 'Compares two versions of a document, contract, policy or page and lists what changed and whether it is significant.', ActionEffect::Read)]
 class AiCompareNode extends AbstractAiNode
 {
-    public function type(): string
-    {
-        return 'ai_compare';
-    }
-
-    public function name(): string
-    {
-        return 'AI Compare';
-    }
-
     public function icon(): string
     {
         return 'git-compare';
     }
 
-    public function description(): string
-    {
-        return 'Compares two versions of a document, contract, policy or page and lists what changed and whether it is significant.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['original', 'revised'],
-            'properties' => [
-                'original' => Field::textarea('Original', 'The earlier version, or the one to measure against.'),
-                'revised' => Field::textarea('Revised', 'The newer version.'),
-                'focus' => Field::text('What matters', 'Optional. What to pay most attention to, e.g. prices, dates and liability.', 'prices and dates'),
-                ...$this->modelFields(),
-            ],
+            'original' => Field::required(Field::textarea('Original', 'The earlier version, or the one to measure against.')),
+            'revised' => Field::required(Field::textarea('Revised', 'The newer version.')),
+            'focus' => Field::text('What matters', 'Optional. What to pay most attention to, e.g. prices, dates and liability.', 'prices and dates'),
+            ...$this->modelFields(),
         ];
     }
 

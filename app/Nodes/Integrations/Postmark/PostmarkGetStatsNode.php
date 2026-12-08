@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Get Email Stats', 'Reads the totals sent, bounced, spam complaints, opens and clicks for a date range, optionally for one tag.', ActionEffect::Read)]
 class PostmarkGetStatsNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_get_stats';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Get Email Stats';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the totals sent, bounced, spam complaints, opens and clicks for a date range, optionally for one tag.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'from_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
-                'to_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
-                'tag' => Field::advanced(Field::text('Tag')),
-                'stream' => $this->streamField(),
-            ],
+            'from_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
+            'to_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
+            'tag' => Field::advanced(Field::text('Tag')),
+            'stream' => $this->streamField(),
         ];
     }
 

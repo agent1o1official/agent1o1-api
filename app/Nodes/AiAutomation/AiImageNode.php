@@ -2,8 +2,10 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use Laravel\Ai\Image;
 
@@ -11,40 +13,22 @@ use Laravel\Ai\Image;
  * Makes an image from a description. The file comes out in the shape other
  * steps can attach to an email or post.
  */
+#[Node('AI Generate Image', 'Creates an image from a description, such as a product shot, an illustration or a social graphic, and returns it as a file.', ActionEffect::Read)]
 class AiImageNode extends AbstractAiNode
 {
     private const int MAX_PROMPT_CHARACTERS = 4000;
-
-    public function type(): string
-    {
-        return 'ai_image';
-    }
-
-    public function name(): string
-    {
-        return 'AI Generate Image';
-    }
 
     public function icon(): string
     {
         return 'image-add-01';
     }
 
-    public function description(): string
-    {
-        return 'Creates an image from a description, such as a product shot, an illustration or a social graphic, and returns it as a file.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['prompt'],
-            'properties' => [
-                'prompt' => Field::textarea('Describe the image', 'Subject, setting, style and mood. Use {{templates}} to take it from an earlier step.'),
-                'shape' => Field::select('Shape', ['square' => 'Square', 'landscape' => 'Landscape', 'portrait' => 'Portrait'], null, 'square'),
-                'quality' => Field::advanced(Field::select('Quality', ['standard' => 'Standard', 'high' => 'High'], 'High takes longer and costs the provider more.', 'standard')),
-            ],
+            'prompt' => Field::required(Field::textarea('Describe the image', 'Subject, setting, style and mood. Use {{templates}} to take it from an earlier step.')),
+            'shape' => Field::select('Shape', ['square' => 'Square', 'landscape' => 'Landscape', 'portrait' => 'Portrait'], null, 'square'),
+            'quality' => Field::advanced(Field::select('Quality', ['standard' => 'Standard', 'high' => 'High'], 'High takes longer and costs the provider more.', 'standard')),
         ];
     }
 

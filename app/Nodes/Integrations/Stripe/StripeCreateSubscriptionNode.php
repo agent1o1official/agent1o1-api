@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Subscription', 'Subscribes a customer to a price.', ActionEffect::External)]
 class StripeCreateSubscriptionNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_subscription';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Subscription';
-    }
-
-    public function description(): string
-    {
-        return 'Subscribes a customer to a price.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id', 'price_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => Field::dynamic('Customer', 'stripe.customers', null, 'cus_...'),
-                'price_id' => Field::dynamic('Price', 'stripe.prices', null, 'price_...'),
-                'quantity' => Field::integer('Quantity', null, 1, 1),
-                'trial_days' => Field::integer('Trial days', null, null, 1, 730),
-                'default_payment_method' => Field::advanced(Field::text('Payment method', null, 'pm_...')),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'customer_id' => Field::required(Field::dynamic('Customer', 'stripe.customers', null, 'cus_...')),
+            'price_id' => Field::required(Field::dynamic('Price', 'stripe.prices', null, 'price_...')),
+            'quantity' => Field::integer('Quantity', null, 1, 1),
+            'trial_days' => Field::integer('Trial days', null, null, 1, 730),
+            'default_payment_method' => Field::advanced(Field::text('Payment method', null, 'pm_...')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Assign Member to Card', 'Adds a person to a card.', ActionEffect::Write)]
 class TrelloAddMemberNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_add_member';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Assign Member to Card';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a person to a card.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['card_id', 'member_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'card_id' => Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e'),
-                'board_id' => $this->boardField(),
-                'member_id' => Field::dynamic('Member', 'trello.members', null, 'Ada', dependsOn: ['board_id']),
-            ],
+            'card_id' => Field::required(Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e')),
+            'board_id' => $this->boardField(),
+            'member_id' => Field::required(Field::dynamic('Member', 'trello.members', null, 'Ada', dependsOn: ['board_id'])),
         ];
     }
 

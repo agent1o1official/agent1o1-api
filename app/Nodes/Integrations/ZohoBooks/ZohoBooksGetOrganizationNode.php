@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Organization', 'Reads the connected organization and checks the connection works.', ActionEffect::Read)]
 class ZohoBooksGetOrganizationNode extends AbstractZohoBooksNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'zoho_books_get_organization';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Get Organization';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the connected organization and checks the connection works.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

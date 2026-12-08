@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Audience', 'Gets one audience: its counts, rates and sender defaults.', ActionEffect::Read)]
 class MailchimpGetAudienceNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_get_audience';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Get Audience';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one audience: its counts, rates and sender defaults.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-            ],
+            'list_id' => Field::required($this->audienceField()),
         ];
     }
 

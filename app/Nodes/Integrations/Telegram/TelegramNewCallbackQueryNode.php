@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('Button Pressed', 'Starts a flow when someone presses a button with callback data under a message the bot sent. Answer it with "Answer Button Press" so the button stops spinning. Needs instant delivery.', ActionEffect::Read)]
+#[Trigger('Telegram: Button pressed', 'Starts the flow when someone presses an inline button under a message the bot sent.')]
 class TelegramNewCallbackQueryNode extends AbstractTelegramTriggerNode
 {
-    public function type(): string
-    {
-        return 'telegram_new_callback_query';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Button Pressed';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when someone presses a button with callback data under a message the bot sent. Answer it with "Answer Button Press" so the button stops spinning. Needs instant delivery.';
-    }
-
     public function kind(): string
     {
         return 'callback_query';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Telegram: Button pressed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone presses an inline button under a message the bot sent.';
     }
 
     protected function filterFields(): array

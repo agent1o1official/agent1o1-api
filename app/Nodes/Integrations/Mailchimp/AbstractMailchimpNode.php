@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -23,19 +25,16 @@ use stdClass;
  * "subscriber hash"): the nodes take the email and work the hash out, so
  * "Alice@Example.com" and "alice@example.com" are the same person.
  */
+#[Integration(key: 'mailchimp', name: 'Mailchimp')]
 abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
      * The most records Mailchimp returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
-
-    public function category(): string
-    {
-        return 'mailchimp';
-    }
 
     /**
      * The API host for a key, from the data center it ends with.

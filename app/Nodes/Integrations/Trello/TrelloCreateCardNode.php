@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Card', 'Adds a card to a list, with a description, due date, labels and members.', ActionEffect::Write)]
 class TrelloCreateCardNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_create_card';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Create Card';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a card to a list, with a description, due date, labels and members.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'list_id' => $this->listField(),
-                'name' => Field::text('Title', null, 'Write the launch email'),
-                'description' => Field::textarea('Description'),
-                'due' => Field::advanced(Field::datetime('Due')),
-                'label_ids' => Field::advanced(Field::dynamic('Labels', 'trello.labels', null, 'Urgent', multiple: true, type: 'array', dependsOn: ['board_id'])),
-                'member_ids' => Field::advanced(Field::dynamic('Members', 'trello.members', null, 'Ada', multiple: true, type: 'array', dependsOn: ['board_id'])),
-                'url_source' => Field::advanced(Field::text('Attach a link', 'A web address added as an attachment.')),
-                'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
-            ],
+            'board_id' => $this->boardField(),
+            'list_id' => Field::required($this->listField()),
+            'name' => Field::required(Field::text('Title', null, 'Write the launch email')),
+            'description' => Field::textarea('Description'),
+            'due' => Field::advanced(Field::datetime('Due')),
+            'label_ids' => Field::advanced(Field::dynamic('Labels', 'trello.labels', null, 'Urgent', multiple: true, type: 'array', dependsOn: ['board_id'])),
+            'member_ids' => Field::advanced(Field::dynamic('Members', 'trello.members', null, 'Ada', multiple: true, type: 'array', dependsOn: ['board_id'])),
+            'url_source' => Field::advanced(Field::text('Attach a link', 'A web address added as an attachment.')),
+            'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
         ];
     }
 

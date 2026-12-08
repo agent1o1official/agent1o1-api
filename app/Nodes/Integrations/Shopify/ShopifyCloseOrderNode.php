@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Close Order', 'Closes an order that is complete.', ActionEffect::Write)]
 class ShopifyCloseOrderNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_close_order';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Close Order';
-    }
-
-    public function description(): string
-    {
-        return 'Closes an order that is complete.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'order_id' => Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469'),
-            ],
+            'order_id' => Field::required(Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469')),
         ];
     }
 

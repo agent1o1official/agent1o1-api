@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -22,8 +24,10 @@ use RuntimeException;
  * are Klaviyo's own text (`equals(email,"a@b.co")`) and anything a person types
  * into one is quoted and escaped first.
  */
+#[Integration(key: 'klaviyo', name: 'Klaviyo')]
 abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://a.klaviyo.com/api';
@@ -32,11 +36,6 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
      * The API revision every call asks for.
      */
     private const string REVISION = '2024-10-15';
-
-    public function category(): string
-    {
-        return 'klaviyo';
-    }
 
     /**
      * Call Klaviyo and return the decoded body (null for "no content").

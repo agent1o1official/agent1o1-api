@@ -2,13 +2,15 @@
 
 namespace App\Nodes\FlowLogic;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Workflows\ConditionEvaluator;
 use Illuminate\Support\Arr;
 
@@ -18,48 +20,22 @@ use Illuminate\Support\Arr;
  * `GraphAdvancer` routes the non-matching branch to `skipped` via the edge
  * whose `condition` doesn't match this node's `result`.
  */
+#[Node('Filter', 'A binary gate: passes or fails based on comparing a context value against a condition.', ActionEffect::Read, category: NodeCategory::FlowLogic)]
 class FilterNode implements DeclaresEffect, HasIcon, NodeContract
 {
-    public function type(): string
-    {
-        return 'filter';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::FlowLogic->value;
-    }
-
-    public function name(): string
-    {
-        return 'Filter';
-    }
+    use DescribedByAttributes;
 
     public function icon(): string
     {
         return 'filter';
     }
 
-    public function description(): string
-    {
-        return 'A binary gate: passes or fails based on comparing a context value against a condition.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['path', 'operator'],
-            'properties' => [
-                'path' => Field::text('Value to check', 'A path into the run, e.g. input.status or nodes.fetch.output.total.', 'input.status'),
-                'operator' => Field::select('Condition', ConditionEvaluator::OPERATORS, default: 'equals'),
-                'value' => ['title' => 'Compare to', 'description' => 'Not needed for Is empty, Is not empty, Is true or Is false.', 'x-widget' => 'text'],
-            ],
+            'path' => Field::required(Field::text('Value to check', 'A path into the run, e.g. input.status or nodes.fetch.output.total.', 'input.status')),
+            'operator' => Field::required(Field::select('Condition', ConditionEvaluator::OPERATORS, default: 'equals')),
+            'value' => ['title' => 'Compare to', 'description' => 'Not needed for Is empty, Is not empty, Is true or Is false.', 'x-widget' => 'text'],
         ];
     }
 

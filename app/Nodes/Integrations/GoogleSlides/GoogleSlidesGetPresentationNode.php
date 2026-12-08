@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Presentation', 'Reads a presentation: its title and the text on each slide.', ActionEffect::Read)]
 class GoogleSlidesGetPresentationNode extends AbstractGoogleSlidesNode
 {
-    public function type(): string
-    {
-        return 'google_slides_get_presentation';
-    }
-
-    public function name(): string
-    {
-        return 'Google Slides: Get Presentation';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a presentation: its title and the text on each slide.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['presentation_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'presentation_id' => $this->presentationField(),
-            ],
+            'presentation_id' => Field::required($this->presentationField()),
         ];
     }
 

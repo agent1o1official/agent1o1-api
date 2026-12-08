@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use InvalidArgumentException;
 
@@ -15,21 +16,13 @@ use InvalidArgumentException;
  * Every call spends Hunter credits, so each is a Read that costs the account
  * something; it is the account's own key, never ours.
  */
+#[Integration(key: 'hunter', name: 'Hunter')]
 abstract class AbstractHunterNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.hunter.io/v2';
-
-    public function category(): string
-    {
-        return 'hunter';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

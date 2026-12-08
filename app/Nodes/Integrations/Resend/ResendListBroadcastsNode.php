@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Broadcasts', 'Lists the broadcasts with their status.', ActionEffect::Read)]
 class ResendListBroadcastsNode extends AbstractResendNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'resend_list_broadcasts';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: List Broadcasts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the broadcasts with their status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

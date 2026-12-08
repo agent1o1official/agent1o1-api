@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Video', 'Sends a video from a link or a Telegram file id, with a caption.', ActionEffect::External)]
 class TelegramSendVideoNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_video';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Video';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a video from a link or a Telegram file id, with a caption.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

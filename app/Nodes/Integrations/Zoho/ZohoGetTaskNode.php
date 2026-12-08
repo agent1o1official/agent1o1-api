@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Task', 'Reads a task by id. Says whether it exists.', ActionEffect::Read)]
 class ZohoGetTaskNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_get_task';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Get Task';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a task by id. Says whether it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Record id', 'An id from a previous step.'),
-                'read_fields' => Field::advanced(Field::list('More fields to read', 'API names, one per row.')),
-            ],
+            'record_id' => Field::required(Field::text('Record id', 'An id from a previous step.')),
+            'read_fields' => Field::advanced(Field::list('More fields to read', 'API names, one per row.')),
         ];
     }
 

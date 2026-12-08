@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -19,16 +21,13 @@ use stdClass;
  * last id, `has_more`). A contact is found by its id or its email, which Resend
  * accepts in the same place.
  */
+#[Integration(key: 'resend', name: 'Resend')]
 abstract class AbstractResendNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.resend.com';
-
-    public function category(): string
-    {
-        return 'resend';
-    }
 
     /**
      * Call Resend and return the decoded body (null for "no content").

@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Campaign Links', 'Lists the links of a sent campaign with how often each was clicked.', ActionEffect::Read)]
 class MailchimpListCampaignClicksNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_campaign_clicks';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Campaign Links';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the links of a sent campaign with how often each was clicked.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField('A sent campaign.'),
-            ],
+            'campaign_id' => Field::required($this->campaignField('A sent campaign.')),
         ];
     }
 

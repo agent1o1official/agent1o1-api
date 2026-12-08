@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Webhook', 'Removes a webhook from a form by its tag.', ActionEffect::Destructive)]
 class TypeformDeleteWebhookNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_delete_webhook';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Delete Webhook';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a webhook from a form by its tag.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'tag'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'tag' => Field::text('Tag', 'The webhook\'s tag.', 'crm-sync'),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'tag' => Field::required(Field::text('Tag', 'The webhook\'s tag.', 'crm-sync')),
         ];
     }
 

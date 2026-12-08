@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Campaign', 'Deletes a campaign (a sent one keeps its reports in Mailchimp only until deleted).', ActionEffect::Destructive)]
 class MailchimpDeleteCampaignNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_delete_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Delete Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a campaign (a sent one keeps its reports in Mailchimp only until deleted).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
         ];
     }
 

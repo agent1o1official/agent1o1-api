@@ -2,9 +2,11 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
-use App\Nodes\Support\Field;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\UntrustedContent;
 use App\Services\Ai\ByokProviderRegistrar;
@@ -17,6 +19,7 @@ use App\Services\Ai\WorkspaceModels;
  * contain the answer it says so, without asking the model at all if there is
  * nothing to read, so it cannot invent one.
  */
+#[Node('AI Answer with Sources', 'Answers a question using only your sources, cites them, and says so when the answer is not there.', ActionEffect::Read)]
 class AiAnswerNode extends AbstractAiNode
 {
     public function __construct(
@@ -28,40 +31,21 @@ class AiAnswerNode extends AbstractAiNode
         parent::__construct($modelCatalog, $byok, $workspaceModels);
     }
 
-    public function type(): string
-    {
-        return 'ai_answer';
-    }
-
-    public function name(): string
-    {
-        return 'AI Answer with Sources';
-    }
-
     public function icon(): string
     {
         return 'question';
     }
 
-    public function description(): string
-    {
-        return 'Answers a question using only your sources, cites them, and says so when the answer is not there.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['question'],
-            'properties' => [
-                'question' => Field::textarea('Question', 'Use {{templates}} to take it from an earlier step.'),
-                'context' => Field::textarea('Sources to use', 'Optional. Text to answer from, such as a policy, a document or an earlier step’s output.'),
-                'use_knowledge_base' => Field::boolean('Search the knowledge base', 'Also look for passages in your knowledge base.', true),
-                'collection' => Field::advanced(Field::text('Knowledge collection', 'Search only this collection.', 'help-center')),
-                'max_sources' => Field::advanced(Field::integer('Most knowledge passages', null, 5, 1, 10)),
-                'style' => Field::advanced(Field::text('Answer style', 'e.g. short and friendly, or step by step.', 'concise and friendly')),
-                ...$this->modelFields(),
-            ],
+            'question' => Field::required(Field::textarea('Question', 'Use {{templates}} to take it from an earlier step.')),
+            'context' => Field::textarea('Sources to use', 'Optional. Text to answer from, such as a policy, a document or an earlier step’s output.'),
+            'use_knowledge_base' => Field::boolean('Search the knowledge base', 'Also look for passages in your knowledge base.', true),
+            'collection' => Field::advanced(Field::text('Knowledge collection', 'Search only this collection.', 'help-center')),
+            'max_sources' => Field::advanced(Field::integer('Most knowledge passages', null, 5, 1, 10)),
+            'style' => Field::advanced(Field::text('Answer style', 'e.g. short and friendly, or step by step.', 'concise and friendly')),
+            ...$this->modelFields(),
         ];
     }
 

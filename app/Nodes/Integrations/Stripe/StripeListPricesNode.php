@@ -2,42 +2,20 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Prices', 'Lists prices, newest first.', ActionEffect::Read)]
 class StripeListPricesNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_list_prices';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: List Prices';
-    }
-
-    public function description(): string
-    {
-        return 'Lists prices, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'product_id' => Field::dynamic('Product', 'stripe.products', null, 'prod_...'),
-                'active' => Field::select('Status', ['' => 'Any', 'true' => 'Active', 'false' => 'Archived']),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'product_id' => Field::dynamic('Product', 'stripe.products', null, 'prod_...'),
+            'active' => Field::select('Status', ['' => 'Any', 'true' => 'Active', 'false' => 'Archived']),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 

@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -20,8 +22,10 @@ use RuntimeException;
  * numbers (as text); groups and columns are short ids such as `topics` and
  * `status`; a column's value is written as JSON.
  */
+#[Integration(key: 'monday', name: 'monday.com')]
 abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.monday.com/v2';
@@ -32,11 +36,6 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
      * The fields every item node asks for.
      */
     protected const string ITEM_FIELDS = 'id name state created_at updated_at url group { id title } board { id } column_values { id text type column { title } }';
-
-    public function category(): string
-    {
-        return 'monday';
-    }
 
     /**
      * Run a GraphQL query and return its `data`.

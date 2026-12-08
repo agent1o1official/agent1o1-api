@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Contact Tags', 'Lists the tags a contact has.', ActionEffect::Read)]
 class ActiveCampaignListContactTagsNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_list_contact_tags';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Contact Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tags a contact has.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact' => $this->contactField(),
-            ],
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

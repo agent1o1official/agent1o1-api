@@ -2,37 +2,20 @@
 
 namespace App\Nodes\Integrations\GoogleMaps;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Get Place', 'Gets the details of one place from its ID: address, phone, website, rating and whether it is still open for business.', ActionEffect::Read)]
 class GoogleMapsGetPlaceNode extends AbstractGoogleMapsNode
 {
-    public function type(): string
-    {
-        return 'google_maps_get_place';
-    }
-
-    public function name(): string
-    {
-        return 'Google Maps: Get Place';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the details of one place from its ID: address, phone, website, rating and whether it is still open for business.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['place_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'place_id' => Field::text('Place ID', 'From Search Places, e.g. ChIJ…', 'ChIJN1t_tDeuEmsRUsoyG83frY4'),
-                'language' => Field::advanced(Field::text('Language', 'A language code for the result, e.g. en.', 'en')),
-            ],
+            'place_id' => Field::required(Field::text('Place ID', 'From Search Places, e.g. ChIJ…', 'ChIJN1t_tDeuEmsRUsoyG83frY4')),
+            'language' => Field::advanced(Field::text('Language', 'A language code for the result, e.g. en.', 'en')),
         ];
     }
 

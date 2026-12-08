@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Draft', 'Sends a draft made with Create Draft.', ActionEffect::External)]
 class OutlookSendDraftNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_send_draft';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Send Draft';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a draft made with Create Draft.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::text('Draft id', 'The id Create Draft returned.'),
-            ],
+            'message_id' => Field::required(Field::text('Draft id', 'The id Create Draft returned.')),
         ];
     }
 

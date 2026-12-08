@@ -2,6 +2,7 @@
 
 namespace App\Nodes\TriggersEvents;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,7 +11,6 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Enums\Triggers\TriggerNodeType;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Workflows\ConditionEvaluator;
 
 /**

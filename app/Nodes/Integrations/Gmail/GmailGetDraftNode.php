@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\ShapesGmailMessages;
-use App\Nodes\Support\Field;
 
+#[Node('Get Draft', 'Reads a draft: recipients, subject and text.', ActionEffect::Read)]
 class GmailGetDraftNode extends AbstractGmailNode
 {
     use ShapesGmailMessages;
 
-    public function type(): string
-    {
-        return 'gmail_get_draft';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Get Draft';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a draft: recipients, subject and text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['draft_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'draft_id' => Field::text('Draft id', 'From List Drafts or Create Draft.'),
-            ],
+            'draft_id' => Field::required(Field::text('Draft id', 'From List Drafts or Create Draft.')),
         ];
     }
 

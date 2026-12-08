@@ -2,52 +2,29 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('Create Ticket', 'Opens a ticket for a customer, found by their email or created with it.', ActionEffect::External)]
 class ZohoDeskCreateTicketNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_create_ticket';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Create Ticket';
-    }
-
-    public function description(): string
-    {
-        return 'Opens a ticket for a customer, found by their email or created with it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['department_id', 'subject', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'department_id' => $this->departmentField(),
-                'subject' => Field::text('Subject', null, 'Cannot log in'),
-                'email' => Field::text('Customer email', null, 'ada@example.com'),
-                'contact_name' => Field::advanced(Field::text('Customer name', 'Used when the customer is new.')),
-                'description' => Field::textarea('Description'),
-                'priority' => Field::advanced(Field::select('Priority', ['Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High'])),
-                'status' => Field::advanced(Field::text('Status', 'Empty uses Open.')),
-                'channel' => Field::advanced(Field::select('Channel', ['Email' => 'Email', 'Web' => 'Web', 'Phone' => 'Phone', 'Chat' => 'Chat', 'Forums' => 'Forums'], null, 'Web')),
-                'assignee_id' => $this->agentField(),
-                'due_date' => Field::advanced(Field::datetime('Due')),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
-            ],
+            'department_id' => Field::required($this->departmentField()),
+            'subject' => Field::required(Field::text('Subject', null, 'Cannot log in')),
+            'email' => Field::required(Field::text('Customer email', null, 'ada@example.com')),
+            'contact_name' => Field::advanced(Field::text('Customer name', 'Used when the customer is new.')),
+            'description' => Field::textarea('Description'),
+            'priority' => Field::advanced(Field::select('Priority', ['Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High'])),
+            'status' => Field::advanced(Field::text('Status', 'Empty uses Open.')),
+            'channel' => Field::advanced(Field::select('Channel', ['Email' => 'Email', 'Web' => 'Web', 'Phone' => 'Phone', 'Chat' => 'Chat', 'Forums' => 'Forums'], null, 'Web')),
+            'assignee_id' => $this->agentField(),
+            'due_date' => Field::advanced(Field::datetime('Due')),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
         ];
     }
 

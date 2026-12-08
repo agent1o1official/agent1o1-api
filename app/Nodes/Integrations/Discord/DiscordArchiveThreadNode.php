@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Archive or Lock Thread', 'Archives or reopens a thread, and locks or unlocks it so only moderators can write.', ActionEffect::Write)]
 class DiscordArchiveThreadNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_archive_thread';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Archive or Lock Thread';
-    }
-
-    public function description(): string
-    {
-        return 'Archives or reopens a thread, and locks or unlocks it so only moderators can write.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField('Thread', 'The thread\'s id, or pick it.'),
-                'archive' => Field::select('Archive', ['unchanged' => 'Leave as it is', 'archive' => 'Archive', 'reopen' => 'Reopen'], null, 'archive'),
-                'lock' => Field::select('Lock', ['unchanged' => 'Leave as it is', 'lock' => 'Lock', 'unlock' => 'Unlock'], null, 'unchanged'),
-            ],
+            'channel_id' => Field::required($this->channelField('Thread', 'The thread\'s id, or pick it.')),
+            'archive' => Field::select('Archive', ['unchanged' => 'Leave as it is', 'archive' => 'Archive', 'reopen' => 'Reopen'], null, 'archive'),
+            'lock' => Field::select('Lock', ['unchanged' => 'Leave as it is', 'lock' => 'Lock', 'unlock' => 'Unlock'], null, 'unchanged'),
         ];
     }
 

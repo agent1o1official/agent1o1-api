@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Latest Release', 'Reads the most recent published release.', ActionEffect::Read)]
 class GitHubGetLatestReleaseNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_get_latest_release';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Get Latest Release';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the most recent published release.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
         ];
     }
 

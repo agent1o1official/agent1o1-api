@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Suppress Address', 'Stops Mailgun sending to an address: as a bounce, an unsubscribe or a spam complaint.', ActionEffect::External)]
 class MailgunAddSuppressionNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_add_suppression';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Suppress Address';
-    }
-
-    public function description(): string
-    {
-        return 'Stops Mailgun sending to an address: as a bounce, an unsubscribe or a spam complaint.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email', 'kind'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'kind' => Field::select('As', ['bounces' => 'Bounce', 'unsubscribes' => 'Unsubscribe', 'complaints' => 'Spam complaint'], null, 'unsubscribes'),
-                'reason' => Field::advanced(Field::text('Reason', 'For a bounce: why. For an unsubscribe: the tag it applies to (empty is all).')),
-                'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'kind' => Field::required(Field::select('As', ['bounces' => 'Bounce', 'unsubscribes' => 'Unsubscribe', 'complaints' => 'Spam complaint'], null, 'unsubscribes')),
+            'reason' => Field::advanced(Field::text('Reason', 'For a bounce: why. For an unsubscribe: the tag it applies to (empty is all).')),
+            'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
         ];
     }
 

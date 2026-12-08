@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Move Item to Group', 'Moves an item to another group of its board.', ActionEffect::Write)]
 class MondayMoveItemNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_move_item';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Move Item to Group';
-    }
-
-    public function description(): string
-    {
-        return 'Moves an item to another group of its board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['item_id', 'group_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'item_id' => Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890'),
-                'group_id' => $this->groupField(),
-            ],
+            'board_id' => $this->boardField(),
+            'item_id' => Field::required(Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890')),
+            'group_id' => Field::required($this->groupField()),
         ];
     }
 

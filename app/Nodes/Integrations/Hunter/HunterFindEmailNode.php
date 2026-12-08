@@ -2,39 +2,22 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Find Email', 'Finds the most likely work email for a person from their name and their company’s domain, with a confidence score.', ActionEffect::Read)]
 class HunterFindEmailNode extends AbstractHunterNode
 {
-    public function type(): string
-    {
-        return 'hunter_find_email';
-    }
-
-    public function name(): string
-    {
-        return 'Hunter: Find Email';
-    }
-
-    public function description(): string
-    {
-        return 'Finds the most likely work email for a person from their name and their company’s domain, with a confidence score.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['domain'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::text('Company domain', 'e.g. acme.com.', 'acme.com'),
-                'first_name' => Field::text('First name', null, 'Ada'),
-                'last_name' => Field::text('Last name', null, 'Lovelace'),
-                'full_name' => Field::advanced(Field::text('Full name', 'Use instead of first and last name.')),
-            ],
+            'domain' => Field::required(Field::text('Company domain', 'e.g. acme.com.', 'acme.com')),
+            'first_name' => Field::text('First name', null, 'Ada'),
+            'last_name' => Field::text('Last name', null, 'Lovelace'),
+            'full_name' => Field::advanced(Field::text('Full name', 'Use instead of first and last name.')),
         ];
     }
 

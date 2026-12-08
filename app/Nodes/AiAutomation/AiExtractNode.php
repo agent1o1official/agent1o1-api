@@ -2,9 +2,11 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
@@ -12,40 +14,22 @@ use RuntimeException;
  * a later step reads `{{ nodes.extract.email }}`, and again together under
  * `data`. A field the text does not state comes back empty, never guessed.
  */
+#[Node('AI Extract', 'Pulls the fields you name, such as email or total, out of any text. Anything the text does not say comes back empty.', ActionEffect::Read)]
 class AiExtractNode extends AbstractAiNode implements HasIcon
 {
     private const array RESERVED = ['data', 'usage', 'missing'];
-
-    public function type(): string
-    {
-        return 'ai_extract';
-    }
-
-    public function name(): string
-    {
-        return 'AI Extract';
-    }
 
     public function icon(): string
     {
         return 'logout-square-01';
     }
 
-    public function description(): string
-    {
-        return 'Pulls the fields you name, such as email or total, out of any text. Anything the text does not say comes back empty.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text', 'fields'],
-            'properties' => [
-                'text' => Field::textarea('Text to read', 'The email, invoice, form entry or document. Use {{templates}} to take it from an earlier step.'),
-                'fields' => Field::keyValue('Fields to extract', 'The field name on the left (letters, numbers and underscores) and what it is on the right, e.g. total → the invoice total as a number.'),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to read', 'The email, invoice, form entry or document. Use {{templates}} to take it from an earlier step.')),
+            'fields' => Field::required(Field::keyValue('Fields to extract', 'The field name on the left (letters, numbers and underscores) and what it is on the right, e.g. total → the invoice total as a number.')),
+            ...$this->modelFields(),
         ];
     }
 

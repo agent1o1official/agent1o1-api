@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Project Updates', 'Lists the status updates (health reports) posted on projects, newest first.', ActionEffect::Read)]
 class LinearListStatusUpdatesNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_list_status_updates';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: List Project Updates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the status updates (health reports) posted on projects, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Only updates of this project. Leave empty for every project.', 'Website relaunch'),
-                'updated_within_days' => Field::integer('Posted within (days)', 'Only updates from this recently. Leave empty for all.', null, 1, 3650),
-                'limit' => Field::integer('Max results', null, 25, 1, 250),
-            ],
+            'project' => Field::dynamic('Project', 'linear.projects', 'Only updates of this project. Leave empty for every project.', 'Website relaunch'),
+            'updated_within_days' => Field::integer('Posted within (days)', 'Only updates from this recently. Leave empty for all.', null, 1, 3650),
+            'limit' => Field::integer('Max results', null, 25, 1, 250),
         ];
     }
 

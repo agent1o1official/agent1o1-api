@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('Poll Answered', 'Starts a flow when someone votes in a non-anonymous poll the bot sent. Needs instant delivery.', ActionEffect::Read)]
+#[Trigger('Telegram: Poll answered', 'Starts the flow when someone votes in a poll the bot sent.')]
 class TelegramNewPollAnswerNode extends AbstractTelegramTriggerNode
 {
-    public function type(): string
-    {
-        return 'telegram_new_poll_answer';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Poll Answered';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when someone votes in a non-anonymous poll the bot sent. Needs instant delivery.';
-    }
-
     public function kind(): string
     {
         return 'poll_answer';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Telegram: Poll answered';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone votes in a poll the bot sent.';
     }
 
     protected function filterFields(): array

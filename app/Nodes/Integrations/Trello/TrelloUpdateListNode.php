@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Rename, Move or Archive List', 'Renames a list, moves it, or archives it. Only what is filled in changes.', ActionEffect::Write)]
 class TrelloUpdateListNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_update_list';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Rename, Move or Archive List';
-    }
-
-    public function description(): string
-    {
-        return 'Renames a list, moves it, or archives it. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'list_id' => $this->listField(),
-                'name' => Field::text('New name'),
-                'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
-                'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
-            ],
+            'board_id' => $this->boardField(),
+            'list_id' => Field::required($this->listField()),
+            'name' => Field::text('New name'),
+            'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
+            'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
         ];
     }
 

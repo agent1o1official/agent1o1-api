@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Lists', 'Lists the account\'s lists.', ActionEffect::Read)]
 class ActiveCampaignListListsNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'activecampaign_list_lists';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Lists';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s lists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

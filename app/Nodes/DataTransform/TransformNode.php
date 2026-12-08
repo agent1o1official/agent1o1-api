@@ -2,13 +2,15 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use Illuminate\Support\Arr;
 
 /**
@@ -17,46 +19,20 @@ use Illuminate\Support\Arr;
  * (`{{ node.output }}` expressions) lands in Stage 5, see
  * docs/WORKFLOWS_AGENTS_BUILD_PLAN.md.
  */
+#[Node('Transform', 'Reshapes data by mapping output keys to dot-paths into the run context.', ActionEffect::Read, category: NodeCategory::DataTransform)]
 class TransformNode implements DeclaresEffect, HasIcon, NodeContract
 {
-    public function type(): string
-    {
-        return 'transform';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Transform';
-    }
+    use DescribedByAttributes;
 
     public function icon(): string
     {
         return 'arrow-data-transfer-horizontal';
     }
 
-    public function description(): string
-    {
-        return 'Reshapes data by mapping output keys to dot-paths into the run context.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['mapping'],
-            'properties' => [
-                'mapping' => Field::keyValue('Fields', 'Each output key is set from a path into the run, e.g. nodes.fetch.output.email or input.name.'),
-            ],
+            'mapping' => Field::required(Field::keyValue('Fields', 'Each output key is set from a path into the run, e.g. nodes.fetch.output.email or input.name.')),
         ];
     }
 

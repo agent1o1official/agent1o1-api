@@ -2,35 +2,16 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Items', 'Lists the items added lately to a board, newest first. As a trigger it starts the flow for each one. Instant, with a check every few minutes.', ActionEffect::Read)]
+#[Trigger('monday.com: New item', 'Starts the flow when an item is added to a board. Instant, with a check every few minutes.')]
 class MondayListNewItemsNode extends AbstractMondayItemTriggerNode
 {
-    public function type(): string
-    {
-        return 'monday_list_new_items';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: List New Items';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the items added lately to a board, newest first. As a trigger it starts the flow for each one. Instant, with a check every few minutes.';
-    }
-
     protected function createdOnly(): bool
     {
         return true;
-    }
-
-    public function triggerName(): string
-    {
-        return 'monday.com: New item';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an item is added to a board. Instant, with a check every few minutes.';
     }
 }

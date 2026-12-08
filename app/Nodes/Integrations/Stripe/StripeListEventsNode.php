@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Str;
 
+#[Node('List Events', 'Lists what happened on the account (a payment succeeded, an invoice was paid, a subscription ended), newest first. Stripe keeps events for 30 days. As a trigger it starts the flow once for each new event, instantly.', ActionEffect::Read)]
+#[Trigger('Stripe: New event', 'Starts the flow once for each Stripe event you pick (a payment, an invoice, a subscription change), with the object it is about.', itemsPath: 'events', newestFirst: true)]
 class StripeListEventsNode extends AbstractStripeNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -23,37 +27,13 @@ class StripeListEventsNode extends AbstractStripeNode implements SupportsTrigger
      */
     private const int SERVER_FILTER_LIMIT = 20;
 
-    public function type(): string
-    {
-        return 'stripe_list_events';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: List Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists what happened on the account (a payment succeeded, an invoice was paid, a subscription ended), newest first. Stripe keeps events for 30 days. As a trigger it starts the flow once for each new event, instantly.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'types' => Field::list('Event types', 'Leave empty for every event. Names such as payment_intent.succeeded or invoice.paid; customer.* takes a whole group.', 'payment_intent.succeeded'),
-                'since' => Field::advanced(Field::datetime('Created after', 'Only events at or after this time.')),
-                'until' => Field::advanced(Field::datetime('Created before', 'Only events at or before this time.')),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'types' => Field::list('Event types', 'Leave empty for every event. Names such as payment_intent.succeeded or invoice.paid; customer.* takes a whole group.', 'payment_intent.succeeded'),
+            'since' => Field::advanced(Field::datetime('Created after', 'Only events at or after this time.')),
+            'until' => Field::advanced(Field::datetime('Created before', 'Only events at or before this time.')),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 
@@ -100,11 +80,6 @@ class StripeListEventsNode extends AbstractStripeNode implements SupportsTrigger
         return array_values(array_unique(array_filter(array_map(fn (mixed $type): string => trim((string) $type), (array) $types), fn (string $type): bool => preg_match('/^[a-z0-9_.*]+$/', $type) === 1 && $type !== '*')));
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'events';
-    }
-
     /**
      * An event's id: it never changes and is unique to the event, so a run
      * starts once for it however many times Stripe delivers it or a poll sees it.
@@ -114,34 +89,11 @@ class StripeListEventsNode extends AbstractStripeNode implements SupportsTrigger
         return (string) ($item['id'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Stripe: New event';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow once for each Stripe event you pick (a payment, an invoice, a subscription change), with the object it is about.';
-    }
-
     /**
      * Events of the last few hours, with a wide page.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'since' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'until' => null, 'limit' => 500];
-    }
-
-    /**
-     * A safety net: a trigger is also pushed.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

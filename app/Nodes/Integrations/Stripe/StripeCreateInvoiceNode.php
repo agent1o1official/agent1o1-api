@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Invoice', 'Creates a draft invoice for a customer from their pending invoice items.', ActionEffect::Write)]
 class StripeCreateInvoiceNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Invoice';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a draft invoice for a customer from their pending invoice items.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => Field::dynamic('Customer', 'stripe.customers', null, 'cus_...'),
-                'collection_method' => Field::select('Collection', ['charge_automatically' => 'Charge automatically', 'send_invoice' => 'Email the customer to pay'], null, 'charge_automatically'),
-                'days_until_due' => Field::integer('Days until due', 'For an emailed invoice.', null, 1, 365),
-                'description' => Field::advanced(Field::text('Description')),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'customer_id' => Field::required(Field::dynamic('Customer', 'stripe.customers', null, 'cus_...')),
+            'collection_method' => Field::select('Collection', ['charge_automatically' => 'Charge automatically', 'send_invoice' => 'Email the customer to pay'], null, 'charge_automatically'),
+            'days_until_due' => Field::integer('Days until due', 'For an emailed invoice.', null, 1, 365),
+            'description' => Field::advanced(Field::text('Description')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

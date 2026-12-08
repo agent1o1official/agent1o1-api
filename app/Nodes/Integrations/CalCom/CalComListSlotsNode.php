@@ -2,37 +2,20 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Available Slots', 'Lists the times still open for a meeting type over the next days, to offer someone or to book one.', ActionEffect::Read)]
 class CalComListSlotsNode extends AbstractCalComNode
 {
-    public function type(): string
-    {
-        return 'cal_com_list_slots';
-    }
-
-    public function name(): string
-    {
-        return 'Cal.com: List Available Slots';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the times still open for a meeting type over the next days, to offer someone or to book one.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event_type_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event_type_id' => Field::integer('Meeting type', 'The number from List Event Types.', null, 1),
-                'days' => Field::integer('Look ahead (days)', null, 7, 1, 31),
-                'timezone' => Field::text('Show times in', 'A timezone name. Defaults to UTC.', 'Europe/London'),
-            ],
+            'event_type_id' => Field::required(Field::integer('Meeting type', 'The number from List Event Types.', null, 1)),
+            'days' => Field::integer('Look ahead (days)', null, 7, 1, 31),
+            'timezone' => Field::text('Show times in', 'A timezone name. Defaults to UTC.', 'Europe/London'),
         ];
     }
 

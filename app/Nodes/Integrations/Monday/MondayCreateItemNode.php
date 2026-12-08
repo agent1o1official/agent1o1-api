@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Item', 'Adds an item to a board and group, with column values.', ActionEffect::Write)]
 class MondayCreateItemNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_create_item';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Create Item';
-    }
-
-    public function description(): string
-    {
-        return 'Adds an item to a board and group, with column values.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'group_id' => $this->groupField(),
-                'name' => Field::text('Item name', null, 'Write the launch email'),
-                'column_values' => Field::json('Column values (JSON)', 'By column id, e.g. {"status": {"label": "Working on it"}, "date": {"date": "2026-03-31"}, "text": "Hello"}. Get Board lists the ids.'),
-                'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'group_id' => $this->groupField(),
+            'name' => Field::required(Field::text('Item name', null, 'Write the launch email')),
+            'column_values' => Field::json('Column values (JSON)', 'By column id, e.g. {"status": {"label": "Working on it"}, "date": {"date": "2026-03-31"}, "text": "Hello"}. Get Board lists the ids.'),
+            'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
         ];
     }
 

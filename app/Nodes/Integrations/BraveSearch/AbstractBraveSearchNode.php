@@ -2,12 +2,13 @@
 
 namespace App\Nodes\Integrations\BraveSearch;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
@@ -15,21 +16,13 @@ use InvalidArgumentException;
  * header, and a search needs a query and optionally a country, language,
  * freshness window and safe-search level.
  */
+#[Integration(key: 'brave_search', name: 'Brave Search')]
 abstract class AbstractBraveSearchNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.search.brave.com/res/v1';
-
-    public function category(): string
-    {
-        return 'brave_search';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

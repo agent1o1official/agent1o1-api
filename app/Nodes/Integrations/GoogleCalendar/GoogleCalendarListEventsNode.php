@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 
+#[Node('List Events', 'Lists upcoming events on a calendar.', ActionEffect::Read)]
+#[Trigger('Google Calendar: New event', 'Starts the flow when a new event is added to the calendar.', itemsPath: 'items')]
 class GoogleCalendarListEventsNode extends AbstractGoogleCalendarNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -19,67 +23,18 @@ class GoogleCalendarListEventsNode extends AbstractGoogleCalendarNode implements
      */
     private const int NEW_EVENT_WINDOW_HOURS = 6;
 
-    public function type(): string
-    {
-        return 'google_calendar_list_events';
-    }
-
-    public function name(): string
-    {
-        return 'Google Calendar: List Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists upcoming events on a calendar.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
-                'time_min' => Field::datetime('From', 'Only events ending after this time. Defaults to now.'),
-                'max_results' => Field::integer('Max results', null, 10, 1, 2500),
-            ],
+            'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
+            'time_min' => Field::datetime('From', 'Only events ending after this time. Defaults to now.'),
+            'max_results' => Field::integer('Max results', null, 10, 1, 2500),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
         return $this->listEvents($run, $config);
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Calendar: New event';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a new event is added to the calendar.';
     }
 
     /**
@@ -113,13 +68,5 @@ class GoogleCalendarListEventsNode extends AbstractGoogleCalendarNode implements
                 && ($event['status'] ?? 'confirmed') !== 'cancelled'
                 && (! isset($event['created']) || CarbonImmutable::parse((string) $event['created'])->gte($since)),
         ));
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

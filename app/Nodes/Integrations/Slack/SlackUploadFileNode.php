@@ -2,9 +2,10 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -16,41 +17,17 @@ use RuntimeException;
  * `content` is the file's text: no file storage exists yet to source a real
  * binary file from.
  */
+#[Node('Upload File', 'Uploads a text file to one or more Slack channels.', ActionEffect::External)]
 class SlackUploadFileNode extends AbstractSlackNode
 {
-    public function type(): string
-    {
-        return 'slack_upload_file';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: Upload File';
-    }
-
-    public function description(): string
-    {
-        return 'Uploads a text file to one or more Slack channels.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channels', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channels' => Field::dynamic('Channels', 'slack.channels', 'Where to share the file.', 'C0123456789', multiple: true),
-                'content' => Field::textarea('File content', 'The text content of the file.'),
-                'filename' => Field::text('File name', null, 'report.txt'),
-                'title' => Field::text('Title'),
-                'initial_comment' => Field::textarea('Message', 'Posted alongside the file.'),
-            ],
+            'channels' => Field::required(Field::dynamic('Channels', 'slack.channels', 'Where to share the file.', 'C0123456789', multiple: true)),
+            'content' => Field::required(Field::textarea('File content', 'The text content of the file.')),
+            'filename' => Field::text('File name', null, 'report.txt'),
+            'title' => Field::text('Title'),
+            'initial_comment' => Field::textarea('Message', 'Posted alongside the file.'),
         ];
     }
 

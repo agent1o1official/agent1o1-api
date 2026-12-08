@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoCliq;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -21,14 +23,11 @@ use stdClass;
  * API. A channel is named by its unique name (lower case, digits, `_` and `-`), a
  * chat by its id, a person by their email address.
  */
+#[Integration(key: 'zoho_cliq', name: 'Zoho Cliq')]
 abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_cliq';
-    }
 
     /**
      * Call Zoho Cliq and return the decoded body (an empty array for "no content").

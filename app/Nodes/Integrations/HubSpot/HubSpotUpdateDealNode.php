@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Deal', 'Changes a deal\'s properties. Only what is filled in changes.', ActionEffect::Write)]
 class HubSpotUpdateDealNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_update_deal';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Update Deal';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a deal\'s properties. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Deal id', 'The id from a previous step (a number).', '51'),
-                'name' => Field::text('Deal name', null, 'Acme annual plan'),
-                'amount' => Field::text('Amount', 'A number, in the account\'s currency.', '4800'),
-                'pipeline_id' => Field::advanced(Field::dynamic('Pipeline', 'hubspot.deal_pipelines', 'Empty uses the default pipeline.', 'Sales')),
-                'stage_id' => Field::advanced(Field::dynamic('Stage', 'hubspot.deal_stages', null, 'Appointment scheduled', dependsOn: ['pipeline_id'])),
-                'close_date' => Field::advanced(Field::datetime('Expected close')),
-                'owner_id' => $this->ownerField(),
-                'properties' => $this->extraPropertiesField(),
-            ],
+            'record_id' => Field::required(Field::text('Deal id', 'The id from a previous step (a number).', '51')),
+            'name' => Field::text('Deal name', null, 'Acme annual plan'),
+            'amount' => Field::text('Amount', 'A number, in the account\'s currency.', '4800'),
+            'pipeline_id' => Field::advanced(Field::dynamic('Pipeline', 'hubspot.deal_pipelines', 'Empty uses the default pipeline.', 'Sales')),
+            'stage_id' => Field::advanced(Field::dynamic('Stage', 'hubspot.deal_stages', null, 'Appointment scheduled', dependsOn: ['pipeline_id'])),
+            'close_date' => Field::advanced(Field::datetime('Expected close')),
+            'owner_id' => $this->ownerField(),
+            'properties' => $this->extraPropertiesField(),
         ];
     }
 

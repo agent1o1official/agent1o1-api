@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -19,16 +21,13 @@ use RuntimeException;
  * `offset` token, ten records can be written at a time, and a field is named by
  * its title.
  */
+#[Integration(key: 'airtable', name: 'Airtable')]
 abstract class AbstractAirtableNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.airtable.com/v0';
-
-    public function category(): string
-    {
-        return 'airtable';
-    }
 
     /**
      * Call Airtable and return the decoded body.

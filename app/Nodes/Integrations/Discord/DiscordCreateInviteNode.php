@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Invite', 'Creates an invite link to a channel, with an optional expiry and use limit.', ActionEffect::Write)]
 class DiscordCreateInviteNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_create_invite';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Create Invite';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an invite link to a channel, with an optional expiry and use limit.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField('Channel', 'The channel people land in.'),
-                'expires_in_hours' => Field::integer('Expires after (hours)', 'Up to 168 (7 days). 0 never expires.', 24, 0, 168),
-                'max_uses' => Field::integer('Max uses', '0 for no limit.', 0, 0, 100),
-                'temporary' => Field::advanced(Field::boolean('Temporary membership', 'People are removed when they go offline unless given a role.')),
-                'unique' => Field::advanced(Field::boolean('Always a new link', 'Do not reuse a similar existing invite.', true)),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'channel_id' => Field::required($this->channelField('Channel', 'The channel people land in.')),
+            'expires_in_hours' => Field::integer('Expires after (hours)', 'Up to 168 (7 days). 0 never expires.', 24, 0, 168),
+            'max_uses' => Field::integer('Max uses', '0 for no limit.', 0, 0, 100),
+            'temporary' => Field::advanced(Field::boolean('Temporary membership', 'People are removed when they go offline unless given a role.')),
+            'unique' => Field::advanced(Field::boolean('Always a new link', 'Do not reuse a similar existing invite.', true)),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

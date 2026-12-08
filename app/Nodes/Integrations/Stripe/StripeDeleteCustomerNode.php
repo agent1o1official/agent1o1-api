@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Customer', 'Deletes a customer and cancels their subscriptions. This can\'t be undone.', ActionEffect::Destructive)]
 class StripeDeleteCustomerNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_delete_customer';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Delete Customer';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a customer and cancels their subscriptions. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => Field::dynamic('Customer', 'stripe.customers', null, 'cus_...'),
-            ],
+            'customer_id' => Field::required(Field::dynamic('Customer', 'stripe.customers', null, 'cus_...')),
         ];
     }
 

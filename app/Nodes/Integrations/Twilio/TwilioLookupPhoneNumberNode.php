@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Look Up Phone Number', 'Checks that a number is real and formats it, and optionally tells its line type (mobile, landline, VoIP), carrier and caller name (extra cost).', ActionEffect::Read)]
 class TwilioLookupPhoneNumberNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_lookup_phone_number';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Look Up Phone Number';
-    }
-
-    public function description(): string
-    {
-        return 'Checks that a number is real and formats it, and optionally tells its line type (mobile, landline, VoIP), carrier and caller name (extra cost).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['phone_number'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'phone_number' => Field::text('Phone number', 'In international format, or in the country below.', '+14155550199'),
-                'country_code' => Field::advanced(Field::text('Country', 'Two-letter country code, for a number written without +.', 'US')),
-                'include_line_type' => Field::boolean('Include line type and carrier', 'Mobile, landline or VoIP. Billed per lookup.'),
-                'include_caller_name' => Field::boolean('Include caller name', 'The name the number is registered to (US). Billed per lookup.'),
-            ],
+            'phone_number' => Field::required(Field::text('Phone number', 'In international format, or in the country below.', '+14155550199')),
+            'country_code' => Field::advanced(Field::text('Country', 'Two-letter country code, for a number written without +.', 'US')),
+            'include_line_type' => Field::boolean('Include line type and carrier', 'Mobile, landline or VoIP. Billed per lookup.'),
+            'include_caller_name' => Field::boolean('Include caller name', 'The name the number is registered to (US). Billed per lookup.'),
         ];
     }
 

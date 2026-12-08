@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add or Update Profile', 'Creates a profile, or updates the one with that email (or phone, or external id). Safe to run twice. Does not subscribe them to marketing: use Subscribe for that.', ActionEffect::External)]
 class KlaviyoUpsertProfileNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_upsert_profile';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Add or Update Profile';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a profile, or updates the one with that email (or phone, or external id). Safe to run twice. Does not subscribe them to marketing: use Subscribe for that.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                ...$this->profileFields(),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            ...$this->profileFields(),
         ];
     }
 

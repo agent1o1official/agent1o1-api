@@ -2,25 +2,24 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
  * Shared request handling and shaping for the YouTube node family: search,
  * videos, channels, playlists, comments and subscriptions.
  */
+#[Integration(key: 'google_youtube', name: 'YouTube')]
 abstract class AbstractYouTubeNode implements DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
-
-    public function category(): string
-    {
-        return 'google_youtube';
-    }
+    use DescribedByAttributes;
 
     protected function baseUrl(): string
     {

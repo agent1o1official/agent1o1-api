@@ -2,39 +2,16 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Balance', 'Reads the account balance: what is available to pay out and what is still pending, per currency.', ActionEffect::Read)]
 class StripeGetBalanceNode extends AbstractStripeNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'stripe_get_balance';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Get Balance';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the account balance: what is available to pay out and what is still pending, per currency.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

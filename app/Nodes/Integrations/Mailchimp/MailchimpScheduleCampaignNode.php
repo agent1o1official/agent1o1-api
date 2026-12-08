@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Schedule Campaign', 'Schedules a draft campaign to go out at a time on a quarter hour (Mailchimp rounds to :00, :15, :30, :45).', ActionEffect::External)]
 class MailchimpScheduleCampaignNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_schedule_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Schedule Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Schedules a draft campaign to go out at a time on a quarter hour (Mailchimp rounds to :00, :15, :30, :45).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id', 'send_at'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-                'send_at' => Field::datetime('Send at', 'It must be in the future.'),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
+            'send_at' => Field::required(Field::datetime('Send at', 'It must be in the future.')),
         ];
     }
 

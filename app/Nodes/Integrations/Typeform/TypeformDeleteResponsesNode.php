@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Responses', 'Deletes responses from a form by their tokens (up to 1000). This can\'t be undone.', ActionEffect::Destructive)]
 class TypeformDeleteResponsesNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_delete_responses';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Delete Responses';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes responses from a form by their tokens (up to 1000). This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'response_ids'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'response_ids' => Field::list('Response tokens', 'Up to 1000.', 'a1b2c3d4e5f6'),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'response_ids' => Field::required(Field::list('Response tokens', 'Up to 1000.', 'a1b2c3d4e5f6')),
         ];
     }
 

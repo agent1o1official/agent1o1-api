@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Message', 'Deletes a message.', ActionEffect::Destructive)]
 class OutlookDeleteMessageNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_delete_message';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Delete Message';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
         ];
     }
 

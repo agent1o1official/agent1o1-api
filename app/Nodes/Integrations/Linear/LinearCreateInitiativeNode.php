@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Initiative', 'Creates an initiative with a description, status, target date and owner.', ActionEffect::External)]
 class LinearCreateInitiativeNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_create_initiative';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Create Initiative';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an initiative with a description, status, target date and owner.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name'),
-                'description' => Field::textarea('Description', 'Markdown is supported.'),
-                'status' => Field::select('Status', ['Planned' => 'Planned', 'Active' => 'Active', 'Completed' => 'Completed'], default: 'Planned'),
-                'target_date' => Field::datetime('Target date'),
-                'owner' => Field::dynamic('Owner', 'linear.users', 'Who owns it. Pick someone, or give a name or email.', 'ada@acme.com'),
-            ],
+            'name' => Field::required(Field::text('Name')),
+            'description' => Field::textarea('Description', 'Markdown is supported.'),
+            'status' => Field::select('Status', ['Planned' => 'Planned', 'Active' => 'Active', 'Completed' => 'Completed'], default: 'Planned'),
+            'target_date' => Field::datetime('Target date'),
+            'owner' => Field::dynamic('Owner', 'linear.users', 'Who owns it. Pick someone, or give a name or email.', 'ada@acme.com'),
         ];
     }
 

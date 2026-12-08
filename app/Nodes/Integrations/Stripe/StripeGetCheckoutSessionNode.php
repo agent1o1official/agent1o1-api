@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Checkout Session', 'Reads a Checkout session, with its payment status.', ActionEffect::Read)]
 class StripeGetCheckoutSessionNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_get_checkout_session';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Get Checkout Session';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a Checkout session, with its payment status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['session_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'session_id' => Field::text('Session ID', null, 'cs_...'),
-            ],
+            'session_id' => Field::required(Field::text('Session ID', null, 'cs_...')),
         ];
     }
 

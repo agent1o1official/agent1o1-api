@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Describe Object', 'Lists an object\'s fields with their API names, types and picklist values.', ActionEffect::Read)]
 class SalesforceDescribeObjectNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_describe_object';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Describe Object';
-    }
-
-    public function description(): string
-    {
-        return 'Lists an object\'s fields with their API names, types and picklist values.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::dynamic('Object', 'salesforce.objects', null, 'Opportunity', allowCustom: true),
-            ],
+            'object' => Field::required(Field::dynamic('Object', 'salesforce.objects', null, 'Opportunity', allowCustom: true)),
         ];
     }
 

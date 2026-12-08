@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Campaign Report', 'Gets how a sent campaign did: opens, clicks, bounces, unsubscribes and revenue.', ActionEffect::Read)]
 class MailchimpGetCampaignReportNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_get_campaign_report';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Get Campaign Report';
-    }
-
-    public function description(): string
-    {
-        return 'Gets how a sent campaign did: opens, clicks, bounces, unsubscribes and revenue.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField('A sent campaign.'),
-            ],
+            'campaign_id' => Field::required($this->campaignField('A sent campaign.')),
         ];
     }
 

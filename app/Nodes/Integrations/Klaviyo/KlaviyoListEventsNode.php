@@ -2,48 +2,27 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Events', 'Lists the events of one metric (Placed Order, Unsubscribed from Email Marketing, …), newest first. As a trigger it starts the flow for each new event.', ActionEffect::Read)]
+#[Trigger('Klaviyo: New event', 'Starts the flow when Klaviyo records an event of the kind you pick (an order, a signup, an unsubscribe).', itemsPath: 'events', newestFirst: true)]
 class KlaviyoListEventsNode extends AbstractKlaviyoNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'klaviyo_list_events';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: List Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the events of one metric (Placed Order, Unsubscribed from Email Marketing, …), newest first. As a trigger it starts the flow for each new event.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['metric_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'metric_id' => Field::dynamic('Event kind', 'klaviyo.metrics', 'Pick a metric, e.g. Placed Order.', 'Placed Order'),
-                'since' => Field::advanced(Field::datetime('Since', 'Only events at or after this time.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'metric_id' => Field::required(Field::dynamic('Event kind', 'klaviyo.metrics', 'Pick a metric, e.g. Placed Order.', 'Placed Order')),
+            'since' => Field::advanced(Field::datetime('Since', 'Only events at or after this time.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -72,28 +51,8 @@ class KlaviyoListEventsNode extends AbstractKlaviyoNode implements SupportsTrigg
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'events';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Klaviyo: New event';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when Klaviyo records an event of the kind you pick (an order, a signup, an unsubscribe).';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'since' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

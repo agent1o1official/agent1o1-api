@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Reply to Message', 'Replies to a message in its thread (reply-all when asked).', ActionEffect::External)]
 class OutlookReplyToMessageNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_reply_to_message';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Reply to Message';
-    }
-
-    public function description(): string
-    {
-        return 'Replies to a message in its thread (reply-all when asked).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-                'body' => Field::textarea('Reply'),
-                'reply_all' => Field::boolean('Reply all'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
+            'body' => Field::required(Field::textarea('Reply')),
+            'reply_all' => Field::boolean('Reply all'),
         ];
     }
 

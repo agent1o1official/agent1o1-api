@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -17,8 +19,10 @@ use RuntimeException;
  * workspace-scoped `ConnectorCredential` (`gmail` connector, whose OAuth
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
+#[Integration(key: 'google_drive', name: 'Google Drive')]
 abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://www.googleapis.com/drive/v3';
@@ -48,11 +52,6 @@ abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
      * The file fields node outputs share.
      */
     protected const string FILE_FIELDS = 'id,name,mimeType,parents,webViewLink,modifiedTime,size';
-
-    public function category(): string
-    {
-        return 'google_drive';
-    }
 
     /**
      * @param  array<string, mixed>  $config

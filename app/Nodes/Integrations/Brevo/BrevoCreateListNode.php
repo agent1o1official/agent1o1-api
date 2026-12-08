@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create List', 'Creates a contact list in a folder.', ActionEffect::Write)]
 class BrevoCreateListNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_create_list';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Create List';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a contact list in a folder.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'folder_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Newsletter'),
-                'folder_id' => Field::dynamic('Folder', 'brevo.folders', 'The folder to create it in.', 'Your lists', type: 'integer'),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Newsletter')),
+            'folder_id' => Field::required(Field::dynamic('Folder', 'brevo.folders', 'The folder to create it in.', 'Your lists', type: 'integer')),
         ];
     }
 

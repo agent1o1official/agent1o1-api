@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Bounce Counts', 'Reads how many addresses are deactivated and the bounces by type.', ActionEffect::Read)]
 class PostmarkGetDeliveryStatsNode extends AbstractPostmarkNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'postmark_get_delivery_stats';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Get Bounce Counts';
-    }
-
-    public function description(): string
-    {
-        return 'Reads how many addresses are deactivated and the bounces by type.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

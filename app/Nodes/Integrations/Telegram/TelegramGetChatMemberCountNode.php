@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Member Count', 'Counts the members of a group or channel.', ActionEffect::Read)]
 class TelegramGetChatMemberCountNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_get_chat_member_count';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get Member Count';
-    }
-
-    public function description(): string
-    {
-        return 'Counts the members of a group or channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

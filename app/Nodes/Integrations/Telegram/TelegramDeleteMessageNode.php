@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Message', 'Deletes a message. A bot can delete its own messages, and others in groups where it is an admin.', ActionEffect::Destructive)]
 class TelegramDeleteMessageNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_delete_message';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Delete Message';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a message. A bot can delete its own messages, and others in groups where it is an admin.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
     public function configSchema(): array
     {
         return [

@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create List', 'Creates a list in a folder, or straight in a space.', ActionEffect::Write)]
 class ClickUpCreateListNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_create_list';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Create List';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a list in a folder, or straight in a space.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['space_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'space_id' => Field::dynamic('Space', 'clickup.spaces', null, 'Marketing', dependsOn: ['workspace_id']),
-                'folder_id' => Field::advanced(Field::dynamic('Folder', 'clickup.folders', 'Leave empty to put it straight in the space.', 'Campaigns', dependsOn: ['space_id'])),
-                'name' => Field::text('Name', null, 'Q2 launch'),
-                'content' => Field::textarea('Description'),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'space_id' => Field::required(Field::dynamic('Space', 'clickup.spaces', null, 'Marketing', dependsOn: ['workspace_id'])),
+            'folder_id' => Field::advanced(Field::dynamic('Folder', 'clickup.folders', 'Leave empty to put it straight in the space.', 'Campaigns', dependsOn: ['space_id'])),
+            'name' => Field::required(Field::text('Name', null, 'Q2 launch')),
+            'content' => Field::textarea('Description'),
         ];
     }
 

@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
@@ -16,16 +18,13 @@ use RuntimeException;
  * calendar through Microsoft Graph, with the account's token resolved by
  * `ResolvesConnectorCredential` like every other integration.
  */
+#[Integration(key: 'outlook', name: 'Outlook')]
 abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     public const string BASE_URL = 'https://graph.microsoft.com/v1.0';
-
-    public function category(): string
-    {
-        return 'outlook';
-    }
 
     /**
      * @param  array<string, mixed>  $config

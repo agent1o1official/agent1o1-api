@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Members', 'Lists the people on a mailing list, optionally only subscribed or unsubscribed.', ActionEffect::Read)]
 class MailgunListMembersNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_list_members';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: List Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people on a mailing list, optionally only subscribed or unsubscribed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list' => $this->listField(),
-                'subscribed' => Field::advanced(Field::select('Show', ['any' => 'Everyone', 'yes' => 'Subscribed', 'no' => 'Unsubscribed'], null, 'any')),
-                'limit' => Field::integer('Max results', null, 100, 1, 10000),
-            ],
+            'list' => Field::required($this->listField()),
+            'subscribed' => Field::advanced(Field::select('Show', ['any' => 'Everyone', 'yes' => 'Subscribed', 'no' => 'Unsubscribed'], null, 'any')),
+            'limit' => Field::integer('Max results', null, 100, 1, 10000),
         ];
     }
 

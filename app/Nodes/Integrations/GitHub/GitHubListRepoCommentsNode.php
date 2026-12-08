@@ -2,46 +2,25 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Issue and Pull Request Comments', 'Lists the latest comments on all issues and pull requests in a repository.', ActionEffect::Read)]
+#[Trigger('GitHub: New comment', 'Starts the flow when someone comments on an issue or pull request.', itemsPath: 'comments', newestFirst: true)]
 class GitHubListRepoCommentsNode extends AbstractGitHubNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'github_list_repo_comments';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: List Issue and Pull Request Comments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the latest comments on all issues and pull requests in a repository.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'per_page' => Field::advanced(Field::integer('Results per page', default: 30, minimum: 1, maximum: 100)),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'per_page' => Field::advanced(Field::integer('Results per page', default: 30, minimum: 1, maximum: 100)),
         ];
     }
 
@@ -53,51 +32,11 @@ class GitHubListRepoCommentsNode extends AbstractGitHubNode implements SupportsT
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'comments';
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'GitHub: New comment';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone comments on an issue or pull request.';
-    }
-
-    /**
      * Read a wider page than the node's default, so a burst between two polls
      * isn't cut off.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'per_page' => 100];
-    }
-
-    /**
-     * Newest first, as GitHub lists them.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

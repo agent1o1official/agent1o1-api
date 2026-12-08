@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Run Realtime Report', 'Who is on your site right now: activeUsers by country, device or page, for the last 30 minutes.', ActionEffect::Read)]
 class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
 {
-    public function type(): string
-    {
-        return 'google_analytics_run_realtime_report';
-    }
-
-    public function name(): string
-    {
-        return 'Google Analytics: Run Realtime Report';
-    }
-
-    public function description(): string
-    {
-        return 'Who is on your site right now: activeUsers by country, device or page, for the last 30 minutes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['property_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'property_id' => $this->propertyField(),
-                'metrics' => Field::text('Metrics', 'Comma separated API names.', 'activeUsers'),
-                'dimensions' => Field::text('Break down by', 'Comma separated API names, e.g. country, deviceCategory, unifiedScreenName.', 'country'),
-                'limit' => Field::integer('Max rows', null, 50, 1, 250),
-            ],
+            'property_id' => Field::required($this->propertyField()),
+            'metrics' => Field::text('Metrics', 'Comma separated API names.', 'activeUsers'),
+            'dimensions' => Field::text('Break down by', 'Comma separated API names, e.g. country, deviceCategory, unifiedScreenName.', 'country'),
+            'limit' => Field::integer('Max rows', null, 50, 1, 250),
         ];
     }
 

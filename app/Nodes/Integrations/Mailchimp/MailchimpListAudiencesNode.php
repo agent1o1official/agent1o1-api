@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Audiences', 'Lists the account\'s audiences with their member counts.', ActionEffect::Read)]
 class MailchimpListAudiencesNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_audiences';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Audiences';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s audiences with their member counts.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

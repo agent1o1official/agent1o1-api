@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Ticket', 'Changes a ticket\'s subject, status, priority, department or agent. Only what is filled in changes.', ActionEffect::Write)]
 class ZohoDeskUpdateTicketNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_update_ticket';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Update Ticket';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a ticket\'s subject, status, priority, department or agent. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['ticket_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'ticket_id' => Field::text('Ticket id', 'An id from a previous step (a long number).'),
-                'subject' => Field::text('Subject'),
-                'status' => Field::text('Status', 'e.g. Open, On Hold, Closed.'),
-                'priority' => Field::select('Priority', ['Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High']),
-                'department_id' => Field::advanced($this->departmentField()),
-                'assignee_id' => $this->agentField(),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
-            ],
+            'ticket_id' => Field::required(Field::text('Ticket id', 'An id from a previous step (a long number).')),
+            'subject' => Field::text('Subject'),
+            'status' => Field::text('Status', 'e.g. Open, On Hold, Closed.'),
+            'priority' => Field::select('Priority', ['Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High']),
+            'department_id' => Field::advanced($this->departmentField()),
+            'assignee_id' => $this->agentField(),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
         ];
     }
 

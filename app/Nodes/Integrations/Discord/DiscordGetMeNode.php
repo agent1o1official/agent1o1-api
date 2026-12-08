@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Bot', 'Gets the bot\'s own id and name, and how many servers it is in.', ActionEffect::Read)]
 class DiscordGetMeNode extends AbstractDiscordNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'discord_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Get Bot';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the bot\'s own id and name, and how many servers it is in.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Archive Page', 'Moves a page or database item to the trash.', ActionEffect::Destructive)]
 class NotionArchivePageNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_archive_page';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Archive Page';
-    }
-
-    public function description(): string
-    {
-        return 'Moves a page or database item to the trash.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['page'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'page' => Field::dynamic('Page', 'notion.pages', 'Pick a page, or paste its link or id.'),
-            ],
+            'page' => Field::required(Field::dynamic('Page', 'notion.pages', 'Pick a page, or paste its link or id.')),
         ];
     }
 

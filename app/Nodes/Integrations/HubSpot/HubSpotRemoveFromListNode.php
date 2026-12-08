@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Remove Contacts from List', 'Takes contacts off a static list. They stay in HubSpot.', ActionEffect::Write, type: 'hubspot_remove_contacts_from_list')]
 class HubSpotRemoveFromListNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_remove_contacts_from_list';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Remove Contacts from List';
-    }
-
-    public function description(): string
-    {
-        return 'Takes contacts off a static list. They stay in HubSpot.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'contact_ids'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => Field::text('List id', 'The number in the list\'s address. Only static lists can be changed.'),
-                'contact_ids' => Field::list('Contacts', 'One contact id per row.'),
-            ],
+            'list_id' => Field::required(Field::text('List id', 'The number in the list\'s address. Only static lists can be changed.')),
+            'contact_ids' => Field::required(Field::list('Contacts', 'One contact id per row.')),
         ];
     }
 

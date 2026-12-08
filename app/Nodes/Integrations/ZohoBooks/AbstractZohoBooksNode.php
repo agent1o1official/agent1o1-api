@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -23,14 +25,11 @@ use stdClass;
  * are JSON; a list pages with `page` and `per_page` (at most 200) and says in
  * `page_context.has_more_page` whether there is more. Ids are long numbers.
  */
+#[Integration(key: 'zoho_books', name: 'Zoho Books')]
 abstract class AbstractZohoBooksNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_books';
-    }
 
     /**
      * Call Zoho Books and return the decoded body.

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Channel', 'Reads a channel\'s details and subscriber, video and view counts. Leave it empty for your own channel.', ActionEffect::Read)]
 class YouTubeGetChannelNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_get_channel';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Get Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a channel\'s details and subscriber, video and view counts. Leave it empty for your own channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::text('Channel ID or @handle', 'Leave empty to use the connected account\'s own channel.', '@YouTubeCreators'),
-            ],
+            'channel' => Field::text('Channel ID or @handle', 'Leave empty to use the connected account\'s own channel.', '@YouTubeCreators'),
         ];
     }
 

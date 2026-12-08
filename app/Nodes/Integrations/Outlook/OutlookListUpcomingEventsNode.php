@@ -2,53 +2,32 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use App\Nodes\Integrations\Outlook\Concerns\ReadsOutlookEvents;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
+#[Node('List Upcoming Events', 'Lists the events starting in the next day, soonest first.', ActionEffect::Read)]
+#[Trigger('Outlook: Event starting soon', 'Starts the flow a set number of minutes before an event begins.', itemsPath: 'events', pollMinutes: 15, newestFirst: true)]
 class OutlookListUpcomingEventsNode extends AbstractOutlookNode implements SchedulesTriggerPolls, SupportsTriggerMode
 {
     use ActsAsTrigger, ReadsOutlookEvents;
 
-    public function type(): string
-    {
-        return 'outlook_list_upcoming_events';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: List Upcoming Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the events starting in the next day, soonest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'calendar_id' => $this->calendarField(),
-                'minutes_before' => Field::integer('Minutes before the start', 'How long before an event begins the flow starts.', 15, 1, 1440),
-                'skip_all_day' => Field::boolean('Skip all-day events', 'They have no start time to count down to.', true),
-                'skip_declined' => Field::boolean('Skip events you declined', null, true),
-                'max_results' => Field::advanced(Field::integer('Max results', null, 50, 1, 100)),
-            ],
+            'calendar_id' => $this->calendarField(),
+            'minutes_before' => Field::integer('Minutes before the start', 'How long before an event begins the flow starts.', 15, 1, 1440),
+            'skip_all_day' => Field::boolean('Skip all-day events', 'They have no start time to count down to.', true),
+            'skip_declined' => Field::boolean('Skip events you declined', null, true),
+            'max_results' => Field::advanced(Field::integer('Max results', null, 50, 1, 100)),
         ];
     }
 
@@ -71,14 +50,6 @@ class OutlookListUpcomingEventsNode extends AbstractOutlookNode implements Sched
         return ['events' => array_values(array_filter($events, fn (array $event): bool => ! $this->isCancelled($event)
             && ! (($config['skip_declined'] ?? true) && $this->isDeclined($event))
             && ! (($config['skip_all_day'] ?? true) && ($event['isAllDay'] ?? false) === true)))];
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'events';
     }
 
     /**
@@ -153,37 +124,5 @@ class OutlookListUpcomingEventsNode extends AbstractOutlookNode implements Sched
     private function leadSeconds(array $config): int
     {
         return max(1, (int) ($config['minutes_before'] ?? 15)) * 60;
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Outlook: Event starting soon';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow a set number of minutes before an event begins.';
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
-    }
-
-    /**
-     * Newest first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

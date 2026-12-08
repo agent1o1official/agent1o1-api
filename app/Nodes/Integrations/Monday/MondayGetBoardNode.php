@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use RuntimeException;
 
+#[Node('Get Board', 'Reads a board with its groups and columns (the ids to use when writing values).', ActionEffect::Read)]
 class MondayGetBoardNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_get_board';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Get Board';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a board with its groups and columns (the ids to use when writing values).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-            ],
+            'board_id' => Field::required($this->boardField()),
         ];
     }
 

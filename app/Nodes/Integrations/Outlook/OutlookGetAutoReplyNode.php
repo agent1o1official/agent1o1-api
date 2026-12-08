@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Automatic Replies', 'Reads the out-of-office setting: whether it is on, its schedule and its messages.', ActionEffect::Read)]
 class OutlookGetAutoReplyNode extends AbstractOutlookNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'outlook_get_auto_reply';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Get Automatic Replies';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the out-of-office setting: whether it is on, its schedule and its messages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

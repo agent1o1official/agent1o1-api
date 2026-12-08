@@ -2,56 +2,33 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Send Email', 'Sends an email, written here or from a dynamic template, to one or many people. Can be scheduled up to 72 hours ahead.', ActionEffect::External)]
 class SendGridSendEmailNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email, written here or from a dynamic template, to one or many people. Can be scheduled up to 72 hours ahead.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender_email', 'to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender_email' => Field::dynamic('From', 'sendgrid.senders', 'A verified sender.', 'hello@acme.com', allowCustom: true),
-                'sender_name' => Field::advanced(Field::text('From name')),
-                'to' => Field::emails('To'),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'reply_to' => Field::advanced(Field::text('Reply-to address')),
-                'subject' => Field::text('Subject', 'Leave empty if the template sets it.'),
-                'html' => Field::textarea('Message (HTML)'),
-                'text' => Field::textarea('Message (plain text)', 'The plain version; sent along with the HTML, or alone.'),
-                'template_id' => Field::advanced(Field::dynamic('Dynamic template', 'sendgrid.templates', 'Fill a SendGrid template instead of writing the message.', 'Welcome email')),
-                'template_data' => Field::advanced(Field::json('Template data (JSON)', 'Values for the template, e.g. {"name": "Ada"}.')),
-                'one_each' => Field::advanced(Field::boolean('Send each person their own copy', 'Recipients do not see each other. Up to 1000 people.', false)),
-                'categories' => Field::advanced(Field::text('Categories', 'Comma-separated tags for the stats (up to 10).')),
-                'send_at' => Field::advanced(Field::datetime('Send at', 'Up to 72 hours from now. Leave empty to send now.')),
-            ],
+            'sender_email' => Field::required(Field::dynamic('From', 'sendgrid.senders', 'A verified sender.', 'hello@acme.com', allowCustom: true)),
+            'sender_name' => Field::advanced(Field::text('From name')),
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'reply_to' => Field::advanced(Field::text('Reply-to address')),
+            'subject' => Field::text('Subject', 'Leave empty if the template sets it.'),
+            'html' => Field::textarea('Message (HTML)'),
+            'text' => Field::textarea('Message (plain text)', 'The plain version; sent along with the HTML, or alone.'),
+            'template_id' => Field::advanced(Field::dynamic('Dynamic template', 'sendgrid.templates', 'Fill a SendGrid template instead of writing the message.', 'Welcome email')),
+            'template_data' => Field::advanced(Field::json('Template data (JSON)', 'Values for the template, e.g. {"name": "Ada"}.')),
+            'one_each' => Field::advanced(Field::boolean('Send each person their own copy', 'Recipients do not see each other. Up to 1000 people.', false)),
+            'categories' => Field::advanced(Field::text('Categories', 'Comma-separated tags for the stats (up to 10).')),
+            'send_at' => Field::advanced(Field::datetime('Send at', 'Up to 72 hours from now. Leave empty to send now.')),
         ];
     }
 

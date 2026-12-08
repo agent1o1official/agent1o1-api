@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Folder', 'Creates a folder, in My Drive or inside another folder.', ActionEffect::Write)]
 class GoogleDriveCreateFolderNode extends AbstractGoogleDriveNode
 {
-    public function type(): string
-    {
-        return 'google_drive_create_folder';
-    }
-
-    public function name(): string
-    {
-        return 'Google Drive: Create Folder';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a folder, in My Drive or inside another folder.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Folder name', null, 'Invoices 2026'),
-                'parent_id' => Field::dynamic('Parent folder', 'google_drive.folders', 'Leave empty to create it in My Drive.', '1AbCdEfGhIjKlMnOp'),
-            ],
+            'name' => Field::required(Field::text('Folder name', null, 'Invoices 2026')),
+            'parent_id' => Field::dynamic('Parent folder', 'google_drive.folders', 'Leave empty to create it in My Drive.', '1AbCdEfGhIjKlMnOp'),
         ];
     }
 

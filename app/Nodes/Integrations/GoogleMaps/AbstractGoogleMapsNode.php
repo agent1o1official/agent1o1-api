@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\GoogleMaps;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use RuntimeException;
 
@@ -15,9 +16,11 @@ use RuntimeException;
  * enabled on it). The key goes in a header for Places and in the query for
  * Geocoding, as Google requires.
  */
+#[Integration(key: 'maps_platform', name: 'Google Maps', typePrefix: 'google_maps')]
 abstract class AbstractGoogleMapsNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string PLACES_URL = 'https://places.googleapis.com/v1';
 
@@ -27,16 +30,6 @@ abstract class AbstractGoogleMapsNode implements DeclaresEffect, DeclaresOutputS
      * The place fields asked for, which decide what Google bills for.
      */
     protected const string PLACE_FIELDS = 'places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.websiteUri,places.nationalPhoneNumber,places.internationalPhoneNumber,places.googleMapsUri,places.businessStatus,places.types,places.priceLevel,places.primaryTypeDisplayName';
-
-    public function category(): string
-    {
-        return 'maps_platform';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

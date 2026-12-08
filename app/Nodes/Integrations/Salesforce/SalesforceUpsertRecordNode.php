@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create or Update Record by External Id', 'Updates the record whose external id field has this value, or creates it. Safe to run twice.', ActionEffect::Write)]
 class SalesforceUpsertRecordNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_upsert_record';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Create or Update Record by External Id';
-    }
-
-    public function description(): string
-    {
-        return 'Updates the record whose external id field has this value, or creates it. Safe to run twice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object', 'external_field', 'external_value', 'fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::dynamic('Object', 'salesforce.objects', null, 'Account', allowCustom: true),
-                'external_field' => Field::text('External id field', 'An API name flagged as an external id, e.g. External_Id__c.'),
-                'external_value' => Field::text('External id value'),
-                'fields' => Field::json('Fields (JSON)', 'By API name. Do not repeat the external id field.'),
-            ],
+            'object' => Field::required(Field::dynamic('Object', 'salesforce.objects', null, 'Account', allowCustom: true)),
+            'external_field' => Field::required(Field::text('External id field', 'An API name flagged as an external id, e.g. External_Id__c.')),
+            'external_value' => Field::required(Field::text('External id value')),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'By API name. Do not repeat the external id field.')),
         ];
     }
 

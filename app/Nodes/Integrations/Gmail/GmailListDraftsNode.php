@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Drafts', 'Lists drafts, optionally only those matching a Gmail search.', ActionEffect::Read)]
 class GmailListDraftsNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_list_drafts';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: List Drafts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists drafts, optionally only those matching a Gmail search.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search', 'Gmail search, e.g. subject:invoice.'),
-                'limit' => Field::integer('Max results', null, 25, 1, 100),
-            ],
+            'query' => Field::text('Search', 'Gmail search, e.g. subject:invoice.'),
+            'limit' => Field::integer('Max results', null, 25, 1, 100),
         ];
     }
 

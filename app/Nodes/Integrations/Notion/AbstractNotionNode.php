@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
@@ -22,8 +24,10 @@ use RuntimeException;
  * same properties flattened to plain values (`Status: "Done"`), which is what a
  * following step usually wants.
  */
+#[Integration(key: 'notion', name: 'Notion')]
 abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://api.notion.com/v1';
@@ -39,11 +43,6 @@ abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
      * The most children Notion takes in one append call.
      */
     protected const int APPEND_LIMIT = 100;
-
-    public function category(): string
-    {
-        return 'notion';
-    }
 
     /**
      * @param  array<string, mixed>  $config

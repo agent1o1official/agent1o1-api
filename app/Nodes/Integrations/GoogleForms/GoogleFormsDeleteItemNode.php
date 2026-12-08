@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Question', 'Removes a question (or section) from a form, found by its title, item id or question id. Answers already given to it stay in the responses.', ActionEffect::Destructive)]
 class GoogleFormsDeleteItemNode extends AbstractGoogleFormsNode
 {
-    public function type(): string
-    {
-        return 'google_forms_delete_item';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Delete Question';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a question (or section) from a form, found by its title, item id or question id. Answers already given to it stay in the responses.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'item'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'item' => Field::text('Question', 'Its exact title, item id or question id.', 'What did you like most?'),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'item' => Field::required(Field::text('Question', 'Its exact title, item id or question id.', 'What did you like most?')),
         ];
     }
 

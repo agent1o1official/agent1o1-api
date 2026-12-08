@@ -2,36 +2,19 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Meetings', 'Lists your scheduled, upcoming or live meetings.', ActionEffect::Read)]
 class ZoomListMeetingsNode extends AbstractZoomNode
 {
-    public function type(): string
-    {
-        return 'zoom_list_meetings';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: List Meetings';
-    }
-
-    public function description(): string
-    {
-        return 'Lists your scheduled, upcoming or live meetings.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'which' => Field::select('Show', ['upcoming' => 'Upcoming', 'scheduled' => 'All scheduled', 'live' => 'Happening now'], null, 'upcoming'),
-                'limit' => Field::integer('Most meetings', null, 30, 1, 300),
-            ],
+            'which' => Field::select('Show', ['upcoming' => 'Upcoming', 'scheduled' => 'All scheduled', 'live' => 'Happening now'], null, 'upcoming'),
+            'limit' => Field::integer('Most meetings', null, 30, 1, 300),
         ];
     }
 

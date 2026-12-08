@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Request Types', 'Lists the kinds of request a service desk takes.', ActionEffect::Read)]
 class JiraGetRequestTypesNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_get_request_types';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Get Request Types';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the kinds of request a service desk takes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['service_desk'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-                'service_desk' => Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1'),
-            ],
+            ...$this->siteFields(),
+            'service_desk' => Field::required(Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1')),
         ];
     }
 

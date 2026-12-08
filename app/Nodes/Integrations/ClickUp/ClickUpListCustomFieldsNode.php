@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Custom Fields', 'Lists the custom fields available on a list, with their ids and types.', ActionEffect::Read)]
 class ClickUpListCustomFieldsNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_list_custom_fields';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: List Custom Fields';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the custom fields available on a list, with their ids and types.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

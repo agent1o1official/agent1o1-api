@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Subscriber to Sequence', 'Starts a subscriber on an email sequence.', ActionEffect::External)]
 class KitAddSubscriberToSequenceNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_add_subscriber_to_sequence';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Add Subscriber to Sequence';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a subscriber on an email sequence.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sequence_id', 'subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sequence_id' => Field::dynamic('Sequence', 'kit.sequences', 'Pick a sequence.', 'Welcome series', type: 'integer'),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-            ],
+            'sequence_id' => Field::required(Field::dynamic('Sequence', 'kit.sequences', 'Pick a sequence.', 'Welcome series', type: 'integer')),
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
         ];
     }
 

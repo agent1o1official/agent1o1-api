@@ -2,31 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('Order Cancelled', 'Lists orders that were cancelled, most recently changed first. As a trigger it starts the flow once for each cancelled order, instantly.', ActionEffect::Read)]
+#[Trigger('Shopify: Order cancelled', 'Starts the flow once when an order is cancelled, with the reason and the order.')]
 class ShopifyOrderCancelledNode extends ShopifyListOrdersNode
 {
-    public function type(): string
-    {
-        return 'shopify_order_cancelled';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Order Cancelled';
-    }
-
-    public function description(): string
-    {
-        return 'Lists orders that were cancelled, most recently changed first. As a trigger it starts the flow once for each cancelled order, instantly.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->windowFields(),
-            ],
+            ...$this->windowFields(),
         ];
     }
 
@@ -43,16 +30,6 @@ class ShopifyOrderCancelledNode extends ShopifyListOrdersNode
     protected function fixedFilters(): array
     {
         return ['status' => 'cancelled'];
-    }
-
-    public function triggerName(): string
-    {
-        return 'Shopify: Order cancelled';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow once when an order is cancelled, with the reason and the order.';
     }
 
     /**

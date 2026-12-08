@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Broadcast', 'Deletes a broadcast that has not been sent.', ActionEffect::Destructive)]
 class KitDeleteBroadcastNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_delete_broadcast';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Delete Broadcast';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a broadcast that has not been sent.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['broadcast_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'broadcast_id' => Field::text('Broadcast id', null, '123'),
-            ],
+            'broadcast_id' => Field::required(Field::text('Broadcast id', null, '123')),
         ];
     }
 

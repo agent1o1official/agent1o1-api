@@ -2,52 +2,29 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Contact', 'Changes a contact. Only what is filled in changes.', ActionEffect::Write)]
 class SalesforceUpdateContactNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_update_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a contact. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Contact id', 'An id from a previous step.'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'title' => Field::advanced(Field::text('Job title')),
-                'department' => Field::advanced(Field::text('Department')),
-                'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'owner_id' => $this->ownerField(),
-                'fields' => $this->extraFieldsField(),
-            ],
+            'record_id' => Field::required(Field::text('Contact id', 'An id from a previous step.')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'email' => Field::text('Email', null, 'ada@example.com'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'title' => Field::advanced(Field::text('Job title')),
+            'department' => Field::advanced(Field::text('Department')),
+            'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'owner_id' => $this->ownerField(),
+            'fields' => $this->extraFieldsField(),
         ];
     }
 

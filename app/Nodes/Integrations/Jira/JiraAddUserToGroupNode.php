@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add User to Group', 'Adds a person to a user group.', ActionEffect::Write)]
 class JiraAddUserToGroupNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_add_user_to_group';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Add User to Group';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a person to a user group.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['group', 'user'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'group' => Field::dynamic('Group', 'jira.groups', 'Pick a group, or give its name.', 'jira-developers'),
-                'user' => Field::dynamic('Person', 'jira.users', 'Pick someone, or give an email, name or account id.', 'ada@acme.com'),
-            ],
+            ...$this->siteFields(),
+            'group' => Field::required(Field::dynamic('Group', 'jira.groups', 'Pick a group, or give its name.', 'jira-developers')),
+            'user' => Field::required(Field::dynamic('Person', 'jira.users', 'Pick someone, or give an email, name or account id.', 'ada@acme.com')),
         ];
     }
 

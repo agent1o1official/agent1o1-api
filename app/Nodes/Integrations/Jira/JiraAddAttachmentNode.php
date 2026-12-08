@@ -2,47 +2,23 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Attachment', 'Attaches a file to an issue, from text or from base64 content (for example from a Drive or Gmail step).', ActionEffect::External)]
 class JiraAddAttachmentNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_add_attachment';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Add Attachment';
-    }
-
-    public function description(): string
-    {
-        return 'Attaches a file to an issue, from text or from base64 content (for example from a Drive or Gmail step).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue', 'filename'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'issue' => Field::text('Issue', 'The issue key, e.g. APP-123.', 'APP-123'),
-                'filename' => Field::text('File name', null, 'report.txt'),
-                'content' => Field::textarea('Text content', 'The file as text. Use this or the base64 content.'),
-                'content_base64' => Field::textarea('Base64 content', 'The file as base64, e.g. from a Gmail attachment step.'),
-            ],
+            ...$this->siteFields(),
+            'issue' => Field::required(Field::text('Issue', 'The issue key, e.g. APP-123.', 'APP-123')),
+            'filename' => Field::required(Field::text('File name', null, 'report.txt')),
+            'content' => Field::textarea('Text content', 'The file as text. Use this or the base64 content.'),
+            'content_base64' => Field::textarea('Base64 content', 'The file as base64, e.g. from a Gmail attachment step.'),
         ];
     }
 

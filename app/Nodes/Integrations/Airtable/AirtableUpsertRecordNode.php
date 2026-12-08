@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create or Update Record', 'Updates the record whose chosen fields match, or adds a new one if none does. Safe to run twice.', ActionEffect::Write)]
 class AirtableUpsertRecordNode extends AbstractAirtableNode
 {
-    public function type(): string
-    {
-        return 'airtable_upsert_record';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Create or Update Record';
-    }
-
-    public function description(): string
-    {
-        return 'Updates the record whose chosen fields match, or adds a new one if none does. Safe to run twice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['base_id', 'table', 'fields', 'match_fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'base_id' => $this->baseField(),
-                'table' => $this->tableField(),
-                'fields' => Field::json('Fields (JSON)', 'Field names and values, e.g. {"Name": "Ada", "Status": "Todo"}.'),
-                'match_fields' => Field::list('Match on', 'The field names that identify the record, e.g. Email. They must be in Fields.', 'Email'),
-                'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
-            ],
+            'base_id' => Field::required($this->baseField()),
+            'table' => Field::required($this->tableField()),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'Field names and values, e.g. {"Name": "Ada", "Status": "Todo"}.')),
+            'match_fields' => Field::required(Field::list('Match on', 'The field names that identify the record, e.g. Email. They must be in Fields.', 'Email')),
+            'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
         ];
     }
 

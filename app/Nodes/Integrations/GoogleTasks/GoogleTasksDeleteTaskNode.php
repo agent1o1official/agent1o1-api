@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GoogleTasks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Task', 'Deletes a task.', ActionEffect::Destructive)]
 class GoogleTasksDeleteTaskNode extends AbstractGoogleTasksNode
 {
-    public function type(): string
-    {
-        return 'google_tasks_delete_task';
-    }
-
-    public function name(): string
-    {
-        return 'Google Tasks: Delete Task';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
-                'task_id' => Field::dynamic('Task', 'google_tasks.tasks', 'Pick a task, or map a task ID from an earlier step.', uses: ['task_list_id']),
-            ],
+            'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
+            'task_id' => Field::required(Field::dynamic('Task', 'google_tasks.tasks', 'Pick a task, or map a task ID from an earlier step.', uses: ['task_list_id'])),
         ];
     }
 

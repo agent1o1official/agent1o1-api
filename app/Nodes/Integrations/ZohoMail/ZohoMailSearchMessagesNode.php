@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\ZohoMail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Search Messages', 'Finds messages by sender, subject or words in the text.', ActionEffect::Read)]
 class ZohoMailSearchMessagesNode extends AbstractZohoMailNode
 {
-    public function type(): string
-    {
-        return 'zoho_mail_search_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Mail: Search Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Finds messages by sender, subject or words in the text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'from' => Field::text('From contains'),
-                'subject' => Field::text('Subject contains'),
-                'text' => Field::advanced(Field::text('Anywhere in the message')),
-                'limit' => Field::integer('Max results', null, 25, 1, 200),
-            ],
+            'from' => Field::text('From contains'),
+            'subject' => Field::text('Subject contains'),
+            'text' => Field::advanced(Field::text('Anywhere in the message')),
+            'limit' => Field::integer('Max results', null, 25, 1, 200),
         ];
     }
 

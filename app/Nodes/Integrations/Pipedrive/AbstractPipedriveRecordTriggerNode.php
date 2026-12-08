@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
 /**
@@ -31,11 +30,6 @@ abstract class AbstractPipedriveRecordTriggerNode extends AbstractPipedriveNode 
      * Whether it is about records added (true) or changed (false) since the look-back.
      */
     abstract protected function createdOnly(): bool;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

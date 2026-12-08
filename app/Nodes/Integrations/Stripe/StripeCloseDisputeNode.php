@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Close Dispute', 'Accepts a dispute and gives up the money. This can\'t be undone.', ActionEffect::Destructive)]
 class StripeCloseDisputeNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_close_dispute';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Close Dispute';
-    }
-
-    public function description(): string
-    {
-        return 'Accepts a dispute and gives up the money. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['dispute_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'dispute_id' => Field::text('Dispute ID', null, 'dp_...'),
-            ],
+            'dispute_id' => Field::required(Field::text('Dispute ID', null, 'dp_...')),
         ];
     }
 

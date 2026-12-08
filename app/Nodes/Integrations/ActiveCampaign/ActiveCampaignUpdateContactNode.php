@@ -2,48 +2,24 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Contact', 'Changes a contact\'s email, name, phone or custom fields. Only what is filled in changes.', ActionEffect::Write)]
 class ActiveCampaignUpdateContactNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_update_contact';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a contact\'s email, name, phone or custom fields. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact' => $this->contactField(),
-                'new_email' => Field::text('New email'),
-
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'Field id => value, e.g. {"3": "Acme"}. See List Custom Fields for the ids.')),
-            ],
+            'contact' => Field::required($this->contactField()),
+            'new_email' => Field::text('New email'),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'Field id => value, e.g. {"3": "Acme"}. See List Custom Fields for the ids.')),
         ];
     }
 

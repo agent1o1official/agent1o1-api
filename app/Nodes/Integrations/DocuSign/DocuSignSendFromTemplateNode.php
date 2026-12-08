@@ -2,46 +2,24 @@
 
 namespace App\Nodes\Integrations\DocuSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Template for Signature', 'Sends one of your DocuSign templates to the people who must sign it, filling each role with a name and email.', ActionEffect::External)]
 class DocuSignSendFromTemplateNode extends AbstractDocuSignNode
 {
-    public function type(): string
-    {
-        return 'docusign_send_from_template';
-    }
-
-    public function name(): string
-    {
-        return 'DocuSign: Send Template for Signature';
-    }
-
-    public function description(): string
-    {
-        return 'Sends one of your DocuSign templates to the people who must sign it, filling each role with a name and email.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['template_id', 'signers'],
-            'properties' => [
-                ...$this->accountFields(),
-                'template_id' => Field::text('Template ID', 'From List Templates, or DocuSign > Templates.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-                'signers' => Field::json('Who signs', 'One entry per role in the template: [{"role": "Client", "name": "Ada Lovelace", "email": "ada@example.com"}]. The role must match the template’s role name.', 'array'),
-                'subject' => Field::text('Email subject', 'Leave empty to use the template’s.'),
-                'message' => Field::textarea('Email message', 'Leave empty to use the template’s.'),
-                'send' => Field::boolean('Send now', 'Off saves it as a draft in DocuSign to review before sending.', true),
-            ],
+            ...$this->accountFields(),
+            'template_id' => Field::required(Field::text('Template ID', 'From List Templates, or DocuSign > Templates.', 'a1b2c3d4-0000-0000-0000-000000000000')),
+            'signers' => Field::required(Field::json('Who signs', 'One entry per role in the template: [{"role": "Client", "name": "Ada Lovelace", "email": "ada@example.com"}]. The role must match the template’s role name.', 'array')),
+            'subject' => Field::text('Email subject', 'Leave empty to use the template’s.'),
+            'message' => Field::textarea('Email message', 'Leave empty to use the template’s.'),
+            'send' => Field::boolean('Send now', 'Off saves it as a draft in DocuSign to review before sending.', true),
         ];
     }
 

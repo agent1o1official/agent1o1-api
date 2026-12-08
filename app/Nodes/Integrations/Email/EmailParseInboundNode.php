@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use InvalidArgumentException;
 
 /**
@@ -19,41 +21,15 @@ use InvalidArgumentException;
  * Webhook trigger's URL, then put this step after it. Reading a mailbox over
  * IMAP is not something this app can do.
  */
+#[Node('Email: Parse Inbound Email', 'Reads the request an inbound email service (Mailgun, SendGrid, Postmark) sends to a Webhook trigger and returns the sender, recipients, subject, text, HTML and attachments in one shape. Use it right after a Webhook trigger to start a flow from received email.', ActionEffect::Read, category: 'smtp')]
 class EmailParseInboundNode implements DeclaresEffect, NodeContract
 {
-    public function type(): string
-    {
-        return 'email_parse_inbound';
-    }
+    use DescribedByAttributes;
 
-    public function category(): string
-    {
-        return 'smtp';
-    }
-
-    public function name(): string
-    {
-        return 'Email: Parse Inbound Email';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the request an inbound email service (Mailgun, SendGrid, Postmark) sends to a Webhook trigger and returns the sender, recipients, subject, text, HTML and attachments in one shape. Use it right after a Webhook trigger to start a flow from received email.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['payload'],
-            'properties' => [
-                'payload' => Field::json('Request body', 'What the Webhook trigger received: map its output here.'),
-            ],
+            'payload' => Field::required(Field::json('Request body', 'What the Webhook trigger received: map its output here.')),
         ];
     }
 

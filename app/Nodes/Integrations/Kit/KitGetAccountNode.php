@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Account', 'Gets the Kit account: its name, plan and primary email.', ActionEffect::Read)]
 class KitGetAccountNode extends AbstractKitNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'kit_get_account';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Get Account';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the Kit account: its name, plan and primary email.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

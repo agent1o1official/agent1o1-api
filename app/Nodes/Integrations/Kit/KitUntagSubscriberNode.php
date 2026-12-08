@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Tag from Subscriber', 'Takes a tag off a subscriber.', ActionEffect::Write)]
 class KitUntagSubscriberNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_untag_subscriber';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Remove Tag from Subscriber';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a tag off a subscriber.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['tag_id', 'subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'tag_id' => $this->tagField(),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-            ],
+            'tag_id' => Field::required($this->tagField()),
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
         ];
     }
 

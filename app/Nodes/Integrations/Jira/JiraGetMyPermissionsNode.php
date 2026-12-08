@@ -2,45 +2,21 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get My Permissions', 'Checks what the connected account may do, in a project or on an issue.', ActionEffect::Read)]
 class JiraGetMyPermissionsNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_get_my_permissions';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Get My Permissions';
-    }
-
-    public function description(): string
-    {
-        return 'Checks what the connected account may do, in a project or on an issue.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'project' => Field::dynamic('Project', 'jira.projects', 'Check in this project.', 'APP'),
-                'issue' => Field::text('Issue', 'Or check on this issue, e.g. APP-123.'),
-                'permissions' => Field::text('Permissions', 'Comma-separated permission keys.', 'CREATE_ISSUES, EDIT_ISSUES, ADD_COMMENTS'),
-            ],
+            ...$this->siteFields(),
+            'project' => Field::dynamic('Project', 'jira.projects', 'Check in this project.', 'APP'),
+            'issue' => Field::text('Issue', 'Or check on this issue, e.g. APP-123.'),
+            'permissions' => Field::text('Permissions', 'Comma-separated permission keys.', 'CREATE_ISSUES, EDIT_ISSUES, ADD_COMMENTS'),
         ];
     }
 

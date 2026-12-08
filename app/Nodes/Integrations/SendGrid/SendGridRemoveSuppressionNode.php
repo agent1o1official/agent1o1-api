@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Remove from Suppression List', 'Takes an address off a suppression list so SendGrid will try to send to it again.', ActionEffect::Destructive)]
 class SendGridRemoveSuppressionNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_remove_suppression';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Remove from Suppression List';
-    }
-
-    public function description(): string
-    {
-        return 'Takes an address off a suppression list so SendGrid will try to send to it again.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email', 'group'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'group' => Field::select('List', ['bounces' => 'Bounces', 'blocks' => 'Blocks', 'spam_reports' => 'Spam reports', 'invalid_emails' => 'Invalid emails', 'unsubscribes' => 'Global unsubscribes'], null, 'bounces'),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'group' => Field::required(Field::select('List', ['bounces' => 'Bounces', 'blocks' => 'Blocks', 'spam_reports' => 'Spam reports', 'invalid_emails' => 'Invalid emails', 'unsubscribes' => 'Global unsubscribes'], null, 'bounces')),
         ];
     }
 

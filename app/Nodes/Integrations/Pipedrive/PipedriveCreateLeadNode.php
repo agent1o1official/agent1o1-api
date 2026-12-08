@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Lead', 'Creates a lead.', ActionEffect::External)]
 class PipedriveCreateLeadNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_create_lead';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Create Lead';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a lead.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', null, 'Inbound enquiry from Acme'),
-                'person_id' => Field::advanced(Field::text('Person id', 'A number. A new lead needs a person or an organization.')),
-                'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
-                'value' => Field::advanced(Field::text('Value', 'A number.')),
-                'currency' => Field::advanced(Field::text('Currency', 'A code like EUR.', 'EUR')),
-                'expected_close_date' => Field::advanced(Field::text('Expected close', 'A day, like 2026-03-31.')),
-                'owner_id' => $this->userField(),
-                'custom_fields' => $this->customFieldsField(),
-            ],
+            'title' => Field::required(Field::text('Title', null, 'Inbound enquiry from Acme')),
+            'person_id' => Field::advanced(Field::text('Person id', 'A number. A new lead needs a person or an organization.')),
+            'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
+            'value' => Field::advanced(Field::text('Value', 'A number.')),
+            'currency' => Field::advanced(Field::text('Currency', 'A code like EUR.', 'EUR')),
+            'expected_close_date' => Field::advanced(Field::text('Expected close', 'A day, like 2026-03-31.')),
+            'owner_id' => $this->userField(),
+            'custom_fields' => $this->customFieldsField(),
         ];
     }
 

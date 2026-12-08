@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Tags', 'Lists the account\'s tags, optionally matching a search.', ActionEffect::Read)]
 class ActiveCampaignListTagsNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_list_tags';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s tags, optionally matching a search.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'search' => Field::text('Name contains'),
-            ],
+            'search' => Field::text('Name contains'),
         ];
     }
 

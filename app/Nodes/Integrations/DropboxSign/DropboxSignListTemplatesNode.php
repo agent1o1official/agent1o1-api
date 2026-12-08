@@ -2,36 +2,19 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Templates', 'Lists your Dropbox Sign templates with their IDs and the roles each expects, to pick the one to send.', ActionEffect::Read)]
 class DropboxSignListTemplatesNode extends AbstractDropboxSignNode
 {
-    public function type(): string
-    {
-        return 'dropbox_sign_list_templates';
-    }
-
-    public function name(): string
-    {
-        return 'Dropbox Sign: List Templates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists your Dropbox Sign templates with their IDs and the roles each expects, to pick the one to send.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'search' => Field::text('Search', 'Words in the template’s title.'),
-                'limit' => Field::integer('Most templates', null, 25, 1, 100),
-            ],
+            'search' => Field::text('Search', 'Words in the template’s title.'),
+            'limit' => Field::integer('Most templates', null, 25, 1, 100),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create List', 'Adds a list (column) to a board.', ActionEffect::Write)]
 class TrelloCreateListNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_create_list';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Create List';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a list (column) to a board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'name' => Field::text('Name', null, 'In review'),
-                'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'name' => Field::required(Field::text('Name', null, 'In review')),
+            'position' => Field::advanced(Field::text('Position', 'top, bottom, or a number. Empty is the bottom.', 'top')),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Draft', 'Creates a draft email in the Drafts folder.', ActionEffect::Write)]
 class OutlookCreateDraftNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_create_draft';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Create Draft';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a draft email in the Drafts folder.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'subject', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'to' => Field::emails('To'),
-                'cc' => Field::emails('Cc'),
-                'subject' => Field::text('Subject'),
-                'body' => Field::textarea('Body'),
-            ],
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::emails('Cc'),
+            'subject' => Field::required(Field::text('Subject')),
+            'body' => Field::required(Field::textarea('Body')),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Direct Message', 'Sends a private message to a person. They must share a server with the bot and allow messages from server members.', ActionEffect::External)]
 class DiscordSendDirectMessageNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_send_direct_message';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Send Direct Message';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a private message to a person. They must share a server with the bot and allow messages from server members.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['user_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'user_id' => Field::text('Person', 'The person\'s id (a number), or map it from an earlier step.', '123456789012345678'),
-                ...$this->messageFields(reply: false),
-            ],
+            'user_id' => Field::required(Field::text('Person', 'The person\'s id (a number), or map it from an earlier step.', '123456789012345678')),
+            ...$this->messageFields(reply: false),
         ];
     }
 

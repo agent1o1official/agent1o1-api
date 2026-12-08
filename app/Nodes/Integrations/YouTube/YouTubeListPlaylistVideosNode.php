@@ -2,48 +2,27 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('List Playlist Videos', 'Lists the videos in a playlist, or a channel\'s uploads. Cheap on quota: 1 unit per call.', ActionEffect::Read)]
+#[Trigger('YouTube: New video', 'Starts the flow when a video is added to a playlist or a channel uploads one.', itemsPath: 'videos', pollMinutes: 15, newestFirst: true)]
 class YouTubeListPlaylistVideosNode extends AbstractYouTubeNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'google_youtube_list_playlist_videos';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: List Playlist Videos';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the videos in a playlist, or a channel\'s uploads. Cheap on quota: 1 unit per call.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'playlist_id' => Field::dynamic('Playlist', 'google_youtube.playlists', 'One of your playlists, or any playlist ID.', 'PLxxxxxxxxxxxxxxxx'),
-                'channel_id' => Field::text('Or a channel\'s uploads', 'A channel ID such as UCxxxxxxxxxxxxxxxxxxxxxx. Used when no playlist is set.'),
-                'max_results' => Field::integer('Max results', null, 25, 1, 50),
-            ],
+            'playlist_id' => Field::dynamic('Playlist', 'google_youtube.playlists', 'One of your playlists, or any playlist ID.', 'PLxxxxxxxxxxxxxxxx'),
+            'channel_id' => Field::text('Or a channel\'s uploads', 'A channel ID such as UCxxxxxxxxxxxxxxxxxxxxxx. Used when no playlist is set.'),
+            'max_results' => Field::integer('Max results', null, 25, 1, 50),
         ];
     }
 
@@ -66,35 +45,11 @@ class YouTubeListPlaylistVideosNode extends AbstractYouTubeNode implements Suppo
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'videos';
-    }
-
-    /**
      * A video's id is its stable id.
      */
     public function triggerItemId(array $item): string
     {
         return (string) ($item['video_id'] ?? '');
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'YouTube: New video';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a video is added to a playlist or a channel uploads one.';
     }
 
     /**
@@ -104,21 +59,5 @@ class YouTubeListPlaylistVideosNode extends AbstractYouTubeNode implements Suppo
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'max_results' => 50];
-    }
-
-    /**
-     * Newest first, as playlists and uploads are listed.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
     }
 }

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Initiative', 'Deletes an initiative. Its projects stay.', ActionEffect::Destructive)]
 class LinearDeleteInitiativeNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_delete_initiative';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Delete Initiative';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes an initiative. Its projects stay.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['initiative'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'initiative' => Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA'),
-            ],
+            'initiative' => Field::required(Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA')),
         ];
     }
 

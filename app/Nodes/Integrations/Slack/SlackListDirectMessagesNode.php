@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * Recent direct messages people sent to the connected app. As a flow trigger it
@@ -16,6 +18,8 @@ use App\Nodes\Support\Field;
  * timer path looks at a bounded number of them over a short window; instant
  * delivery is what keeps it prompt.
  */
+#[Node('List Direct Messages', 'Lists recent direct messages people sent to the connected app.', ActionEffect::Read)]
+#[Trigger('Slack: Direct message', 'Starts the flow when someone sends the connected app a direct message.', itemsPath: 'messages', newestFirst: true)]
 class SlackListDirectMessagesNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -27,37 +31,12 @@ class SlackListDirectMessagesNode extends AbstractSlackNode implements SupportsT
      */
     private const array EVENT_SUBTYPES = ['message_changed', 'message_deleted', 'message_replied', 'pinned_item', 'unpinned_item'];
 
-    public function type(): string
-    {
-        return 'slack_list_direct_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: List Direct Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Lists recent direct messages people sent to the connected app.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'within_hours' => Field::integer('Messages from the last (hours)', 'How far back to look.', 24, 1, 168),
-                'conversations' => Field::advanced(Field::integer('Conversations to check', 'How many direct message conversations to read.', 25, 1, 100)),
-                'ignore_bot_messages' => Field::boolean('Ignore bot messages', 'When used as a trigger, skip messages from bots and integrations.', true),
-            ],
+            'within_hours' => Field::integer('Messages from the last (hours)', 'How far back to look.', 24, 1, 168),
+            'conversations' => Field::advanced(Field::integer('Conversations to check', 'How many direct message conversations to read.', 25, 1, 100)),
+            'ignore_bot_messages' => Field::boolean('Ignore bot messages', 'When used as a trigger, skip messages from bots and integrations.', true),
         ];
     }
 
@@ -92,14 +71,6 @@ class SlackListDirectMessagesNode extends AbstractSlackNode implements SupportsT
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'messages';
-    }
-
-    /**
      * What a person wrote: no bookkeeping events, and no bots unless asked.
      */
     public function triggerItems(array $output, array $config): array
@@ -120,28 +91,5 @@ class SlackListDirectMessagesNode extends AbstractSlackNode implements SupportsT
     public function triggerItemId(array $item): string
     {
         return ($item['channel'] ?? '').':'.($item['ts'] ?? '');
-    }
-
-    public function triggerName(): string
-    {
-        return 'Slack: Direct message';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone sends the connected app a direct message.';
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 5;
-    }
-
-    /**
-     * Newest first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

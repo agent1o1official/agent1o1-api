@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Messages in Bulk', 'Deletes 2 to 100 messages at once. Discord only allows it for messages less than 14 days old.', ActionEffect::Destructive)]
 class DiscordBulkDeleteMessagesNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_bulk_delete_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Delete Messages in Bulk';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes 2 to 100 messages at once. Discord only allows it for messages less than 14 days old.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_ids'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_ids' => Field::list('Message ids', 'Between 2 and 100.', '123456789012345678'),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_ids' => Field::required(Field::list('Message ids', 'Between 2 and 100.', '123456789012345678')),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

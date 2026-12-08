@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Tag from Task', 'Takes a tag off a task.', ActionEffect::Write)]
 class AsanaRemoveTagNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_remove_tag';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Remove Tag from Task';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a tag off a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'tag_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-                'workspace_id' => $this->workspaceField(),
-                'tag_id' => Field::dynamic('Tag', 'asana.tags', null, 'Urgent', dependsOn: ['workspace_id']),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
+            'workspace_id' => $this->workspaceField(),
+            'tag_id' => Field::required(Field::dynamic('Tag', 'asana.tags', null, 'Urgent', dependsOn: ['workspace_id'])),
         ];
     }
 

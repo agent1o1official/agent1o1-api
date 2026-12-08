@@ -2,22 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleSearchConsole;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
 
 /**
  * Shared request handling for the Google Search Console node family.
  */
+#[Integration(key: 'google_search_console', name: 'Google Search Console')]
 abstract class AbstractGoogleSearchConsoleNode implements DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
-
-    public function category(): string
-    {
-        return 'google_search_console';
-    }
+    use DescribedByAttributes;
 
     protected function baseUrl(): string
     {

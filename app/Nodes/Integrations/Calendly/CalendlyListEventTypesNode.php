@@ -2,35 +2,18 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Event Types', 'Lists the kinds of meeting people can book with you, with their length and booking page.', ActionEffect::Read)]
 class CalendlyListEventTypesNode extends AbstractCalendlyNode
 {
-    public function type(): string
-    {
-        return 'calendly_list_event_types';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: List Event Types';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the kinds of meeting people can book with you, with their length and booking page.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'active_only' => Field::boolean('Only those open for booking', null, true),
-            ],
+            'active_only' => Field::boolean('Only those open for booking', null, true),
         ];
     }
 

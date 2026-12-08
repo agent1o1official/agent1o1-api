@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Sent Message', 'Reads one sent email with its recipients, status and every event (delivered, opened, clicked...).', ActionEffect::Read)]
 class PostmarkGetOutboundMessageNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_get_outbound_message';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Get Sent Message';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one sent email with its recipients, status and every event (delivered, opened, clicked...).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::text('Message id', 'The id Send Email returned.'),
-            ],
+            'message_id' => Field::required(Field::text('Message id', 'The id Send Email returned.')),
         ];
     }
 

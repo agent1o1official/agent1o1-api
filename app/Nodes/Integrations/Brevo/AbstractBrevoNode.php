@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -22,16 +24,13 @@ use stdClass;
  * A contact is given by email or by id; Brevo accepts either in the same place.
  * Contact fields (attributes) are upper-case names such as FNAME and LNAME.
  */
+#[Integration(key: 'brevo', name: 'Brevo')]
 abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.brevo.com/v3';
-
-    public function category(): string
-    {
-        return 'brevo';
-    }
 
     /**
      * Call Brevo and return the decoded body (null for "no content").

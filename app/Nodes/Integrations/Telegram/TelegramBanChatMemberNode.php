@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Ban Member', 'Removes someone from a group or channel and stops them coming back, optionally for a while and deleting their messages.', ActionEffect::Destructive)]
 class TelegramBanChatMemberNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_ban_chat_member';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Ban Member';
-    }
-
-    public function description(): string
-    {
-        return 'Removes someone from a group or channel and stops them coming back, optionally for a while and deleting their messages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
     public function configSchema(): array
     {
         return [

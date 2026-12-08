@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Review Pull Request', 'Approves a pull request, asks for changes, or leaves a review comment.', ActionEffect::External)]
 class GitHubCreatePullRequestReviewNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_create_pull_request_review';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Review Pull Request';
-    }
-
-    public function description(): string
-    {
-        return 'Approves a pull request, asks for changes, or leaves a review comment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'pull_number', 'event'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'pull_number' => Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1),
-                'event' => Field::select('Review', ['APPROVE' => 'Approve', 'REQUEST_CHANGES' => 'Request changes', 'COMMENT' => 'Comment only'], null, 'COMMENT'),
-                'body' => Field::textarea('Comment', 'Markdown supported. Needed to request changes or comment only.'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'pull_number' => Field::required(Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1)),
+            'event' => Field::required(Field::select('Review', ['APPROVE' => 'Approve', 'REQUEST_CHANGES' => 'Request changes', 'COMMENT' => 'Comment only'], null, 'COMMENT')),
+            'body' => Field::textarea('Comment', 'Markdown supported. Needed to request changes or comment only.'),
         ];
     }
 

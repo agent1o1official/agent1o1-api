@@ -2,59 +2,34 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 use stdClass;
 
+#[Node('Send Email from Template', 'Sends a transactional email filled from a Postmark template (by id or alias) and the values you give.', ActionEffect::External)]
 class PostmarkSendTemplateEmailNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_send_template_email';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Send Email from Template';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a transactional email filled from a Postmark template (by id or alias) and the values you give.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender_email', 'to', 'template'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender_email' => Field::text('From address', 'A confirmed sender signature or domain.', 'hello@acme.com'),
-                'sender_name' => Field::advanced(Field::text('From name')),
-
-                'to' => Field::emails('To', 'Up to 50 addresses.'),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'reply_to' => Field::advanced(Field::text('Reply-to address')),
-                'tag' => Field::advanced(Field::text('Tag', 'One label to group this mail in the stats.')),
-                'track_opens' => Field::advanced(Field::boolean('Track opens', null, false)),
-                'track_links' => Field::advanced(Field::select('Track links', ['None' => 'No', 'HtmlAndText' => 'HTML and text', 'HtmlOnly' => 'HTML only', 'TextOnly' => 'Text only'], null, 'None')),
-                'metadata' => Field::advanced(Field::json('Metadata (JSON)', 'Your own values, returned with events, e.g. {"order": "1001"}.')),
-                'headers' => Field::advanced(Field::json('Headers (JSON)', 'Extra headers as name and value, e.g. {"X-Entity-Ref-ID": "123"}.')),
-                'stream' => $this->streamField(),
-
-                'template' => Field::dynamic('Template', 'postmark.templates', 'Pick a template, or type its id or alias.', 'welcome', allowCustom: true),
-                'template_model' => Field::json('Template values (JSON)', 'What the template uses, e.g. {"name": "Ada", "order": {"id": 1001}}.'),
-                'inline_css' => Field::advanced(Field::boolean('Inline the CSS', 'Move the template\'s styles into the HTML.', true)),
-            ],
+            'sender_email' => Field::required(Field::text('From address', 'A confirmed sender signature or domain.', 'hello@acme.com')),
+            'sender_name' => Field::advanced(Field::text('From name')),
+            'to' => Field::required(Field::emails('To', 'Up to 50 addresses.')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'reply_to' => Field::advanced(Field::text('Reply-to address')),
+            'tag' => Field::advanced(Field::text('Tag', 'One label to group this mail in the stats.')),
+            'track_opens' => Field::advanced(Field::boolean('Track opens', null, false)),
+            'track_links' => Field::advanced(Field::select('Track links', ['None' => 'No', 'HtmlAndText' => 'HTML and text', 'HtmlOnly' => 'HTML only', 'TextOnly' => 'Text only'], null, 'None')),
+            'metadata' => Field::advanced(Field::json('Metadata (JSON)', 'Your own values, returned with events, e.g. {"order": "1001"}.')),
+            'headers' => Field::advanced(Field::json('Headers (JSON)', 'Extra headers as name and value, e.g. {"X-Entity-Ref-ID": "123"}.')),
+            'stream' => $this->streamField(),
+            'template' => Field::required(Field::dynamic('Template', 'postmark.templates', 'Pick a template, or type its id or alias.', 'welcome', allowCustom: true)),
+            'template_model' => Field::json('Template values (JSON)', 'What the template uses, e.g. {"name": "Ada", "order": {"id": 1001}}.'),
+            'inline_css' => Field::advanced(Field::boolean('Inline the CSS', 'Move the template\'s styles into the HTML.', true)),
         ];
     }
 

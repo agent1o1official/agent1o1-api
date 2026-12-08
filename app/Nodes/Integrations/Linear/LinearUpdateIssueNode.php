@@ -2,53 +2,30 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Issue', 'Changes an issue\'s title, description, status, priority, assignee, labels, project or due date. Only the fields you fill in change.', ActionEffect::Write)]
 class LinearUpdateIssueNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_issue';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Changes an issue\'s title, description, status, priority, assignee, labels, project or due date. Only the fields you fill in change.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'issue' => Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123'),
-                'title' => Field::text('Title'),
-                'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
-                'state' => Field::dynamic('Status', 'linear.states', 'Moves the issue to this status, e.g. Done.', 'In Progress'),
-                'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
-                'assignee' => Field::dynamic('Assignee', 'linear.users', 'Hands the issue to this person.', 'ada@acme.com'),
-                'unassign' => Field::boolean('Remove the assignee'),
-                'add_labels' => Field::dynamic('Add labels', 'linear.labels', 'Labels to add; the issue\'s other labels stay.', 'Bug', multiple: true),
-                'remove_labels' => Field::dynamic('Remove labels', 'linear.labels', 'Labels to take off.', 'Triage', multiple: true),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Moves the issue to this project.', 'Website relaunch'),
-                'due_date' => Field::advanced(Field::datetime('Due date')),
-                'estimate' => Field::advanced(Field::integer('Estimate', null, null, 0, 100)),
-            ],
+            'issue' => Field::required(Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123')),
+            'title' => Field::text('Title'),
+            'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
+            'state' => Field::dynamic('Status', 'linear.states', 'Moves the issue to this status, e.g. Done.', 'In Progress'),
+            'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
+            'assignee' => Field::dynamic('Assignee', 'linear.users', 'Hands the issue to this person.', 'ada@acme.com'),
+            'unassign' => Field::boolean('Remove the assignee'),
+            'add_labels' => Field::dynamic('Add labels', 'linear.labels', 'Labels to add; the issue\'s other labels stay.', 'Bug', multiple: true),
+            'remove_labels' => Field::dynamic('Remove labels', 'linear.labels', 'Labels to take off.', 'Triage', multiple: true),
+            'project' => Field::dynamic('Project', 'linear.projects', 'Moves the issue to this project.', 'Website relaunch'),
+            'due_date' => Field::advanced(Field::datetime('Due date')),
+            'estimate' => Field::advanced(Field::integer('Estimate', null, null, 0, 100)),
         ];
     }
 

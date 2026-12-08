@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Workspace', 'Deletes an empty workspace.', ActionEffect::Destructive)]
 class TypeformDeleteWorkspaceNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_delete_workspace';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Delete Workspace';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes an empty workspace.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['workspace_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => Field::dynamic('Workspace', 'typeform.workspaces', 'It must have no forms in it.', 'Marketing'),
-            ],
+            'workspace_id' => Field::required(Field::dynamic('Workspace', 'typeform.workspaces', 'It must have no forms in it.', 'Marketing')),
         ];
     }
 

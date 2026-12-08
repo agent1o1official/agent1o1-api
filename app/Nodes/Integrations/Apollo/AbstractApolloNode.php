@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\Apollo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 
 /**
@@ -13,21 +14,13 @@ use App\Nodes\Integrations\Concerns\CallsApiKeyService;
  * knows. The key goes in the x-api-key header. Each enrichment spends Apollo
  * credits on the account that owns the key.
  */
+#[Integration(key: 'apollo', name: 'Apollo')]
 abstract class AbstractApolloNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.apollo.io/api/v1';
-
-    public function category(): string
-    {
-        return 'apollo';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

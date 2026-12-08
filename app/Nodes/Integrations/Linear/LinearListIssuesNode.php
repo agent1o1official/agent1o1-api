@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Issues', 'Lists issues, optionally narrowed by team, status, project, priority, labels or assignee.', ActionEffect::Read)]
 class LinearListIssuesNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_list_issues';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: List Issues';
-    }
-
-    public function description(): string
-    {
-        return 'Lists issues, optionally narrowed by team, status, project, priority, labels or assignee.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->issueFilterFields(),
-                'order_by' => Field::select('Sort by', ['updatedAt' => 'Recently updated', 'createdAt' => 'Recently created'], default: 'updatedAt'),
-                'limit' => Field::integer('Max results', null, 10, 1, 250),
-            ],
+            ...$this->issueFilterFields(),
+            'order_by' => Field::select('Sort by', ['updatedAt' => 'Recently updated', 'createdAt' => 'Recently created'], default: 'updatedAt'),
+            'limit' => Field::integer('Max results', null, 10, 1, 250),
         ];
     }
 

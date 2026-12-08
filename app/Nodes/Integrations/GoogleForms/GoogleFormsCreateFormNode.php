@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Form', 'Creates a form with short-answer or paragraph questions.', ActionEffect::Write)]
 class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
 {
-    public function type(): string
-    {
-        return 'google_forms_create_form';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Create Form';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a form with short-answer or paragraph questions.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', 'Shown to people filling in the form.', 'Customer feedback'),
-                'description' => Field::textarea('Description'),
-                'questions' => Field::list('Questions', 'One question per row. Each becomes a short-answer question.', 'What did you like most?'),
-                'paragraph_questions' => Field::boolean('Use paragraph answers', 'Let people write longer answers.'),
-            ],
+            'title' => Field::required(Field::text('Title', 'Shown to people filling in the form.', 'Customer feedback')),
+            'description' => Field::textarea('Description'),
+            'questions' => Field::list('Questions', 'One question per row. Each becomes a short-answer question.', 'What did you like most?'),
+            'paragraph_questions' => Field::boolean('Use paragraph answers', 'Let people write longer answers.'),
         ];
     }
 

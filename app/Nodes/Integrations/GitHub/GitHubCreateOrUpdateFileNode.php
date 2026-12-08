@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Create or Update File', 'Commits a text file to a repository: makes it, or replaces it if it exists.', ActionEffect::Write)]
 class GitHubCreateOrUpdateFileNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_create_or_update_file';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Create or Update File';
-    }
-
-    public function description(): string
-    {
-        return 'Commits a text file to a repository: makes it, or replaces it if it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'path', 'content', 'message'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
-                'path' => Field::text('File path', null, 'docs/README.md'),
-                'content' => Field::textarea('File content', 'The text the file holds.'),
-                'message' => Field::text('Commit message', null, 'Update README'),
-                'sha' => Field::advanced(Field::text('File SHA', 'Found automatically. Set only to update a specific version.')),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
+            'path' => Field::required(Field::text('File path', null, 'docs/README.md')),
+            'content' => Field::required(Field::textarea('File content', 'The text the file holds.')),
+            'message' => Field::required(Field::text('Commit message', null, 'Update README')),
+            'sha' => Field::advanced(Field::text('File SHA', 'Found automatically. Set only to update a specific version.')),
         ];
     }
 

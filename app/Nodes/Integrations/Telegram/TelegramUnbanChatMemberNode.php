@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unban Member', 'Lets a banned person join the chat again.', ActionEffect::Write)]
 class TelegramUnbanChatMemberNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_unban_chat_member';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Unban Member';
-    }
-
-    public function description(): string
-    {
-        return 'Lets a banned person join the chat again.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -18,42 +20,19 @@ use RuntimeException;
  * forever; this reads the last pages instead, and keeps the people with their
  * star time.
  */
+#[Node('List Stargazers', 'Lists the people who starred a repository, with when they did, newest last.', ActionEffect::Read)]
+#[Trigger('GitHub: New star', 'Starts the flow when someone stars the repository.', itemsPath: 'stargazers', pollMinutes: 15)]
 class GitHubListStargazersNode extends AbstractGitHubNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
     private const int PER_PAGE = 100;
 
-    public function type(): string
-    {
-        return 'github_list_stargazers';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: List Stargazers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people who starred a repository, with when they did, newest last.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'limit' => Field::integer('Newest stars to return', 'How many of the latest stars to read (up to 200).', 100, 1, 200),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'limit' => Field::integer('Newest stars to return', 'How many of the latest stars to read (up to 200).', 100, 1, 200),
         ];
     }
 
@@ -94,14 +73,6 @@ class GitHubListStargazersNode extends AbstractGitHubNode implements SupportsTri
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'stargazers';
-    }
-
-    /**
      * Only the last stars: one poll looks at the first `poll_max_items` items of
      * what it is given, and the newest are at the end of this list.
      */
@@ -118,29 +89,5 @@ class GitHubListStargazersNode extends AbstractGitHubNode implements SupportsTri
     public function triggerItemId(array $item): string
     {
         return (string) ($item['login'] ?? '');
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'GitHub: New star';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone stars the repository.';
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
     }
 }

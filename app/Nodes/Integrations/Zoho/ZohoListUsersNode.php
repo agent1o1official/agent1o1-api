@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Users', 'Lists the active users, to assign records to.', ActionEffect::Read)]
 class ZohoListUsersNode extends AbstractZohoNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'zoho_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the active users, to assign records to.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

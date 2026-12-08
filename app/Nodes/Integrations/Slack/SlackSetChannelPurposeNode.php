@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Set Channel Purpose', 'Sets a channel\'s purpose (description).', ActionEffect::Write)]
 class SlackSetChannelPurposeNode extends AbstractSlackNode
 {
-    public function type(): string
-    {
-        return 'slack_set_channel_purpose';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: Set Channel Purpose';
-    }
-
-    public function description(): string
-    {
-        return 'Sets a channel\'s purpose (description).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel', 'purpose'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'Pick a channel, or enter a channel ID.', 'C0123456789'),
-                'purpose' => Field::text('Purpose', 'Up to 250 characters.'),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'Pick a channel, or enter a channel ID.', 'C0123456789')),
+            'purpose' => Field::required(Field::text('Purpose', 'Up to 250 characters.')),
         ];
     }
 

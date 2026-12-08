@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Updated Files', 'Lists files that were edited lately, most recently changed first.', ActionEffect::Read)]
+#[Trigger('Google Drive: File updated', 'Starts the flow when a file is edited.', itemsPath: 'files', newestFirst: true)]
 class GoogleDriveListUpdatedFilesNode extends AbstractGoogleDriveNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -23,37 +27,12 @@ class GoogleDriveListUpdatedFilesNode extends AbstractGoogleDriveNode implements
      */
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    public function type(): string
-    {
-        return 'google_drive_list_updated_files';
-    }
-
-    public function name(): string
-    {
-        return 'Google Drive: List Updated Files';
-    }
-
-    public function description(): string
-    {
-        return 'Lists files that were edited lately, most recently changed first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->fileFilterFields(),
-                'changed_within_minutes' => Field::integer('Changed within (minutes)', 'Only files edited this recently.', 60, 1, 43200),
-                'page_size' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            ...$this->fileFilterFields(),
+            'changed_within_minutes' => Field::integer('Changed within (minutes)', 'Only files edited this recently.', 60, 1, 43200),
+            'page_size' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 
@@ -65,14 +44,6 @@ class GoogleDriveListUpdatedFilesNode extends AbstractGoogleDriveNode implements
             'modifiedTime desc',
             now()->subMinutes((int) ($config['changed_within_minutes'] ?? 60))->toRfc3339String(),
         );
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'files';
     }
 
     /**
@@ -95,42 +66,10 @@ class GoogleDriveListUpdatedFilesNode extends AbstractGoogleDriveNode implements
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Drive: File updated';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a file is edited.';
-    }
-
-    /**
      * Read the changes since the poll last ran, and a wide page for a busy Drive.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'changed_within_minutes' => self::TRIGGER_WINDOW_MINUTES, 'page_size' => 100];
-    }
-
-    /**
-     * Newest first, as the list is ordered by when files were changed.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

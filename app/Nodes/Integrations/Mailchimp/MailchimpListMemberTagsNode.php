@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Member Tags', 'Lists the tags a person has.', ActionEffect::Read)]
 class MailchimpListMemberTagsNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_member_tags';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Member Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tags a person has.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

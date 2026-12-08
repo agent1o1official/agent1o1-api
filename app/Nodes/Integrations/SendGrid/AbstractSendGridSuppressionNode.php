@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
 /**
@@ -33,11 +32,6 @@ abstract class AbstractSendGridSuppressionNode extends AbstractSendGridNode impl
      * The key the list is returned under, e.g. `bounces`.
      */
     abstract protected function resultKey(): string;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

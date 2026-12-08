@@ -2,35 +2,18 @@
 
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Meeting', 'Gets a Teams meeting’s details: when it is, its join link and who has accepted.', ActionEffect::Read)]
 class MicrosoftTeamsGetMeetingNode extends AbstractMicrosoftTeamsNode
 {
-    public function type(): string
-    {
-        return 'microsoft_teams_get_meeting';
-    }
-
-    public function name(): string
-    {
-        return 'Microsoft Teams: Get Meeting';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a Teams meeting’s details: when it is, its join link and who has accepted.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', 'From Create Meeting or List Meetings.'),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', 'From Create Meeting or List Meetings.')),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove List Member', 'Takes a person off a mailing list.', ActionEffect::Destructive)]
 class MailgunRemoveMemberNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_remove_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Remove List Member';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a person off a mailing list.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

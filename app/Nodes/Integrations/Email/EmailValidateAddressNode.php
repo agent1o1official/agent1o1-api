@@ -2,18 +2,23 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 
 /**
  * Checks an address without sending to it: its shape, and that its domain
  * can receive mail (an MX or address record). Needs no connected account.
  */
+#[Node('Email: Validate Address', 'Checks that an email address is well formed and that its domain accepts mail, and flags free and throwaway providers. Nothing is sent and no account is needed.', ActionEffect::Read, category: 'smtp')]
 class EmailValidateAddressNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+
     /**
      * Domains people use for throwaway addresses.
      *
@@ -28,40 +33,11 @@ class EmailValidateAddressNode implements DeclaresEffect, NodeContract
      */
     private const array FREE = ['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'icloud.com', 'aol.com', 'proton.me', 'protonmail.com', 'gmx.com', 'mail.com', 'zoho.com'];
 
-    public function type(): string
-    {
-        return 'email_validate_address';
-    }
-
-    public function category(): string
-    {
-        return 'smtp';
-    }
-
-    public function name(): string
-    {
-        return 'Email: Validate Address';
-    }
-
-    public function description(): string
-    {
-        return 'Checks that an email address is well formed and that its domain accepts mail, and flags free and throwaway providers. Nothing is sent and no account is needed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                'email' => Field::text('Email address', null, 'name@example.com'),
-                'check_domain' => Field::boolean('Check the domain accepts mail', 'Looks up the domain\'s mail records (a DNS lookup).', true),
-            ],
+            'email' => Field::required(Field::text('Email address', null, 'name@example.com')),
+            'check_domain' => Field::boolean('Check the domain accepts mail', 'Looks up the domain\'s mail records (a DNS lookup).', true),
         ];
     }
 

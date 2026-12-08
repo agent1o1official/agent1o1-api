@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Bugs', 'Lists the bugs (issues) of one project, or of the whole portal, newest first.', ActionEffect::Read)]
 class ZohoProjectsListBugsNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_list_bugs';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: List Bugs';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the bugs (issues) of one project, or of the whole portal, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => Field::advanced($this->projectField()),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'project_id' => Field::advanced($this->projectField()),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

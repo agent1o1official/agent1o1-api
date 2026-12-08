@@ -2,52 +2,27 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Member', 'Changes details of a person already on an audience (name, merge fields, VIP, language). Fails if they are not on it.', ActionEffect::Write)]
 class MailchimpUpdateMemberNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_update_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Update Member';
-    }
-
-    public function description(): string
-    {
-        return 'Changes details of a person already on an audience (name, merge fields, VIP, language). Fails if they are not on it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'new_email' => Field::advanced(Field::text('New email address', 'Change their address.')),
-
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'merge_fields' => Field::advanced(Field::json('Other merge fields (JSON)', 'Your own audience fields by tag, e.g. {"COMPANY": "Acme", "BIRTHDAY": "03/15"}.')),
-
-                'vip' => Field::advanced(Field::select('VIP', ['unchanged' => 'Leave as it is', 'yes' => 'Yes', 'no' => 'No'], null, 'unchanged')),
-                'language' => Field::advanced(Field::text('Language', null, 'en')),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'new_email' => Field::advanced(Field::text('New email address', 'Change their address.')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'merge_fields' => Field::advanced(Field::json('Other merge fields (JSON)', 'Your own audience fields by tag, e.g. {"COMPANY": "Acme", "BIRTHDAY": "03/15"}.')),
+            'vip' => Field::advanced(Field::select('VIP', ['unchanged' => 'Leave as it is', 'yes' => 'Yes', 'no' => 'No'], null, 'unchanged')),
+            'language' => Field::advanced(Field::text('Language', null, 'en')),
         ];
     }
 

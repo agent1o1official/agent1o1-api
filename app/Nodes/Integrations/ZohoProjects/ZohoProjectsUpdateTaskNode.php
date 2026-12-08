@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Task', 'Changes a task. Only what is filled in changes.', ActionEffect::Write)]
 class ZohoProjectsUpdateTaskNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_update_task';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Update Task';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a task. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'task_id' => Field::text('Task id', 'An id from a previous step (a long number).'),
-                'name' => Field::text('Task name'),
-                'description' => Field::textarea('Description'),
-                'owner_id' => Field::advanced($this->userField()),
-                'priority' => Field::advanced(Field::select('Priority', ['None' => 'None', 'Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High'])),
-                'percent_complete' => Field::advanced(Field::integer('Percent complete', '100 completes the task.', null, 0, 100)),
-                'due_date' => Field::advanced(Field::datetime('Due')),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'task_id' => Field::required(Field::text('Task id', 'An id from a previous step (a long number).')),
+            'name' => Field::text('Task name'),
+            'description' => Field::textarea('Description'),
+            'owner_id' => Field::advanced($this->userField()),
+            'priority' => Field::advanced(Field::select('Priority', ['None' => 'None', 'Low' => 'Low', 'Medium' => 'Medium', 'High' => 'High'])),
+            'percent_complete' => Field::advanced(Field::integer('Percent complete', '100 completes the task.', null, 0, 100)),
+            'due_date' => Field::advanced(Field::datetime('Due')),
         ];
     }
 

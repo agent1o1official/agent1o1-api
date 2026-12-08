@@ -2,11 +2,12 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
@@ -17,21 +18,13 @@ use InvalidArgumentException;
  * (`users/me` says what it is), which is looked up once and kept for a few
  * minutes.
  */
+#[Integration(key: 'calendly', name: 'Calendly')]
 abstract class AbstractCalendlyNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.calendly.com';
-
-    public function category(): string
-    {
-        return 'calendly';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

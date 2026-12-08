@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use InvalidArgumentException;
@@ -16,9 +17,11 @@ use InvalidArgumentException;
  * `cal-api-version` header, so every node names the version it was written
  * against.
  */
+#[Integration(key: 'cal_com', name: 'Cal.com')]
 abstract class AbstractCalComNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
     use ParsesMeetingTimes;
 
     protected const string API_URL = 'https://api.cal.com/v2';
@@ -28,16 +31,6 @@ abstract class AbstractCalComNode implements DeclaresEffect, DeclaresOutputSchem
     protected const string EVENT_TYPES_VERSION = '2024-06-14';
 
     protected const string SLOTS_VERSION = '2024-09-04';
-
-    public function category(): string
-    {
-        return 'cal_com';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

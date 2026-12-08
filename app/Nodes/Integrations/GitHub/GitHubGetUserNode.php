@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get User', 'Reads a GitHub person or organization. Leave the name empty for the connected account.', ActionEffect::Read)]
 class GitHubGetUserNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_get_user';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Get User';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a GitHub person or organization. Leave the name empty for the connected account.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'username' => Field::text('Username', 'Leave empty for the connected account.', 'octocat'),
-            ],
+            'username' => Field::text('Username', 'Leave empty for the connected account.', 'octocat'),
         ];
     }
 

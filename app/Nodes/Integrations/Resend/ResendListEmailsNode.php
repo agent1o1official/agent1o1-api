@@ -2,48 +2,27 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Emails', 'Lists the latest emails sent, newest first, optionally only those whose latest event is delivered, bounced, opened, clicked... As a trigger it starts the flow for each email that reaches that event.', ActionEffect::Read)]
+#[Trigger('Resend: Email event', 'Starts the flow when an email you sent is delivered, bounces, is opened, clicked or marked as spam (pick which). Instant, with a check every few minutes.', itemsPath: 'emails', newestFirst: true)]
 class ResendListEmailsNode extends AbstractResendNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'resend_list_emails';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: List Emails';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the latest emails sent, newest first, optionally only those whose latest event is delivered, bounced, opened, clicked... As a trigger it starts the flow for each email that reaches that event.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event' => Field::select('Latest event', ['any' => 'Any', 'delivered' => 'Delivered', 'delivery_delayed' => 'Delivery delayed', 'bounced' => 'Bounced', 'complained' => 'Marked as spam', 'opened' => 'Opened', 'clicked' => 'Clicked', 'failed' => 'Failed'], 'Only emails whose latest event is this.', 'any'),
-                'created_after' => Field::advanced(Field::datetime('Sent after')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'event' => Field::select('Latest event', ['any' => 'Any', 'delivered' => 'Delivered', 'delivery_delayed' => 'Delivery delayed', 'bounced' => 'Bounced', 'complained' => 'Marked as spam', 'opened' => 'Opened', 'clicked' => 'Clicked', 'failed' => 'Failed'], 'Only emails whose latest event is this.', 'any'),
+            'created_after' => Field::advanced(Field::datetime('Sent after')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 
@@ -63,11 +42,6 @@ class ResendListEmailsNode extends AbstractResendNode implements SupportsTrigger
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'emails';
-    }
-
     /**
      * An email moving on (delivered, then opened) is a new event for the trigger that watches the new state.
      */
@@ -76,23 +50,8 @@ class ResendListEmailsNode extends AbstractResendNode implements SupportsTrigger
         return ($item['id'] ?? '').':'.($item['status'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Resend: Email event';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an email you sent is delivered, bounces, is opened, clicked or marked as spam (pick which). Instant, with a check every few minutes.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'created_after' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'limit' => 100];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

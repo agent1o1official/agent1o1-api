@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -23,19 +25,16 @@ use stdClass;
  * question's title: `answers` as a list, `answers_map` keyed by title and
  * `answers_by_ref` keyed by the ref, which stays the same when a question is renamed.
  */
+#[Integration(key: 'typeform', name: 'Typeform')]
 abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
      * Responses Typeform returns in one page.
      */
     protected const int RESPONSE_PAGE = 1000;
-
-    public function category(): string
-    {
-        return 'typeform';
-    }
 
     /**
      * The API host of the connected account's data center.

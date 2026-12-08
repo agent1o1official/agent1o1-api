@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Log Time', 'Logs hours against a task on a day.', ActionEffect::External)]
 class ZohoProjectsLogTimeNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_log_time';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Log Time';
-    }
-
-    public function description(): string
-    {
-        return 'Logs hours against a task on a day.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'task_id', 'hours'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'task_id' => Field::text('Task id', 'An id from a previous step (a long number).'),
-                'hours' => Field::text('Hours', 'e.g. 2.5 for two and a half hours.', '2.5'),
-                'date' => Field::advanced(Field::datetime('Day', 'Empty is today.')),
-                'notes' => Field::advanced(Field::textarea('Notes')),
-                'billable' => Field::advanced(Field::boolean('Billable', null, true)),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'task_id' => Field::required(Field::text('Task id', 'An id from a previous step (a long number).')),
+            'hours' => Field::required(Field::text('Hours', 'e.g. 2.5 for two and a half hours.', '2.5')),
+            'date' => Field::advanced(Field::datetime('Day', 'Empty is today.')),
+            'notes' => Field::advanced(Field::textarea('Notes')),
+            'billable' => Field::advanced(Field::boolean('Billable', null, true)),
         ];
     }
 

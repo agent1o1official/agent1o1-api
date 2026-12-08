@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Bugs', 'Lists the bugs reported lately, newest first. As a trigger it starts the flow for each one. Checked every few minutes.', ActionEffect::Read)]
+#[Trigger('Zoho Projects: New bug', 'Starts the flow when a bug is reported in Zoho Projects. Checked every few minutes.')]
 class ZohoProjectsListNewBugsNode extends AbstractZohoProjectsRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_list_new_bugs';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: List New Bugs';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the bugs reported lately, newest first. As a trigger it starts the flow for each one. Checked every few minutes.';
-    }
-
     protected function path(): string
     {
         return '/issues';
@@ -42,15 +33,5 @@ class ZohoProjectsListNewBugsNode extends AbstractZohoProjectsRecordTriggerNode
     protected function shape(array $record): array
     {
         return $this->shapeBug($record);
-    }
-
-    public function triggerName(): string
-    {
-        return 'Zoho Projects: New bug';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a bug is reported in Zoho Projects. Checked every few minutes.';
     }
 }

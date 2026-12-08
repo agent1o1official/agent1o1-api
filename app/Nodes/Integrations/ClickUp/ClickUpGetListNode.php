@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get List', 'Reads a list with its statuses, which Create Task and Update Task take by name.', ActionEffect::Read)]
 class ClickUpGetListNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_get_list';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Get List';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a list with its statuses, which Create Task and Update Task take by name.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

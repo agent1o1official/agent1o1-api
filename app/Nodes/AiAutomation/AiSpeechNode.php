@@ -2,8 +2,10 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use Laravel\Ai\Audio;
 
@@ -11,40 +13,22 @@ use Laravel\Ai\Audio;
  * Reads text aloud as an audio file: a spoken summary, a voice message, a
  * narration. The file comes out in the shape other steps can attach.
  */
+#[Node('AI Text to Speech', 'Reads text aloud and returns an audio file, for a spoken summary, a voice message or a narration.', ActionEffect::Read)]
 class AiSpeechNode extends AbstractAiNode
 {
     private const int MAX_CHARACTERS = 4000;
-
-    public function type(): string
-    {
-        return 'ai_speech';
-    }
-
-    public function name(): string
-    {
-        return 'AI Text to Speech';
-    }
 
     public function icon(): string
     {
         return 'volume-high';
     }
 
-    public function description(): string
-    {
-        return 'Reads text aloud and returns an audio file, for a spoken summary, a voice message or a narration.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text'],
-            'properties' => [
-                'text' => Field::textarea('Text to speak', 'Up to '.number_format(self::MAX_CHARACTERS).' characters. Use {{templates}} to take it from an earlier step.'),
-                'voice' => Field::select('Voice', ['default' => 'Default', 'female' => 'Female', 'male' => 'Male'], null, 'default'),
-                'style' => Field::advanced(Field::text('Delivery', 'Optional. How it should sound, e.g. calm and warm.', 'calm and warm')),
-            ],
+            'text' => Field::required(Field::textarea('Text to speak', 'Up to '.number_format(self::MAX_CHARACTERS).' characters. Use {{templates}} to take it from an earlier step.')),
+            'voice' => Field::select('Voice', ['default' => 'Default', 'female' => 'Female', 'male' => 'Male'], null, 'default'),
+            'style' => Field::advanced(Field::text('Delivery', 'Optional. How it should sound, e.g. calm and warm.', 'calm and warm')),
         ];
     }
 

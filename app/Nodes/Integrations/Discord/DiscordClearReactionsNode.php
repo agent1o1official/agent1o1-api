@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Clear Reactions', 'Removes every reaction from a message, or every reaction of one emoji.', ActionEffect::Destructive)]
 class DiscordClearReactionsNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_clear_reactions';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Clear Reactions';
-    }
-
-    public function description(): string
-    {
-        return 'Removes every reaction from a message, or every reaction of one emoji.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', null, '123456789012345678'),
-                'emoji' => Field::text('Only this emoji', 'Leave empty to remove them all.', '👍'),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', null, '123456789012345678')),
+            'emoji' => Field::text('Only this emoji', 'Leave empty to remove them all.', '👍'),
         ];
     }
 

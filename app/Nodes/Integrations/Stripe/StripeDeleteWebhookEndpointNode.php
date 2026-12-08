@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Webhook Endpoint', 'Removes a webhook endpoint.', ActionEffect::Destructive)]
 class StripeDeleteWebhookEndpointNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_delete_webhook_endpoint';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Delete Webhook Endpoint';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a webhook endpoint.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['endpoint_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'endpoint_id' => Field::text('Endpoint ID', null, 'we_...'),
-            ],
+            'endpoint_id' => Field::required(Field::text('Endpoint ID', null, 'we_...')),
         ];
     }
 

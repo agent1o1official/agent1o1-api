@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
+#[Node('Add Note', 'Adds a note to a deal, person, organization or lead.', ActionEffect::External)]
 class PipedriveAddNoteNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_add_note';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Add Note';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a note to a deal, person, organization or lead.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'content' => Field::textarea('Note', 'Plain text or simple HTML.'),
-                'deal_id' => Field::text('Deal id', 'A number. Give one of deal, person, organization or lead.'),
-                'person_id' => Field::advanced(Field::text('Person id', 'A number.')),
-                'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
-                'lead_id' => Field::advanced(Field::text('Lead id', 'A UUID.')),
-            ],
+            'content' => Field::required(Field::textarea('Note', 'Plain text or simple HTML.')),
+            'deal_id' => Field::text('Deal id', 'A number. Give one of deal, person, organization or lead.'),
+            'person_id' => Field::advanced(Field::text('Person id', 'A number.')),
+            'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
+            'lead_id' => Field::advanced(Field::text('Lead id', 'A UUID.')),
         ];
     }
 

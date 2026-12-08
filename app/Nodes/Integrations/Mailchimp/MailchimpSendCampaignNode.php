@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Send Campaign', 'Sends a draft campaign to its audience now. This emails real people and can\'t be undone.', ActionEffect::External)]
 class MailchimpSendCampaignNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_send_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Send Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a draft campaign to its audience now. This emails real people and can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
         ];
     }
 

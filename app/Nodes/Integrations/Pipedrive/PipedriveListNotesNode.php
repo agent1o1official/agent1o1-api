@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Notes', 'Lists the notes on a deal, person, organization or lead, newest first.', ActionEffect::Read)]
 class PipedriveListNotesNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_list_notes';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: List Notes';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the notes on a deal, person, organization or lead, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'deal_id' => Field::text('Deal id', 'A number. Give one of deal, person or organization.'),
-                'person_id' => Field::advanced(Field::text('Person id', 'A number.')),
-                'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 500),
-            ],
+            'deal_id' => Field::text('Deal id', 'A number. Give one of deal, person or organization.'),
+            'person_id' => Field::advanced(Field::text('Person id', 'A number.')),
+            'org_id' => Field::advanced(Field::text('Organization id', 'A number.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 500),
         ];
     }
 

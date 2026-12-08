@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Record', 'Reads one record.', ActionEffect::Read)]
 class AirtableGetRecordNode extends AbstractAirtableNode
 {
-    public function type(): string
-    {
-        return 'airtable_get_record';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Get Record';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one record.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['base_id', 'table', 'record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'base_id' => $this->baseField(),
-                'table' => $this->tableField(),
-                'record_id' => Field::text('Record', 'The record id (starts with rec), from a previous step.', 'recAbc123def456'),
-            ],
+            'base_id' => Field::required($this->baseField()),
+            'table' => Field::required($this->tableField()),
+            'record_id' => Field::required(Field::text('Record', 'The record id (starts with rec), from a previous step.', 'recAbc123def456')),
         ];
     }
 

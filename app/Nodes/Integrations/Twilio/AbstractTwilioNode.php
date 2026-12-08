@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -26,8 +28,10 @@ use Throwable;
  * types `(415) 555-0123` gets a sentence telling them what Twilio needs instead
  * of a charge for a message to the wrong number.
  */
+#[Integration(key: 'twilio', name: 'Twilio')]
 abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
@@ -41,11 +45,6 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
      * The most Twilio returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
-
-    public function category(): string
-    {
-        return 'twilio';
-    }
 
     /**
      * The connected account's SID and auth token.

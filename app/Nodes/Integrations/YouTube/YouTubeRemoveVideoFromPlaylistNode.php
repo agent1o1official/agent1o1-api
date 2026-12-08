@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Remove Video from Playlist', 'Takes a video out of one of your playlists. The video itself is not deleted.', ActionEffect::Destructive)]
 class YouTubeRemoveVideoFromPlaylistNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_remove_video_from_playlist';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Remove Video from Playlist';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a video out of one of your playlists. The video itself is not deleted.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['playlist_id', 'video_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'playlist_id' => Field::dynamic('Playlist', 'google_youtube.playlists', 'Pick one of your playlists, or map a playlist ID from an earlier step.', 'PLxxxxxxxxxxxxxxxx'),
-                'video_id' => Field::text('Video ID or link', 'The ID from the video\'s link (watch?v=...), or the whole link.', 'dQw4w9WgXcQ'),
-            ],
+            'playlist_id' => Field::required(Field::dynamic('Playlist', 'google_youtube.playlists', 'Pick one of your playlists, or map a playlist ID from an earlier step.', 'PLxxxxxxxxxxxxxxxx')),
+            'video_id' => Field::required(Field::text('Video ID or link', 'The ID from the video\'s link (watch?v=...), or the whole link.', 'dQw4w9WgXcQ')),
         ];
     }
 

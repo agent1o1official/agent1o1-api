@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -21,14 +23,11 @@ use RuntimeException;
  * with `fromindex` (from 1) and `range`, and an error can arrive with a 200 status
  * and `"status": "error"`. Lists and campaigns are named by a key (a long hex string).
  */
+#[Integration(key: 'zoho_campaigns', name: 'Zoho Campaigns')]
 abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_campaigns';
-    }
 
     /**
      * Call Zoho Campaigns and return the decoded body.

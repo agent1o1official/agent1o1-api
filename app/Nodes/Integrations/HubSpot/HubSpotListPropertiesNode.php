@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Properties', 'Lists the properties of contacts, companies, deals or tickets, with their internal names and types.', ActionEffect::Read)]
 class HubSpotListPropertiesNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_list_properties';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: List Properties';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the properties of contacts, companies, deals or tickets, with their internal names and types.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::select('Of', ['contacts' => 'Contacts', 'companies' => 'Companies', 'deals' => 'Deals', 'tickets' => 'Tickets'], null, 'contacts'),
-            ],
+            'object' => Field::select('Of', ['contacts' => 'Contacts', 'companies' => 'Companies', 'deals' => 'Deals', 'tickets' => 'Tickets'], null, 'contacts'),
         ];
     }
 

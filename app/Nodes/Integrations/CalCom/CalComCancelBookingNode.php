@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Cancel Booking', 'Cancels a booking and tells the attendees why.', ActionEffect::Destructive)]
 class CalComCancelBookingNode extends AbstractCalComNode
 {
-    public function type(): string
-    {
-        return 'cal_com_cancel_booking';
-    }
-
-    public function name(): string
-    {
-        return 'Cal.com: Cancel Booking';
-    }
-
-    public function description(): string
-    {
-        return 'Cancels a booking and tells the attendees why.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['booking_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'booking_id' => Field::text('Booking ID', 'From List Bookings or Create Booking.', 'abc123XYZ'),
-                'reason' => Field::textarea('Reason', 'Shown to the attendees.'),
-            ],
+            'booking_id' => Field::required(Field::text('Booking ID', 'From List Bookings or Create Booking.', 'abc123XYZ')),
+            'reason' => Field::textarea('Reason', 'Shown to the attendees.'),
         ];
     }
 

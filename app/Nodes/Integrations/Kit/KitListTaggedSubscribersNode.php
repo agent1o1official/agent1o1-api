@@ -2,48 +2,27 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Tagged Subscribers', 'Lists the subscribers with a tag, most recently tagged first. As a trigger it starts the flow whenever someone gets the tag.', ActionEffect::Read)]
+#[Trigger('Kit: Tag added', 'Starts the flow when a subscriber gets a Kit tag.', itemsPath: 'subscribers', newestFirst: true)]
 class KitListTaggedSubscribersNode extends AbstractKitNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'kit_list_tagged_subscribers';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Tagged Subscribers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the subscribers with a tag, most recently tagged first. As a trigger it starts the flow whenever someone gets the tag.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['tag_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'tag_id' => $this->tagField(),
-                'tagged_after' => Field::advanced(Field::datetime('Tagged after', 'Only people tagged at or after this time.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'tag_id' => Field::required($this->tagField()),
+            'tagged_after' => Field::advanced(Field::datetime('Tagged after', 'Only people tagged at or after this time.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -61,11 +40,6 @@ class KitListTaggedSubscribersNode extends AbstractKitNode implements SupportsTr
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'subscribers';
-    }
-
     /**
      * The person and the moment of tagging: a tag can be removed and put on again.
      */
@@ -74,23 +48,8 @@ class KitListTaggedSubscribersNode extends AbstractKitNode implements SupportsTr
         return ($item['id'] ?? '').':'.($item['tagged_at'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Kit: Tag added';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a subscriber gets a Kit tag.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'tagged_after' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

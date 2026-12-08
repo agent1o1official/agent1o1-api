@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Email Estimate', 'Emails an estimate to the customer, or to the addresses given.', ActionEffect::External)]
 class ZohoBooksEmailEstimateNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_email_estimate';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Email Estimate';
-    }
-
-    public function description(): string
-    {
-        return 'Emails an estimate to the customer, or to the addresses given.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['estimate_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'estimate_id' => Field::text('Estimate id', 'An id from a previous step (a long number).'),
-                'to' => Field::advanced(Field::emails('Send to', 'Empty uses the customer contacts.')),
-                'subject' => Field::advanced(Field::text('Subject')),
-                'body' => Field::advanced(Field::textarea('Message')),
-            ],
+            'estimate_id' => Field::required(Field::text('Estimate id', 'An id from a previous step (a long number).')),
+            'to' => Field::advanced(Field::emails('Send to', 'Empty uses the customer contacts.')),
+            'subject' => Field::advanced(Field::text('Subject')),
+            'body' => Field::advanced(Field::textarea('Message')),
         ];
     }
 

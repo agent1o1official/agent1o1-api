@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Validate Email', 'Checks whether an address can receive mail: deliverable, risky or not. Needs Mailgun\'s validation service on the plan.', ActionEffect::Read)]
 class MailgunValidateEmailNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_validate_email';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Validate Email';
-    }
-
-    public function description(): string
-    {
-        return 'Checks whether an address can receive mail: deliverable, risky or not. Needs Mailgun\'s validation service on the plan.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

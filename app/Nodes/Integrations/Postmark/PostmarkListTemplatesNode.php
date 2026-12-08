@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Templates', 'Lists the email templates and layouts with their ids and aliases.', ActionEffect::Read)]
 class PostmarkListTemplatesNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_list_templates';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: List Templates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the email templates and layouts with their ids and aliases.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 100, 1, 1000),
-            ],
+            'limit' => Field::integer('Max results', null, 100, 1, 1000),
         ];
     }
 

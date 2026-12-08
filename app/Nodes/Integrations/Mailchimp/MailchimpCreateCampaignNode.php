@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Campaign', 'Creates a regular email campaign (a draft) to an audience, optionally to a tag or segment. Set its content next, then send or schedule it.', ActionEffect::Write)]
 class MailchimpCreateCampaignNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_create_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Create Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a regular email campaign (a draft) to an audience, optionally to a tag or segment. Set its content next, then send or schedule it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'subject', 'from_name', 'reply_to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'subject' => Field::text('Subject line', null, 'March news'),
-                'preview_text' => Field::advanced(Field::text('Preview text', 'The line shown after the subject in the inbox.')),
-                'title' => Field::text('Internal title', 'Only you see it. Defaults to the subject.'),
-                'from_name' => Field::text('From name', null, 'Acme'),
-                'reply_to' => Field::text('Reply-to email', null, 'hello@acme.com'),
-                'segment_id' => Field::advanced(Field::dynamic('Only send to a segment or tag', 'mailchimp.segments', null, 'VIP customers', dependsOn: ['list_id'])),
-                'template_id' => Field::advanced(Field::dynamic('Template', 'mailchimp.templates', null, 'Newsletter')),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'subject' => Field::required(Field::text('Subject line', null, 'March news')),
+            'preview_text' => Field::advanced(Field::text('Preview text', 'The line shown after the subject in the inbox.')),
+            'title' => Field::text('Internal title', 'Only you see it. Defaults to the subject.'),
+            'from_name' => Field::required(Field::text('From name', null, 'Acme')),
+            'reply_to' => Field::required(Field::text('Reply-to email', null, 'hello@acme.com')),
+            'segment_id' => Field::advanced(Field::dynamic('Only send to a segment or tag', 'mailchimp.segments', null, 'VIP customers', dependsOn: ['list_id'])),
+            'template_id' => Field::advanced(Field::dynamic('Template', 'mailchimp.templates', null, 'Newsletter')),
         ];
     }
 

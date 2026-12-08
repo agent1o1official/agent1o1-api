@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Subscribers', 'Lists the people on a mailing list, newest first, by status.', ActionEffect::Read)]
 class ZohoCampaignsListSubscribersNode extends AbstractZohoCampaignsNode
 {
-    public function type(): string
-    {
-        return 'zoho_campaigns_list_subscribers';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Campaigns: List Subscribers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people on a mailing list, newest first, by status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_key'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_key' => $this->listField(),
-                'status' => Field::advanced(Field::select('Status', ['active' => 'Subscribed', 'unsub' => 'Unsubscribed', 'bounce' => 'Bounced', 'spam' => 'Marked as spam'], null, 'active')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'list_key' => Field::required($this->listField()),
+            'status' => Field::advanced(Field::select('Status', ['active' => 'Subscribed', 'unsub' => 'Unsubscribed', 'bounce' => 'Bounced', 'spam' => 'Marked as spam'], null, 'active')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 
@@ -11,44 +13,26 @@ use InvalidArgumentException;
  * Turns rows into text a person can read or a tool can open: a CSV file to
  * attach, a Markdown table for Slack or Notion, an HTML table for an email.
  */
+#[Node('Rows to Table', 'Turns rows into a CSV file, a Markdown table or an HTML table, to attach to an email or post in a message.', ActionEffect::Read)]
 class TableFormatNode extends PureDataNode
 {
     private const array FORMATS = ['csv' => 'CSV', 'tsv' => 'TSV (tab separated)', 'markdown' => 'Markdown table', 'html' => 'HTML table'];
 
     private const int MAX_ROWS = 20000;
 
-    public function type(): string
-    {
-        return 'table_format';
-    }
-
-    public function name(): string
-    {
-        return 'Rows to Table';
-    }
-
     public function icon(): string
     {
         return 'table';
     }
 
-    public function description(): string
-    {
-        return 'Turns rows into a CSV file, a Markdown table or an HTML table, to attach to an email or post in a message.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['rows', 'format'],
-            'properties' => [
-                'rows' => Field::json('Rows', 'A list of objects, usually {{ ... }} from an earlier step.', 'array'),
-                'format' => Field::select('Format', self::FORMATS, null, 'csv'),
-                'columns' => Field::list('Columns', 'Optional. Which columns to include, in this order. Leave empty for all of them.', 'email'),
-                'filename' => Field::advanced(Field::text('File name', 'CSV and TSV only.', 'export.csv')),
-                'protect_formulas' => Field::advanced(Field::boolean('Protect against spreadsheet formulas', 'Cells starting with = + - or @ are prefixed so Excel and Sheets do not run them. Turn off only for numbers you trust.', true)),
-            ],
+            'rows' => Field::required(Field::json('Rows', 'A list of objects, usually {{ ... }} from an earlier step.', 'array')),
+            'format' => Field::required(Field::select('Format', self::FORMATS, null, 'csv')),
+            'columns' => Field::list('Columns', 'Optional. Which columns to include, in this order. Leave empty for all of them.', 'email'),
+            'filename' => Field::advanced(Field::text('File name', 'CSV and TSV only.', 'export.csv')),
+            'protect_formulas' => Field::advanced(Field::boolean('Protect against spreadsheet formulas', 'Cells starting with = + - or @ are prefixed so Excel and Sheets do not run them. Turn off only for numbers you trust.', true)),
         ];
     }
 

@@ -2,50 +2,29 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * The messages pinned in a channel, most recently pinned first. As a flow
  * trigger it starts a run when something new is pinned; Slack's `pin_added`
  * event brings the check forward, so it does not wait for the timer.
  */
+#[Node('List Pinned Messages', 'Lists the messages pinned in a channel, most recently pinned first.', ActionEffect::Read)]
+#[Trigger('Slack: Message pinned', 'Starts the flow when someone pins a message in the channel.', itemsPath: 'pins', pollMinutes: 15, newestFirst: true)]
 class SlackListNewPinsNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'slack_list_new_pins';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: List Pinned Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the messages pinned in a channel, most recently pinned first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789'),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789')),
         ];
     }
 
@@ -77,41 +56,10 @@ class SlackListNewPinsNode extends AbstractSlackNode implements SupportsTriggerM
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'pins';
-    }
-
-    /**
      * A message and the moment it was pinned: pinning it again later is new.
      */
     public function triggerItemId(array $item): string
     {
         return ($item['ts'] ?? '').':'.($item['pinned_at'] ?? '');
-    }
-
-    public function triggerName(): string
-    {
-        return 'Slack: Message pinned';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone pins a message in the channel.';
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 15;
-    }
-
-    /**
-     * Newest pins first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

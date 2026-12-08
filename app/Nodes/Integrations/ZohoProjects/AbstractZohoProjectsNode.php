@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -24,14 +26,11 @@ use Throwable;
  * start, from 1) and `range` (at most 200) and answers its records under a key;
  * an empty list may be a 204. Ids are long numbers.
  */
+#[Integration(key: 'zoho_projects', name: 'Zoho Projects')]
 abstract class AbstractZohoProjectsNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_projects';
-    }
 
     /**
      * Call Zoho Projects and return the decoded body (an empty array for "no content").

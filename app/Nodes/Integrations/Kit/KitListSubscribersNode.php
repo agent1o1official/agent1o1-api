@@ -2,50 +2,29 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Subscribers', 'Lists subscribers, newest first, optionally by state or created or changed since a time. As a trigger it starts the flow for each new subscriber.', ActionEffect::Read)]
+#[Trigger('Kit: New subscriber', 'Starts the flow when someone subscribes in Kit. Choose "Active" to wait until they have confirmed.', itemsPath: 'subscribers', newestFirst: true)]
 class KitListSubscribersNode extends AbstractKitNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'kit_list_subscribers';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Subscribers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists subscribers, newest first, optionally by state or created or changed since a time. As a trigger it starts the flow for each new subscriber.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('State', ['all' => 'Any', 'active' => 'Active', 'inactive' => 'Waiting to confirm', 'bounced' => 'Bounced', 'complained' => 'Complained', 'cancelled' => 'Unsubscribed'], null, 'all'),
-                'created_after' => Field::advanced(Field::datetime('Created after')),
-                'updated_after' => Field::advanced(Field::datetime('Changed after')),
-                'email' => Field::advanced(Field::text('Email is', 'Only the subscriber with this email.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'status' => Field::select('State', ['all' => 'Any', 'active' => 'Active', 'inactive' => 'Waiting to confirm', 'bounced' => 'Bounced', 'complained' => 'Complained', 'cancelled' => 'Unsubscribed'], null, 'all'),
+            'created_after' => Field::advanced(Field::datetime('Created after')),
+            'updated_after' => Field::advanced(Field::datetime('Changed after')),
+            'email' => Field::advanced(Field::text('Email is', 'Only the subscriber with this email.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -66,31 +45,11 @@ class KitListSubscribersNode extends AbstractKitNode implements SupportsTriggerM
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'subscribers';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Kit: New subscriber';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone subscribes in Kit. Choose "Active" to wait until they have confirmed.';
-    }
-
     /**
      * Those created in the look-back window.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'created_after' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'updated_after' => null, 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

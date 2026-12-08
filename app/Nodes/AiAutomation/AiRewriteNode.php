@@ -2,10 +2,13 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('AI Rewrite', 'Rewrites text for a purpose: clearer, shorter, longer, more formal, friendlier, simpler, or just proofread.', ActionEffect::Read)]
 class AiRewriteNode extends AbstractAiNode implements HasIcon
 {
     private const array GOALS = [
@@ -18,46 +21,27 @@ class AiRewriteNode extends AbstractAiNode implements HasIcon
         'fix' => 'Correct spelling, grammar and punctuation only. Change nothing else.',
     ];
 
-    public function type(): string
-    {
-        return 'ai_rewrite';
-    }
-
-    public function name(): string
-    {
-        return 'AI Rewrite';
-    }
-
     public function icon(): string
     {
         return 'text';
     }
 
-    public function description(): string
-    {
-        return 'Rewrites text for a purpose: clearer, shorter, longer, more formal, friendlier, simpler, or just proofread.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text', 'goal'],
-            'properties' => [
-                'text' => Field::textarea('Text to rewrite', 'Use {{templates}} to take it from an earlier step.'),
-                'goal' => Field::select('Goal', [
-                    'improve' => 'Improve clarity',
-                    'shorten' => 'Shorten',
-                    'expand' => 'Expand',
-                    'formal' => 'Make formal',
-                    'friendly' => 'Make friendly',
-                    'simplify' => 'Simplify',
-                    'fix' => 'Fix spelling and grammar',
-                ], null, 'improve'),
-                'audience' => Field::text('Audience', 'Optional. Who will read it, e.g. enterprise buyers.', 'customers'),
-                'instructions' => Field::textarea('Extra instructions', 'Optional. Anything else to follow, such as brand voice or words to avoid.'),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to rewrite', 'Use {{templates}} to take it from an earlier step.')),
+            'goal' => Field::required(Field::select('Goal', [
+                'improve' => 'Improve clarity',
+                'shorten' => 'Shorten',
+                'expand' => 'Expand',
+                'formal' => 'Make formal',
+                'friendly' => 'Make friendly',
+                'simplify' => 'Simplify',
+                'fix' => 'Fix spelling and grammar',
+            ], null, 'improve')),
+            'audience' => Field::text('Audience', 'Optional. Who will read it, e.g. enterprise buyers.', 'customers'),
+            'instructions' => Field::textarea('Extra instructions', 'Optional. Anything else to follow, such as brand voice or words to avoid.'),
+            ...$this->modelFields(),
         ];
     }
 

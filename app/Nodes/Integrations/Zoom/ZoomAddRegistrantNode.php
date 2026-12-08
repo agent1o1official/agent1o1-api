@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Registrant', 'Registers a person for a meeting that needs registration and returns their own join link.', ActionEffect::External)]
 class ZoomAddRegistrantNode extends AbstractZoomNode
 {
-    public function type(): string
-    {
-        return 'zoom_add_registrant';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: Add Registrant';
-    }
-
-    public function description(): string
-    {
-        return 'Registers a person for a meeting that needs registration and returns their own join link.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id', 'email', 'first_name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', null, '85012345678'),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'first_name' => Field::text('First name', null, 'Ada'),
-                'last_name' => Field::text('Last name'),
-                'company' => Field::advanced(Field::text('Company')),
-                'auto_approve' => Field::advanced(Field::boolean('Approve straight away', 'Skips the host’s approval step.', true)),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', null, '85012345678')),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'first_name' => Field::required(Field::text('First name', null, 'Ada')),
+            'last_name' => Field::text('Last name'),
+            'company' => Field::advanced(Field::text('Company')),
+            'auto_approve' => Field::advanced(Field::boolean('Approve straight away', 'Skips the host’s approval step.', true)),
         ];
     }
 

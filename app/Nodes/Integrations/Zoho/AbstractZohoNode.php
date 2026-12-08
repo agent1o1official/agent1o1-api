@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -22,8 +24,10 @@ use RuntimeException;
  * named by API name (`Last_Name`); a write takes `{"data": [...]}` and answers one
  * result for each record, and a lookup field is written as `{"id": "..."}`.
  */
+#[Integration(key: 'zoho', name: 'Zoho CRM')]
 abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
@@ -38,11 +42,6 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
         'Deals' => ['id', 'Deal_Name', 'Amount', 'Stage', 'Closing_Date', 'Account_Name', 'Owner', 'Created_Time', 'Modified_Time'],
         'Tasks' => ['id', 'Subject', 'Status', 'Priority', 'Due_Date', 'Owner', 'Created_Time', 'Modified_Time'],
     ];
-
-    public function category(): string
-    {
-        return 'zoho';
-    }
 
     /**
      * Call Zoho CRM and return the decoded body (an empty array for "no content").

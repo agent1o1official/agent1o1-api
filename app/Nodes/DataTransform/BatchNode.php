@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
@@ -11,41 +13,23 @@ use InvalidArgumentException;
  * fifty at a time, an email service with a send limit, or a loop that should
  * handle a page of rows per pass instead of one row.
  */
+#[Node('Split into Batches', 'Splits a long list into groups of a size you choose, for APIs and email services that take a limited number at a time.', ActionEffect::Read)]
 class BatchNode extends PureDataNode
 {
     private const int MAX_ITEMS = 100000;
 
     private const int MAX_BATCHES = 1000;
 
-    public function type(): string
-    {
-        return 'batch';
-    }
-
-    public function name(): string
-    {
-        return 'Split into Batches';
-    }
-
     public function icon(): string
     {
         return 'package';
     }
 
-    public function description(): string
-    {
-        return 'Splits a long list into groups of a size you choose, for APIs and email services that take a limited number at a time.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['items', 'size'],
-            'properties' => [
-                'items' => Field::json('List', 'The list to split, usually {{ ... }} from an earlier step. JSON text is read as a list.', 'array'),
-                'size' => Field::integer('Items per batch', 'How many items go in each batch. The last batch may have fewer.', 50, 1, self::MAX_ITEMS),
-            ],
+            'items' => Field::required(Field::json('List', 'The list to split, usually {{ ... }} from an earlier step. JSON text is read as a list.', 'array')),
+            'size' => Field::required(Field::integer('Items per batch', 'How many items go in each batch. The last batch may have fewer.', 50, 1, self::MAX_ITEMS)),
         ];
     }
 

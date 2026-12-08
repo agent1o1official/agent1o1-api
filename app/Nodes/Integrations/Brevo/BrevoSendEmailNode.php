@@ -2,57 +2,33 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Send Transactional Email', 'Sends one email through Brevo\'s transactional service (receipts, confirmations, alerts): a message you write, or one of your templates with values filled in.', ActionEffect::External)]
 class BrevoSendEmailNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Send Transactional Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends one email through Brevo\'s transactional service (receipts, confirmations, alerts): a message you write, or one of your templates with values filled in.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender_email', 'to', 'subject'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender_email' => Field::dynamic('From', 'brevo.senders', 'A sender you verified in Brevo.', 'hello@acme.com'),
-                'sender_name' => Field::advanced(Field::text('From name', 'Shown as the sender. Defaults to the one Brevo has for it.')),
-
-                'to' => Field::emails('To', 'Separate several addresses with commas.'),
-                'subject' => Field::text('Subject', 'Needed unless the template has one.', 'Your order has shipped'),
-                'html' => Field::textarea('Message (HTML)', 'The body. Leave empty if you use a template.'),
-                'text' => Field::advanced(Field::textarea('Plain-text version')),
-                'template_id' => Field::advanced(Field::dynamic('Template', 'brevo.templates', 'Send one of your templates instead of a message.', 'Order confirmation', type: 'integer')),
-                'params' => Field::advanced(Field::json('Template values (JSON)', 'Values for {{params.name}} in the template, e.g. {"name": "Ada"}.')),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'reply_to' => Field::advanced(Field::text('Reply-to')),
-                'tags' => Field::advanced(Field::list('Tags', 'To find these emails in Brevo\'s statistics.')),
-                'send_at' => Field::advanced(Field::datetime('Send at', 'Leave empty to send now.')),
-                'attachments' => Field::advanced(Field::list('Attachments', 'Links to files to attach.', 'https://example.com/invoice.pdf')),
-            ],
+            'sender_email' => Field::required(Field::dynamic('From', 'brevo.senders', 'A sender you verified in Brevo.', 'hello@acme.com')),
+            'sender_name' => Field::advanced(Field::text('From name', 'Shown as the sender. Defaults to the one Brevo has for it.')),
+            'to' => Field::required(Field::emails('To', 'Separate several addresses with commas.')),
+            'subject' => Field::required(Field::text('Subject', 'Needed unless the template has one.', 'Your order has shipped')),
+            'html' => Field::textarea('Message (HTML)', 'The body. Leave empty if you use a template.'),
+            'text' => Field::advanced(Field::textarea('Plain-text version')),
+            'template_id' => Field::advanced(Field::dynamic('Template', 'brevo.templates', 'Send one of your templates instead of a message.', 'Order confirmation', type: 'integer')),
+            'params' => Field::advanced(Field::json('Template values (JSON)', 'Values for {{params.name}} in the template, e.g. {"name": "Ada"}.')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'reply_to' => Field::advanced(Field::text('Reply-to')),
+            'tags' => Field::advanced(Field::list('Tags', 'To find these emails in Brevo\'s statistics.')),
+            'send_at' => Field::advanced(Field::datetime('Send at', 'Leave empty to send now.')),
+            'attachments' => Field::advanced(Field::list('Attachments', 'Links to files to attach.', 'https://example.com/invoice.pdf')),
         ];
     }
 

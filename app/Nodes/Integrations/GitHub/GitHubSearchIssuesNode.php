@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Issues and Pull Requests', 'Searches issues and pull requests with GitHub’s search syntax.', ActionEffect::Read)]
 class GitHubSearchIssuesNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_search_issues';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Search Issues and Pull Requests';
-    }
-
-    public function description(): string
-    {
-        return 'Searches issues and pull requests with GitHub’s search syntax.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search', 'GitHub search syntax, e.g. repo:acme/widgets is:open label:bug.', 'repo:acme/widgets is:open label:bug'),
-                'sort' => Field::select('Sort by', ['best-match' => 'Best match', 'created' => 'Newest', 'updated' => 'Recently updated', 'comments' => 'Most comments'], null, 'best-match'),
-                'per_page' => Field::advanced(Field::integer('Results per page', default: 30, minimum: 1, maximum: 100)),
-            ],
+            'query' => Field::required(Field::text('Search', 'GitHub search syntax, e.g. repo:acme/widgets is:open label:bug.', 'repo:acme/widgets is:open label:bug')),
+            'sort' => Field::select('Sort by', ['best-match' => 'Best match', 'created' => 'Newest', 'updated' => 'Recently updated', 'comments' => 'Most comments'], null, 'best-match'),
+            'per_page' => Field::advanced(Field::integer('Results per page', default: 30, minimum: 1, maximum: 100)),
         ];
     }
 

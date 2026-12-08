@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Set Column Value', 'Sets one column of an item from plain text: a status label, a number, text, a date (2026-03-31).', ActionEffect::Write)]
 class MondaySetColumnNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_set_column';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Set Column Value';
-    }
-
-    public function description(): string
-    {
-        return 'Sets one column of an item from plain text: a status label, a number, text, a date (2026-03-31).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id', 'item_id', 'column_id', 'value'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'item_id' => Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890'),
-                'column_id' => Field::dynamic('Column', 'monday.columns', null, 'Status', dependsOn: ['board_id']),
-                'value' => Field::text('Value'),
-                'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'item_id' => Field::required(Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890')),
+            'column_id' => Field::required(Field::dynamic('Column', 'monday.columns', null, 'Status', dependsOn: ['board_id'])),
+            'value' => Field::required(Field::text('Value')),
+            'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
         ];
     }
 

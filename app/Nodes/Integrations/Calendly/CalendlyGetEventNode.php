@@ -2,35 +2,18 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Event', 'Gets one booked meeting’s details: when, where, who is hosting and whether it was cancelled.', ActionEffect::Read)]
 class CalendlyGetEventNode extends AbstractCalendlyNode
 {
-    public function type(): string
-    {
-        return 'calendly_get_event';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: Get Event';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one booked meeting’s details: when, where, who is hosting and whether it was cancelled.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event' => Field::text('Meeting', 'The event ID, or its whole address, from List Scheduled Events.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-            ],
+            'event' => Field::required(Field::text('Meeting', 'The event ID, or its whole address, from List Scheduled Events.', 'a1b2c3d4-0000-0000-0000-000000000000')),
         ];
     }
 

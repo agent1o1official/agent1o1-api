@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Spam Reports', 'Lists the people who marked your email as spam, newest first. As a trigger it starts the flow for each new one. Checks every few minutes.', ActionEffect::Read)]
+#[Trigger('SendGrid: New spam report', 'Starts the flow when someone marks your email as spam. Checks every few minutes.')]
 class SendGridListSpamReportsNode extends AbstractSendGridSuppressionNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_list_spam_reports';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: List Spam Reports';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people who marked your email as spam, newest first. As a trigger it starts the flow for each new one. Checks every few minutes.';
-    }
-
     protected function group(): string
     {
         return 'spam_reports';
@@ -27,15 +18,5 @@ class SendGridListSpamReportsNode extends AbstractSendGridSuppressionNode
     protected function resultKey(): string
     {
         return 'spam_reports';
-    }
-
-    public function triggerName(): string
-    {
-        return 'SendGrid: New spam report';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone marks your email as spam. Checks every few minutes.';
     }
 }

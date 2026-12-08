@@ -2,6 +2,8 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
@@ -9,7 +11,7 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
@@ -34,50 +36,24 @@ use InvalidArgumentException;
  * it falls back to `input.message` from the run's own input, mirroring the
  * old project's default.
  */
+#[Node('Agent', 'Prompts one of this workspace\'s Agents (with its instructions, skills, and tools) and returns its reply.', ActionEffect::Read, category: NodeCategory::AiAutomation)]
 class AgentNode implements DeclaresEffect, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     public function __construct(private readonly AgentRunner $runner) {}
-
-    public function type(): string
-    {
-        return 'agent';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::AiAutomation->value;
-    }
-
-    public function name(): string
-    {
-        return 'Agent';
-    }
 
     public function icon(): string
     {
         return 'robot-01';
     }
 
-    public function description(): string
-    {
-        return 'Prompts one of this workspace\'s Agents (with its instructions, skills, and tools) and returns its reply.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['agent_id'],
-            'properties' => [
-                'agent_id' => Field::dynamic('Agent', 'workspace.agents', allowCustom: false),
-                'prompt' => Field::textarea('Message', 'What to send the agent. Defaults to the run input\'s message.'),
-                'previous_conversation_id' => Field::advanced(Field::text('Continue conversation', 'A conversation ID from an earlier Agent step, to keep its context.')),
-            ],
+            'agent_id' => Field::required(Field::dynamic('Agent', 'workspace.agents', allowCustom: false)),
+            'prompt' => Field::textarea('Message', 'What to send the agent. Defaults to the run input\'s message.'),
+            'previous_conversation_id' => Field::advanced(Field::text('Continue conversation', 'A conversation ID from an earlier Agent step, to keep its context.')),
         ];
     }
 

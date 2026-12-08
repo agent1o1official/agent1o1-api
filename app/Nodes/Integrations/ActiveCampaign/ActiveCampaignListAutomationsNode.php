@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Automations', 'Lists the account\'s automations.', ActionEffect::Read)]
 class ActiveCampaignListAutomationsNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_list_automations';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Automations';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s automations.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('Status', ['any' => 'Any', 'active' => 'Active', 'inactive' => 'Inactive'], null, 'any'),
-            ],
+            'status' => Field::select('Status', ['any' => 'Any', 'active' => 'Active', 'inactive' => 'Inactive'], null, 'any'),
         ];
     }
 

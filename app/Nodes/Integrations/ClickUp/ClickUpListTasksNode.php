@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Tasks', 'Lists the tasks of a list, optionally only those created or changed after a time, or in certain statuses.', ActionEffect::Read)]
 class ClickUpListTasksNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_list_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: List Tasks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tasks of a list, optionally only those created or changed after a time, or in certain statuses.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

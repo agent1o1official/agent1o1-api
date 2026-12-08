@@ -2,10 +2,12 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\SmtpMailer;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -24,8 +26,10 @@ use Throwable;
  * address that isn't one, a header with a line break in it, or an attachment
  * that is too big fails the step with a sentence saying which.
  */
+#[Integration(key: 'smtp', name: 'Email', typePrefix: 'email')]
 abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
@@ -34,11 +38,6 @@ abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
     protected const int MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
     protected const int MAX_ATTACHMENTS = 10;
-
-    public function category(): string
-    {
-        return 'smtp';
-    }
 
     protected function mailer(): SmtpMailer
     {

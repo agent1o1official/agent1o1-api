@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Users', 'Lists the people in the portal, and checks the connection works.', ActionEffect::Read)]
 class ZohoProjectsListUsersNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'zoho_projects_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people in the portal, and checks the connection works.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

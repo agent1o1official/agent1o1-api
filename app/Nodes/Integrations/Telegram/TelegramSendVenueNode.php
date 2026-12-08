@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Venue', 'Sends a place on the map with a name and address.', ActionEffect::External)]
 class TelegramSendVenueNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_venue';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Venue';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a place on the map with a name and address.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

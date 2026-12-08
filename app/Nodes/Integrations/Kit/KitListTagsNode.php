@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Tags', 'Lists the account\'s tags.', ActionEffect::Read)]
 class KitListTagsNode extends AbstractKitNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'kit_list_tags';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s tags.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

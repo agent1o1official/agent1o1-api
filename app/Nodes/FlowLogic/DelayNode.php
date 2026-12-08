@@ -2,13 +2,15 @@
 
 namespace App\Nodes\FlowLogic;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 
 /**
  * Implements `NodeContract` (unlike its `FlowLogic` siblings): `execute()`
@@ -17,52 +19,26 @@ use App\Nodes\Support\Field;
  * *next* dispatch by that long, rather than blocking a queue worker inside
  * `execute()`.
  */
+#[Node('Delay', 'Pauses before the next node runs, for a configured number of seconds.', ActionEffect::Read, category: NodeCategory::FlowLogic)]
 class DelayNode implements DeclaresEffect, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     /**
      * The longest a step may pause: seven days. Longer waits belong to the
      * Wait node, which resumes on a callback instead of holding a queued job.
      */
     public const int MAX_SECONDS = 604800;
 
-    public function type(): string
-    {
-        return 'delay';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::FlowLogic->value;
-    }
-
-    public function name(): string
-    {
-        return 'Delay';
-    }
-
     public function icon(): string
     {
         return 'timer-01';
     }
 
-    public function description(): string
-    {
-        return 'Pauses before the next node runs, for a configured number of seconds.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['seconds'],
-            'properties' => [
-                'seconds' => Field::integer('Wait for (seconds)', 'Up to 7 days (604800 seconds).', 60, 0, self::MAX_SECONDS),
-            ],
+            'seconds' => Field::required(Field::integer('Wait for (seconds)', 'Up to 7 days (604800 seconds).', 60, 0, self::MAX_SECONDS)),
         ];
     }
 

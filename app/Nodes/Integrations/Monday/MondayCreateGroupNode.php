@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Group', 'Adds a group (a section of items) to a board.', ActionEffect::Write)]
 class MondayCreateGroupNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_create_group';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Create Group';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a group (a section of items) to a board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'name' => Field::text('Name', null, 'This week'),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'name' => Field::required(Field::text('Name', null, 'This week')),
         ];
     }
 

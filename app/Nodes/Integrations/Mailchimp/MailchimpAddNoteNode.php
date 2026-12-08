@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Note to Member', 'Adds a note to a person\'s profile.', ActionEffect::Write)]
 class MailchimpAddNoteNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_add_note';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Add Note to Member';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a note to a person\'s profile.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email', 'note'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'note' => Field::textarea('Note', 'Up to 1000 characters.'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'note' => Field::required(Field::textarea('Note', 'Up to 1000 characters.')),
         ];
     }
 

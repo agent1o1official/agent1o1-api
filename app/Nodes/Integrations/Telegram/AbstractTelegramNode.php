@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -21,8 +23,10 @@ use RuntimeException;
  * `date` as ISO text) rather than Telegram's nested objects. A chat is
  * given as its numeric id or, for a public channel or group, `@username`.
  */
+#[Integration(key: 'telegram', name: 'Telegram')]
 abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.telegram.org';
@@ -33,11 +37,6 @@ abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
     protected const int MAX_TEXT = 4096;
 
     protected const int MAX_CAPTION = 1024;
-
-    public function category(): string
-    {
-        return 'telegram';
-    }
 
     /**
      * Call one Bot API method and return its `result`.

@@ -2,43 +2,21 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search', 'Finds pages and databases the connection can see, by title.', ActionEffect::Read)]
 class NotionSearchNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_search';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Search';
-    }
-
-    public function description(): string
-    {
-        return 'Finds pages and databases the connection can see, by title.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search text', 'Matches titles. Leave empty to list the most recently edited.'),
-                'object' => Field::select('Look for', ['all' => 'Pages and databases', 'page' => 'Pages', 'database' => 'Databases'], default: 'all'),
-                'order' => Field::select('Order', ['descending' => 'Most recently edited first', 'ascending' => 'Least recently edited first'], default: 'descending'),
-                'limit' => Field::integer('Limit', 'The most results to return (up to 200).', 25, 1, 200),
-            ],
+            'query' => Field::text('Search text', 'Matches titles. Leave empty to list the most recently edited.'),
+            'object' => Field::select('Look for', ['all' => 'Pages and databases', 'page' => 'Pages', 'database' => 'Databases'], default: 'all'),
+            'order' => Field::select('Order', ['descending' => 'Most recently edited first', 'ascending' => 'Least recently edited first'], default: 'descending'),
+            'limit' => Field::integer('Limit', 'The most results to return (up to 200).', 25, 1, 200),
         ];
     }
 

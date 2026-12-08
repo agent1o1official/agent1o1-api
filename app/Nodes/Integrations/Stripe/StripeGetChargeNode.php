@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Charge', 'Reads one charge.', ActionEffect::Read)]
 class StripeGetChargeNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_get_charge';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Get Charge';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one charge.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['charge_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'charge_id' => Field::text('Charge ID', null, 'ch_...'),
-            ],
+            'charge_id' => Field::required(Field::text('Charge ID', null, 'ch_...')),
         ];
     }
 

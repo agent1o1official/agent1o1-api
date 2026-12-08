@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Flow Status', 'Turns a flow live, back to draft, or to manual (people are only added by hand).', ActionEffect::External)]
 class KlaviyoSetFlowStatusNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_set_flow_status';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Set Flow Status';
-    }
-
-    public function description(): string
-    {
-        return 'Turns a flow live, back to draft, or to manual (people are only added by hand).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['flow_id', 'status'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'flow_id' => Field::dynamic('Flow', 'klaviyo.flows', 'Pick a flow.', 'Welcome series'),
-                'status' => Field::select('Status', ['live' => 'Live', 'draft' => 'Draft', 'manual' => 'Manual'], null, 'live'),
-            ],
+            'flow_id' => Field::required(Field::dynamic('Flow', 'klaviyo.flows', 'Pick a flow.', 'Welcome series')),
+            'status' => Field::required(Field::select('Status', ['live' => 'Live', 'draft' => 'Draft', 'manual' => 'Manual'], null, 'live')),
         ];
     }
 

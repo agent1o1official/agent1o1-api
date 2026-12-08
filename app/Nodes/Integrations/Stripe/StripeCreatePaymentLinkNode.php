@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Payment Link', 'Makes a link that can be shared to take payment for one or more prices.', ActionEffect::Write)]
 class StripeCreatePaymentLinkNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_payment_link';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Payment Link';
-    }
-
-    public function description(): string
-    {
-        return 'Makes a link that can be shared to take payment for one or more prices.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['line_items'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'line_items' => Field::json('Line items', 'A list of {"price": "price_...", "quantity": 1}.', 'array'),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'line_items' => Field::required(Field::json('Line items', 'A list of {"price": "price_...", "quantity": 1}.', 'array')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

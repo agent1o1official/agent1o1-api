@@ -2,44 +2,22 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Refunds', 'Lists refunds, newest first.', ActionEffect::Read)]
 class StripeListRefundsNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_list_refunds';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: List Refunds';
-    }
-
-    public function description(): string
-    {
-        return 'Lists refunds, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'payment_intent_id' => Field::text('Payment intent ID', null, 'pi_...'),
-                'charge_id' => Field::advanced(Field::text('Charge ID', null, 'ch_...')),
-                'since' => Field::advanced(Field::datetime('Created after', 'Only records created at or after this time.')),
-                'until' => Field::advanced(Field::datetime('Created before', 'Only records created at or before this time.')),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'payment_intent_id' => Field::text('Payment intent ID', null, 'pi_...'),
+            'charge_id' => Field::advanced(Field::text('Charge ID', null, 'ch_...')),
+            'since' => Field::advanced(Field::datetime('Created after', 'Only records created at or after this time.')),
+            'until' => Field::advanced(Field::datetime('Created before', 'Only records created at or before this time.')),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 

@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Refund', 'Refunds items, shipping or an amount on an order, and can put the items back in stock and tell the customer.', ActionEffect::External)]
 class ShopifyCreateRefundNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_create_refund';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Create Refund';
-    }
-
-    public function description(): string
-    {
-        return 'Refunds items, shipping or an amount on an order, and can put the items back in stock and tell the customer.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'order_id' => Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469'),
-                'refund_line_items' => Field::json('Items to refund', 'A list of {"line_item_id": 123, "quantity": 1, "restock_type": "return"}. restock_type is no_restock, cancel or return.', 'array'),
-                'transactions' => Field::json('Money to send back', 'A list of {"parent_id": 123, "amount": "9.99", "kind": "refund", "gateway": "bogus"}, as in the order\'s transactions.', 'array'),
-                'full_shipping_refund' => Field::boolean('Refund the shipping too'),
-                'note' => Field::text('Note'),
-                'notify_customer' => Field::boolean('Email the customer'),
-            ],
+            'order_id' => Field::required(Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469')),
+            'refund_line_items' => Field::json('Items to refund', 'A list of {"line_item_id": 123, "quantity": 1, "restock_type": "return"}. restock_type is no_restock, cancel or return.', 'array'),
+            'transactions' => Field::json('Money to send back', 'A list of {"parent_id": 123, "amount": "9.99", "kind": "refund", "gateway": "bogus"}, as in the order\'s transactions.', 'array'),
+            'full_shipping_refund' => Field::boolean('Refund the shipping too'),
+            'note' => Field::text('Note'),
+            'notify_customer' => Field::boolean('Email the customer'),
         ];
     }
 

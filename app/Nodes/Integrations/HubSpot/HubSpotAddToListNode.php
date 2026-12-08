@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Contacts to List', 'Adds contacts to a static list.', ActionEffect::Write, type: 'hubspot_add_contacts_to_list')]
 class HubSpotAddToListNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_add_contacts_to_list';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Add Contacts to List';
-    }
-
-    public function description(): string
-    {
-        return 'Adds contacts to a static list.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'contact_ids'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => Field::text('List id', 'The number in the list\'s address. Only static lists can be changed.'),
-                'contact_ids' => Field::list('Contacts', 'One contact id per row.'),
-            ],
+            'list_id' => Field::required(Field::text('List id', 'The number in the list\'s address. Only static lists can be changed.')),
+            'contact_ids' => Field::required(Field::list('Contacts', 'One contact id per row.')),
         ];
     }
 

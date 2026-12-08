@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Segments', 'Lists the account\'s segments.', ActionEffect::Read)]
 class KlaviyoListSegmentsNode extends AbstractKlaviyoNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'klaviyo_list_segments';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: List Segments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s segments.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

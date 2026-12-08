@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('List Reactions', 'Lists the people who reacted to a message with an emoji.', ActionEffect::Read)]
 class DiscordListReactionsNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_reactions';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Reactions';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people who reacted to a message with an emoji.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id', 'emoji'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', null, '123456789012345678'),
-                'emoji' => Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍'),
-                'limit' => Field::integer('Max results', null, 100, 1, 100),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', null, '123456789012345678')),
+            'emoji' => Field::required(Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍')),
+            'limit' => Field::integer('Max results', null, 100, 1, 100),
         ];
     }
 

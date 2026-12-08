@@ -2,42 +2,27 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Recordings', 'Lists your cloud recordings, newest first. As a trigger it starts the flow when a new recording is ready.', ActionEffect::Read)]
+#[Trigger('Zoom: New recording', 'Starts the flow when a Zoom meeting’s cloud recording is ready, for example to fetch the transcript and write the meeting notes.', itemsPath: 'recordings', pollMinutes: 10, newestFirst: true)]
 class ZoomListRecordingsNode extends AbstractZoomNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
     private const int TRIGGER_WINDOW_DAYS = 14;
 
-    public function type(): string
-    {
-        return 'zoom_list_recordings';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: List Recordings';
-    }
-
-    public function description(): string
-    {
-        return 'Lists your cloud recordings, newest first. As a trigger it starts the flow when a new recording is ready.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'from' => Field::datetime('From', 'Leave empty for the last 30 days.'),
-                'limit' => Field::integer('Most recordings', null, 30, 1, 300),
-            ],
+            'from' => Field::datetime('From', 'Leave empty for the last 30 days.'),
+            'limit' => Field::integer('Most recordings', null, 30, 1, 300),
         ];
     }
 
@@ -76,38 +61,13 @@ class ZoomListRecordingsNode extends AbstractZoomNode implements SupportsTrigger
         ];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'recordings';
-    }
-
     public function triggerItemId(array $item): string
     {
         return (string) ($item['uuid'] ?? $item['meeting_id'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Zoom: New recording';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a Zoom meeting’s cloud recording is ready, for example to fetch the transcript and write the meeting notes.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'from' => now()->subDays(self::TRIGGER_WINDOW_DAYS)->toIso8601String(), 'limit' => 100];
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 10;
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

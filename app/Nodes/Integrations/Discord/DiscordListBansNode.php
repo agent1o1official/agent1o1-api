@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Bans', 'Lists the people banned from a server, with the reason.', ActionEffect::Read)]
 class DiscordListBansNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_bans';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Bans';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people banned from a server, with the reason.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'limit' => Field::integer('Max results', null, 100, 1, 1000),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'limit' => Field::integer('Max results', null, 100, 1, 1000),
         ];
     }
 

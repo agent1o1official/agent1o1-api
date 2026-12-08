@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -20,8 +22,10 @@ use RuntimeException;
  * text), only returns the fields asked for (`opt_fields`), and pages with
  * `next_page.offset`.
  */
+#[Integration(key: 'asana', name: 'Asana')]
 abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://app.asana.com/api/1.0';
@@ -30,11 +34,6 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
      * The task fields every task node asks for.
      */
     protected const string TASK_FIELDS = 'name,notes,completed,completed_at,created_at,modified_at,due_on,due_at,start_on,permalink_url,assignee.name,assignee.email,parent.name,projects.name,memberships.section.name,tags.name,num_subtasks';
-
-    public function category(): string
-    {
-        return 'asana';
-    }
 
     /**
      * Call Asana and return the whole decoded body (`data`, and `next_page` when there is one).

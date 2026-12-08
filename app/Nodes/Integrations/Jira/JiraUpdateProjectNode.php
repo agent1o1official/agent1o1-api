@@ -2,48 +2,24 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Project', 'Changes a project\'s name, description, lead or link. Only the fields you fill in change.', ActionEffect::Write)]
 class JiraUpdateProjectNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_update_project';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Update Project';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a project\'s name, description, lead or link. Only the fields you fill in change.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'project' => Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP'),
-                'name' => Field::text('Name'),
-                'description' => Field::textarea('Description'),
-                'lead' => Field::dynamic('Lead', 'jira.users', 'Who leads it.', 'ada@acme.com'),
-                'url' => Field::advanced(Field::text('Project link', 'A web address shown on the project.')),
-            ],
+            ...$this->siteFields(),
+            'project' => Field::required(Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP')),
+            'name' => Field::text('Name'),
+            'description' => Field::textarea('Description'),
+            'lead' => Field::dynamic('Lead', 'jira.users', 'Who leads it.', 'ada@acme.com'),
+            'url' => Field::advanced(Field::text('Project link', 'A web address shown on the project.')),
         ];
     }
 

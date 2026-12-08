@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Records', 'Searches words across leads, contacts, accounts and opportunities (SOSL).', ActionEffect::Read)]
 class SalesforceSearchNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_search';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Search Records';
-    }
-
-    public function description(): string
-    {
-        return 'Searches words across leads, contacts, accounts and opportunities (SOSL).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['term'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'term' => Field::text('Search', 'Words to find in any text field.', 'acme'),
-                'objects' => Field::list('In objects', 'API names, one per row. Empty searches Lead, Contact, Account and Opportunity.', 'Contact'),
-                'limit' => Field::integer('Max results per object', null, 10, 1, 200),
-            ],
+            'term' => Field::required(Field::text('Search', 'Words to find in any text field.', 'acme')),
+            'objects' => Field::list('In objects', 'API names, one per row. Empty searches Lead, Contact, Account and Opportunity.', 'Contact'),
+            'limit' => Field::integer('Max results per object', null, 10, 1, 200),
         ];
     }
 

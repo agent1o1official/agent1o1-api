@@ -2,12 +2,14 @@
 
 namespace App\Nodes\Integrations\GoogleTasks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -20,6 +22,8 @@ use Carbon\CarbonInterface;
  * on the 5th is reported from the start of the 4th until the end of the 5th.
  * A task that is overdue by more than that is not "due soon" and is left out.
  */
+#[Node('List Tasks Due Soon', 'Lists the open tasks due within the next hours. Google Tasks keeps only the due day, so the time counts from the start of that day.', ActionEffect::Read)]
+#[Trigger('Google Tasks: Task due soon', 'Starts the flow a set number of hours before a task\'s due day begins.', itemsPath: 'items', pollMinutes: 15)]
 class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements SchedulesTriggerPolls, SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -30,37 +34,12 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
      */
     private const int LOOKAHEAD_DAYS = 7;
 
-    public function type(): string
-    {
-        return 'google_tasks_list_due_soon_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'Google Tasks: List Tasks Due Soon';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the open tasks due within the next hours. Google Tasks keeps only the due day, so the time counts from the start of that day.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
-                'hours_before' => Field::integer('Due within (hours)', 'A task is due soon from this many hours before its due day starts until that day ends.', 24, 1, 720),
-                'max_results' => Field::integer('Max results', null, 50, 1, 100),
-            ],
+            'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
+            'hours_before' => Field::integer('Due within (hours)', 'A task is due soon from this many hours before its due day starts until that day ends.', 24, 1, 720),
+            'max_results' => Field::integer('Max results', null, 50, 1, 100),
         ];
     }
 
@@ -98,14 +77,6 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
         }
 
         return ['items' => $items, 'later' => $later];
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
     }
 
     /**
@@ -149,36 +120,11 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Tasks: Task due soon';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow a set number of hours before a task\'s due day begins.';
-    }
-
-    /**
      * Read as many tasks as the API gives in a page.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'max_results' => 100];
-    }
-
-    /**
-     * How often to look for tasks added since: Tasks has no push, and a task
-     * can be added any time. The poll also wakes itself when a task's time comes.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
     }
 
     /**

@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Chat Action', 'Shows "typing…" or "sending a photo…" in a chat for a few seconds, while a longer step runs.', ActionEffect::External)]
 class TelegramSendChatActionNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_chat_action';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Chat Action';
-    }
-
-    public function description(): string
-    {
-        return 'Shows "typing…" or "sending a photo…" in a chat for a few seconds, while a longer step runs.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

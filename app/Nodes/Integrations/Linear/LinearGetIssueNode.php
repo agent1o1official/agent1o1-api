@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Issue', 'Gets one issue by its identifier (ENG-123) or id.', ActionEffect::Read)]
 class LinearGetIssueNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_get_issue';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Get Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one issue by its identifier (ENG-123) or id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'issue' => Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123'),
-            ],
+            'issue' => Field::required(Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123')),
         ];
     }
 

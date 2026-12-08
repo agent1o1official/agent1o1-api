@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -23,8 +25,10 @@ use stdClass;
  * `Invoice__c`), found by an 15 or 18 character id, or by SOQL, which pages with a
  * `nextRecordsUrl`.
  */
+#[Integration(key: 'salesforce', name: 'Salesforce')]
 abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     protected const string VERSION = 'v62.0';
@@ -42,11 +46,6 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
         'Case' => ['Id', 'CaseNumber', 'Subject', 'Status', 'Priority', 'ContactId', 'AccountId', 'OwnerId', 'CreatedDate', 'SystemModstamp'],
         'Task' => ['Id', 'Subject', 'Status', 'Priority', 'ActivityDate', 'WhoId', 'WhatId', 'OwnerId', 'CreatedDate', 'SystemModstamp'],
     ];
-
-    public function category(): string
-    {
-        return 'salesforce';
-    }
 
     /**
      * Call Salesforce and return the decoded body (an empty array for "no content").

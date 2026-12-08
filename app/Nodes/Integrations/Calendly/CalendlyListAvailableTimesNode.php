@@ -2,40 +2,23 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 use Throwable;
 
+#[Node('List Available Times', 'Lists the times still open for a meeting type over the next days (up to a week), to offer someone in an email.', ActionEffect::Read)]
 class CalendlyListAvailableTimesNode extends AbstractCalendlyNode
 {
-    public function type(): string
-    {
-        return 'calendly_list_available_times';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: List Available Times';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the times still open for a meeting type over the next days (up to a week), to offer someone in an email.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event_type'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event_type' => Field::text('Meeting type', 'The meeting type’s ID or address, from List Event Types.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-                'days' => Field::integer('Look ahead (days)', 'Calendly allows at most 7.', 7, 1, 7),
-                'from' => Field::advanced(Field::datetime('Starting', 'Leave empty for now.')),
-            ],
+            'event_type' => Field::required(Field::text('Meeting type', 'The meeting type’s ID or address, from List Event Types.', 'a1b2c3d4-0000-0000-0000-000000000000')),
+            'days' => Field::integer('Look ahead (days)', 'Calendly allows at most 7.', 7, 1, 7),
+            'from' => Field::advanced(Field::datetime('Starting', 'Leave empty for now.')),
         ];
     }
 

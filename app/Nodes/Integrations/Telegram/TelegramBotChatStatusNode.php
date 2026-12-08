@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('Bot Added or Removed', 'Starts a flow when the bot is added to, or removed from, a chat, or its rights there change. Needs instant delivery.', ActionEffect::Read)]
+#[Trigger('Telegram: Bot added or removed', 'Starts the flow when the bot is added to, removed from or blocked in a chat.')]
 class TelegramBotChatStatusNode extends AbstractTelegramTriggerNode
 {
-    public function type(): string
-    {
-        return 'telegram_bot_chat_status';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Bot Added or Removed';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when the bot is added to, or removed from, a chat, or its rights there change. Needs instant delivery.';
-    }
-
     public function kind(): string
     {
         return 'my_chat_member';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Telegram: Bot added or removed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when the bot is added to, removed from or blocked in a chat.';
     }
 
     protected function filterFields(): array

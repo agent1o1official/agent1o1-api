@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('New Message', 'Starts a flow when someone sends the bot a message, or posts in a group it is in. Optionally only a command such as /start, a chat or a kind of chat. Needs instant delivery: Telegram does not list messages.', ActionEffect::Read)]
+#[Trigger('Telegram: New message', 'Starts the flow when the bot receives a message.')]
 class TelegramNewMessageNode extends AbstractTelegramTriggerNode
 {
-    public function type(): string
-    {
-        return 'telegram_new_message';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: New Message';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when someone sends the bot a message, or posts in a group it is in. Optionally only a command such as /start, a chat or a kind of chat. Needs instant delivery: Telegram does not list messages.';
-    }
-
     public function kind(): string
     {
         return 'message';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Telegram: New message';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when the bot receives a message.';
     }
 
     protected function filterFields(): array

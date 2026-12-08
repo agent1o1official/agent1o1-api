@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Record', 'Adds a record to a table.', ActionEffect::Write)]
 class AirtableCreateRecordNode extends AbstractAirtableNode
 {
-    public function type(): string
-    {
-        return 'airtable_create_record';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Create Record';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a record to a table.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['base_id', 'table', 'fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'base_id' => $this->baseField(),
-                'table' => $this->tableField(),
-                'fields' => Field::json('Fields (JSON)', 'Field names and values, e.g. {"Name": "Ada", "Status": "Todo"}.'),
-                'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
-            ],
+            'base_id' => Field::required($this->baseField()),
+            'table' => Field::required($this->tableField()),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'Field names and values, e.g. {"Name": "Ada", "Status": "Todo"}.')),
+            'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
         ];
     }
 

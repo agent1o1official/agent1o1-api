@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('Button Clicked', 'Starts a flow when someone presses a button (or picks from a menu) under a message the bot sent. Give the button a custom_id in "Send Message". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.', ActionEffect::Read)]
+#[Trigger('Discord: Button clicked', 'Starts the flow when someone presses a button under a message the bot sent.')]
 class DiscordNewButtonClickNode extends AbstractDiscordInteractionTriggerNode
 {
-    public function type(): string
-    {
-        return 'discord_new_button_click';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Button Clicked';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when someone presses a button (or picks from a menu) under a message the bot sent. Give the button a custom_id in "Send Message". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.';
-    }
-
     public function kind(): string
     {
         return 'button_click';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Discord: Button clicked';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone presses a button under a message the bot sent.';
     }
 
     protected function filterFields(): array

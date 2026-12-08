@@ -2,53 +2,30 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Audience', 'Creates an audience. Mailchimp requires a postal address and a reminder of why people are on it.', ActionEffect::Write)]
 class MailchimpCreateAudienceNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_create_audience';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Create Audience';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an audience. Mailchimp requires a postal address and a reminder of why people are on it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'company', 'address', 'city', 'state', 'zip', 'country', 'from_name', 'from_email', 'permission_reminder'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Newsletter'),
-                'permission_reminder' => Field::text('Permission reminder', 'Why people are on the list, shown in every email.', 'You signed up on our website.'),
-                'from_name' => Field::text('Default From name', null, 'Acme'),
-                'from_email' => Field::text('Default From email', null, 'hello@acme.com'),
-                'subject' => Field::text('Default subject', null, 'News from Acme'),
-                'company' => Field::text('Company'),
-                'address' => Field::text('Address'),
-                'city' => Field::text('City'),
-                'state' => Field::text('State or region'),
-                'zip' => Field::text('Postal code'),
-                'country' => Field::text('Country', 'Two-letter code.', 'US'),
-                'double_opt_in' => Field::boolean('Ask new subscribers to confirm', 'Double opt-in.'),
-                'language' => Field::advanced(Field::text('Language', null, 'en')),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Newsletter')),
+            'permission_reminder' => Field::required(Field::text('Permission reminder', 'Why people are on the list, shown in every email.', 'You signed up on our website.')),
+            'from_name' => Field::required(Field::text('Default From name', null, 'Acme')),
+            'from_email' => Field::required(Field::text('Default From email', null, 'hello@acme.com')),
+            'subject' => Field::text('Default subject', null, 'News from Acme'),
+            'company' => Field::required(Field::text('Company')),
+            'address' => Field::required(Field::text('Address')),
+            'city' => Field::required(Field::text('City')),
+            'state' => Field::required(Field::text('State or region')),
+            'zip' => Field::required(Field::text('Postal code')),
+            'country' => Field::required(Field::text('Country', 'Two-letter code.', 'US')),
+            'double_opt_in' => Field::boolean('Ask new subscribers to confirm', 'Double opt-in.'),
+            'language' => Field::advanced(Field::text('Language', null, 'en')),
         ];
     }
 

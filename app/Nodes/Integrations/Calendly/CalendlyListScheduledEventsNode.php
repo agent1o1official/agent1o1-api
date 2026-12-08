@@ -2,43 +2,28 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 
+#[Node('List Scheduled Events', 'Lists the meetings people have booked with you, by date and status. As a trigger it starts the flow for each new booking.', ActionEffect::Read)]
+#[Trigger('Calendly: New booking', 'Starts the flow when someone books a meeting with you, so you can prepare, notify the team or add them to your CRM.', itemsPath: 'events')]
 class CalendlyListScheduledEventsNode extends AbstractCalendlyNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'calendly_list_scheduled_events';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: List Scheduled Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the meetings people have booked with you, by date and status. As a trigger it starts the flow for each new booking.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('Status', ['active' => 'Booked', 'canceled' => 'Cancelled'], null, 'active'),
-                'from' => Field::datetime('From', 'Meetings starting at or after this. Leave empty for now.'),
-                'until' => Field::datetime('Until', 'Meetings starting before this. Leave empty for no limit.'),
-                'limit' => Field::integer('Most meetings', null, 50, 1, 100),
-            ],
+            'status' => Field::select('Status', ['active' => 'Booked', 'canceled' => 'Cancelled'], null, 'active'),
+            'from' => Field::datetime('From', 'Meetings starting at or after this. Leave empty for now.'),
+            'until' => Field::datetime('Until', 'Meetings starting before this. Leave empty for no limit.'),
+            'limit' => Field::integer('Most meetings', null, 50, 1, 100),
         ];
     }
 
@@ -81,33 +66,13 @@ class CalendlyListScheduledEventsNode extends AbstractCalendlyNode implements Su
         ];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'events';
-    }
-
     public function triggerItemId(array $item): string
     {
         return (string) ($item['event_id'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Calendly: New booking';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone books a meeting with you, so you can prepare, notify the team or add them to your CRM.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'status' => 'active', 'from' => now()->toIso8601String(), 'until' => null, 'limit' => 100];
-    }
-
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

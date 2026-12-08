@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -27,8 +29,10 @@ use Throwable;
  * its id (what the editor's dropdown fills in) or its name, so a value mapped
  * from an earlier step ("Engineering", "ada@acme.com") works as it is.
  */
+#[Integration(key: 'linear', name: 'Linear')]
 abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.linear.app/graphql';
@@ -64,11 +68,6 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
      * @var array<string, int>
      */
     private const array PRIORITIES = ['none' => 0, 'no priority' => 0, 'urgent' => 1, 'high' => 2, 'medium' => 3, 'normal' => 3, 'low' => 4];
-
-    public function category(): string
-    {
-        return 'linear';
-    }
 
     /**
      * Run one query or mutation and return its `data`.

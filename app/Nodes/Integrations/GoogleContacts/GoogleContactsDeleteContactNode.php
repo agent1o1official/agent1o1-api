@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Contact', 'Deletes a contact.', ActionEffect::Destructive)]
 class GoogleContactsDeleteContactNode extends AbstractGoogleContactsNode
 {
-    public function type(): string
-    {
-        return 'google_contacts_delete_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Google Contacts: Delete Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['resource_name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'resource_name' => $this->resourceNameField(),
-            ],
+            'resource_name' => Field::required($this->resourceNameField()),
         ];
     }
 

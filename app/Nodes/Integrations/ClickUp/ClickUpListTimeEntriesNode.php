@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Time Entries', 'Lists the time entries of a workspace in a date range (the last 30 days by default).', ActionEffect::Read)]
 class ClickUpListTimeEntriesNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_list_time_entries';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: List Time Entries';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the time entries of a workspace in a date range (the last 30 days by default).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['workspace_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'from' => Field::advanced(Field::datetime('From')),
-                'to' => Field::advanced(Field::datetime('To')),
-                'assignee_id' => Field::advanced(Field::text('Whose time', 'A user id. Empty is the connected user.')),
-            ],
+            'workspace_id' => Field::required($this->workspaceField()),
+            'from' => Field::advanced(Field::datetime('From')),
+            'to' => Field::advanced(Field::datetime('To')),
+            'assignee_id' => Field::advanced(Field::text('Whose time', 'A user id. Empty is the connected user.')),
         ];
     }
 

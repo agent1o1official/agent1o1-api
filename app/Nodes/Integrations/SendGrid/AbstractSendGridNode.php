@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -21,16 +23,13 @@ use stdClass;
  *
  * A marketing contact is found by email, which SendGrid turns into an id.
  */
+#[Integration(key: 'sendgrid', name: 'SendGrid')]
 abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.sendgrid.com/v3';
-
-    public function category(): string
-    {
-        return 'sendgrid';
-    }
 
     /**
      * Call SendGrid and return the decoded body (null for "no content").

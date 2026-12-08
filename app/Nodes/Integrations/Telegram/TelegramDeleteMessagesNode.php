@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Messages', 'Deletes up to 100 messages of a chat at once.', ActionEffect::Destructive)]
 class TelegramDeleteMessagesNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_delete_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Delete Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes up to 100 messages of a chat at once.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
     public function configSchema(): array
     {
         return [

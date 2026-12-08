@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Contacts from List', 'Takes up to 150 contacts off a list by email (they stay in Brevo).', ActionEffect::Write)]
 class BrevoRemoveContactsFromListNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_remove_contacts_from_list';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Remove Contacts from List';
-    }
-
-    public function description(): string
-    {
-        return 'Takes up to 150 contacts off a list by email (they stay in Brevo).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'emails'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'emails' => Field::list('Emails', 'Up to 150.', 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'emails' => Field::required(Field::list('Emails', 'Up to 150.', 'ada@example.com')),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Bills', 'Lists bills from vendors, newest first.', ActionEffect::Read)]
 class ZohoBooksListBillsNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_list_bills';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: List Bills';
-    }
-
-    public function description(): string
-    {
-        return 'Lists bills from vendors, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'vendor_id' => Field::advanced($this->vendorField()),
-                'status' => Field::advanced(Field::select('Status', ['draft' => 'Draft', 'open' => 'Open', 'overdue' => 'Overdue', 'paid' => 'Paid', 'void' => 'Void', 'unpaid' => 'Unpaid', 'partially_paid' => 'Partially paid'])),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'vendor_id' => Field::advanced($this->vendorField()),
+            'status' => Field::advanced(Field::select('Status', ['draft' => 'Draft', 'open' => 'Open', 'overdue' => 'Overdue', 'paid' => 'Paid', 'void' => 'Void', 'unpaid' => 'Unpaid', 'partially_paid' => 'Partially paid'])),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

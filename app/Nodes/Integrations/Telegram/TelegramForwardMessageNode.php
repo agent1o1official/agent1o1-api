@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Forward Message', 'Forwards a message from one chat to another, keeping the original sender\'s name.', ActionEffect::External)]
 class TelegramForwardMessageNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_forward_message';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Forward Message';
-    }
-
-    public function description(): string
-    {
-        return 'Forwards a message from one chat to another, keeping the original sender\'s name.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['chat_id', 'from_chat_id', 'message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'chat_id' => Field::text('Forward to', 'The chat to send it to: its numeric id or @username.', '-1001234567890'),
-                'from_chat_id' => Field::text('From chat', 'The chat the message is in.', '-1009876543210'),
-                'message_id' => Field::integer('Message id'),
-                'silent' => Field::advanced(Field::boolean('Send silently')),
-                'protect_content' => Field::advanced(Field::boolean('Protect content')),
-                'thread_id' => Field::advanced(Field::integer('Topic (thread) id')),
-            ],
+            'chat_id' => Field::required(Field::text('Forward to', 'The chat to send it to: its numeric id or @username.', '-1001234567890')),
+            'from_chat_id' => Field::required(Field::text('From chat', 'The chat the message is in.', '-1009876543210')),
+            'message_id' => Field::required(Field::integer('Message id')),
+            'silent' => Field::advanced(Field::boolean('Send silently')),
+            'protect_content' => Field::advanced(Field::boolean('Protect content')),
+            'thread_id' => Field::advanced(Field::integer('Topic (thread) id')),
         ];
     }
 

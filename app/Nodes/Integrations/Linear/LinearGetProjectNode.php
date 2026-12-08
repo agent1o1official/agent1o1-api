@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Project', 'Gets one project, with its status, dates, lead and teams.', ActionEffect::Read)]
 class LinearGetProjectNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_get_project';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Get Project';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one project, with its status, dates, lead and teams.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch'),
-            ],
+            'project' => Field::required(Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch')),
         ];
     }
 

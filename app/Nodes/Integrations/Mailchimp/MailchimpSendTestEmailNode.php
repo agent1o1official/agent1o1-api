@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Test Email', 'Sends a draft campaign to some addresses to check it.', ActionEffect::External)]
 class MailchimpSendTestEmailNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_send_test_email';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Send Test Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a draft campaign to some addresses to check it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id', 'emails'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-                'emails' => Field::list('Send to', 'Up to 5 addresses.', 'me@acme.com'),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
+            'emails' => Field::required(Field::list('Send to', 'Up to 5 addresses.', 'me@acme.com')),
         ];
     }
 

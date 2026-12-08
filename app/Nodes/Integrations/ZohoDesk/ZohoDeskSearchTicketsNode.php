@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Search Tickets', 'Finds tickets by words in the subject, a customer\'s email, a status or a ticket number.', ActionEffect::Read)]
 class ZohoDeskSearchTicketsNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_search_tickets';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Search Tickets';
-    }
-
-    public function description(): string
-    {
-        return 'Finds tickets by words in the subject, a customer\'s email, a status or a ticket number.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subject' => Field::text('Subject contains'),
-                'email' => Field::advanced(Field::text('Customer email')),
-                'status' => Field::advanced(Field::text('Status')),
-                'number' => Field::advanced(Field::text('Ticket number')),
-                'limit' => Field::integer('Max results', null, 25, 1, 100),
-            ],
+            'subject' => Field::text('Subject contains'),
+            'email' => Field::advanced(Field::text('Customer email')),
+            'status' => Field::advanced(Field::text('Status')),
+            'number' => Field::advanced(Field::text('Ticket number')),
+            'limit' => Field::integer('Max results', null, 25, 1, 100),
         ];
     }
 

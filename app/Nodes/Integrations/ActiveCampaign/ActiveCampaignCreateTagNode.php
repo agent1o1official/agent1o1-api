@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Tag', 'Creates a contact tag.', ActionEffect::Write)]
 class ActiveCampaignCreateTagNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_create_tag';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Create Tag';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a contact tag.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'customer'),
-                'description' => Field::advanced(Field::text('Description')),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'customer')),
+            'description' => Field::advanced(Field::text('Description')),
         ];
     }
 

@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -17,16 +19,13 @@ use RuntimeException;
  * referenced by `config['credential_id']`, or a plain `access_token` config
  * field for nodes configured before `ConnectorCredential` existed.
  */
+#[Integration(key: 'github', name: 'GitHub')]
 abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://api.github.com';
-
-    public function category(): string
-    {
-        return 'github';
-    }
 
     /**
      * @param  array<string, mixed>  $config

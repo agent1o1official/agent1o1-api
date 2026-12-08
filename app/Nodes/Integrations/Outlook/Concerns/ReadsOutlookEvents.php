@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Outlook\Concerns;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 

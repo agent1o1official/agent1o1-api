@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Pipelines', 'Lists the deal pipelines with their stages.', ActionEffect::Read)]
 class ActiveCampaignListPipelinesNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'activecampaign_list_pipelines';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Pipelines';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the deal pipelines with their stages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

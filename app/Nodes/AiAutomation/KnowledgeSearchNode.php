@@ -2,6 +2,8 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,7 +12,7 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\UntrustedContent;
 
@@ -20,50 +22,24 @@ use App\Services\Agents\UntrustedContent;
  * only. A member's private Brain is never visible to a workflow, because a
  * run is not that member.
  */
+#[Node('Knowledge Search', 'Searches your knowledge base for the passages that best answer a question, with their sources, ready to hand to an AI step.', ActionEffect::Read, category: NodeCategory::AiAutomation)]
 class KnowledgeSearchNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     public function __construct(private readonly KnowledgeBase $knowledgeBase) {}
-
-    public function type(): string
-    {
-        return 'knowledge_search';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::AiAutomation->value;
-    }
-
-    public function name(): string
-    {
-        return 'Knowledge Search';
-    }
 
     public function icon(): string
     {
         return 'book-open-01';
     }
 
-    public function description(): string
-    {
-        return 'Searches your knowledge base for the passages that best answer a question, with their sources, ready to hand to an AI step.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                'query' => Field::textarea('What to look for', 'A question or keywords. Use {{templates}} to take it from an earlier step.'),
-                'collection' => Field::text('Collection', 'Optional. Search only this collection of the knowledge base.', 'help-center'),
-                'max_results' => Field::integer('Most passages', 'How many passages to return.', 5, 1, 20),
-            ],
+            'query' => Field::required(Field::textarea('What to look for', 'A question or keywords. Use {{templates}} to take it from an earlier step.')),
+            'collection' => Field::text('Collection', 'Optional. Search only this collection of the knowledge base.', 'help-center'),
+            'max_results' => Field::integer('Most passages', 'How many passages to return.', 5, 1, 20),
         ];
     }
 

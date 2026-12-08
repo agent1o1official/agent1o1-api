@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Draft', 'Deletes a draft. This can\'t be undone.', ActionEffect::Destructive)]
 class GmailDeleteDraftNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_delete_draft';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Delete Draft';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a draft. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['draft_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'draft_id' => Field::text('Draft id', 'From List Drafts or Create Draft.'),
-            ],
+            'draft_id' => Field::required(Field::text('Draft id', 'From List Drafts or Create Draft.')),
         ];
     }
 

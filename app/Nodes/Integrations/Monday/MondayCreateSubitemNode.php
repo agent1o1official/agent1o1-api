@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Subitem', 'Adds a subitem under an item.', ActionEffect::Write)]
 class MondayCreateSubitemNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_create_subitem';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Create Subitem';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a subitem under an item.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['item_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'item_id' => Field::text('Parent item', 'The item id, from Create Item or List Items.'),
-                'name' => Field::text('Subitem name'),
-                'column_values' => Field::advanced(Field::json('Column values (JSON)', 'By the subitem board\'s column ids.')),
-                'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
-            ],
+            'item_id' => Field::required(Field::text('Parent item', 'The item id, from Create Item or List Items.')),
+            'name' => Field::required(Field::text('Subitem name')),
+            'column_values' => Field::advanced(Field::json('Column values (JSON)', 'By the subitem board\'s column ids.')),
+            'create_labels' => Field::advanced(Field::boolean('Create missing labels', 'Add a status or dropdown label that does not exist yet.', false)),
         ];
     }
 

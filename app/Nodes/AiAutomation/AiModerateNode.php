@@ -2,49 +2,33 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
 /**
  * Checks text against a policy before it goes anywhere: a user's message
  * before it reaches an agent, a draft before it is sent. `result` is flagged
  * or clean.
  */
+#[Node('AI Moderate', 'Checks text against a content policy, such as abuse, personal data or spam, and says whether to let it through.', ActionEffect::Read)]
 class AiModerateNode extends AbstractAiNode
 {
     private const array SEVERITIES = ['none', 'low', 'medium', 'high'];
-
-    public function type(): string
-    {
-        return 'ai_moderate';
-    }
-
-    public function name(): string
-    {
-        return 'AI Moderate';
-    }
 
     public function icon(): string
     {
         return 'security-check';
     }
 
-    public function description(): string
-    {
-        return 'Checks text against a content policy, such as abuse, personal data or spam, and says whether to let it through.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text'],
-            'properties' => [
-                'text' => Field::textarea('Text to check', 'A message, comment, draft or document. Use {{templates}} to take it from an earlier step.'),
-                'policy' => Field::textarea('Policy', 'What is not allowed. Leave empty for the standard set: hate or harassment, threats or violence, sexual content, self-harm, illegal activity, personal data, spam or scams.'),
-                'flag_from' => Field::advanced(Field::select('Flag from', ['low' => 'Low and above', 'medium' => 'Medium and above', 'high' => 'High only'], 'Anything at or above this level counts as flagged.', 'medium')),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to check', 'A message, comment, draft or document. Use {{templates}} to take it from an earlier step.')),
+            'policy' => Field::textarea('Policy', 'What is not allowed. Leave empty for the standard set: hate or harassment, threats or violence, sexual content, self-harm, illegal activity, personal data, spam or scams.'),
+            'flag_from' => Field::advanced(Field::select('Flag from', ['low' => 'Low and above', 'medium' => 'Medium and above', 'high' => 'High only'], 'Anything at or above this level counts as flagged.', 'medium')),
+            ...$this->modelFields(),
         ];
     }
 

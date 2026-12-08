@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Slash Command', 'Removes a slash command from the bot, by its name or id.', ActionEffect::Destructive)]
 class DiscordDeleteCommandNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_delete_command';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Delete Slash Command';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a slash command from the bot, by its name or id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['command'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'command' => Field::text('Command', 'Its name (without the slash) or its id.', 'ticket'),
-                'guild' => Field::advanced($this->guildField('The server it was added to. Leave empty for a global command.')),
-            ],
+            'command' => Field::required(Field::text('Command', 'Its name (without the slash) or its id.', 'ticket')),
+            'guild' => Field::advanced($this->guildField('The server it was added to. Leave empty for a global command.')),
         ];
     }
 

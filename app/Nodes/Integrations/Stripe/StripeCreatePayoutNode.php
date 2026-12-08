@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Payout', 'Pays out part of the available balance to the bank account.', ActionEffect::External)]
 class StripeCreatePayoutNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_payout';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Payout';
-    }
-
-    public function description(): string
-    {
-        return 'Pays out part of the available balance to the bank account.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['amount', 'currency'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'amount' => Field::integer('Amount', 'In the smallest unit of the currency.', null, 1),
-                'currency' => Field::text('Currency', null, 'usd'),
-                'method' => Field::select('Speed', ['standard' => 'Standard', 'instant' => 'Instant (fee)'], null, 'standard'),
-                'description' => Field::advanced(Field::text('Description')),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'amount' => Field::required(Field::integer('Amount', 'In the smallest unit of the currency.', null, 1)),
+            'currency' => Field::required(Field::text('Currency', null, 'usd')),
+            'method' => Field::select('Speed', ['standard' => 'Standard', 'instant' => 'Instant (fee)'], null, 'standard'),
+            'description' => Field::advanced(Field::text('Description')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

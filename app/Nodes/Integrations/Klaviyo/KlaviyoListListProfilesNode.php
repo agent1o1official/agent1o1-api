@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Profiles on a List', 'Lists the profiles on a list or in a segment.', ActionEffect::Read)]
 class KlaviyoListListProfilesNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_list_list_profiles';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: List Profiles on a List';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the profiles on a list or in a segment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 

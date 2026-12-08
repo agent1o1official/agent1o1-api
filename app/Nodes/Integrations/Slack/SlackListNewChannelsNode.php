@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Channels by Creation Time', 'Lists the channels made recently, newest first.', ActionEffect::Read)]
+#[Trigger('Slack: New channel', 'Starts the flow when a channel is created in the workspace.', itemsPath: 'channels', pollMinutes: 15, newestFirst: true)]
 class SlackListNewChannelsNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -22,36 +26,11 @@ class SlackListNewChannelsNode extends AbstractSlackNode implements SupportsTrig
      */
     private const int NEW_WITHIN_HOURS = 24;
 
-    public function type(): string
-    {
-        return 'slack_list_new_channels';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: List Channels by Creation Time';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the channels made recently, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'types' => Field::select('Channel types', ['public_channel' => 'Public channels', 'public_channel,private_channel' => 'Public and private'], null, 'public_channel'),
-                'created_within_hours' => Field::integer('Made within (hours)', 'Only channels made this recently.', 24, 1, 8760),
-            ],
+            'types' => Field::select('Channel types', ['public_channel' => 'Public channels', 'public_channel,private_channel' => 'Public and private'], null, 'public_channel'),
+            'created_within_hours' => Field::integer('Made within (hours)', 'Only channels made this recently.', 24, 1, 8760),
         ];
     }
 
@@ -85,45 +64,5 @@ class SlackListNewChannelsNode extends AbstractSlackNode implements SupportsTrig
         usort($channels, fn (array $a, array $b): int => ($b['created'] ?? 0) <=> ($a['created'] ?? 0));
 
         return ['channels' => $channels];
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'channels';
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Slack: New channel';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a channel is created in the workspace.';
-    }
-
-    /**
-     * Newest first, as the list is sorted.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * Channels are made rarely and Slack tells us the moment one is: a slow check.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
     }
 }

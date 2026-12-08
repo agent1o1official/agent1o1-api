@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Cancel Event', 'Cancels a booked meeting and tells the invitees why. Calendly may limit this to paid plans.', ActionEffect::Destructive)]
 class CalendlyCancelEventNode extends AbstractCalendlyNode
 {
-    public function type(): string
-    {
-        return 'calendly_cancel_event';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: Cancel Event';
-    }
-
-    public function description(): string
-    {
-        return 'Cancels a booked meeting and tells the invitees why. Calendly may limit this to paid plans.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event' => Field::text('Meeting', 'The event ID, or its whole address.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-                'reason' => Field::textarea('Reason', 'Shown to the invitees.', 'Something came up; we will send a new time shortly.'),
-            ],
+            'event' => Field::required(Field::text('Meeting', 'The event ID, or its whole address.', 'a1b2c3d4-0000-0000-0000-000000000000')),
+            'reason' => Field::textarea('Reason', 'Shown to the invitees.', 'Something came up; we will send a new time shortly.'),
         ];
     }
 

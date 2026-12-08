@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Me', 'Reads the connected Airtable user and the scopes of the token. Checks the connection works.', ActionEffect::Read)]
 class AirtableGetMeNode extends AbstractAirtableNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'airtable_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Get Me';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the connected Airtable user and the scopes of the token. Checks the connection works.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

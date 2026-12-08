@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Person from Thread', 'Removes a person from a thread.', ActionEffect::Write)]
 class DiscordRemoveThreadMemberNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_remove_thread_member';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Remove Person from Thread';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a person from a thread.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'user_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField('Thread', 'The thread\'s id.'),
-                'user_id' => Field::text('Person', 'Their id.', '123456789012345678'),
-            ],
+            'channel_id' => Field::required($this->channelField('Thread', 'The thread\'s id.')),
+            'user_id' => Field::required(Field::text('Person', 'Their id.', '123456789012345678')),
         ];
     }
 

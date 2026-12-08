@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Page Content', 'Reads the blocks of a page (or of a block), with the text of them as one string.', ActionEffect::Read)]
 class NotionListBlockChildrenNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_list_block_children';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Get Page Content';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the blocks of a page (or of a block), with the text of them as one string.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['page'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'page' => Field::dynamic('Page or block', 'notion.pages', 'Pick a page, or paste the link or id of a page or block.'),
-                'include_nested' => Field::boolean('Include nested blocks', 'Also read the blocks inside toggles, lists and columns (up to three levels).', false),
-                'limit' => Field::integer('Limit', 'The most blocks to read (up to 500).', 100, 1, 500),
-            ],
+            'page' => Field::required(Field::dynamic('Page or block', 'notion.pages', 'Pick a page, or paste the link or id of a page or block.')),
+            'include_nested' => Field::boolean('Include nested blocks', 'Also read the blocks inside toggles, lists and columns (up to three levels).', false),
+            'limit' => Field::integer('Limit', 'The most blocks to read (up to 500).', 100, 1, 500),
         ];
     }
 

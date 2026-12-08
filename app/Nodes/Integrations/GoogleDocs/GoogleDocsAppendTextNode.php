@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GoogleDocs;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Append Text', 'Appends text to the end of a Google Doc.', ActionEffect::Write)]
 class GoogleDocsAppendTextNode extends AbstractGoogleDocsNode
 {
-    public function type(): string
-    {
-        return 'google_docs_append_text';
-    }
-
-    public function name(): string
-    {
-        return 'Google Docs: Append Text';
-    }
-
-    public function description(): string
-    {
-        return 'Appends text to the end of a Google Doc.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['document_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'document_id' => Field::dynamic('Document', 'google_docs.documents', 'Pick a document, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp'),
-                'text' => Field::textarea('Text', 'Added to the end of the document.'),
-            ],
+            'document_id' => Field::required(Field::dynamic('Document', 'google_docs.documents', 'Pick a document, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp')),
+            'text' => Field::required(Field::textarea('Text', 'Added to the end of the document.')),
         ];
     }
 

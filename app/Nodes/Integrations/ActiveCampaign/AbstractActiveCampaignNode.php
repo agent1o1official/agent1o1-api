@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -27,19 +29,16 @@ use Throwable;
  * Money in ActiveCampaign is in cents; the nodes take and return the amount
  * as people write it (49.00).
  */
+#[Integration(key: 'activecampaign', name: 'ActiveCampaign')]
 abstract class AbstractActiveCampaignNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
      * The most ActiveCampaign returns in one page.
      */
     protected const int PAGE_SIZE = 100;
-
-    public function category(): string
-    {
-        return 'activecampaign';
-    }
 
     /**
      * The API root for an account address, refused unless it is one of ActiveCampaign's own.

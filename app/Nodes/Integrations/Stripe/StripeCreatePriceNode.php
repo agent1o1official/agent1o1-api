@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Price', 'Creates a one-time or recurring price for a product.', ActionEffect::Write)]
 class StripeCreatePriceNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_price';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Price';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a one-time or recurring price for a product.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['product_id', 'unit_amount', 'currency'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'product_id' => Field::dynamic('Product', 'stripe.products', null, 'prod_...'),
-                'unit_amount' => Field::integer('Amount', 'In the smallest unit of the currency: 1999 is 19.99 USD.', null, 1),
-                'currency' => Field::text('Currency', null, 'usd'),
-                'interval' => Field::select('Repeats', ['' => 'Never (one-time)', 'day' => 'Daily', 'week' => 'Weekly', 'month' => 'Monthly', 'year' => 'Yearly']),
-                'nickname' => Field::advanced(Field::text('Nickname')),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'product_id' => Field::required(Field::dynamic('Product', 'stripe.products', null, 'prod_...')),
+            'unit_amount' => Field::required(Field::integer('Amount', 'In the smallest unit of the currency: 1999 is 19.99 USD.', null, 1)),
+            'currency' => Field::required(Field::text('Currency', null, 'usd')),
+            'interval' => Field::select('Repeats', ['' => 'Never (one-time)', 'day' => 'Daily', 'week' => 'Weekly', 'month' => 'Monthly', 'year' => 'Yearly']),
+            'nickname' => Field::advanced(Field::text('Nickname')),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

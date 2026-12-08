@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleSearchConsole;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Sites', 'Lists the sites the account can see, and its permission level on each.', ActionEffect::Read)]
 class GoogleSearchConsoleListSitesNode extends AbstractGoogleSearchConsoleNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'google_search_console_list_sites';
-    }
-
-    public function name(): string
-    {
-        return 'Google Search Console: List Sites';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the sites the account can see, and its permission level on each.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

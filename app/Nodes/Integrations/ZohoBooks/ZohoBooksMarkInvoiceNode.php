@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Mark Invoice Sent or Void', 'Marks a draft invoice as sent without emailing it, or voids an invoice.', ActionEffect::Write)]
 class ZohoBooksMarkInvoiceNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_mark_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Mark Invoice Sent or Void';
-    }
-
-    public function description(): string
-    {
-        return 'Marks a draft invoice as sent without emailing it, or voids an invoice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['invoice_id', 'status'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'invoice_id' => Field::text('Invoice id', 'An id from a previous step (a long number).'),
-                'status' => Field::select('Mark as', ['sent' => 'Sent', 'void' => 'Void'], null, 'sent'),
-            ],
+            'invoice_id' => Field::required(Field::text('Invoice id', 'An id from a previous step (a long number).')),
+            'status' => Field::required(Field::select('Mark as', ['sent' => 'Sent', 'void' => 'Void'], null, 'sent')),
         ];
     }
 

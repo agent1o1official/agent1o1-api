@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -20,16 +22,13 @@ use RuntimeException;
  * text. Work is arranged workspace (called a team in the API) > space > folder >
  * list > task; a list may sit straight in a space.
  */
+#[Integration(key: 'clickup', name: 'ClickUp')]
 abstract class AbstractClickUpNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.clickup.com/api/v2';
-
-    public function category(): string
-    {
-        return 'clickup';
-    }
 
     /**
      * Call ClickUp and return the decoded body.

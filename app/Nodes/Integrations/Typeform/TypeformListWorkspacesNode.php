@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Workspaces', 'Lists the account\'s workspaces with their form counts.', ActionEffect::Read)]
 class TypeformListWorkspacesNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_list_workspaces';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: List Workspaces';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s workspaces with their form counts.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 200),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 200),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Projects', 'Lists the projects of the portal.', ActionEffect::Read)]
 class ZohoProjectsListProjectsNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_list_projects';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: List Projects';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the projects of the portal.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::advanced(Field::select('Status', ['active' => 'Active', 'archived' => 'Archived', 'template' => 'Template'], null, 'active')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'status' => Field::advanced(Field::select('Status', ['active' => 'Active', 'archived' => 'Archived', 'template' => 'Template'], null, 'active')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

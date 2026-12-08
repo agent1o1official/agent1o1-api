@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Contact', 'Removes a contact from an audience. This can\'t be undone.', ActionEffect::Destructive)]
 class ResendDeleteContactNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_delete_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Delete Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a contact from an audience. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['audience_id', 'contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'audience_id' => $this->audienceField(),
-                'contact' => Field::text('Contact', 'Their email address or Resend id.', 'ada@example.com'),
-            ],
+            'audience_id' => Field::required($this->audienceField()),
+            'contact' => Field::required(Field::text('Contact', 'Their email address or Resend id.', 'ada@example.com')),
         ];
     }
 

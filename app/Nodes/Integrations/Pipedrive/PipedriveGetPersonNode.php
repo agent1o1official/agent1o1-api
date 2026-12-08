@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Person', 'Reads a person. Says whether it exists.', ActionEffect::Read)]
 class PipedriveGetPersonNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_get_person';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Get Person';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a person. Says whether it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Person id', 'The id from a previous step (a number).'),
-            ],
+            'record_id' => Field::required(Field::text('Person id', 'The id from a previous step (a number).')),
         ];
     }
 

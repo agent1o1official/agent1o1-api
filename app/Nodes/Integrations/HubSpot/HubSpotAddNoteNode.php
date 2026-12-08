@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Note', 'Logs a note on a contact, company, deal or ticket.', ActionEffect::External)]
 class HubSpotAddNoteNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_add_note';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Add Note';
-    }
-
-    public function description(): string
-    {
-        return 'Logs a note on a contact, company, deal or ticket.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object', 'record_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::select('On', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts'),
-                'record_id' => Field::text('Record id', 'The id from a previous step (a number).'),
-                'text' => Field::textarea('Note', 'Plain text or simple HTML.'),
-            ],
+            'object' => Field::required(Field::select('On', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts')),
+            'record_id' => Field::required(Field::text('Record id', 'The id from a previous step (a number).')),
+            'text' => Field::required(Field::textarea('Note', 'Plain text or simple HTML.')),
         ];
     }
 

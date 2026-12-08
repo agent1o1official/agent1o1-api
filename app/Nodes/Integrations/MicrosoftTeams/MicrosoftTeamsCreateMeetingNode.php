@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Meeting', 'Schedules a Teams meeting, invites the attendees by calendar email, and returns the link to join.', ActionEffect::External)]
 class MicrosoftTeamsCreateMeetingNode extends AbstractMicrosoftTeamsNode
 {
-    public function type(): string
-    {
-        return 'microsoft_teams_create_meeting';
-    }
-
-    public function name(): string
-    {
-        return 'Microsoft Teams: Create Meeting';
-    }
-
-    public function description(): string
-    {
-        return 'Schedules a Teams meeting, invites the attendees by calendar email, and returns the link to join.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subject', 'start_at'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subject' => Field::text('Subject', null, 'Intro call with {{ nodes.lead.company }}'),
-                'start_at' => Field::datetime('Starts at'),
-                'timezone' => Field::text('Timezone', 'How to read the start time, e.g. Europe/London. Times that end in Z or an offset ignore this. Defaults to UTC.', 'Europe/London'),
-                'duration' => Field::integer('Length (minutes)', null, 30, 1, 1440),
-                'attendees' => Field::list('Invite', 'Email addresses to invite.', 'ada@example.com'),
-                'description' => Field::textarea('Description', 'Shown in the invitation.'),
-            ],
+            'subject' => Field::required(Field::text('Subject', null, 'Intro call with {{ nodes.lead.company }}')),
+            'start_at' => Field::required(Field::datetime('Starts at')),
+            'timezone' => Field::text('Timezone', 'How to read the start time, e.g. Europe/London. Times that end in Z or an offset ignore this. Defaults to UTC.', 'Europe/London'),
+            'duration' => Field::integer('Length (minutes)', null, 30, 1, 1440),
+            'attendees' => Field::list('Invite', 'Email addresses to invite.', 'ada@example.com'),
+            'description' => Field::textarea('Description', 'Shown in the invitation.'),
         ];
     }
 

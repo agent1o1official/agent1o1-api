@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Variant', 'Changes the price, compare-at price, SKU or barcode of one variant.', ActionEffect::Write)]
 class ShopifyUpdateVariantNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_update_variant';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Update Variant';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the price, compare-at price, SKU or barcode of one variant.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['variant_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'variant_id' => Field::text('Variant ID', 'Found in the product\'s variants.', '808950810'),
-                'price' => Field::text('Price', null, '19.99'),
-                'compare_at_price' => Field::text('Compare-at price', 'The crossed-out price. Leave empty to keep it.'),
-                'sku' => Field::text('SKU'),
-                'barcode' => Field::advanced(Field::text('Barcode')),
-            ],
+            'variant_id' => Field::required(Field::text('Variant ID', 'Found in the product\'s variants.', '808950810')),
+            'price' => Field::text('Price', null, '19.99'),
+            'compare_at_price' => Field::text('Compare-at price', 'The crossed-out price. Leave empty to keep it.'),
+            'sku' => Field::text('SKU'),
+            'barcode' => Field::advanced(Field::text('Barcode')),
         ];
     }
 

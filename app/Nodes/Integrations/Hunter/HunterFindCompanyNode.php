@@ -2,35 +2,18 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Find Company', 'Looks up a company from its domain: name, what it does, industry, size, location and social profiles.', ActionEffect::Read)]
 class HunterFindCompanyNode extends AbstractHunterNode
 {
-    public function type(): string
-    {
-        return 'hunter_find_company';
-    }
-
-    public function name(): string
-    {
-        return 'Hunter: Find Company';
-    }
-
-    public function description(): string
-    {
-        return 'Looks up a company from its domain: name, what it does, industry, size, location and social profiles.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['domain'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::text('Company domain', 'e.g. acme.com.', 'acme.com'),
-            ],
+            'domain' => Field::required(Field::text('Company domain', 'e.g. acme.com.', 'acme.com')),
         ];
     }
 

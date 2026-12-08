@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Set Automatic Replies', 'Turns the out-of-office reply on, off, or on a schedule, and sets what it says.', ActionEffect::External)]
 class OutlookSetAutoReplyNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_set_auto_reply';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Set Automatic Replies';
-    }
-
-    public function description(): string
-    {
-        return 'Turns the out-of-office reply on, off, or on a schedule, and sets what it says.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['status'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('Automatic replies', ['alwaysEnabled' => 'On', 'scheduled' => 'On, during a time', 'disabled' => 'Off'], null, 'alwaysEnabled'),
-                'internal_message' => Field::textarea('Reply to people in your organisation'),
-                'external_message' => Field::textarea('Reply to people outside', 'Leave empty to use the same as inside.'),
-                'external_audience' => Field::advanced(Field::select('Reply to outside people', ['all' => 'Everyone', 'contactsOnly' => 'Only your contacts', 'none' => 'No one'], null, 'all')),
-                'starts_at' => Field::advanced(Field::datetime('From', 'For a scheduled reply.')),
-                'ends_at' => Field::advanced(Field::datetime('Until', 'For a scheduled reply.')),
-            ],
+            'status' => Field::required(Field::select('Automatic replies', ['alwaysEnabled' => 'On', 'scheduled' => 'On, during a time', 'disabled' => 'Off'], null, 'alwaysEnabled')),
+            'internal_message' => Field::textarea('Reply to people in your organisation'),
+            'external_message' => Field::textarea('Reply to people outside', 'Leave empty to use the same as inside.'),
+            'external_audience' => Field::advanced(Field::select('Reply to outside people', ['all' => 'Everyone', 'contactsOnly' => 'Only your contacts', 'none' => 'No one'], null, 'all')),
+            'starts_at' => Field::advanced(Field::datetime('From', 'For a scheduled reply.')),
+            'ends_at' => Field::advanced(Field::datetime('Until', 'For a scheduled reply.')),
         ];
     }
 

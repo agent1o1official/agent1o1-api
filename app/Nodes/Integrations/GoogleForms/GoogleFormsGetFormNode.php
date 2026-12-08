@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Form', 'Reads a form\'s title, link and questions.', ActionEffect::Read)]
 class GoogleFormsGetFormNode extends AbstractGoogleFormsNode
 {
-    public function type(): string
-    {
-        return 'google_forms_get_form';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Get Form';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a form\'s title, link and questions.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-            ],
+            'form_id' => Field::required($this->formField()),
         ];
     }
 

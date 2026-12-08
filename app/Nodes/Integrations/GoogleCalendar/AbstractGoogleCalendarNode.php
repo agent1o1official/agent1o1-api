@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
@@ -16,16 +18,13 @@ use RuntimeException;
  * workspace-scoped `ConnectorCredential` (`gmail` connector, whose OAuth
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
+#[Integration(key: 'google_calendar', name: 'Google Calendar')]
 abstract class AbstractGoogleCalendarNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string BASE_URL = 'https://www.googleapis.com/calendar/v3';
-
-    public function category(): string
-    {
-        return 'google_calendar';
-    }
 
     /**
      * @param  array<string, mixed>  $config

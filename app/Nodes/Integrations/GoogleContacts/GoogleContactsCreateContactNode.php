@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use InvalidArgumentException;
 
+#[Node('Create Contact', 'Adds a contact.', ActionEffect::Write)]
 class GoogleContactsCreateContactNode extends AbstractGoogleContactsNode
 {
-    public function type(): string
-    {
-        return 'google_contacts_create_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Google Contacts: Create Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->personFields(),
-            ],
+            ...$this->personFields(),
         ];
     }
 

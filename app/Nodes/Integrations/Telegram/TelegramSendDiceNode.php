@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Dice', 'Sends an animated die, dart, ball, bowling pin or slot machine with a random result.', ActionEffect::External)]
 class TelegramSendDiceNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_dice';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Dice';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an animated die, dart, ball, bowling pin or slot machine with a random result.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

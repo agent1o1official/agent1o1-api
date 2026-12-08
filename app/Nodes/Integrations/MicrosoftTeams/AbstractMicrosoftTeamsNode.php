@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use Carbon\CarbonImmutable;
@@ -20,22 +21,14 @@ use InvalidArgumentException;
  * Times go to Graph in UTC and come back in UTC (the `Prefer` header asks for
  * it), so what a flow sees never depends on someone's mailbox timezone.
  */
+#[Integration(key: 'microsoft_teams', name: 'Microsoft Teams')]
 abstract class AbstractMicrosoftTeamsNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
     use ParsesMeetingTimes;
 
     protected const string API_URL = 'https://graph.microsoft.com/v1.0';
-
-    public function category(): string
-    {
-        return 'microsoft_teams';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

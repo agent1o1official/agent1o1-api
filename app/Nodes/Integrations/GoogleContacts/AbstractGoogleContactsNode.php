@@ -2,29 +2,28 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
  * Shared request handling and contact shaping for the Google Contacts node
  * family (the People API).
  */
+#[Integration(key: 'google_contacts', name: 'Google Contacts')]
 abstract class AbstractGoogleContactsNode implements DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
+    use DescribedByAttributes;
 
     /**
      * The person fields every node reads and writes.
      */
     protected const string PERSON_FIELDS = 'names,emailAddresses,phoneNumbers,organizations,biographies';
-
-    public function category(): string
-    {
-        return 'google_contacts';
-    }
 
     protected function baseUrl(): string
     {

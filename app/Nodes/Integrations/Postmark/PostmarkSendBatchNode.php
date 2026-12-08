@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Batch', 'Sends up to 500 different emails in one call and says which went and which were refused.', ActionEffect::External)]
 class PostmarkSendBatchNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_send_batch';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Send Batch';
-    }
-
-    public function description(): string
-    {
-        return 'Sends up to 500 different emails in one call and says which went and which were refused.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['messages'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'messages' => Field::json('Messages (JSON list)', 'A list of {"From", "To", "Subject", "HtmlBody" or "TextBody"} objects.', 'array'),
-            ],
+            'messages' => Field::required(Field::json('Messages (JSON list)', 'A list of {"From", "To", "Subject", "HtmlBody" or "TextBody"} objects.', 'array')),
         ];
     }
 

@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Issue Relation', 'Changes the kind of a relation between two issues, or which issues it joins.', ActionEffect::Write)]
 class LinearUpdateIssueRelationNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_issue_relation';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Issue Relation';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the kind of a relation between two issues, or which issues it joins.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['relation_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'relation_id' => Field::text('Relation id', 'The "id" of a relation from List Issue Relations.'),
-                'type' => Field::select('Relation', ['blocks' => 'Blocks', 'related' => 'Is related to', 'duplicate' => 'Is a duplicate of'], 'The new kind. Leave empty to keep it.'),
-                'issue' => Field::text('Issue', 'The issue the relation starts from, e.g. ENG-123. Leave empty to keep it.'),
-                'related_issue' => Field::text('Other issue', 'The issue it points to. Leave empty to keep it.'),
-            ],
+            'relation_id' => Field::required(Field::text('Relation id', 'The "id" of a relation from List Issue Relations.')),
+            'type' => Field::select('Relation', ['blocks' => 'Blocks', 'related' => 'Is related to', 'duplicate' => 'Is a duplicate of'], 'The new kind. Leave empty to keep it.'),
+            'issue' => Field::text('Issue', 'The issue the relation starts from, e.g. ENG-123. Leave empty to keep it.'),
+            'related_issue' => Field::text('Other issue', 'The issue it points to. Leave empty to keep it.'),
         ];
     }
 

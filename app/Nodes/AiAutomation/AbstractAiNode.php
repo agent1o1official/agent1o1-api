@@ -2,15 +2,15 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;
@@ -30,6 +30,8 @@ use RuntimeException;
  */
 abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
+    use DescribedByAttributes;
+
     /**
      * The longest text an AI node will send, so one runaway value cannot
      * become an enormous provider bill.
@@ -45,11 +47,6 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
     public function category(): string
     {
         return NodeCategory::AiAutomation->value;
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
     }
 
     /**

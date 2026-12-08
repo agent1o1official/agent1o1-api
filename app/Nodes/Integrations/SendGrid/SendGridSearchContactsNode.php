@@ -2,50 +2,29 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Search Contacts', 'Finds marketing contacts that match a query, on a list, or created lately. As a trigger it starts the flow for each new contact.', ActionEffect::Read)]
+#[Trigger('SendGrid: New contact', 'Starts the flow when a marketing contact is added in SendGrid. Checks every few minutes.', itemsPath: 'contacts')]
 class SendGridSearchContactsNode extends AbstractSendGridNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'sendgrid_search_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Search Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Finds marketing contacts that match a query, on a list, or created lately. As a trigger it starts the flow for each new contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::advanced(Field::text('Query', "SendGrid's contact query, e.g. email LIKE 'ada%' AND country = 'US'.")),
-                'list_id' => Field::advanced($this->listField('On list')),
-                'created_after' => Field::advanced(Field::datetime('Created after')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'query' => Field::advanced(Field::text('Query', "SendGrid's contact query, e.g. email LIKE 'ada%' AND country = 'US'.")),
+            'list_id' => Field::advanced($this->listField('On list')),
+            'created_after' => Field::advanced(Field::datetime('Created after')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 
@@ -76,21 +55,6 @@ class SendGridSearchContactsNode extends AbstractSendGridNode implements Support
     }
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
-
-    protected function triggerItemsPath(): ?string
-    {
-        return 'contacts';
-    }
-
-    public function triggerName(): string
-    {
-        return 'SendGrid: New contact';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a marketing contact is added in SendGrid. Checks every few minutes.';
-    }
 
     /**
      * Those created in the look-back window.

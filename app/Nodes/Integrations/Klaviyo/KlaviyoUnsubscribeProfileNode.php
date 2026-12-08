@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unsubscribe Profile', 'Removes marketing email consent from a person on a list. Klaviyo processes it in the background.', ActionEffect::Write)]
 class KlaviyoUnsubscribeProfileNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_unsubscribe_profile';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Unsubscribe Profile';
-    }
-
-    public function description(): string
-    {
-        return 'Removes marketing email consent from a person on a list. Klaviyo processes it in the background.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

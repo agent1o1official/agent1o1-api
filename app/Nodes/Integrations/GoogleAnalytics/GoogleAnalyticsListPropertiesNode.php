@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Properties', 'Lists the GA4 properties the account can see.', ActionEffect::Read)]
 class GoogleAnalyticsListPropertiesNode extends AbstractGoogleAnalyticsNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'google_analytics_list_properties';
-    }
-
-    public function name(): string
-    {
-        return 'Google Analytics: List Properties';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the GA4 properties the account can see.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     protected function baseUrl(): string

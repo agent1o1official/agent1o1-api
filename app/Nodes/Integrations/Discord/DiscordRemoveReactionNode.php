@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Remove Reaction', 'Removes the bot\'s reaction, or another person\'s, from a message.', ActionEffect::Write)]
 class DiscordRemoveReactionNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_remove_reaction';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Remove Reaction';
-    }
-
-    public function description(): string
-    {
-        return 'Removes the bot\'s reaction, or another person\'s, from a message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id', 'emoji'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', null, '123456789012345678'),
-                'emoji' => Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍'),
-                'user_id' => Field::advanced(Field::text('Person', 'Whose reaction to remove. Leave empty for the bot\'s own.')),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', null, '123456789012345678')),
+            'emoji' => Field::required(Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍')),
+            'user_id' => Field::advanced(Field::text('Person', 'Whose reaction to remove. Leave empty for the bot\'s own.')),
         ];
     }
 

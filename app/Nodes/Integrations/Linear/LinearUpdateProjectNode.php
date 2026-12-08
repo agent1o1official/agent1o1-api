@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Project', 'Changes a project\'s name, description, status, lead or dates. Only the fields you fill in change.', ActionEffect::Write)]
 class LinearUpdateProjectNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_update_project';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Update Project';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a project\'s name, description, status, lead or dates. Only the fields you fill in change.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch'),
-                'name' => Field::text('Name'),
-                'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
-                'status' => Field::text('Status', 'A project status of your workspace, e.g. Planned, Started, Paused, Completed.', 'Started'),
-                'lead' => Field::dynamic('Lead', 'linear.users', 'Who leads it.', 'ada@acme.com'),
-                'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
-                'start_date' => Field::datetime('Start date'),
-                'target_date' => Field::datetime('Target date'),
-            ],
+            'project' => Field::required(Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch')),
+            'name' => Field::text('Name'),
+            'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
+            'status' => Field::text('Status', 'A project status of your workspace, e.g. Planned, Started, Paused, Completed.', 'Started'),
+            'lead' => Field::dynamic('Lead', 'linear.users', 'Who leads it.', 'ada@acme.com'),
+            'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
+            'start_date' => Field::datetime('Start date'),
+            'target_date' => Field::datetime('Target date'),
         ];
     }
 

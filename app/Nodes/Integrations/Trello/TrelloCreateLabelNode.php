@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Label', 'Adds a label to a board.', ActionEffect::Write)]
 class TrelloCreateLabelNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_create_label';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Create Label';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a label to a board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'name' => Field::text('Name', null, 'Urgent'),
-                'color' => Field::select('Colour', ['yellow' => 'Yellow', 'purple' => 'Purple', 'blue' => 'Blue', 'red' => 'Red', 'green' => 'Green', 'orange' => 'Orange', 'black' => 'Black', 'sky' => 'Sky', 'pink' => 'Pink', 'lime' => 'Lime'], null, 'red'),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'name' => Field::required(Field::text('Name', null, 'Urgent')),
+            'color' => Field::select('Colour', ['yellow' => 'Yellow', 'purple' => 'Purple', 'blue' => 'Blue', 'red' => 'Red', 'green' => 'Green', 'orange' => 'Orange', 'black' => 'Black', 'sky' => 'Sky', 'pink' => 'Pink', 'lime' => 'Lime'], null, 'red'),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Suppress Addresses', 'Stops Postmark sending to these addresses in a stream.', ActionEffect::External)]
 class PostmarkAddSuppressionsNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_add_suppressions';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: Suppress Addresses';
-    }
-
-    public function description(): string
-    {
-        return 'Stops Postmark sending to these addresses in a stream.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['emails'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'emails' => Field::emails('Emails', 'Up to 50 addresses.'),
-                'stream' => $this->streamField(),
-            ],
+            'emails' => Field::required(Field::emails('Emails', 'Up to 50 addresses.')),
+            'stream' => $this->streamField(),
         ];
     }
 

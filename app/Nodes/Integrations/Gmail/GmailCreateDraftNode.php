@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\BuildsMimeMessage;
-use App\Nodes\Support\Field;
 
+#[Node('Create Draft', 'Creates a draft email message.', ActionEffect::Write)]
 class GmailCreateDraftNode extends AbstractGmailNode
 {
     use BuildsMimeMessage;
 
-    public function type(): string
-    {
-        return 'gmail_create_draft';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Create Draft';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a draft email message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'subject', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'to' => Field::emails('To'),
-                'cc' => Field::emails('Cc'),
-                'bcc' => Field::emails('Bcc'),
-                'subject' => Field::text('Subject'),
-                'body' => Field::textarea('Body'),
-                'is_html' => Field::boolean('Write as HTML', 'Treat the body as HTML instead of plain text.'),
-                'attachments' => Field::json('Attachments', 'A list of files: {"filename": "report.csv", "content": "a,b", "mime_type": "text/csv"}. Use "content_base64" for binary files.', 'array'),
-            ],
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::emails('Cc'),
+            'bcc' => Field::emails('Bcc'),
+            'subject' => Field::required(Field::text('Subject')),
+            'body' => Field::required(Field::textarea('Body')),
+            'is_html' => Field::boolean('Write as HTML', 'Treat the body as HTML instead of plain text.'),
+            'attachments' => Field::json('Attachments', 'A list of files: {"filename": "report.csv", "content": "a,b", "mime_type": "text/csv"}. Use "content_base64" for binary files.', 'array'),
         ];
     }
 

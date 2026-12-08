@@ -2,38 +2,21 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Company Emails', 'Lists the email addresses Hunter knows at a company, with each person’s name, role, department and how confident it is.', ActionEffect::Read)]
 class HunterDomainSearchNode extends AbstractHunterNode
 {
-    public function type(): string
-    {
-        return 'hunter_domain_search';
-    }
-
-    public function name(): string
-    {
-        return 'Hunter: Search Company Emails';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the email addresses Hunter knows at a company, with each person’s name, role, department and how confident it is.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['domain'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::text('Company domain', 'e.g. acme.com. A website address or an email also works.', 'acme.com'),
-                'type' => Field::select('Kind', ['any' => 'Any', 'personal' => 'People', 'generic' => 'Role addresses (info@, sales@)'], null, 'any'),
-                'department' => Field::advanced(Field::select('Department', ['any' => 'Any', 'executive' => 'Executive', 'it' => 'IT', 'finance' => 'Finance', 'management' => 'Management', 'sales' => 'Sales', 'legal' => 'Legal', 'support' => 'Support', 'hr' => 'HR', 'marketing' => 'Marketing', 'communication' => 'Communication', 'education' => 'Education', 'design' => 'Design', 'health' => 'Health', 'operations' => 'Operations'], null, 'any')),
-                'limit' => Field::integer('Most emails', null, 10, 1, 100),
-            ],
+            'domain' => Field::required(Field::text('Company domain', 'e.g. acme.com. A website address or an email also works.', 'acme.com')),
+            'type' => Field::select('Kind', ['any' => 'Any', 'personal' => 'People', 'generic' => 'Role addresses (info@, sales@)'], null, 'any'),
+            'department' => Field::advanced(Field::select('Department', ['any' => 'Any', 'executive' => 'Executive', 'it' => 'IT', 'finance' => 'Finance', 'management' => 'Management', 'sales' => 'Sales', 'legal' => 'Legal', 'support' => 'Support', 'hr' => 'HR', 'marketing' => 'Marketing', 'communication' => 'Communication', 'education' => 'Education', 'design' => 'Design', 'health' => 'Health', 'operations' => 'Operations'], null, 'any')),
+            'limit' => Field::integer('Most emails', null, 10, 1, 100),
         ];
     }
 

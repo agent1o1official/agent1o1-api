@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Campaigns', 'Lists the recent campaigns, newest first, optionally of one status.', ActionEffect::Read)]
 class ZohoCampaignsListCampaignsNode extends AbstractZohoCampaignsNode
 {
-    public function type(): string
-    {
-        return 'zoho_campaigns_list_campaigns';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Campaigns: List Campaigns';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the recent campaigns, newest first, optionally of one status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::advanced(Field::select('Status', ['sent' => 'Sent', 'draft' => 'Draft', 'scheduled' => 'Scheduled'])),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'status' => Field::advanced(Field::select('Status', ['sent' => 'Sent', 'draft' => 'Draft', 'scheduled' => 'Scheduled'])),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

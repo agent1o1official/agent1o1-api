@@ -2,21 +2,20 @@
 
 namespace App\Nodes\Integrations\GoogleTasks;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
 
 /**
  * Shared request handling for the Google Tasks node family.
  */
+#[Integration(key: 'google_tasks', name: 'Google Tasks')]
 abstract class AbstractGoogleTasksNode implements DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
-
-    public function category(): string
-    {
-        return 'google_tasks';
-    }
+    use DescribedByAttributes;
 
     protected function baseUrl(): string
     {

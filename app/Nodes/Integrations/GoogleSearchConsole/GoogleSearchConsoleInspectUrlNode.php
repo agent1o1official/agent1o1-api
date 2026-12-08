@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GoogleSearchConsole;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Inspect URL', 'Tells whether Google has indexed a page, and when it was last crawled.', ActionEffect::Read)]
 class GoogleSearchConsoleInspectUrlNode extends AbstractGoogleSearchConsoleNode
 {
-    public function type(): string
-    {
-        return 'google_search_console_inspect_url';
-    }
-
-    public function name(): string
-    {
-        return 'Google Search Console: Inspect URL';
-    }
-
-    public function description(): string
-    {
-        return 'Tells whether Google has indexed a page, and when it was last crawled.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['site_url', 'inspection_url'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'site_url' => $this->siteField(),
-                'inspection_url' => Field::text('Page URL', 'A full URL on the site above.', 'https://example.com/blog/post'),
-            ],
+            'site_url' => Field::required($this->siteField()),
+            'inspection_url' => Field::required(Field::text('Page URL', 'A full URL on the site above.', 'https://example.com/blog/post')),
         ];
     }
 

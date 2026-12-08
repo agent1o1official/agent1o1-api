@@ -2,62 +2,39 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use stdClass;
 
+#[Node('Send Email', 'Sends an email from your domain: written here or from a stored template, to one or many, tagged, tracked and optionally scheduled up to 7 days ahead.', ActionEffect::External)]
 class MailgunSendEmailNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email from your domain: written here or from a stored template, to one or many, tagged, tracked and optionally scheduled up to 7 days ahead.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender_email', 'to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender_email' => Field::text('From address', 'On your sending domain.', 'hello@mg.example.com'),
-                'sender_name' => Field::advanced(Field::text('From name')),
-                'to' => Field::emails('To', 'Up to 1000 addresses.'),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'reply_to' => Field::advanced(Field::text('Reply-to address')),
-                'subject' => Field::text('Subject', 'Leave empty if the template sets it.'),
-                'html' => Field::textarea('Message (HTML)'),
-                'text' => Field::textarea('Message (plain text)'),
-                'template' => Field::advanced(Field::dynamic('Stored template', 'mailgun.templates', 'Fill a template stored in Mailgun instead of writing the message.', 'welcome', allowCustom: true)),
-                'template_variables' => Field::advanced(Field::json('Template values (JSON)', 'What the template uses, e.g. {"name": "Ada"}.')),
-                'one_each' => Field::advanced(Field::boolean('Send each person their own copy', 'Recipients do not see each other.', false)),
-                'tags' => Field::advanced(Field::text('Tags', 'Comma-separated labels for the stats (up to 3).')),
-                'track_opens' => Field::advanced(Field::select('Track opens', ['default' => 'Domain setting', 'yes' => 'Yes', 'no' => 'No'], null, 'default')),
-                'track_clicks' => Field::advanced(Field::select('Track clicks', ['default' => 'Domain setting', 'yes' => 'Yes', 'no' => 'No', 'htmlonly' => 'HTML only'], null, 'default')),
-                'variables' => Field::advanced(Field::json('Custom data (JSON)', 'Returned with every event for this email, e.g. {"order": "1001"}.')),
-                'deliver_at' => Field::advanced(Field::datetime('Send at', 'Up to 7 days ahead. Leave empty to send now.')),
-                'test_mode' => Field::advanced(Field::boolean('Test mode', 'Mailgun accepts it but delivers nothing.', false)),
-                'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
-            ],
+            'sender_email' => Field::required(Field::text('From address', 'On your sending domain.', 'hello@mg.example.com')),
+            'sender_name' => Field::advanced(Field::text('From name')),
+            'to' => Field::required(Field::emails('To', 'Up to 1000 addresses.')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'reply_to' => Field::advanced(Field::text('Reply-to address')),
+            'subject' => Field::text('Subject', 'Leave empty if the template sets it.'),
+            'html' => Field::textarea('Message (HTML)'),
+            'text' => Field::textarea('Message (plain text)'),
+            'template' => Field::advanced(Field::dynamic('Stored template', 'mailgun.templates', 'Fill a template stored in Mailgun instead of writing the message.', 'welcome', allowCustom: true)),
+            'template_variables' => Field::advanced(Field::json('Template values (JSON)', 'What the template uses, e.g. {"name": "Ada"}.')),
+            'one_each' => Field::advanced(Field::boolean('Send each person their own copy', 'Recipients do not see each other.', false)),
+            'tags' => Field::advanced(Field::text('Tags', 'Comma-separated labels for the stats (up to 3).')),
+            'track_opens' => Field::advanced(Field::select('Track opens', ['default' => 'Domain setting', 'yes' => 'Yes', 'no' => 'No'], null, 'default')),
+            'track_clicks' => Field::advanced(Field::select('Track clicks', ['default' => 'Domain setting', 'yes' => 'Yes', 'no' => 'No', 'htmlonly' => 'HTML only'], null, 'default')),
+            'variables' => Field::advanced(Field::json('Custom data (JSON)', 'Returned with every event for this email, e.g. {"order": "1001"}.')),
+            'deliver_at' => Field::advanced(Field::datetime('Send at', 'Up to 7 days ahead. Leave empty to send now.')),
+            'test_mode' => Field::advanced(Field::boolean('Test mode', 'Mailgun accepts it but delivers nothing.', false)),
+            'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
         ];
     }
 

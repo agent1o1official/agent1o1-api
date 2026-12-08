@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoMail;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -22,14 +24,11 @@ use stdClass;
  * account the login can see. Answers are `{"status": {...}, "data": ...}`; a list
  * pages with `start` (from 1) and `limit` (at most 200). Ids are long numbers.
  */
+#[Integration(key: 'zoho_mail', name: 'Zoho Mail')]
 abstract class AbstractZohoMailNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_mail';
-    }
 
     /**
      * Call Zoho Mail and return the decoded body.

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unsubscribe Subscriber', 'Unsubscribes a subscriber from all your emails.', ActionEffect::Write)]
 class KitUnsubscribeSubscriberNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_unsubscribe_subscriber';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Unsubscribe Subscriber';
-    }
-
-    public function description(): string
-    {
-        return 'Unsubscribes a subscriber from all your emails.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-            ],
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
         ];
     }
 

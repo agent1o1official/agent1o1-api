@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -22,14 +24,11 @@ use stdClass;
  * `from` and `limit` (at most 100) and answers `{"data": [...]}`, or nothing
  * (204) when there is nothing to list.
  */
+#[Integration(key: 'zoho_desk', name: 'Zoho Desk')]
 abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_desk';
-    }
 
     /**
      * Call Zoho Desk and return the decoded body (an empty array for "no content").

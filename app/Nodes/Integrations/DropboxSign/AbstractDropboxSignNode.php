@@ -2,13 +2,14 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -24,21 +25,13 @@ use RuntimeException;
  * not legally binding, which is what a workflow under construction wants and
  * what a free plan requires.
  */
+#[Integration(key: 'dropbox_sign', name: 'Dropbox Sign')]
 abstract class AbstractDropboxSignNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.hellosign.com/v3';
-
-    public function category(): string
-    {
-        return 'dropbox_sign';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

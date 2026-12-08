@@ -2,10 +2,11 @@
 
 namespace App\Nodes\Integrations\Tavily;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 
 /**
@@ -13,21 +14,13 @@ use App\Nodes\Integrations\Concerns\CallsApiKeyService;
  * relevant text of each page and, optionally, a short answer. The key goes in
  * a bearer header.
  */
+#[Integration(key: 'tavily', name: 'Tavily')]
 abstract class AbstractTavilyNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
     use CallsApiKeyService;
+    use DescribedByAttributes;
 
     protected const string API_URL = 'https://api.tavily.com';
-
-    public function category(): string
-    {
-        return 'tavily';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     protected function serviceName(): string
     {

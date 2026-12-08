@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Subscription', 'Reads one subscription.', ActionEffect::Read)]
 class StripeGetSubscriptionNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_get_subscription';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Get Subscription';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one subscription.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subscription_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subscription_id' => Field::dynamic('Subscription', 'stripe.subscriptions', null, 'sub_...'),
-            ],
+            'subscription_id' => Field::required(Field::dynamic('Subscription', 'stripe.subscriptions', null, 'sub_...')),
         ];
     }
 

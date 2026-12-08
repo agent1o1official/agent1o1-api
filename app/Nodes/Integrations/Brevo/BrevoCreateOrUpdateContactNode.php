@@ -2,49 +2,24 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add or Update Contact', 'Adds a contact, or updates the one with that email, and puts them on some lists. Safe to run twice.', ActionEffect::External)]
 class BrevoCreateOrUpdateContactNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_create_or_update_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Add or Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a contact, or updates the one with that email, and puts them on some lists. Safe to run twice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone', 'International format, e.g. +14155550123.')),
-                'attributes' => Field::advanced(Field::json('Other contact fields (JSON)', 'Your own fields by name, e.g. {"COMPANY": "Acme"}.')),
-
-                'list_ids' => Field::dynamic('Add to lists', 'brevo.lists', 'Put them on these lists.', 'Newsletter', multiple: true, type: 'array'),
-                'email_blocked' => Field::advanced(Field::select('Block emails', ['unchanged' => 'Leave as it is', 'yes' => 'Block', 'no' => 'Allow'], 'Blocking is Brevo\'s unsubscribe.', 'unchanged')),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone', 'International format, e.g. +14155550123.')),
+            'attributes' => Field::advanced(Field::json('Other contact fields (JSON)', 'Your own fields by name, e.g. {"COMPANY": "Acme"}.')),
+            'list_ids' => Field::dynamic('Add to lists', 'brevo.lists', 'Put them on these lists.', 'Newsletter', multiple: true, type: 'array'),
+            'email_blocked' => Field::advanced(Field::select('Block emails', ['unchanged' => 'Leave as it is', 'yes' => 'Block', 'no' => 'Allow'], 'Blocking is Brevo\'s unsubscribe.', 'unchanged')),
         ];
     }
 

@@ -2,48 +2,32 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
 /**
  * Reads the feeling in a piece of text. `result` is the sentiment, so a
  * connection can follow positive, neutral, negative or mixed.
  */
+#[Node('AI Sentiment', 'Reads how a sender feels: positive, neutral, negative or mixed, with a score and the emotions behind it.', ActionEffect::Read)]
 class AiSentimentNode extends AbstractAiNode implements HasIcon
 {
     private const array SENTIMENTS = ['positive', 'neutral', 'negative', 'mixed'];
-
-    public function type(): string
-    {
-        return 'ai_sentiment';
-    }
-
-    public function name(): string
-    {
-        return 'AI Sentiment';
-    }
 
     public function icon(): string
     {
         return 'zap';
     }
 
-    public function description(): string
-    {
-        return 'Reads how a sender feels: positive, neutral, negative or mixed, with a score and the emotions behind it.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text'],
-            'properties' => [
-                'text' => Field::textarea('Text to read', 'A review, ticket, email or message. Use {{templates}} to take it from an earlier step.'),
-                'about' => Field::text('About', 'Optional. What the feeling should be judged about, e.g. our delivery service.', 'our product'),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to read', 'A review, ticket, email or message. Use {{templates}} to take it from an earlier step.')),
+            'about' => Field::text('About', 'Optional. What the feeling should be judged about, e.g. our delivery service.', 'our product'),
+            ...$this->modelFields(),
         ];
     }
 

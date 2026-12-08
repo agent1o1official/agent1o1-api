@@ -2,46 +2,22 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('List Issues', 'Lists issues chosen by fields, a JQL query or a saved filter.', ActionEffect::Read)]
 class JiraListIssuesNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_list_issues';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: List Issues';
-    }
-
-    public function description(): string
-    {
-        return 'Lists issues chosen by fields, a JQL query or a saved filter.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                ...$this->issueFilterFields(),
-                'order_by' => Field::select('Sort by', ['updated DESC' => 'Recently updated', 'created DESC' => 'Recently created', 'priority DESC' => 'Highest priority', 'key ASC' => 'Issue key'], default: 'updated DESC'),
-                'limit' => Field::integer('Max results', null, 10, 1, 500),
-            ],
+            ...$this->siteFields(),
+            ...$this->issueFilterFields(),
+            'order_by' => Field::select('Sort by', ['updated DESC' => 'Recently updated', 'created DESC' => 'Recently created', 'priority DESC' => 'Highest priority', 'key ASC' => 'Issue key'], default: 'updated DESC'),
+            'limit' => Field::integer('Max results', null, 10, 1, 500),
         ];
     }
 

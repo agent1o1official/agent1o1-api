@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unpin Message', 'Unpins one message, or the most recent pinned message when none is named.', ActionEffect::Write)]
 class TelegramUnpinChatMessageNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_unpin_chat_message';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Unpin Message';
-    }
-
-    public function description(): string
-    {
-        return 'Unpins one message, or the most recent pinned message when none is named.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

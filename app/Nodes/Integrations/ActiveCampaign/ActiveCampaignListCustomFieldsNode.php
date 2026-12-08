@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Custom Fields', 'Lists the contact custom fields with their ids, to use in "custom fields".', ActionEffect::Read)]
 class ActiveCampaignListCustomFieldsNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'activecampaign_list_custom_fields';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Custom Fields';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the contact custom fields with their ids, to use in "custom fields".';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

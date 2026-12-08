@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Chat Administrators', 'Lists the admins of a group or channel (not including bots).', ActionEffect::Read)]
 class TelegramGetChatAdministratorsNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_get_chat_administrators';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: List Chat Administrators';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the admins of a group or channel (not including bots).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

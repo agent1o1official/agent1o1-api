@@ -2,48 +2,24 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Customer Request', 'Raises a request in a Service Management service desk, optionally for a customer.', ActionEffect::External)]
 class JiraCreateCustomerRequestNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_create_customer_request';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Create Customer Request';
-    }
-
-    public function description(): string
-    {
-        return 'Raises a request in a Service Management service desk, optionally for a customer.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['service_desk', 'request_type', 'summary'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'service_desk' => Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1'),
-                'request_type' => Field::dynamic('Request type', 'jira.request_types', 'Pick a request type, or give its id.', '10', uses: ['service_desk']),
-                'summary' => Field::text('Summary'),
-                'description' => Field::textarea('Description'),
-                'on_behalf_of' => Field::dynamic('On behalf of', 'jira.users', 'The customer, by account id or email. Leave empty to raise it as yourself.', 'customer@example.com'),
-                'extra_fields' => Field::advanced(Field::json('Other request fields (JSON)', 'Other fields of the request type by id, e.g. {"customfield_10010": "Chrome"}. See Get Request Type Fields.')),
-            ],
+            ...$this->siteFields(),
+            'service_desk' => Field::required(Field::dynamic('Service desk', 'jira.service_desks', 'Pick a service desk, or give its id.', '1')),
+            'request_type' => Field::required(Field::dynamic('Request type', 'jira.request_types', 'Pick a request type, or give its id.', '10', uses: ['service_desk'])),
+            'summary' => Field::required(Field::text('Summary')),
+            'description' => Field::textarea('Description'),
+            'on_behalf_of' => Field::dynamic('On behalf of', 'jira.users', 'The customer, by account id or email. Leave empty to raise it as yourself.', 'customer@example.com'),
+            'extra_fields' => Field::advanced(Field::json('Other request fields (JSON)', 'Other fields of the request type by id, e.g. {"customfield_10010": "Chrome"}. See Get Request Type Fields.')),
         ];
     }
 

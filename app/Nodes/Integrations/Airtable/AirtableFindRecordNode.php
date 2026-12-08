@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Find Record', 'Finds the first record whose field equals a value. Says whether one was found.', ActionEffect::Read)]
 class AirtableFindRecordNode extends AbstractAirtableNode
 {
-    public function type(): string
-    {
-        return 'airtable_find_record';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Find Record';
-    }
-
-    public function description(): string
-    {
-        return 'Finds the first record whose field equals a value. Says whether one was found.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['base_id', 'table', 'field', 'value'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'base_id' => $this->baseField(),
-                'table' => $this->tableField(),
-                'field' => Field::text('Field', 'The field to look in, e.g. Email.'),
-                'value' => Field::text('Equals'),
-            ],
+            'base_id' => Field::required($this->baseField()),
+            'table' => Field::required($this->tableField()),
+            'field' => Field::required(Field::text('Field', 'The field to look in, e.g. Email.')),
+            'value' => Field::required(Field::text('Equals')),
         ];
     }
 

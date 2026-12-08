@@ -2,9 +2,11 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
@@ -12,40 +14,22 @@ use RuntimeException;
  * chosen label, so an edge out of this step can be conditioned on a category
  * without a Router step in between.
  */
+#[Node('AI Classify', 'Sorts text into one of your categories and says how sure it is. Connect each category to its own next step.', ActionEffect::Read)]
 class AiClassifyNode extends AbstractAiNode implements HasIcon
 {
-    public function type(): string
-    {
-        return 'ai_classify';
-    }
-
-    public function name(): string
-    {
-        return 'AI Classify';
-    }
-
     public function icon(): string
     {
         return 'git-branch';
     }
 
-    public function description(): string
-    {
-        return 'Sorts text into one of your categories and says how sure it is. Connect each category to its own next step.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text', 'categories'],
-            'properties' => [
-                'text' => Field::textarea('Text to classify', 'The email, ticket, message or document. Use {{templates}} to take it from an earlier step.'),
-                'categories' => Field::list('Categories', 'The labels to choose from. Use short, distinct names such as billing, bug, how-to.', 'billing'),
-                'guidance' => Field::textarea('What each category means', 'Optional. Explain the categories or give examples when the names alone are ambiguous.'),
-                'allow_other' => Field::advanced(Field::boolean('Allow “other”', 'When nothing fits, return “other” instead of forcing a category.')),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to classify', 'The email, ticket, message or document. Use {{templates}} to take it from an earlier step.')),
+            'categories' => Field::required(Field::list('Categories', 'The labels to choose from. Use short, distinct names such as billing, bug, how-to.', 'billing')),
+            'guidance' => Field::textarea('What each category means', 'Optional. Explain the categories or give examples when the names alone are ambiguous.'),
+            'allow_other' => Field::advanced(Field::boolean('Allow “other”', 'When nothing fits, return “other” instead of forcing a category.')),
+            ...$this->modelFields(),
         ];
     }
 

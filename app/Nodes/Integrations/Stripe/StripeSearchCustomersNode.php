@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Customers', 'Finds customers with Stripe\'s search syntax, such as email:\'ada@example.com\' or name~\'ada\'. New customers can take about a minute to show up.', ActionEffect::Read)]
 class StripeSearchCustomersNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_search_customers';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Search Customers';
-    }
-
-    public function description(): string
-    {
-        return 'Finds customers with Stripe\'s search syntax, such as email:\'ada@example.com\' or name~\'ada\'. New customers can take about a minute to show up.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Query', 'Stripe search syntax: field:\'value\' for an exact match, field~\'part\' for a part of it, joined with AND or OR.', "email:'ada@example.com'"),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'query' => Field::required(Field::text('Query', 'Stripe search syntax: field:\'value\' for an exact match, field~\'part\' for a part of it, joined with AND or OR.', "email:'ada@example.com'")),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 

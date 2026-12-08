@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Users', 'Lists the people and bots in the workspace.', ActionEffect::Read)]
 class NotionListUsersNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people and bots in the workspace.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'include_bots' => Field::boolean('Include bots', default: false),
-                'limit' => Field::integer('Limit', 'The most users to return (up to 500).', 100, 1, 500),
-            ],
+            'include_bots' => Field::boolean('Include bots', default: false),
+            'limit' => Field::integer('Limit', 'The most users to return (up to 500).', 100, 1, 500),
         ];
     }
 

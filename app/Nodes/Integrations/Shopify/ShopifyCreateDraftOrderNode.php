@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Draft Order', 'Creates a draft order (a quote or invoice) that can be sent to the customer to pay.', ActionEffect::Write)]
 class ShopifyCreateDraftOrderNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_create_draft_order';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Create Draft Order';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a draft order (a quote or invoice) that can be sent to the customer to pay.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['line_items'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'line_items' => Field::json('Line items', 'A list of {"variant_id": 123, "quantity": 1}, or {"title": "Custom", "price": "9.99", "quantity": 1}.', 'array'),
-                'customer_id' => Field::dynamic('Customer', 'shopify.customers', null, '207119551'),
-                'email' => Field::text('Email', 'For a draft without a customer.'),
-                'note' => Field::advanced(Field::text('Note')),
-                'tags' => Field::advanced(Field::list('Tags')),
-            ],
+            'line_items' => Field::required(Field::json('Line items', 'A list of {"variant_id": 123, "quantity": 1}, or {"title": "Custom", "price": "9.99", "quantity": 1}.', 'array')),
+            'customer_id' => Field::dynamic('Customer', 'shopify.customers', null, '207119551'),
+            'email' => Field::text('Email', 'For a draft without a customer.'),
+            'note' => Field::advanced(Field::text('Note')),
+            'tags' => Field::advanced(Field::list('Tags')),
         ];
     }
 

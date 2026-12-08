@@ -2,9 +2,11 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -22,8 +24,10 @@ use stdClass;
  * change what a node returns. Lists follow Shopify's `Link: rel="next"` header
  * (a `page_info` cursor); ids are checked to be numbers before they go into a path.
  */
+#[Integration(key: 'shopify', name: 'Shopify')]
 abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
@@ -35,11 +39,6 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      * Records Shopify returns in one page, at most.
      */
     protected const int PAGE = 250;
-
-    public function category(): string
-    {
-        return 'shopify';
-    }
 
     /**
      * The store's `name.myshopify.com` from what was typed (a name, an address or

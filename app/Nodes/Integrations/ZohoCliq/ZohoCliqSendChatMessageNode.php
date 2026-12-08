@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoCliq;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Chat Message', 'Posts a message to a chat (a group or direct chat) by its chat id.', ActionEffect::External)]
 class ZohoCliqSendChatMessageNode extends AbstractZohoCliqNode
 {
-    public function type(): string
-    {
-        return 'zoho_cliq_send_chat_message';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Cliq: Send Chat Message';
-    }
-
-    public function description(): string
-    {
-        return 'Posts a message to a chat (a group or direct chat) by its chat id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['chat_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'chat_id' => Field::text('Chat id', 'From a previous step, e.g. CT_2230...'),
-                'text' => Field::textarea('Message'),
-            ],
+            'chat_id' => Field::required(Field::text('Chat id', 'From a previous step, e.g. CT_2230...')),
+            'text' => Field::required(Field::textarea('Message')),
         ];
     }
 

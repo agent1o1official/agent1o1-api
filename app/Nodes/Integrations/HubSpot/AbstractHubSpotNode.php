@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -21,8 +23,10 @@ use stdClass;
  * map of text values, found by id or searched with filters; a search pages with
  * an `after` cursor and returns at most 10 000 records.
  */
+#[Integration(key: 'hubspot', name: 'HubSpot')]
 abstract class AbstractHubSpotNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.hubapi.com';
@@ -39,11 +43,6 @@ abstract class AbstractHubSpotNode implements DeclaresEffect, NodeContract
         'deals' => ['properties' => ['dealname', 'amount', 'dealstage', 'pipeline', 'closedate', 'hubspot_owner_id', 'createdate', 'hs_lastmodifieddate'], 'modified' => 'hs_lastmodifieddate', 'note' => 214, 'task' => 216],
         'tickets' => ['properties' => ['subject', 'content', 'hs_pipeline', 'hs_pipeline_stage', 'hs_ticket_priority', 'hubspot_owner_id', 'createdate', 'hs_lastmodifieddate'], 'modified' => 'hs_lastmodifieddate', 'note' => 228, 'task' => 230],
     ];
-
-    public function category(): string
-    {
-        return 'hubspot';
-    }
 
     /**
      * Call HubSpot and return the decoded body (an empty array for "no content").

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Note', 'Adds a note to a contact or a deal.', ActionEffect::Write)]
 class ActiveCampaignAddNoteNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_add_note';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Add Note';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a note to a contact or a deal.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['note'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'note' => Field::textarea('Note'),
-                'on' => Field::select('Add it to', ['contact' => 'A contact', 'deal' => 'A deal'], null, 'contact'),
-                'contact' => Field::advanced($this->contactField()),
-                'deal_id' => Field::advanced(Field::text('Deal id')),
-            ],
+            'note' => Field::required(Field::textarea('Note')),
+            'on' => Field::select('Add it to', ['contact' => 'A contact', 'deal' => 'A deal'], null, 'contact'),
+            'contact' => Field::advanced($this->contactField()),
+            'deal_id' => Field::advanced(Field::text('Deal id')),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Attachment', 'Downloads one attachment of an email as base64. Get Message lists the attachment IDs.', ActionEffect::Read)]
 class GmailGetAttachmentNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_get_attachment';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Get Attachment';
-    }
-
-    public function description(): string
-    {
-        return 'Downloads one attachment of an email as base64. Get Message lists the attachment IDs.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id', 'attachment_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5'),
-                'attachment_id' => Field::text('Attachment ID', 'The "attachmentId" of a part in Get Message\'s payload.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'gmail.messages', 'Pick a recent email, or map a message ID from an earlier step.', '18c2f0a1b2c3d4e5')),
+            'attachment_id' => Field::required(Field::text('Attachment ID', 'The "attachmentId" of a part in Get Message\'s payload.')),
         ];
     }
 

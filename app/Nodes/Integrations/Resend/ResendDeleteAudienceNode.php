@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Audience', 'Deletes an audience and the contacts in it. This can\'t be undone.', ActionEffect::Destructive)]
 class ResendDeleteAudienceNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_delete_audience';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Delete Audience';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes an audience and the contacts in it. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['audience_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'audience_id' => $this->audienceField(),
-            ],
+            'audience_id' => Field::required($this->audienceField()),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Assignees', 'Assigns people to an issue or pull request.', ActionEffect::External)]
 class GitHubAddAssigneesNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_add_assignees';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Add Assignees';
-    }
-
-    public function description(): string
-    {
-        return 'Assigns people to an issue or pull request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'issue_number', 'assignees'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'issue_number' => Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer'),
-                'assignees' => Field::dynamic('Assignees', 'github.assignees', dependsOn: ['repo'], multiple: true, type: 'array'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'issue_number' => Field::required(Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer')),
+            'assignees' => Field::required(Field::dynamic('Assignees', 'github.assignees', dependsOn: ['repo'], multiple: true, type: 'array')),
         ];
     }
 

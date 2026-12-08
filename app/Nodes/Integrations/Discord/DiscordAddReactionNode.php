@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Reaction', 'Reacts to a message with an emoji as the bot.', ActionEffect::Write)]
 class DiscordAddReactionNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_add_reaction';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Add Reaction';
-    }
-
-    public function description(): string
-    {
-        return 'Reacts to a message with an emoji as the bot.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id', 'emoji'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', null, '123456789012345678'),
-                'emoji' => Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍'),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', null, '123456789012345678')),
+            'emoji' => Field::required(Field::text('Emoji', 'The emoji itself (👍), or a server emoji as name:id.', '👍')),
         ];
     }
 

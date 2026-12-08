@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Decline Join Request', 'Turns down someone who asked to join a group or channel.', ActionEffect::Write)]
 class TelegramDeclineChatJoinRequestNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_decline_chat_join_request';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Decline Join Request';
-    }
-
-    public function description(): string
-    {
-        return 'Turns down someone who asked to join a group or channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

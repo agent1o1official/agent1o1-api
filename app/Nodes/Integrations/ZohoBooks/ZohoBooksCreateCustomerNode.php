@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Customer', 'Adds a customer.', ActionEffect::External)]
 class ZohoBooksCreateCustomerNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_create_customer';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Create Customer';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a customer.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', 'The name shown on documents.', 'Acme Inc'),
-                'company' => Field::text('Company'),
-                'email' => Field::text('Email', null, 'billing@acme.com'),
-                'first_name' => Field::advanced(Field::text('Contact first name')),
-                'last_name' => Field::advanced(Field::text('Contact last name')),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'currency_id' => Field::advanced(Field::text('Currency id', 'A long number. Empty uses the organization currency.')),
-                'notes' => Field::advanced(Field::textarea('Notes')),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'A list of label/value pairs, e.g. [{"customfield_id": "460000000012345", "value": "Gold"}].')),
-            ],
+            'name' => Field::required(Field::text('Name', 'The name shown on documents.', 'Acme Inc')),
+            'company' => Field::text('Company'),
+            'email' => Field::text('Email', null, 'billing@acme.com'),
+            'first_name' => Field::advanced(Field::text('Contact first name')),
+            'last_name' => Field::advanced(Field::text('Contact last name')),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'currency_id' => Field::advanced(Field::text('Currency id', 'A long number. Empty uses the organization currency.')),
+            'notes' => Field::advanced(Field::textarea('Notes')),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'A list of label/value pairs, e.g. [{"customfield_id": "460000000012345", "value": "Gold"}].')),
         ];
     }
 

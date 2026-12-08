@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Reply to Comment', 'Replies to a comment as the connected account.', ActionEffect::Write)]
 class YouTubeReplyToCommentNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_reply_to_comment';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Reply to Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Replies to a comment as the connected account.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['comment_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'comment_id' => Field::text('Comment ID', 'The comment to reply to: the comment_id from List Comments or the New comment trigger.', 'Ugxxxxxxxxxxxxxxxxxxxxxxxxxx'),
-                'text' => Field::textarea('Reply'),
-            ],
+            'comment_id' => Field::required(Field::text('Comment ID', 'The comment to reply to: the comment_id from List Comments or the New comment trigger.', 'Ugxxxxxxxxxxxxxxxxxxxxxxxxxx')),
+            'text' => Field::required(Field::textarea('Reply')),
         ];
     }
 

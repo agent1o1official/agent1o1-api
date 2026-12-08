@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Task', 'Creates a task.', ActionEffect::External)]
 class ZohoCreateTaskNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_create_task';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Create Task';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subject'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subject' => Field::text('Subject', null, 'Call Ada about the quote'),
-                'due_date' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.')),
-                'status' => Field::advanced(Field::text('Status', 'e.g. Not Started, Completed.')),
-                'priority' => Field::advanced(Field::text('Priority', 'e.g. High, Normal.')),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'who_id' => Field::advanced(Field::text('About person (contact or lead id)')),
-                'what_id' => Field::advanced(Field::text('About record (account or deal id)')),
-                'what_module' => Field::advanced(Field::select('The record is a', ['Accounts' => 'Account', 'Deals' => 'Deal', 'Leads' => 'Lead'], 'Needed with "About record".', 'Accounts')),
-                'owner_id' => $this->ownerField('Assigned to'),
-                'fields' => $this->extraFieldsField(),
-            ],
+            'subject' => Field::required(Field::text('Subject', null, 'Call Ada about the quote')),
+            'due_date' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.')),
+            'status' => Field::advanced(Field::text('Status', 'e.g. Not Started, Completed.')),
+            'priority' => Field::advanced(Field::text('Priority', 'e.g. High, Normal.')),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'who_id' => Field::advanced(Field::text('About person (contact or lead id)')),
+            'what_id' => Field::advanced(Field::text('About record (account or deal id)')),
+            'what_module' => Field::advanced(Field::select('The record is a', ['Accounts' => 'Account', 'Deals' => 'Deal', 'Leads' => 'Lead'], 'Needed with "About record".', 'Accounts')),
+            'owner_id' => $this->ownerField('Assigned to'),
+            'fields' => $this->extraFieldsField(),
         ];
     }
 

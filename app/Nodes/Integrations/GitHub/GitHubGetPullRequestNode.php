@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Pull Request', 'Reads one pull request: its state, branches, author and whether it can be merged.', ActionEffect::Read)]
 class GitHubGetPullRequestNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_get_pull_request';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Get Pull Request';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one pull request: its state, branches, author and whether it can be merged.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'pull_number'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'pull_number' => Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'pull_number' => Field::required(Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1)),
         ];
     }
 

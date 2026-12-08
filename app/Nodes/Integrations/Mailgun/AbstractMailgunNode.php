@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -22,14 +24,11 @@ use RuntimeException;
  * Mailgun reads forms, not JSON, and wants a repeated field (`to`, `o:tag`,
  * `event`) sent once per value, which PHP's own encoding does not do.
  */
+#[Integration(key: 'mailgun', name: 'Mailgun')]
 abstract class AbstractMailgunNode implements DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'mailgun';
-    }
 
     /**
      * Call Mailgun for the account's domain and return the decoded body (null for "no content").

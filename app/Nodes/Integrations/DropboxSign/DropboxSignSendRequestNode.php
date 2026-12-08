@@ -2,12 +2,14 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 
+#[Node('Send Document for Signature', 'Sends a document, such as a PDF a previous step made, to the people who must sign it.', ActionEffect::External)]
 class DropboxSignSendRequestNode extends AbstractDropboxSignNode
 {
     private const array ALLOWED_TYPES = [
@@ -17,41 +19,16 @@ class DropboxSignSendRequestNode extends AbstractDropboxSignNode
         'text/plain', 'image/jpeg', 'image/png',
     ];
 
-    public function type(): string
-    {
-        return 'dropbox_sign_send_request';
-    }
-
-    public function name(): string
-    {
-        return 'Dropbox Sign: Send Document for Signature';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a document, such as a PDF a previous step made, to the people who must sign it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['signers', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...FilePayload::inputFields('Document'),
-                'signers' => Field::json('Who signs', 'A list: [{"name": "Ada Lovelace", "email": "ada@example.com"}]. They sign in this order.', 'array'),
-                'title' => Field::text('Title', 'Names the request in Dropbox Sign.', 'Service agreement'),
-                'subject' => Field::text('Email subject', 'Leave empty to use the title.'),
-                'message' => Field::textarea('Email message'),
-                'cc' => Field::advanced(Field::list('Copy to', 'Email addresses that get the signed copy but do not sign.', 'legal@example.com')),
-                ...$this->testModeField(),
-            ],
+            ...FilePayload::inputFields('Document'),
+            'signers' => Field::required(Field::json('Who signs', 'A list: [{"name": "Ada Lovelace", "email": "ada@example.com"}]. They sign in this order.', 'array')),
+            'title' => Field::required(Field::text('Title', 'Names the request in Dropbox Sign.', 'Service agreement')),
+            'subject' => Field::text('Email subject', 'Leave empty to use the title.'),
+            'message' => Field::textarea('Email message'),
+            'cc' => Field::advanced(Field::list('Copy to', 'Email addresses that get the signed copy but do not sign.', 'legal@example.com')),
+            ...$this->testModeField(),
         ];
     }
 

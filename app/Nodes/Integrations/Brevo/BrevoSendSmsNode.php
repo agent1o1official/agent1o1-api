@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Transactional SMS', 'Sends one text message through Brevo (needs SMS credits).', ActionEffect::External)]
 class BrevoSendSmsNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_send_sms';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Send Transactional SMS';
-    }
-
-    public function description(): string
-    {
-        return 'Sends one text message through Brevo (needs SMS credits).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender', 'recipient', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender' => Field::text('From', 'Up to 11 letters, or up to 15 digits.', 'Acme'),
-                'recipient' => Field::text('To', 'International format without the +, or with it.', '+14155550199'),
-                'content' => Field::textarea('Message'),
-                'type' => Field::select('Kind', ['transactional' => 'Transactional (receipts, codes)', 'marketing' => 'Marketing'], 'Marketing messages carry an unsubscribe line and need consent.', 'transactional'),
-                'tag' => Field::advanced(Field::text('Tag')),
-            ],
+            'sender' => Field::required(Field::text('From', 'Up to 11 letters, or up to 15 digits.', 'Acme')),
+            'recipient' => Field::required(Field::text('To', 'International format without the +, or with it.', '+14155550199')),
+            'content' => Field::required(Field::textarea('Message')),
+            'type' => Field::select('Kind', ['transactional' => 'Transactional (receipts, codes)', 'marketing' => 'Marketing'], 'Marketing messages carry an unsubscribe line and need consent.', 'transactional'),
+            'tag' => Field::advanced(Field::text('Tag')),
         ];
     }
 

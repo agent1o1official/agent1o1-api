@@ -2,48 +2,27 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Profiles', 'Lists profiles, newest first, optionally created since a time. As a trigger it starts the flow for each new profile.', ActionEffect::Read)]
+#[Trigger('Klaviyo: New profile', 'Starts the flow when a profile is created in Klaviyo. Checks every few minutes.', itemsPath: 'profiles', newestFirst: true)]
 class KlaviyoListProfilesNode extends AbstractKlaviyoNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'klaviyo_list_profiles';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: List Profiles';
-    }
-
-    public function description(): string
-    {
-        return 'Lists profiles, newest first, optionally created since a time. As a trigger it starts the flow for each new profile.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'created_after' => Field::advanced(Field::datetime('Created after')),
-                'filter' => Field::advanced(Field::text('Klaviyo filter', 'Your own filter, e.g. equals(properties.plan,"pro"). Combined with the date above.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'created_after' => Field::advanced(Field::datetime('Created after')),
+            'filter' => Field::advanced(Field::text('Klaviyo filter', 'Your own filter, e.g. equals(properties.plan,"pro"). Combined with the date above.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -65,31 +44,11 @@ class KlaviyoListProfilesNode extends AbstractKlaviyoNode implements SupportsTri
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'profiles';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Klaviyo: New profile';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a profile is created in Klaviyo. Checks every few minutes.';
-    }
-
     /**
      * Those created in the look-back window.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'created_after' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

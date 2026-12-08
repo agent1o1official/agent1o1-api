@@ -2,28 +2,16 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Current User', 'Gets the connected person’s name, email, timezone and personal booking page.', ActionEffect::Read)]
 class CalendlyGetCurrentUserNode extends AbstractCalendlyNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'calendly_get_current_user';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: Get Current User';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the connected person’s name, email, timezone and personal booking page.';
-    }
-
-    public function configSchema(): array
-    {
-        return ['type' => 'object', 'required' => [], 'properties' => [...$this->credentialFields()]];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

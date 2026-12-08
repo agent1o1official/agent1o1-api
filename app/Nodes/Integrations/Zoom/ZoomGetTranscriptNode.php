@@ -2,43 +2,26 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
  * Fetches a meeting's transcript, ready to hand to AI Summarize for meeting
  * notes. Zoom must have transcription turned on and the recording finished.
  */
+#[Node('Get Transcript', 'Gets a recorded meeting’s transcript as plain text with speaker names, ready to summarise.', ActionEffect::Read)]
 class ZoomGetTranscriptNode extends AbstractZoomNode
 {
     private const int MAX_TRANSCRIPT_BYTES = 2_000_000;
 
-    public function type(): string
-    {
-        return 'zoom_get_transcript';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: Get Transcript';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a recorded meeting’s transcript as plain text with speaker names, ready to summarise.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', 'From List Recordings, or the New recording trigger.', '85012345678'),
-                'timestamps' => Field::advanced(Field::boolean('Keep timestamps', 'Adds the time before each line.', false)),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', 'From List Recordings, or the New recording trigger.', '85012345678')),
+            'timestamps' => Field::advanced(Field::boolean('Keep timestamps', 'Adds the time before each line.', false)),
         ];
     }
 

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Pipelines', 'Lists the deal or ticket pipelines with their stages and ids.', ActionEffect::Read)]
 class HubSpotListPipelinesNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_list_pipelines';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: List Pipelines';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the deal or ticket pipelines with their stages and ids.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::select('Of', ['deals' => 'Deals', 'tickets' => 'Tickets'], null, 'deals'),
-            ],
+            'object' => Field::select('Of', ['deals' => 'Deals', 'tickets' => 'Tickets'], null, 'deals'),
         ];
     }
 
