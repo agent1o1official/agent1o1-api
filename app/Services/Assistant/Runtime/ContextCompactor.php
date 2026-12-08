@@ -2,15 +2,14 @@
 
 namespace App\Services\Assistant\Runtime;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\RecapAgent;
-use App\Ai\Usage\ResponseUsage;
+use App\Ai\Support\TimedPrompt;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantSession;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Assistant\AssistantInstructions;
-use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -26,8 +25,7 @@ class ContextCompactor
     public function __construct(
         private readonly AssistantModel $model,
         private readonly AssistantInstructions $instructions,
-        private readonly CreditMeter $meter,
-        private readonly DeductCreditsAction $deductCredits,
+        private readonly ChargedPrompts $prompts,
     ) {}
 
     public function needsCompaction(AssistantSession $session): bool
@@ -61,19 +59,16 @@ class ContextCompactor
             return null;
         }
 
-        $startedAt = now();
         $previous = $this->instructions->recapFor($session);
         [$provider, $model] = $this->model->for($session->assistant);
 
-        $response = (new RecapAgent)->prompt($this->transcript($older, $previous), provider: $provider, model: $model);
+        $result = TimedPrompt::run(new RecapAgent, $this->transcript($older, $previous), provider: $provider, model: $model);
 
-        $usage = ResponseUsage::from($response, $startedAt);
-
-        $recap = DB::transaction(function () use ($session, $older, $response, $usage): AssistantMessage {
+        $recap = DB::transaction(function () use ($session, $older, $result): AssistantMessage {
             $recap = $session->messages()->create([
                 'role' => AssistantMessageRole::Recap,
-                'content' => trim($response->text),
-                'usage' => $usage,
+                'content' => trim($result->text()),
+                'usage' => $result->usage,
             ]);
 
             AssistantMessage::query()->whereKey($older->modelKeys())->update(['compacted_into_id' => $recap->id]);
@@ -81,14 +76,7 @@ class ContextCompactor
             return $recap;
         });
 
-        $this->deductCredits->execute(
-            $session->assistant->workspace,
-            CreditTransactionType::AssistantTurn,
-            $recap->id,
-            $this->meter->costForAssistantTurn($usage),
-            'Personal assistant conversation summary',
-            allowOverdraft: true,
-        );
+        $this->prompts->charge($session->assistant->workspace, CreditTransactionType::AssistantTurn, $result->usage, 'Personal assistant conversation summary', $recap->id);
 
         return $recap;
     }

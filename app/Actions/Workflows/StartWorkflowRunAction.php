@@ -2,7 +2,6 @@
 
 namespace App\Actions\Workflows;
 
-use App\Enums\RunStatus;
 use App\Exceptions\WorkflowValidationException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Runs\NodeRun;
@@ -90,7 +89,7 @@ class StartWorkflowRunAction
                 'loop_index' => $loopIndex,
             ]);
 
-            $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
+            $run->markRunning();
 
             return $run;
         };

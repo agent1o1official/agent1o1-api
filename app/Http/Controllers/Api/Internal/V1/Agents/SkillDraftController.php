@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Drafting\SkillDraftAgent;
-use App\Ai\Support\ToolSubmission;
 use App\Ai\Tools\Submissions\SubmitSkillDraftTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -17,9 +14,9 @@ use App\Models\Agents\SkillScript;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\ByokProviderRegistrar;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Billing\CreditGate;
-use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Str;
 
 /**
@@ -36,8 +33,7 @@ class SkillDraftController extends Controller
         ModelCatalogResolver $modelCatalog,
         ByokProviderRegistrar $byok,
         CreditGate $creditGate,
-        CreditMeter $meter,
-        DeductCreditsAction $deductCredits,
+        ChargedPrompts $prompts,
     ) {
         $this->requirePermission(Permission::AgentSkillManage);
         $creditGate->assertCanStartRun($workspace);
@@ -46,23 +42,8 @@ class SkillDraftController extends Controller
 
         [$provider] = $byok->apply($modelCatalog->providerChain($catalog->slug), null, $workspace->id, $request->user()->id);
 
-        $startedAt = now();
-
-        $response = (new SkillDraftAgent)->prompt(
-            $request->validated('prompt'),
-            provider: $provider,
-        );
-
-        $submission = ToolSubmission::arguments($response, SubmitSkillDraftTool::NAME);
-
-        $deductCredits->execute(
-            $workspace,
-            CreditTransactionType::SkillDraft,
-            (string) Str::orderedUuid(),
-            $meter->costForSkillDraft(ResponseUsage::from($response, $startedAt)),
-            'Skill draft',
-            allowOverdraft: true,
-        );
+        $submission = $prompts->run($workspace, new SkillDraftAgent, $request->validated('prompt'), CreditTransactionType::SkillDraft, 'Skill draft', $provider)
+            ->submission(SubmitSkillDraftTool::NAME);
 
         return ApiResponse::success(['draft' => $this->normalize($submission)]);
     }

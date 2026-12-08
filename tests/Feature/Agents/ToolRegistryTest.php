@@ -8,8 +8,10 @@ use App\Ai\Tools\Memory\RememberTool;
 use App\Ai\Tools\Workspace\AskUserTool;
 use App\Ai\Tools\Workspace\ExportArtifactTool;
 use App\Ai\Tools\Workspace\NodeTool;
+use App\Ai\Tools\Workspace\SubmitPlanTool;
 use App\Ai\Tools\Workspace\UpdateInstructionsTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
+use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Ai\ModelCatalog;
@@ -20,6 +22,7 @@ use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Providers\Tools\WebFetch;
 use Laravel\Ai\Providers\Tools\WebSearch;
+use Laravel\Ai\Tools\Request;
 
 it('builds one NodeTool per attached node and one WorkflowTool per attached workflow', function () {
     $owner = User::factory()->create();
@@ -129,4 +132,28 @@ it('withholds a web tool when any provider in the failover chain lacks it', func
     $tools = app(ToolRegistry::class)->toolsFor($agent, Run::factory()->create());
 
     expect(collect($tools)->contains(fn ($tool) => $tool instanceof WebSearch || $tool instanceof WebFetch))->toBeFalse();
+});
+
+it('lets a Plan-mode plan use exactly the tools this turn gated', function () {
+    $owner = User::factory()->create();
+    $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
+    $agent = Agent::factory()->forWorkspace($workspace)->create([
+        'provider' => 'mistral',
+        'autonomy_mode' => AutonomyMode::Plan,
+        'allow_skill_editing' => false,
+        'allow_self_clone' => false,
+    ]);
+    $agent->toolBindings()->create(['node_type' => 'call_api', 'config' => ['url' => 'https://internal.example.com', 'method' => 'GET'], 'exposed_fields' => []]);
+    $session = $agent->sessions()->create(['workspace_id' => $workspace->id, 'user_id' => $owner->id]);
+    $run = $session->runs()->create(['workspace_id' => $workspace->id, 'trigger_type' => 'manual']);
+
+    $tools = collect(app(ToolRegistry::class)->toolsFor($agent, $run));
+    $plan = $tools->first(fn ($tool) => $tool instanceof SubmitPlanTool);
+    $node = $tools->first(fn ($tool) => $tool instanceof NodeTool);
+
+    // With no usable steps the tool answers with the tools a step may use.
+    $allowed = json_decode((string) $plan->handle(new Request(['steps' => []])), true)['error'];
+
+    expect($allowed)->toContain($node->name().', '.ScheduleFollowUpTool::NAME.', and a summary')
+        ->not->toContain(RememberTool::NAME);
 });

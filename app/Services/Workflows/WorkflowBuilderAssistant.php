@@ -2,28 +2,25 @@
 
 namespace App\Services\Workflows;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Builder\WorkflowExplanationAgent;
 use App\Ai\Agents\Builder\WorkflowImprovementAgent;
 use App\Ai\Agents\Builder\WorkflowNodeConfigAgent;
 use App\Ai\Agents\Builder\WorkflowNodeSuggestionAgent;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Support\ToolSubmission;
 use App\Ai\Tools\WorkflowBuilder\SubmitNodeConfigTool;
 use App\Ai\Tools\WorkflowBuilder\SubmitNodeSuggestionsTool;
 use App\Ai\Tools\WorkflowBuilder\SubmitWorkflowExplanationTool;
 use App\Ai\Tools\WorkflowBuilder\SubmitWorkflowImprovementsTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Ai\ModelCatalog;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Billing\CreditGate;
-use App\Services\Billing\CreditMeter;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Laravel\Ai\Contracts\Agent;
-use Laravel\Ai\Responses\TextResponse;
 
 /**
  * The builder's one-shot helpers: suggest the next nodes, configure one
@@ -50,8 +47,7 @@ class WorkflowBuilderAssistant
         private readonly NodeOutputShapes $outputShapes,
         private readonly WorkflowBuilderModel $builderModel,
         private readonly CreditGate $creditGate,
-        private readonly CreditMeter $meter,
-        private readonly DeductCreditsAction $deductCredits,
+        private readonly ChargedPrompts $prompts,
     ) {}
 
     /**
@@ -188,21 +184,11 @@ class WorkflowBuilderAssistant
 
         ['provider' => $provider] = $this->builderModel->resolve($model, $session->workspace_id, $member->id);
 
-        $startedAt = now();
+        $result = TimedPrompt::run($agent, $prompt, provider: $provider);
 
-        /** @var TextResponse $response */
-        $response = $agent->prompt($prompt, provider: $provider);
+        $arguments = $result->submission($toolName);
 
-        $arguments = ToolSubmission::arguments($response, $toolName);
-
-        $this->deductCredits->execute(
-            $session->workspace,
-            CreditTransactionType::WorkflowBuilder,
-            (string) Str::orderedUuid(),
-            $this->meter->costForWorkflowBuilder(ResponseUsage::from($response, $startedAt)),
-            'Workflow builder assist',
-            allowOverdraft: true,
-        );
+        $this->prompts->charge($session->workspace, CreditTransactionType::WorkflowBuilder, $result->usage, 'Workflow builder assist');
 
         return $arguments;
     }

@@ -2,18 +2,23 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use App\Ai\Tools\Submissions\SubmitThreadRouteTool;
+use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Contracts\HasTools;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 
 /**
  * Decides whether a text message continues the last SMS conversation or
  * starts a new one, when the gap alone doesn't settle it.
  */
-class ThreadRouterAgent implements Agent, HasStructuredOutput
+#[MaxSteps(1)]
+class ThreadRouterAgent implements Agent, HasStructuredOutput, HasTools
 {
-    use Promptable;
+    use Promptable, SubmitsStructuredOutput;
 
     public function instructions(): string
     {
@@ -21,8 +26,8 @@ class ThreadRouterAgent implements Agent, HasStructuredOutput
             .'answer whether the new message continues that conversation (a follow-up, a reply, a reference to it) or starts a new topic.';
     }
 
-    public function schema(JsonSchema $schema): array
+    protected function submissionTool(): Tool
     {
-        return ['continues' => $schema->boolean()->required()];
+        return new SubmitThreadRouteTool;
     }
 }

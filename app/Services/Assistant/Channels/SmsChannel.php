@@ -3,6 +3,8 @@
 namespace App\Services\Assistant\Channels;
 
 use App\Ai\Agents\Assistant\ThreadRouterAgent;
+use App\Ai\Support\TimedPrompt;
+use App\Ai\Tools\Submissions\SubmitThreadRouteTool;
 use App\Enums\Assistant\AssistantSessionOrigin;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Enums\Billing\Feature;
@@ -131,7 +133,9 @@ class SmsChannel
         try {
             [$provider, $model] = $this->model->for($assistant);
 
-            return (bool) (new ThreadRouterAgent)->prompt("Last conversation:\n{$recent}\n\nNew message:\n{$text}", provider: $provider, model: $model)['continues'];
+            $route = TimedPrompt::run(new ThreadRouterAgent, "Last conversation:\n{$recent}\n\nNew message:\n{$text}", provider: $provider, model: $model);
+
+            return (bool) ($route->submission(SubmitThreadRouteTool::NAME)['continues'] ?? true);
         } catch (Throwable $e) {
             report($e);
 

@@ -3,17 +3,14 @@
 namespace App\Services\Agents;
 
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
-use App\Ai\Support\ToolSubmission;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitReflectionsTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Agents\ReflectionApplyBehavior;
 use App\Enums\Agents\ReflectionRunStatus;
 use App\Enums\Agents\ReflectionStatus;
 use App\Enums\Agents\ReflectionType;
 use App\Enums\Channels\Channel;
 use App\Enums\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
@@ -123,13 +120,7 @@ class ReflectionAnalyzer
             // happened while the model was analyzing is still picked up next time.
             $settings->forceFill(['last_run_at' => $reflectionRun->started_at])->save();
 
-            $run->forceFill([
-                'status' => RunStatus::Completed,
-                'output' => ['reflections_proposed' => $created],
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunCompleted($run));
+            $run->markCompleted(['reflections_proposed' => $created]);
         } catch (Throwable $e) {
             $reflectionRun->forceFill([
                 'status' => ReflectionRunStatus::Failed,
@@ -138,9 +129,7 @@ class ReflectionAnalyzer
                 'finished_at' => now(),
             ])->save();
 
-            $run->forceFill(['status' => RunStatus::Failed, 'error' => $message, 'finished_at' => now()])->save();
-
-            event(new RunFailed($run));
+            $run->markFailed($message);
         }
 
         $this->report($agent, $settings, $reflectionRun->fresh());
@@ -271,16 +260,11 @@ class ReflectionAnalyzer
         // would repeat.
         [$provider, $model] = $this->judgeModel->for($agent, $agent->evaluationSettings?->model, $agent->workspace_id, null);
 
-        $startedAt = now();
+        $result = TimedPrompt::run(new ReflectionReviewerAgent, $prompt, provider: $provider, model: $model);
 
-        $response = (new ReflectionReviewerAgent)->prompt($prompt, provider: $provider, model: $model);
+        $reflections = $result->submission(SubmitReflectionsTool::NAME)['reflections'] ?? [];
 
-        $reflections = ToolSubmission::arguments($response, SubmitReflectionsTool::NAME)['reflections'] ?? [];
-
-        return [
-            is_array($reflections) && array_is_list($reflections) ? $reflections : [],
-            ResponseUsage::from($response, $startedAt),
-        ];
+        return [is_array($reflections) && array_is_list($reflections) ? $reflections : [], $result->usage];
     }
 
     private function transcriptFor(AgentSession $session, int $number): string
@@ -408,15 +392,11 @@ class ReflectionAnalyzer
 
     private function openRun(ReflectionRun $reflectionRun, Agent $agent): Run
     {
-        $run = $reflectionRun->runs()->create([
+        return $reflectionRun->runs()->create([
             'workspace_id' => $agent->workspace_id,
             'trigger_type' => 'reflection',
             'input' => ['reflection_run_id' => $reflectionRun->id],
-        ]);
-
-        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-        return $run;
+        ])->markRunning();
     }
 
     private function report(Agent $agent, ReflectionSettings $settings, ReflectionRun $reflectionRun): void

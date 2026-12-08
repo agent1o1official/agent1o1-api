@@ -3,7 +3,8 @@
 namespace App\Services\Assistant\Briefings;
 
 use App\Ai\Agents\Assistant\BriefingWriterAgent;
-use App\Ai\Usage\ResponseUsage;
+use App\Ai\Support\TimedPrompt;
+use App\Ai\Tools\Submissions\SubmitBriefingTool;
 use App\Enums\Assistant\AssistantBriefingRunStatus;
 use App\Enums\Assistant\AssistantStyleKind;
 use App\Models\Assistant\Assistant;
@@ -125,17 +126,22 @@ class BriefingRunner
      */
     private function write(AssistantBriefingConfig $config, Assistant $assistant, Collection $items, CarbonInterface $now): array
     {
-        $startedAt = now();
         [$provider, $model] = $this->model->for($assistant);
 
-        $response = (new BriefingWriterAgent($this->instructions($config, $assistant)))
-            ->prompt($this->material($items, $now->copy()->tz($config->timezone())), provider: $provider, model: $model, timeout: (int) config('assistant.briefings.writer_timeout_seconds'));
+        $result = TimedPrompt::run(
+            new BriefingWriterAgent($this->instructions($config, $assistant)),
+            $this->material($items, $now->copy()->tz($config->timezone())),
+            provider: $provider,
+            model: $model,
+            timeout: (int) config('assistant.briefings.writer_timeout_seconds'),
+        );
+        $response = $result->submission(SubmitBriefingTool::NAME);
 
         return [
             'summary' => trim((string) ($response['summary'] ?? '')),
             'catch_up' => trim((string) ($response['catch_up'] ?? '')),
             'situations' => array_values((array) ($response['situations'] ?? [])),
-            'usage' => ResponseUsage::from($response, $startedAt),
+            'usage' => $result->usage,
         ];
     }
 

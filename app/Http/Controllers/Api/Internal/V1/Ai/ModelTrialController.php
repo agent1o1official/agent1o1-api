@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Ai\Usage\ResponseUsage;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Usage\TokenUsage;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Permission;
@@ -14,11 +13,10 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\ByokProviderRegistrar;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
-use App\Services\Billing\CreditMeter;
-use Illuminate\Support\Str;
 use Laravel\Ai\Exceptions\FailoverableException;
 use RuntimeException;
 use Throwable;
@@ -42,8 +40,7 @@ class ModelTrialController extends Controller
         ByokProviderRegistrar $byok,
         WorkspaceModels $models,
         CreditGate $creditGate,
-        CreditMeter $meter,
-        DeductCreditsAction $deductCredits,
+        ChargedPrompts $prompts,
     ) {
         $this->requirePermission(Permission::AgentChat);
 
@@ -62,7 +59,7 @@ class ModelTrialController extends Controller
         $startedAt = now();
 
         try {
-            $response = (new AdHocPromptAgent(self::INSTRUCTIONS))->prompt($request->validated('prompt'), provider: $provider);
+            $result = TimedPrompt::run(new AdHocPromptAgent(self::INSTRUCTIONS), $request->validated('prompt'), provider: $provider);
         } catch (FailoverableException) {
             return ApiResponse::error("{$catalog->display_name} is busy or rate-limited right now. Try again in a moment.", 503);
         } catch (Throwable $exception) {
@@ -79,20 +76,11 @@ class ModelTrialController extends Controller
             return ApiResponse::error("{$catalog->display_name} didn't answer. Try again, or pick another model.", 502);
         }
 
-        $usage = ResponseUsage::from($response, $startedAt);
-        $credits = $meter->costForModelTrial($usage);
-
-        $deductCredits->execute(
-            $workspace,
-            CreditTransactionType::ModelTrial,
-            (string) Str::orderedUuid(),
-            $credits,
-            "Model trial ({$catalog->display_name})",
-            allowOverdraft: true,
-        );
+        $usage = $result->usage;
+        $credits = $prompts->charge($workspace, CreditTransactionType::ModelTrial, $usage, "Model trial ({$catalog->display_name})");
 
         return ApiResponse::success(['trial' => [
-            'text' => $response->text,
+            'text' => $result->response->text,
             'duration_ms' => (int) $startedAt->diffInMilliseconds(now()),
             ...TokenUsage::fromArray($usage)->toArrayWithLegacyKeys(),
             'credits' => $credits,

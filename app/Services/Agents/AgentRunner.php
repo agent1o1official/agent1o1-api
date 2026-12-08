@@ -18,7 +18,6 @@ use App\Events\Agents\AgentActionsChanged;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Runs\RunCancelled;
 use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Exceptions\AgentTurnPausedException;
 use App\Exceptions\ModelNotOnPlanException;
 use App\Exceptions\RunStateException;
@@ -119,15 +118,10 @@ class AgentRunner
     {
         $turn = $this->openTurn($session, $message, $triggerType, $attachments, $skill, $replacing, $origin);
 
-        try {
-            $response = $turn->agent->prompt($message, $turn->attachments, provider: $turn->provider, model: $turn->model);
-
-            return $this->settleTurn($turn, $response);
-        } catch (Throwable $e) {
-            $this->failTurn($turn->run, $e);
-
-            throw $e;
-        }
+        return $this->orFail($turn->run, fn (): AgentMessage => $this->settleTurn(
+            $turn,
+            $turn->agent->prompt($message, $turn->attachments, provider: $turn->provider, model: $turn->model),
+        ));
     }
 
     /**
@@ -145,15 +139,10 @@ class AgentRunner
     {
         $resumption = $this->openResume($run);
 
-        try {
-            $response = $resumption->turn->agent->prompt($resumption->decisions, provider: $resumption->turn->provider, model: $resumption->turn->model);
-
-            return $this->settleResumedTurn($resumption, $response);
-        } catch (Throwable $e) {
-            $this->failTurn($run, $e);
-
-            throw $e;
-        }
+        return $this->orFail($run, fn (): AgentMessage => $this->settleResumedTurn(
+            $resumption,
+            $resumption->turn->agent->prompt($resumption->decisions, provider: $resumption->turn->provider, model: $resumption->turn->model),
+        ));
     }
 
     /**
@@ -205,23 +194,14 @@ class AgentRunner
      */
     public function streamBegun(Run $run): StreamedTurn
     {
-        try {
-            $session = $run->runnable;
-
-            if (! $session instanceof AgentSession) {
-                throw new InvalidArgumentException("Run [{$run->id}] is not an agent conversation turn.");
-            }
-
+        [$turn, $userMessage] = $this->orFail($run, function () use ($run): array {
+            $session = $this->sessionOf($run);
             $userMessage = $session->messages()->findOrFail($run->input['user_message_id'] ?? null);
             $skill = $userMessage->skill_id !== null ? Skill::query()->find($userMessage->skill_id) : null;
             $attachments = Artifact::query()->whereKey($run->input['attachment_ids'] ?? [])->get()->all();
 
-            $turn = $this->buildTurn($session, $run, $userMessage, $attachments, $skill);
-        } catch (Throwable $e) {
-            $this->failTurn($run, $e);
-
-            throw $e;
-        }
+            return [$this->buildTurn($session, $run, $userMessage, $attachments, $skill), $userMessage];
+        });
 
         $response = $turn->agent->stream($userMessage->content, $turn->attachments, provider: $turn->provider, model: $turn->model);
 
@@ -246,13 +226,7 @@ class AgentRunner
     {
         [$run, $userMessage, $stored] = $this->startTurn($session, $message, $triggerType, $attachments, $skill, $replacing, $origin);
 
-        try {
-            return $this->buildTurn($session, $run, $userMessage, $stored, $skill);
-        } catch (Throwable $e) {
-            $this->failTurn($run, $e);
-
-            throw $e;
-        }
+        return $this->orFail($run, fn (): AgentTurn => $this->buildTurn($session, $run, $userMessage, $stored, $skill));
     }
 
     /**
@@ -271,7 +245,7 @@ class AgentRunner
 
         $run = $this->claimTurn($session, $message, $triggerType);
 
-        try {
+        return $this->orFail($run, function () use ($session, $run, $message, $attachments, $skill, $replacing, $origin): array {
             // After the claim, so a turn still writing to these messages has
             // finished and a paused one has been closed out. Ids are
             // time-ordered, the same order the history is read in.
@@ -293,11 +267,7 @@ class AgentRunner
             $run->forceFill(['input' => [...$run->input, 'user_message_id' => $userMessage->id]])->save();
 
             return [$run, $userMessage, $this->storeAttachments($session, $run, $userMessage, $attachments)];
-        } catch (Throwable $e) {
-            $this->failTurn($run, $e);
-
-            throw $e;
-        }
+        });
     }
 
     /**
@@ -345,14 +315,7 @@ class AgentRunner
         return new AgentTurn(
             $session,
             $run,
-            new WorkspaceAgent(
-                $instructions,
-                $session,
-                $userMessage->id,
-                $tools,
-                GenerationSettings::fromAgent($agent),
-                historyTokens: $this->historyTokens($agent, $instructions, $tools),
-            ),
+            $this->workspaceAgent($agent, $session, $instructions, $tools, beforeMessageId: $userMessage->id),
             $provider,
             $model,
             array_map(fn (Artifact $artifact) => $artifact->toPromptAttachment(), $storedAttachments),
@@ -376,6 +339,27 @@ class AgentRunner
 
         // The agent's own choice of source, else the workspace's (null).
         return $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by, preference: SourcePreference::fromArray($agent->model_source));
+    }
+
+    /**
+     * The SDK agent for a turn of `$session`: the one place a conversation's
+     * `WorkspaceAgent` is put together, with its generation settings and its
+     * history held to what the model's context window can take. See
+     * `WorkspaceAgent::__construct()` for the two message ids.
+     *
+     * @param  array<int, mixed>  $tools
+     */
+    private function workspaceAgent(AgentModel $agent, AgentSession $session, string $instructions, array $tools, ?string $beforeMessageId = null, ?string $resumingMessageId = null): WorkspaceAgent
+    {
+        return new WorkspaceAgent(
+            $instructions,
+            $session,
+            $beforeMessageId,
+            $tools,
+            GenerationSettings::fromAgent($agent),
+            $resumingMessageId,
+            $this->historyTokens($agent, $instructions, $tools),
+        );
     }
 
     /**
@@ -447,9 +431,7 @@ class AgentRunner
                 'triggered_by' => $session->user_id,
             ]);
 
-            $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-            return $run;
+            return $run->markRunning();
         });
     }
 
@@ -508,24 +490,20 @@ class AgentRunner
 
     private function completeTurn(AgentSession $session, Run $run, AgentMessage $assistantMessage): AgentMessage
     {
-        $run->forceFill([
-            'status' => RunStatus::Completed,
-            // `message_id` lets `RecordRunCreditUsage` find the exact
-            // `AgentMessage` to charge for, without guessing at "the
-            // latest assistant message" for this session.
-            // Plain text for whoever reads the output outside the chat: its
-            // citation markers become numbers (`KnowledgeCitations::plain()`).
-            'output' => array_filter([
-                'text' => $this->citations->plain((string) $assistantMessage->content, $assistantMessage->citations),
-                'message_id' => $assistantMessage->id,
-                'stop_reason' => $assistantMessage->stop_reason,
-            ], fn (mixed $value): bool => $value !== null),
-            'finished_at' => now(),
-        ])->save();
+        // `message_id` lets `RecordRunCreditUsage` find the exact
+        // `AgentMessage` to charge for, without guessing at "the latest
+        // assistant message" for this session. Plain text for whoever reads
+        // the output outside the chat: its citation markers become numbers
+        // (`KnowledgeCitations::plain()`).
+        $output = array_filter([
+            'text' => $this->citations->plain((string) $assistantMessage->content, $assistantMessage->citations),
+            'message_id' => $assistantMessage->id,
+            'stop_reason' => $assistantMessage->stop_reason,
+        ], fn (mixed $value): bool => $value !== null);
 
         $session->forceFill(['last_activity_at' => now()])->save();
 
-        event(new RunCompleted($run));
+        $run->markCompleted($output);
 
         $this->subagentTasks->complete($session, $assistantMessage);
 
@@ -541,9 +519,7 @@ class AgentRunner
      */
     private function pauseTurn(AgentSession $session, Run $run, AgentMessage $assistantMessage, AgentResponse $response): AgentMessage
     {
-        $assistantMessage->forceFill(['paused_state' => [...PauseState::from($response), 'paused_at' => now()->toIso8601String()]])->save();
-
-        $actions = $this->linkPendingActions($run, $session, $assistantMessage);
+        $actions = $this->parkOnPendingActions($session, $run, $assistantMessage, $response);
 
         $run->forceFill([
             'status' => RunStatus::AwaitingApproval,
@@ -561,6 +537,20 @@ class AgentRunner
         $this->subagentTasks->awaitApproval($session);
 
         return $assistantMessage;
+    }
+
+    /**
+     * What every pause shares, a chat turn's or an embedded Agent node's:
+     * the reply so far keeps what resuming needs (`PauseState`) and the
+     * waiting calls are linked to it.
+     *
+     * @return Collection<int, AgentAction>
+     */
+    private function parkOnPendingActions(AgentSession $session, Run $run, AgentMessage $assistantMessage, AgentResponse $response): Collection
+    {
+        $assistantMessage->forceFill(['paused_state' => [...PauseState::from($response), 'paused_at' => now()->toIso8601String()]])->save();
+
+        return $this->linkPendingActions($run, $session, $assistantMessage);
     }
 
     /**
@@ -597,21 +587,45 @@ class AgentRunner
 
         $run->refresh();
 
+        return $this->orFail($run, fn (): Resumption => $this->prepareResumption(
+            $this->sessionOf($run),
+            $run,
+            AgentMessage::query()->findOrFail($run->output['message_id'] ?? null),
+        ));
+    }
+
+    /**
+     * Runs `$callback`, failing `$run` (`failTurn()`) before rethrowing
+     * anything it throws, so no step of a turn can leave it `running`.
+     *
+     * @template TReturn
+     *
+     * @param  callable(): TReturn  $callback
+     * @return TReturn
+     */
+    private function orFail(Run $run, callable $callback): mixed
+    {
         try {
-            $session = $run->runnable;
-
-            if (! $session instanceof AgentSession) {
-                throw new InvalidArgumentException("Run [{$run->id}] is not an agent conversation turn.");
-            }
-
-            $message = AgentMessage::query()->findOrFail($run->output['message_id'] ?? null);
-
-            return $this->prepareResumption($session, $run, $message);
+            return $callback();
         } catch (Throwable $e) {
             $this->failTurn($run, $e);
 
             throw $e;
         }
+    }
+
+    /**
+     * The conversation a turn's `Run` belongs to.
+     */
+    private function sessionOf(Run $run): AgentSession
+    {
+        $session = $run->runnable;
+
+        if (! $session instanceof AgentSession) {
+            throw new InvalidArgumentException("Run [{$run->id}] is not an agent conversation turn.");
+        }
+
+        return $session;
     }
 
     /**
@@ -639,7 +653,7 @@ class AgentRunner
             new AgentTurn(
                 $session,
                 $run,
-                new WorkspaceAgent($instructions, $session, null, $tools, GenerationSettings::fromAgent($agent), $message->id, $this->historyTokens($agent, $instructions, $tools)),
+                $this->workspaceAgent($agent, $session, $instructions, $tools, resumingMessageId: $message->id),
                 $provider,
                 $model,
             ),
@@ -874,14 +888,8 @@ class AgentRunner
             return;
         }
 
-        $run->forceFill([
-            'status' => RunStatus::Failed,
-            // An SDK error names the supplier: members get a plain reason.
-            'error' => app(PlatformSecrets::class)->redact(MemberErrorMessage::for($e)),
-            'finished_at' => now(),
-        ])->save();
-
-        event(new RunFailed($run));
+        // An SDK error names the supplier: members get a plain reason.
+        $run->markFailed(app(PlatformSecrets::class)->redact(MemberErrorMessage::for($e)));
     }
 
     /**
@@ -967,7 +975,7 @@ class AgentRunner
 
         $tools = $this->tools->toolsFor($agent, $run, $session);
 
-        $response = (new WorkspaceAgent($instructions, $session, $userMessage->id, $tools, GenerationSettings::fromAgent($agent), historyTokens: $this->historyTokens($agent, $instructions, $tools)))
+        $response = $this->workspaceAgent($agent, $session, $instructions, $tools, beforeMessageId: $userMessage->id)
             ->prompt($prompt, provider: $provider, model: $model);
 
         $usage = ResponseUsage::from($response, $startedAt);
@@ -1022,9 +1030,7 @@ class AgentRunner
      */
     private function pauseInConversation(AgentSession $session, Run $run, AgentMessage $assistantMessage, AgentResponse $response): never
     {
-        $assistantMessage->forceFill(['paused_state' => [...PauseState::from($response), 'paused_at' => now()->toIso8601String()]])->save();
-
-        $actions = $this->linkPendingActions($run, $session, $assistantMessage);
+        $actions = $this->parkOnPendingActions($session, $run, $assistantMessage, $response);
 
         event(new AgentActionsRequested($session, $run, $actions));
 

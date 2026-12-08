@@ -3,14 +3,10 @@
 namespace App\Services\Agents;
 
 use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
-use App\Ai\Support\ToolSubmission;
+use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Agents\SessionEvaluationGrade;
 use App\Enums\Agents\SessionEvaluationStatus;
-use App\Enums\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
@@ -94,13 +90,7 @@ class SessionEvaluator
                 'evaluated_at' => now(),
             ])->save();
 
-            $run->forceFill([
-                'status' => RunStatus::Completed,
-                'output' => ['grade' => $grade->value],
-                'finished_at' => now(),
-            ])->save();
-
-            event(new RunCompleted($run));
+            $run->markCompleted(['grade' => $grade->value]);
 
             if ($grade === SessionEvaluationGrade::NeedsAttention) {
                 $this->notifyAttention($evaluation->fresh());
@@ -108,9 +98,7 @@ class SessionEvaluator
         } catch (Throwable $e) {
             $evaluation->forceFill(['status' => SessionEvaluationStatus::Failed, 'error' => $e->getMessage()])->save();
 
-            $run->forceFill(['status' => RunStatus::Failed, 'error' => $e->getMessage(), 'finished_at' => now()])->save();
-
-            event(new RunFailed($run));
+            $run->markFailed($e->getMessage());
         }
 
         return $evaluation->fresh();
@@ -125,18 +113,9 @@ class SessionEvaluator
         $transcript = $this->transcriptFor($session);
         [$provider, $model] = $this->judgeModel->for($agent, $settings->model, $session->workspace_id, $session->user_id);
 
-        $startedAt = now();
+        $result = TimedPrompt::run(new SessionEvalJudgeAgent, SessionEvalJudgeAgent::promptFor($agent, $settings, $transcript), provider: $provider, model: $model);
 
-        $response = (new SessionEvalJudgeAgent)->prompt(
-            SessionEvalJudgeAgent::promptFor($agent, $settings, $transcript),
-            provider: $provider,
-            model: $model,
-        );
-
-        return [
-            ToolSubmission::arguments($response, SubmitEvaluationTool::NAME),
-            ResponseUsage::from($response, $startedAt),
-        ];
+        return [$result->submission(SubmitEvaluationTool::NAME), $result->usage];
     }
 
     private function transcriptFor(AgentSession $session): string
@@ -148,15 +127,11 @@ class SessionEvaluator
 
     private function openRun(AgentSessionEvaluation $evaluation, AgentSession $session): Run
     {
-        $run = $evaluation->runs()->create([
+        return $evaluation->runs()->create([
             'workspace_id' => $session->workspace_id,
             'trigger_type' => 'session_evaluation',
             'input' => ['agent_session_id' => $session->id],
-        ]);
-
-        $run->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
-
-        return $run;
+        ])->markRunning();
     }
 
     private function notifyAttention(AgentSessionEvaluation $evaluation): void

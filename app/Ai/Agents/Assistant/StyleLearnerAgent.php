@@ -2,9 +2,13 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use Illuminate\Contracts\JsonSchema\JsonSchema;
+use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use App\Ai\Tools\Submissions\SubmitStyleChangeTool;
+use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
+use Laravel\Ai\Contracts\HasTools;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 
 /**
@@ -12,9 +16,10 @@ use Laravel\Ai\Promptable;
  * something lasting about how they like to be answered, and if so, writes
  * the updated Tone or Design notes.
  */
-class StyleLearnerAgent implements Agent, HasStructuredOutput
+#[MaxSteps(1)]
+class StyleLearnerAgent implements Agent, HasStructuredOutput, HasTools
 {
-    use Promptable;
+    use Promptable, SubmitsStructuredOutput;
 
     public function instructions(): string
     {
@@ -29,13 +34,8 @@ class StyleLearnerAgent implements Agent, HasStructuredOutput
             PROMPT;
     }
 
-    public function schema(JsonSchema $schema): array
+    protected function submissionTool(): Tool
     {
-        return [
-            'change' => $schema->boolean()->required(),
-            'kind' => $schema->string()->enum(['tone', 'design', 'none'])->required(),
-            'notes' => $schema->string()->required(),
-            'reason' => $schema->string()->required(),
-        ];
+        return new SubmitStyleChangeTool;
     }
 }

@@ -3,7 +3,6 @@
 namespace App\Actions\Workflows;
 
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Exceptions\RunStateException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
@@ -74,7 +73,7 @@ class RetryRunAction
                 'triggered_by' => $triggeredBy?->id,
             ]);
 
-            $retry->forceFill(['status' => RunStatus::Running, 'started_at' => now()])->save();
+            $retry->markRunning();
 
             if ($fromNodeKey !== null) {
                 $this->carryOverUpstream($run, $retry, $graph, $fromNodeKey);

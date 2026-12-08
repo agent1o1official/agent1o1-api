@@ -2,16 +2,15 @@
 
 namespace App\Services\Assistant\Personalization;
 
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\StyleLearnerAgent;
-use App\Ai\Usage\ResponseUsage;
+use App\Ai\Tools\Submissions\SubmitStyleChangeTool;
 use App\Enums\Assistant\AssistantFeedbackStatus;
 use App\Enums\Assistant\AssistantStyleKind;
 use App\Enums\Assistant\AssistantStyleSource;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Assistant\AssistantFeedback;
+use App\Services\Ai\ChargedPrompts;
 use App\Services\Assistant\Runtime\AssistantModel;
-use App\Services\Billing\CreditMeter;
 
 /**
  * Turns one piece of feedback into a lasting Tone or Design change, or
@@ -22,26 +21,24 @@ class StyleLearner
     public function __construct(
         private readonly StyleProfiles $profiles,
         private readonly AssistantModel $model,
-        private readonly CreditMeter $meter,
-        private readonly DeductCreditsAction $deductCredits,
+        private readonly ChargedPrompts $prompts,
     ) {}
 
     public function learn(AssistantFeedback $feedback): AssistantFeedback
     {
         $assistant = $feedback->assistant;
-        $startedAt = now();
         [$provider, $model] = $this->model->for($assistant);
 
-        $response = (new StyleLearnerAgent)->prompt($this->prompt($feedback), provider: $provider, model: $model);
-
-        $this->deductCredits->execute(
+        $response = $this->prompts->run(
             $assistant->workspace,
+            new StyleLearnerAgent,
+            $this->prompt($feedback),
             CreditTransactionType::AssistantTurn,
-            $feedback->id,
-            $this->meter->costForAssistantTurn(ResponseUsage::from($response, $startedAt)),
             'Personal assistant learning from feedback',
-            allowOverdraft: true,
-        );
+            $provider,
+            $model,
+            sourceId: $feedback->id,
+        )->submission(SubmitStyleChangeTool::NAME);
 
         $kind = AssistantStyleKind::tryFrom((string) ($response['kind'] ?? ''));
 
