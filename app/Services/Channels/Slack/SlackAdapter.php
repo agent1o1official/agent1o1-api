@@ -20,7 +20,9 @@ use InvalidArgumentException;
 /**
  * Agents on Slack, through the platform's Slack app: replies go into the
  * message's thread as mrkdwn, approvals and question options as buttons
- * (handled by `SlackInteractionsController`).
+ * (handled by `SlackInteractionsController`). An answer is shown as it is
+ * written with Slack's own streaming where it can be (`SlackStreams`), and
+ * a long one goes into a canvas (`SlackCanvases`).
  */
 class SlackAdapter implements ChannelAdapter, DownloadsFiles
 {
@@ -36,6 +38,8 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         private readonly ChatApprovalLinks $approvalLinks,
         private readonly SealedValues $sealed,
         private readonly SlackAssistantThreads $panelThreads,
+        private readonly SlackStreams $streams,
+        private readonly SlackCanvases $canvases,
     ) {}
 
     public function channel(): Channel
@@ -125,6 +129,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
     {
         $context = $conversation->context ?? [];
         $threadTs = filled($context['thread_ts'] ?? null) ? (string) $context['thread_ts'] : null;
+        $reply = $this->withCanvas($conversation, $reply);
 
         $ts = $this->slack->postMessage(
             $this->install($conversation->connection),
@@ -144,15 +149,74 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         return $ts;
     }
 
+    /**
+     * `$messageId` is the placeholder's: while the answer is written it
+     * streams (or edits the placeholder), and the finished reply ends the
+     * stream or replaces the placeholder.
+     */
     public function update(ChannelConversation $conversation, string $messageId, ChannelReply $reply): void
     {
-        $this->slack->updateMessage(
-            $this->install($conversation->connection),
-            (string) ($conversation->context['channel'] ?? ''),
-            $messageId,
-            $this->text($reply),
-            $this->blocks($reply),
-        );
+        $install = $this->install($conversation->connection);
+        $context = $conversation->context ?? [];
+        $channel = (string) ($context['channel'] ?? '');
+
+        if ($reply->partial && $this->streams->show($install, $context, $messageId, $reply->textSoFar())) {
+            return;
+        }
+
+        $stream = $reply->partial ? null : $this->streams->for($install, $channel, $messageId);
+
+        if ($stream !== null) {
+            $this->finishStream($install, $conversation, $messageId, $stream, $reply);
+
+            return;
+        }
+
+        $reply = $this->withCanvas($conversation, $reply);
+
+        $this->slack->updateMessage($install, $channel, $messageId, $this->text($reply), $this->blocks($reply));
+    }
+
+    /**
+     * A long answer ends the stream with a link to its canvas; any other
+     * ends it with the rest of its text and its buttons.
+     *
+     * @param  array{ts: string, sent: string}  $stream
+     */
+    private function finishStream(SlackWorkspace $install, ChannelConversation $conversation, string $placeholderTs, array $stream, ChannelReply $reply): void
+    {
+        $channel = (string) ($conversation->context['channel'] ?? '');
+        $link = $this->canvases->wants($reply) ? $this->canvases->publish($install, $conversation->context ?? [], $reply, $this->canvasTitle($conversation)) : null;
+
+        if ($link !== null) {
+            $summary = $this->canvases->summary($reply, $link);
+            $this->streams->finish($install, $channel, $placeholderTs, $stream, "\n\n…\n\n".$this->canvases->linkLine($link), $this->buttonBlocks($reply), $this->text($summary), $this->blocks($summary));
+
+            return;
+        }
+
+        $this->streams->finish($install, $channel, $placeholderTs, $stream, SlackStreams::rest($stream, $reply->text), $this->buttonBlocks($reply), $this->text($reply), $this->blocks($reply));
+    }
+
+    /**
+     * The reply, or its opening and a link to a canvas holding all of it.
+     */
+    private function withCanvas(ChannelConversation $conversation, ChannelReply $reply): ChannelReply
+    {
+        if (! $this->canvases->wants($reply)) {
+            return $reply;
+        }
+
+        $link = $this->canvases->publish($this->install($conversation->connection), $conversation->context ?? [], $reply, $this->canvasTitle($conversation));
+
+        return $link === null ? $reply : $this->canvases->summary($reply, $link);
+    }
+
+    private function canvasTitle(ChannelConversation $conversation): string
+    {
+        $title = trim((string) $conversation->session?->title);
+
+        return $title !== '' ? $title : 'Answer from '.($conversation->deployment?->agent?->name ?? 'your agent');
     }
 
     public function permalink(ChannelConversation $conversation): ?string
@@ -194,6 +258,19 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
         foreach ($this->sections(SlackMarkdown::convert($reply->text)) as $section) {
             $blocks[] = ['type' => 'section', 'text' => ['type' => 'mrkdwn', 'text' => $section]];
         }
+
+        return [...$blocks, ...$this->buttonBlocks($reply)];
+    }
+
+    /**
+     * The reply's buttons (approvals, a question's options, agents to pick
+     * from) and its footer: what goes under its text.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function buttonBlocks(ChannelReply $reply): array
+    {
+        $blocks = [];
 
         if ($reply->approvals !== null && $reply->approvals->isNotEmpty()) {
             // The approval card without its header: the reply text above says what it is.

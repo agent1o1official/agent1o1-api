@@ -49,7 +49,7 @@ class StreamChannelReplyJob implements ShouldQueue
 
             $preview = Str::limit($text, (int) config('channels.streaming.max_preview_chars'), '');
 
-            $outbox->revise($conversation, ReplyKeys::placeholder($this->runId), ChannelReply::text($preview.' …'));
+            $outbox->revise($conversation, ReplyKeys::placeholder($this->runId), ChannelReply::partial($preview));
         }, wait: false);
     }
 }

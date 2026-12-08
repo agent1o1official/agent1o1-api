@@ -72,8 +72,12 @@ it('starts the agent\'s own app with its webhook URLs and a manifest to create i
         ->assertJsonPath('data.slack_app.manifest.settings.interactivity.request_url', route('hooks.slack-apps.interactions', $app))
         ->assertJsonPath('data.slack_app.manifest.features.assistant_view.assistant_description', 'Knows the pipeline.');
 
-    expect($response->json('data.slack_app.manifest.oauth_config.scopes.bot'))->toContain('assistant:write')
-        ->and($response->json('data.slack_app.manifest.settings.event_subscriptions.bot_events'))->toContain('assistant_thread_started', 'assistant_thread_context_changed');
+    expect($response->json('data.slack_app.manifest.oauth_config.scopes.bot'))->toContain('assistant:write', 'links:write', 'canvases:write')
+        ->and($response->json('data.slack_app.manifest.settings.event_subscriptions.bot_events'))->toContain('assistant_thread_started', 'assistant_thread_context_changed', 'link_shared', 'function_executed')
+        ->and($response->json('data.slack_app.manifest.features.unfurl_domains'))->toBe(['app.example.test'])
+        ->and($response->json('data.slack_app.manifest.functions.ask_agent.title'))->toBe('Ask Sales Bot')
+        ->and($response->json('data.slack_app.manifest.functions'))->not->toHaveKey('run_workflow')
+        ->and($response->json('data.slack_app.manifest.settings.function_runtime'))->toBe('remote');
 
     // Starting again gives back the same app.
     $this->postJson($this->url)->assertCreated();

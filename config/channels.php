@@ -22,6 +22,16 @@ return [
         'max_preview_chars' => 1500,
     ],
 
+    'slack' => [
+        // Show agent answers with Slack's own streaming (`chat.startStream`)
+        // rather than editing the placeholder. Off falls back to edits.
+        'native_streaming' => (bool) env('SLACK_NATIVE_STREAMING', true),
+
+        // Answers at least this long go into a Slack canvas, with their
+        // opening and a link in the thread. 0 keeps every answer a message.
+        'canvas_min_chars' => (int) env('SLACK_CANVAS_MIN_CHARS', 4000),
+    ],
+
     'email' => [
         // Agents get <address>@<domain>. The inbound mail provider must
         // deliver this domain to /api/hooks/assistant/email (the assistant's

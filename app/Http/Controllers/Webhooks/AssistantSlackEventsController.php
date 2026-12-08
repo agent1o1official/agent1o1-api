@@ -5,9 +5,8 @@ namespace App\Http\Controllers\Webhooks;
 use App\Http\Controllers\Controller;
 use App\Jobs\Assistant\HandleSlackMessageJob;
 use App\Jobs\Channels\HandleSlackAgentEventJob;
-use App\Jobs\Channels\HandleSlackAssistantThreadJob;
+use App\Jobs\Channels\HandleSlackAppEventJob;
 use App\Models\Assistant\AssistantSlackInstall;
-use App\Services\Channels\Slack\SlackAssistantThreads;
 use App\Services\Channels\Slack\SlackEvents;
 use App\Services\Channels\Slack\SlackSignature;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +20,8 @@ use Illuminate\Support\Facades\Cache;
  * thread, a DM naming an agent: see `SlackEvents`) or the assistant (every
  * other DM). Slack retries events it thinks were missed, so each is handled
  * once. Chats opened in Slack's Agents panel are DM threads like any other;
- * Slack's events about the panel itself go to `SlackAssistantThreads`.
+ * events about the app itself (the panel, a pasted link to the app, a
+ * Workflow Builder step) go to `HandleSlackAppEventJob`.
  */
 class AssistantSlackEventsController extends Controller
 {
@@ -45,9 +45,9 @@ class AssistantSlackEventsController extends Controller
 
         $install = AssistantSlackInstall::query()->where('slack_team_id', $teamId)->first();
 
-        if (SlackAssistantThreads::isThreadEvent($event)) {
+        if (HandleSlackAppEventJob::handles($event)) {
             if ($install !== null) {
-                dispatch(HandleSlackAssistantThreadJob::for($install, $event));
+                dispatch(HandleSlackAppEventJob::for($install, $event));
             }
 
             return response()->json(['ok' => true]);

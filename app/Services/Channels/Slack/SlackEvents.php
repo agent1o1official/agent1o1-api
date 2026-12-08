@@ -80,7 +80,7 @@ class SlackEvents
             threadKey: "{$channel}:{$threadTs}",
             messageRef: (string) $event['ts'],
             text: $this->withoutMention($install, (string) ($event['text'] ?? '')),
-            context: ['team_id' => $install->slackTeamId(), 'channel' => $channel, 'thread_ts' => $threadTs],
+            context: ['team_id' => $install->slackTeamId(), 'channel' => $channel, 'thread_ts' => $threadTs, 'user_id' => (string) $event['user']],
             isDirect: ($event['channel_type'] ?? null) === 'im' || str_starts_with($channel, 'D'),
             startsThread: ! isset($event['thread_ts']) || $event['thread_ts'] === $event['ts'],
             files: $this->files($event),
