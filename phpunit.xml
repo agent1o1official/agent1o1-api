@@ -15,6 +15,7 @@
     <source>
         <include>
             <directory>app</directory>
+            <directory>packages/node-kit/src</directory>
         </include>
     </source>
     <php>

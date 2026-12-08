@@ -4,8 +4,44 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "74d69538e9d2d886e420ecc9620516da",
+    "content-hash": "57dbf47f509aaef4f3724a0e2015a641",
     "packages": [
+        {
+            "name": "agent1o1/node-kit",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/node-kit",
+                "reference": "326c90873f13187ec52345bb06cb29ccba809ebf"
+            },
+            "require": {
+                "illuminate/console": "^13.0",
+                "illuminate/filesystem": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Agent1o1\\NodeKit\\NodeKitServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\NodeKit\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Declare workflow nodes with attributes: names, schemas, discovery and a lock file that keeps node types stable.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "aws/aws-crt-php",
             "version": "v1.2.7",
@@ -15063,5 +15099,5 @@
         "php": "^8.5"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
