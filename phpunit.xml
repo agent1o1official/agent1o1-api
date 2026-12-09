@@ -11,6 +11,12 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <testsuite name="ApiClient">
+            <directory>packages/api-client/tests</directory>
+        </testsuite>
+        <testsuite name="NodeKit">
+            <directory>packages/node-kit/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
