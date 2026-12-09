@@ -23,7 +23,7 @@ beforeEach(function () {
 });
 
 /**
- * A subscription on a fresh workspace.
+ * A subscription on a fresh workspace. Force-filled: the dunning columns are not mass assignable.
  *
  * @param  array<string, mixed>  $attributes
  */
@@ -31,7 +31,7 @@ function subscribe(Plan $plan, string $priceKey = 'm', array $attributes = [], ?
 {
     $workspace ??= app(WorkspaceService::class)->create(User::factory()->create($owner), ['name' => 'Workspace '.Str::random(5)]);
 
-    return Subscription::query()->create([
+    $subscription = (new Subscription)->forceFill([
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
@@ -41,6 +41,9 @@ function subscribe(Plan $plan, string $priceKey = 'm', array $attributes = [], ?
         'gateway_price' => "price_{$plan->slug}_{$priceKey}",
         ...$attributes,
     ]);
+    $subscription->save();
+
+    return $subscription;
 }
 
 function backdate(Subscription $subscription, $at): Subscription
