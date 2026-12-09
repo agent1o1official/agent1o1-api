@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\Pipedrive\PipedriveClient;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

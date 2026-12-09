@@ -1,6 +1,19 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoDesk\AbstractZohoDeskNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskAddCommentNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskCreateTicketNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskDeleteTicketNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskFindContactNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskGetTicketNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskListChangedTicketsNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskListCustomerRepliesNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskListTicketsNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskOptions;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskSendReplyNode;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskUpdateTicketNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,22 +25,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoDesk\AbstractZohoDeskNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskAddCommentNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskCreateTicketNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskDeleteTicketNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskFindContactNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskGetTicketNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskListChangedTicketsNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskListCustomerRepliesNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskListTicketsNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskSendReplyNode;
-use App\Nodes\Integrations\ZohoDesk\ZohoDeskUpdateTicketNode;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Triggers\Push\ZohoDeskSource;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoDeskOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -248,7 +248,7 @@ describe('zoho desk options', function () {
     it('lists departments and active agents', function () {
         fakeZohoDesk(['GET /departments' => ['data' => [['id' => '7001', 'name' => 'Support'], ['id' => '7002', 'name' => 'Billing']]], 'GET /agents' => ['data' => [['id' => '5', 'firstName' => 'Ada', 'lastName' => 'Lovelace', 'emailId' => 'ada@acme.com']]]]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', credentialData: zdeskData());
+        $query = new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', credentialData: zdeskData());
         $source = app(ZohoDeskOptions::class);
 
         expect($source->load('zoho_desk.departments', $query)->toArray()['options'])->toBe([['value' => '7001', 'label' => 'Support'], ['value' => '7002', 'label' => 'Billing']])

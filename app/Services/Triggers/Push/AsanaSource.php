@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\Asana\AsanaClient;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

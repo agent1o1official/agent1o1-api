@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\Outlook\OutlookClient;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

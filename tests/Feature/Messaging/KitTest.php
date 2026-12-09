@@ -1,6 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Kit\AbstractKitNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitAddSubscriberToFormNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitCreateBroadcastNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitCreateOrUpdateSubscriberNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitCreatePurchaseNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitListSubscribersNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitOptions;
+use Agent1o1\Toolbox\Integrations\Kit\KitTagSubscriberNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitUntagSubscriberNode;
+use Agent1o1\Toolbox\Integrations\Kit\KitUpdateSubscriberNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,20 +23,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Kit\AbstractKitNode;
-use App\Nodes\Integrations\Kit\KitAddSubscriberToFormNode;
-use App\Nodes\Integrations\Kit\KitCreateBroadcastNode;
-use App\Nodes\Integrations\Kit\KitCreateOrUpdateSubscriberNode;
-use App\Nodes\Integrations\Kit\KitCreatePurchaseNode;
-use App\Nodes\Integrations\Kit\KitListSubscribersNode;
-use App\Nodes\Integrations\Kit\KitTagSubscriberNode;
-use App\Nodes\Integrations\Kit\KitUntagSubscriberNode;
-use App\Nodes\Integrations\Kit\KitUpdateSubscriberNode;
 use App\Services\Triggers\Push\KitSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\KitOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -214,7 +214,7 @@ describe('kit nodes', function () {
 describe('kit dropdowns', function () {
     it('lists tags with the next page cursor and filters by what was typed', function () {
         fakeKit(['GET /tags' => kitPage('tags', [['id' => 1, 'name' => 'Customer'], ['id' => 2, 'name' => 'Lead']], 'next9')]);
-        $query = fn (?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'kit_key', $search);
+        $query = fn (?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'kit_key', $search);
         $source = app(KitOptions::class);
 
         expect($source->load('kit.tags', $query())->toArray())->toBe(['options' => [['value' => '1', 'label' => 'Customer'], ['value' => '2', 'label' => 'Lead']], 'next_cursor' => 'next9'])

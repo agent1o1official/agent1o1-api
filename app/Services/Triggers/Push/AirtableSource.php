@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\Airtable\AirtableClient;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

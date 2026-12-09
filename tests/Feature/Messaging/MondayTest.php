@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Monday\AbstractMondayNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayAddUpdateNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayCreateItemNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayGetBoardNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayGetItemNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayListItemsNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayListUpdatedItemsNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayMoveItemNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayOptions;
+use Agent1o1\Toolbox\Integrations\Monday\MondaySetColumnNode;
+use Agent1o1\Toolbox\Integrations\Monday\MondayUpdateItemNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,21 +24,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Monday\AbstractMondayNode;
-use App\Nodes\Integrations\Monday\MondayAddUpdateNode;
-use App\Nodes\Integrations\Monday\MondayCreateItemNode;
-use App\Nodes\Integrations\Monday\MondayGetBoardNode;
-use App\Nodes\Integrations\Monday\MondayGetItemNode;
-use App\Nodes\Integrations\Monday\MondayListItemsNode;
-use App\Nodes\Integrations\Monday\MondayListUpdatedItemsNode;
-use App\Nodes\Integrations\Monday\MondayMoveItemNode;
-use App\Nodes\Integrations\Monday\MondaySetColumnNode;
-use App\Nodes\Integrations\Monday\MondayUpdateItemNode;
 use App\Services\Triggers\Push\MondaySource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\MondayOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -205,7 +205,7 @@ describe('monday dropdowns', function () {
             'groups { id title } columns' => ['boards' => [['groups' => [['id' => 'topics', 'title' => 'This week']], 'columns' => [['id' => 'status', 'title' => 'Status', 'type' => 'status']]]]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'mon_token');
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'mon_token');
         $source = app(MondayOptions::class);
 
         expect($source->load('monday.boards', $query())->toArray()['options'])->toBe([['value' => '55', 'label' => 'Marketing']])

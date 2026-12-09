@@ -2,10 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Integrations\Discord\DiscordInteraction;
 use App\Contracts\Triggers\ProviderIngress;
 use App\Contracts\Triggers\RepliesToDelivery;
 use App\Models\Triggers\ProviderWatch;
-use App\Nodes\Integrations\Discord\DiscordInteraction;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 

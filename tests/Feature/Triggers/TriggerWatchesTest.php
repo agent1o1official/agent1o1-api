@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListIssuesNode;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -14,7 +15,6 @@ use App\Models\Triggers\TriggerSubscription;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Nodes\Integrations\GitHub\GitHubListIssuesNode;
 use App\Services\Triggers\Push\GmailMessageSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workspaces\WorkspaceService;

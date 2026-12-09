@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Brevo\AbstractBrevoNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoAddContactsToListNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoCreateOrUpdateContactNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoDeleteContactNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoListCampaignsNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoListContactsNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoOptions;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoSendEmailNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoSendSmsNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoTrackEventNode;
+use Agent1o1\Toolbox\Integrations\Brevo\BrevoUpdateContactNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -9,20 +21,8 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Brevo\AbstractBrevoNode;
-use App\Nodes\Integrations\Brevo\BrevoAddContactsToListNode;
-use App\Nodes\Integrations\Brevo\BrevoCreateOrUpdateContactNode;
-use App\Nodes\Integrations\Brevo\BrevoDeleteContactNode;
-use App\Nodes\Integrations\Brevo\BrevoListCampaignsNode;
-use App\Nodes\Integrations\Brevo\BrevoListContactsNode;
-use App\Nodes\Integrations\Brevo\BrevoSendEmailNode;
-use App\Nodes\Integrations\Brevo\BrevoSendSmsNode;
-use App\Nodes\Integrations\Brevo\BrevoTrackEventNode;
-use App\Nodes\Integrations\Brevo\BrevoUpdateContactNode;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\BrevoOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -224,7 +224,7 @@ describe('brevo dropdowns', function () {
             'GET /contacts/lists' => ['lists' => [['id' => 4, 'name' => 'Newsletter', 'uniqueSubscribers' => 120]], 'count' => 120],
             'GET /senders' => ['senders' => [['id' => 1, 'name' => 'Acme', 'email' => 'hello@acme.com', 'active' => true], ['id' => 2, 'name' => 'Old', 'email' => 'old@acme.com', 'active' => false]]],
         ]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'brevo_key');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'brevo_key');
         $source = app(BrevoOptions::class);
 
         expect($source->load('brevo.lists', $query)->toArray())->toBe(['options' => [['value' => '4', 'label' => 'Newsletter', 'description' => '120 contacts']], 'next_cursor' => '50'])

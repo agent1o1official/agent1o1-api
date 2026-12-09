@@ -1,18 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubCreateCommentNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubCreateIssueNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubCreatePullRequestNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubCreateRepoNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubGetIssueNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubGetRepoNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListCommitsNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListIssuesNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListPullRequestsNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListReposNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubMergePullRequestNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GitHub\GitHubCreateCommentNode;
-use App\Nodes\Integrations\GitHub\GitHubCreateIssueNode;
-use App\Nodes\Integrations\GitHub\GitHubCreatePullRequestNode;
-use App\Nodes\Integrations\GitHub\GitHubCreateRepoNode;
-use App\Nodes\Integrations\GitHub\GitHubGetIssueNode;
-use App\Nodes\Integrations\GitHub\GitHubGetRepoNode;
-use App\Nodes\Integrations\GitHub\GitHubListCommitsNode;
-use App\Nodes\Integrations\GitHub\GitHubListIssuesNode;
-use App\Nodes\Integrations\GitHub\GitHubListPullRequestsNode;
-use App\Nodes\Integrations\GitHub\GitHubListReposNode;
-use App\Nodes\Integrations\GitHub\GitHubMergePullRequestNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every github node under its own type string', function () {
@@ -220,7 +220,7 @@ const GH_BASE = ['access_token' => 'ghp-test', 'repo' => 'acme/widgets'];
  */
 function runGitHub(string $class, array $config = []): array
 {
-    return app("App\\Nodes\\Integrations\\GitHub\\{$class}")->execute(Run::factory()->create(), [...GH_BASE, ...$config], []);
+    return app("Agent1o1\\Toolbox\\Integrations\\GitHub\\{$class}")->execute(Run::factory()->create(), [...GH_BASE, ...$config], []);
 }
 
 dataset('github actions', [
@@ -408,7 +408,7 @@ it('registers every new github node under the github category', function () {
 
 it('marks destructive github nodes as destructive', function () {
     foreach (['DeleteFile', 'DeleteBranch', 'DeleteComment'] as $name) {
-        expect(app("App\\Nodes\\Integrations\\GitHub\\GitHub{$name}Node")->effect([])->value)->toBe('destructive');
+        expect(app("Agent1o1\\Toolbox\\Integrations\\GitHub\\GitHub{$name}Node")->effect([])->value)->toBe('destructive');
     }
 
     expect(app(GitHubMergePullRequestNode::class)->effect([])->value)->toBe('external')

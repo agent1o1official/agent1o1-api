@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsAddSheetNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsAppendValuesNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsClearRangeNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsCreateSpreadsheetNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsDeleteRowsNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsGetSpreadsheetInfoNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsGetValuesNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsListUpdatedRowsNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsLookupRowsNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsUpdateValuesNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsAddSheetNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsAppendValuesNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsClearRangeNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsCreateSpreadsheetNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsDeleteRowsNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsGetSpreadsheetInfoNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsGetValuesNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsListUpdatedRowsNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsLookupRowsNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsUpdateValuesNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every google sheets node under its own type string', function () {

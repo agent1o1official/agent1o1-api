@@ -2,7 +2,7 @@
 
 namespace App\Services\Assistant\Inbox;
 
-use App\Integrations\Gmail\GmailClient;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Services\Connectors\ConnectorTokens;
 use Carbon\CarbonInterface;

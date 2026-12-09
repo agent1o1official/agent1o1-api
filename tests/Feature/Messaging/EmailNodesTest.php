@@ -1,15 +1,15 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Email\EmailParseInboundNode;
+use Agent1o1\Toolbox\Integrations\Email\EmailSendEmailNode;
+use Agent1o1\Toolbox\Integrations\Email\EmailSendToManyNode;
+use Agent1o1\Toolbox\Integrations\Email\EmailValidateAddressNode;
+use Agent1o1\Toolbox\Integrations\Email\SmtpMailer;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Email\EmailParseInboundNode;
-use App\Nodes\Integrations\Email\EmailSendEmailNode;
-use App\Nodes\Integrations\Email\EmailSendToManyNode;
-use App\Nodes\Integrations\Email\EmailValidateAddressNode;
-use App\Services\Connectors\SmtpMailer;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\Mime\Email;
 

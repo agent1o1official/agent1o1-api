@@ -1,6 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoBooks\AbstractZohoBooksNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksCreateBillNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksCreateCustomerNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksCreateInvoiceNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksCreateItemNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksDeleteInvoiceNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksEmailInvoiceNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksGetInvoiceNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksListInvoicesNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksListNewCustomersNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksListNewInvoicesNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksMarkInvoiceNode;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksOptions;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksRecordPaymentNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,22 +25,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoBooks\AbstractZohoBooksNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksCreateBillNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksCreateCustomerNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksCreateInvoiceNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksCreateItemNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksDeleteInvoiceNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksEmailInvoiceNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksGetInvoiceNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksListInvoicesNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksListNewCustomersNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksListNewInvoicesNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksMarkInvoiceNode;
-use App\Nodes\Integrations\ZohoBooks\ZohoBooksRecordPaymentNode;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoBooksOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -260,7 +260,7 @@ describe('zoho books options', function () {
     it('lists customers by name a page at a time', function () {
         fakeZohoBooks(['GET /contacts' => ['contacts' => [['contact_id' => '1', 'contact_name' => 'Acme Inc', 'email' => 'a@acme.com']], 'page_context' => ['has_more_page' => true]]]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', 'acm', credentialData: zbooksData());
+        $query = new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', 'acm', credentialData: zbooksData());
 
         $page = app(ZohoBooksOptions::class)->load('zoho_books.customers', $query);
 

@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Airtable\AbstractAirtableNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableAddCommentNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableCreateRecordNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableCreateRecordsNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableDeleteRecordNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableFindRecordNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableListRecordsNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableListUpdatedRecordsNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableOptions;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableUpdateRecordNode;
+use Agent1o1\Toolbox\Integrations\Airtable\AirtableUpsertRecordNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,21 +24,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Airtable\AbstractAirtableNode;
-use App\Nodes\Integrations\Airtable\AirtableAddCommentNode;
-use App\Nodes\Integrations\Airtable\AirtableCreateRecordNode;
-use App\Nodes\Integrations\Airtable\AirtableCreateRecordsNode;
-use App\Nodes\Integrations\Airtable\AirtableDeleteRecordNode;
-use App\Nodes\Integrations\Airtable\AirtableFindRecordNode;
-use App\Nodes\Integrations\Airtable\AirtableListRecordsNode;
-use App\Nodes\Integrations\Airtable\AirtableListUpdatedRecordsNode;
-use App\Nodes\Integrations\Airtable\AirtableUpdateRecordNode;
-use App\Nodes\Integrations\Airtable\AirtableUpsertRecordNode;
 use App\Services\Triggers\Push\AirtableSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\AirtableOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -230,7 +230,7 @@ describe('airtable dropdowns', function () {
             'GET /meta/bases/'.AIRTABLE_BASE.'/tables' => ['tables' => [['id' => 'tblAaa', 'name' => 'Campaigns']]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'pat_test');
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'pat_test');
         $source = app(AirtableOptions::class);
 
         expect($source->load('airtable.bases', $query())->toArray())->toBe(['options' => [['value' => AIRTABLE_BASE, 'label' => 'Marketing']], 'next_cursor' => 'next1'])

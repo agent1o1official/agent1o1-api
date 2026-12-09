@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleAnalytics\GoogleAnalyticsListPropertiesNode;
+use Agent1o1\Toolbox\Integrations\GoogleAnalytics\GoogleAnalyticsRunRealtimeReportNode;
+use Agent1o1\Toolbox\Integrations\GoogleAnalytics\GoogleAnalyticsRunReportNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GoogleAnalytics\GoogleAnalyticsListPropertiesNode;
-use App\Nodes\Integrations\GoogleAnalytics\GoogleAnalyticsRunRealtimeReportNode;
-use App\Nodes\Integrations\GoogleAnalytics\GoogleAnalyticsRunReportNode;
 use Illuminate\Support\Facades\Http;
 
 const GA_BASE = ['access_token' => 'ya29-test'];

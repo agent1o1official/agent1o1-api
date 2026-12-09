@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Resend\AbstractResendNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendAddContactNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendCancelEmailNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendCreateBroadcastNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendGetContactNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendListEmailsNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendOptions;
+use Agent1o1\Toolbox\Integrations\Resend\ResendRescheduleEmailNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendSendBatchNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendSendBroadcastNode;
+use Agent1o1\Toolbox\Integrations\Resend\ResendSendEmailNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,21 +24,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Resend\AbstractResendNode;
-use App\Nodes\Integrations\Resend\ResendAddContactNode;
-use App\Nodes\Integrations\Resend\ResendCancelEmailNode;
-use App\Nodes\Integrations\Resend\ResendCreateBroadcastNode;
-use App\Nodes\Integrations\Resend\ResendGetContactNode;
-use App\Nodes\Integrations\Resend\ResendListEmailsNode;
-use App\Nodes\Integrations\Resend\ResendRescheduleEmailNode;
-use App\Nodes\Integrations\Resend\ResendSendBatchNode;
-use App\Nodes\Integrations\Resend\ResendSendBroadcastNode;
-use App\Nodes\Integrations\Resend\ResendSendEmailNode;
 use App\Services\Triggers\Push\ResendSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ResendOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -227,7 +227,7 @@ describe('resend nodes', function () {
 describe('resend dropdowns', function () {
     it('lists audiences and domains with their status', function () {
         fakeResend(['GET /audiences' => ['data' => [['id' => 'aud1', 'name' => 'Newsletter']]], 'GET /domains' => ['data' => [['id' => 'd1', 'name' => 'acme.com', 'status' => 'verified']]]]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 're_key');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 're_key');
         $source = app(ResendOptions::class);
 
         expect($source->load('resend.audiences', $query)->toArray()['options'])->toBe([['value' => 'aud1', 'label' => 'Newsletter']])

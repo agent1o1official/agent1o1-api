@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Slack;
 
-use App\Integrations\Slack\SlackUrlClient;
+use Agent1o1\Toolbox\Integrations\Slack\SlackUrlClient;
 use Throwable;
 
 /**

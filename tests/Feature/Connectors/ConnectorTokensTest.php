@@ -1,11 +1,11 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailListMessagesNode;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Nodes\Integrations\Gmail\GmailListMessagesNode;
 use App\Services\Connectors\ConnectorTokens;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;

@@ -4,8 +4,8 @@ namespace App\Services\Agents\Knowledge\Readers;
 
 use Agent1o1\Toolbox\Http\Safety\BlockedUrlException;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
+use Agent1o1\Toolbox\Integrations\Web\LinkClient;
 use App\Enums\Agents\KnowledgeSourceType;
-use App\Integrations\Web\LinkClient;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\Knowledge\KnowledgeBatch;
 use App\Services\Agents\Knowledge\KnowledgeDocumentData;

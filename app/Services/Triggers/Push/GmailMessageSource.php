@@ -2,9 +2,9 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Integrations\Gmail\GmailClient;
 use App\Contracts\Triggers\RefreshesWatchForTrigger;
 use App\Enums\Triggers\TriggerType;
-use App\Integrations\Gmail\GmailClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use Illuminate\Support\Carbon;

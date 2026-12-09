@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Mailgun\AbstractMailgunNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunAddMemberNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunAddSuppressionNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunGetMemberNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunGetStatsNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunListEventsNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunListMembersNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunOptions;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunRemoveSuppressionNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunSendEmailNode;
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunUpdateMemberNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,21 +24,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Mailgun\AbstractMailgunNode;
-use App\Nodes\Integrations\Mailgun\MailgunAddMemberNode;
-use App\Nodes\Integrations\Mailgun\MailgunAddSuppressionNode;
-use App\Nodes\Integrations\Mailgun\MailgunGetMemberNode;
-use App\Nodes\Integrations\Mailgun\MailgunGetStatsNode;
-use App\Nodes\Integrations\Mailgun\MailgunListEventsNode;
-use App\Nodes\Integrations\Mailgun\MailgunListMembersNode;
-use App\Nodes\Integrations\Mailgun\MailgunRemoveSuppressionNode;
-use App\Nodes\Integrations\Mailgun\MailgunSendEmailNode;
-use App\Nodes\Integrations\Mailgun\MailgunUpdateMemberNode;
 use App\Services\Triggers\Push\MailgunSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\MailgunOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -272,7 +272,7 @@ describe('mailgun dropdowns', function () {
             'GET /v3/lists/pages' => ['items' => [['address' => 'news@mg.example.com', 'name' => 'News', 'members_count' => 12]]],
             'GET /v3/mg.example.com/templates' => ['items' => [['name' => 'welcome', 'description' => 'Hello']]],
         ]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'key-mg', credentialData: ['domain' => 'mg.example.com']);
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'key-mg', credentialData: ['domain' => 'mg.example.com']);
         $source = app(MailgunOptions::class);
 
         expect($source->load('mailgun.lists', $query)->toArray()['options'])->toBe([['value' => 'news@mg.example.com', 'label' => 'News', 'description' => '12 members']])

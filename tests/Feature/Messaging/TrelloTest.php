@@ -1,6 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Trello\AbstractTrelloNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloAddCommentNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloAddLabelNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloCreateCardNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloCreateChecklistNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloCreateLabelNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloListActivityNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloListCardsNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloMoveCardNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloOptions;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloRemoveLabelNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloSearchCardsNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloUpdateCardNode;
+use Agent1o1\Toolbox\Integrations\Trello\TrelloUpdateListNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,24 +27,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Trello\AbstractTrelloNode;
-use App\Nodes\Integrations\Trello\TrelloAddCommentNode;
-use App\Nodes\Integrations\Trello\TrelloAddLabelNode;
-use App\Nodes\Integrations\Trello\TrelloCreateCardNode;
-use App\Nodes\Integrations\Trello\TrelloCreateChecklistNode;
-use App\Nodes\Integrations\Trello\TrelloCreateLabelNode;
-use App\Nodes\Integrations\Trello\TrelloListActivityNode;
-use App\Nodes\Integrations\Trello\TrelloListCardsNode;
-use App\Nodes\Integrations\Trello\TrelloMoveCardNode;
-use App\Nodes\Integrations\Trello\TrelloRemoveLabelNode;
-use App\Nodes\Integrations\Trello\TrelloSearchCardsNode;
-use App\Nodes\Integrations\Trello\TrelloUpdateCardNode;
-use App\Nodes\Integrations\Trello\TrelloUpdateListNode;
 use App\Services\Triggers\Push\TrelloSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\TrelloOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -259,7 +259,7 @@ describe('trello dropdowns', function () {
             'GET /boards/'.TRELLO_BOARD.'/labels' => [['id' => 'l1', 'name' => 'Urgent', 'color' => 'red'], ['id' => 'l2', 'name' => '', 'color' => 'green']],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'tok1', credentialData: ['app_key' => 'appkey1']);
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'tok1', credentialData: ['app_key' => 'appkey1']);
         $source = app(TrelloOptions::class);
 
         expect($source->load('trello.boards', $query())->toArray()['options'])->toBe([['value' => TRELLO_BOARD, 'label' => 'Marketing']])

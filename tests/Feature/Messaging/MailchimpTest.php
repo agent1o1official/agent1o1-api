@@ -1,7 +1,19 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Mailchimp\AbstractMailchimpNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpAddOrUpdateMemberNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpAddTagsNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpCheckSendReadinessNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpCreateCampaignNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpListMembersNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpOptions;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpScheduleCampaignNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpSearchMembersNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpUnsubscribeMemberNode;
+use Agent1o1\Toolbox\Integrations\Mailchimp\MailchimpUpdateMemberNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -13,21 +25,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Mailchimp\AbstractMailchimpNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpAddOrUpdateMemberNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpAddTagsNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpCheckSendReadinessNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpCreateCampaignNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpListMembersNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpScheduleCampaignNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpSearchMembersNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpUnsubscribeMemberNode;
-use App\Nodes\Integrations\Mailchimp\MailchimpUpdateMemberNode;
 use App\Services\Triggers\Push\MailchimpSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\MailchimpOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -234,7 +234,7 @@ describe('mailchimp dropdowns', function () {
             'GET /campaigns' => ['total_items' => 1, 'campaigns' => [['id' => 'cafe123456', 'status' => 'sent', 'settings' => ['title' => 'March', 'subject_line' => 'News']]]],
             'GET /lists/'.MAILCHIMP_LIST.'/segments' => ['total_items' => 1, 'segments' => [['id' => 9, 'name' => 'VIP', 'member_count' => 3]]],
         ]);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), $config, MAILCHIMP_KEY);
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, $config, MAILCHIMP_KEY);
         $source = app(MailchimpOptions::class);
 
         expect($source->load('mailchimp.audiences', $query())->toArray())->toBe(['options' => [['value' => MAILCHIMP_LIST, 'label' => 'Newsletter', 'description' => '42 members']], 'next_cursor' => '100'])

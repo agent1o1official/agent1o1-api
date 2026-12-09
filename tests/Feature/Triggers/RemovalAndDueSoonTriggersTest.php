@@ -1,5 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveListTrashedFilesNode;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsListDeletedRowsNode;
+use Agent1o1\Toolbox\Integrations\GoogleTasks\GoogleTasksListDueSoonTasksNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListDeletedDatabaseItemsNode;
 use Agent1o1\Toolbox\Nodes\Contracts\KeepsTriggerState;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
@@ -13,10 +17,6 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveListTrashedFilesNode;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsListDeletedRowsNode;
-use App\Nodes\Integrations\GoogleTasks\GoogleTasksListDueSoonTasksNode;
-use App\Nodes\Integrations\Notion\NotionListDeletedDatabaseItemsNode;
 use App\Services\Triggers\TriggerSampler;
 use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;

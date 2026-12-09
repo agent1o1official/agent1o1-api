@@ -1,6 +1,16 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoMail\AbstractZohoMailNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailGetMessageNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailListFoldersNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailListMessagesNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailMarkReadNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailMoveMessageNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailOptions;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailSearchMessagesNode;
+use Agent1o1\Toolbox\Integrations\ZohoMail\ZohoMailSendEmailNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,17 +20,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoMail\AbstractZohoMailNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailGetMessageNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailListFoldersNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailListMessagesNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailMarkReadNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailMoveMessageNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailSearchMessagesNode;
-use App\Nodes\Integrations\ZohoMail\ZohoMailSendEmailNode;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoMailOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -213,7 +213,7 @@ describe('zoho mail options', function () {
         fakeZohoMail(['GET /accounts/'.ZMAIL_ACCOUNT.'/folders' => ['data' => [['folderId' => ZMAIL_FOLDER, 'folderName' => 'Inbox'], ['folderId' => '9000000002', 'folderName' => 'Sent']]]]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
-        $page = app(ZohoMailOptions::class)->load('zoho_mail.folders', new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', 'inb', credentialData: zmailData()));
+        $page = app(ZohoMailOptions::class)->load('zoho_mail.folders', new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', 'inb', credentialData: zmailData()));
 
         expect($page->toArray()['options'])->toBe([['value' => ZMAIL_FOLDER, 'label' => 'Inbox']]);
     });

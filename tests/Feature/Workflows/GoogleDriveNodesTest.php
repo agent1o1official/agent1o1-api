@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveCopyFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveCreateFolderNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveDeleteFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveGetFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveListFilesNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveListUpdatedFilesNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveMoveFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveRenameFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveShareFileNode;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveUploadFileNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveCopyFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveCreateFolderNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveDeleteFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveGetFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveListFilesNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveListUpdatedFilesNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveMoveFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveRenameFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveShareFileNode;
-use App\Nodes\Integrations\GoogleDrive\GoogleDriveUploadFileNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every google drive node under its own type string', function () {

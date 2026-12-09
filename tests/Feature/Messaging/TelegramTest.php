@@ -1,5 +1,16 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Telegram\AbstractTelegramNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramAnswerCallbackQueryNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramBanChatMemberNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramDeleteMessagesNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramGetFileNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramNewMessageNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramSendMediaGroupNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramSendMessageNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramSendPollNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramSetMyCommandsNode;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramUpdate;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
@@ -12,17 +23,6 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Telegram\AbstractTelegramNode;
-use App\Nodes\Integrations\Telegram\TelegramAnswerCallbackQueryNode;
-use App\Nodes\Integrations\Telegram\TelegramBanChatMemberNode;
-use App\Nodes\Integrations\Telegram\TelegramDeleteMessagesNode;
-use App\Nodes\Integrations\Telegram\TelegramGetFileNode;
-use App\Nodes\Integrations\Telegram\TelegramNewMessageNode;
-use App\Nodes\Integrations\Telegram\TelegramSendMediaGroupNode;
-use App\Nodes\Integrations\Telegram\TelegramSendMessageNode;
-use App\Nodes\Integrations\Telegram\TelegramSendPollNode;
-use App\Nodes\Integrations\Telegram\TelegramSetMyCommandsNode;
-use App\Nodes\Integrations\Telegram\TelegramUpdate;
 use App\Services\Triggers\Push\TelegramSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Triggers\TriggerStatus;

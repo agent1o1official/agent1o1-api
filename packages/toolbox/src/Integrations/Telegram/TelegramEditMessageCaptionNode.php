@@ -1,0 +1,43 @@
+<?php
+
+namespace Agent1o1\Toolbox\Integrations\Telegram;
+
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
+
+#[Node('Edit Message Caption', 'Changes the caption of a photo, video or file the bot sent.', ActionEffect::Write)]
+class TelegramEditMessageCaptionNode extends AbstractTelegramNode
+{
+    public function configSchema(): array
+    {
+        return [
+            'type' => 'object',
+            'required' => ['chat_id', 'message_id'],
+            'properties' => [
+                ...$this->credentialFields(),
+                ...$this->chatField(),
+                'message_id' => Field::integer('Message id'),
+                'caption' => Field::textarea('New caption', 'Up to 1024 characters. Empty removes it.'),
+                'parse_mode' => Field::advanced(Field::select('Format', ['none' => 'Plain text', 'HTML' => 'HTML', 'MarkdownV2' => 'MarkdownV2', 'Markdown' => 'Markdown'], null, 'none')),
+                'buttons' => Field::advanced(Field::json('Buttons', 'The buttons to show now. Leave empty to remove them.', 'array')),
+            ],
+        ];
+    }
+
+    public function execute(RunContext $run, array $config, array $context): array
+    {
+        $chat = $this->chat($config);
+        $options = $this->sendOptions($config);
+        $result = $this->call($run, $config, 'editMessageCaption', [
+            'chat_id' => $chat,
+            'message_id' => $this->requiredInt($config, 'message_id', 'The message id'),
+            'caption' => $this->caption($config) ?? '',
+            'parse_mode' => $options['parse_mode'],
+            'reply_markup' => $options['reply_markup'] ?? ['inline_keyboard' => []],
+        ]);
+
+        return is_array($result) ? $this->shapeMessage($result) : ['edited' => true, 'chat_id' => $chat, 'message_id' => (int) $config['message_id']];
+    }
+}

@@ -1,5 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Slack\SlackListChannelJoinsNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListDirectMessagesNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListFilesNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListMentionsNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListNewChannelsNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListNewPinsNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListNewUsersNode;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -9,13 +16,6 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Slack\SlackListChannelJoinsNode;
-use App\Nodes\Integrations\Slack\SlackListDirectMessagesNode;
-use App\Nodes\Integrations\Slack\SlackListFilesNode;
-use App\Nodes\Integrations\Slack\SlackListMentionsNode;
-use App\Nodes\Integrations\Slack\SlackListNewChannelsNode;
-use App\Nodes\Integrations\Slack\SlackListNewPinsNode;
-use App\Nodes\Integrations\Slack\SlackListNewUsersNode;
 use App\Services\Triggers\TriggerStatus;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Carbon;

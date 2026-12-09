@@ -1,0 +1,227 @@
+<?php
+
+namespace Agent1o1\Toolbox\Integrations\ZohoDesk;
+
+use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
+use Agent1o1\Toolbox\Integrations\Concerns\ChecksZohoAppCredential;
+use Agent1o1\Toolbox\Integrations\Concerns\ResolvesConnectorCredential;
+use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
+use Agent1o1\Toolbox\Nodes\Concerns\ReadsNodeConfig;
+use Agent1o1\Toolbox\Nodes\Contracts\ChecksConnectorCredential;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
+use Illuminate\Http\Client\Response;
+use InvalidArgumentException;
+use RuntimeException;
+
+/**
+ * Shared request, error handling, validation and result shaping for the Zoho Desk
+ * node family. Desk shares the Zoho login of the other Zoho apps (see
+ * `CrmAccessTokens`) and is called at the data center's `desk` address with the
+ * organization id in an `orgId` header. Ids are long numbers; a list pages with
+ * `from` and `limit` (at most 100) and answers `{"data": [...]}`, or nothing
+ * (204) when there is nothing to list.
+ */
+#[Integration(key: 'zoho_desk', name: 'Zoho Desk')]
+abstract class AbstractZohoDeskNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
+{
+    use ChecksZohoAppCredential;
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
+    use ResolvesConnectorCredential;
+
+    /**
+     * Call Zoho Desk and return the decoded body (an empty array for "no content").
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $query  null values are dropped
+     * @param  array<string, mixed>|null  $body
+     * @return array<string, mixed>
+     *
+     * @throws RuntimeException
+     */
+    protected function desk(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    {
+        $response = $this->deskResponse($run, $config, $method, $path, $query, $body);
+
+        $this->assertOk($response);
+
+        return (array) ($response->json() ?? []);
+    }
+
+    /**
+     * Call Zoho Desk and return the response as it is, for a node that treats a 404 as an answer.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body
+     */
+    protected function deskResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    {
+        $data = $this->resolveCredentialData($run, $config);
+        $org = trim((string) ($data['org_id'] ?? ''));
+
+        if (preg_match('/^\d+$/', $org) !== 1) {
+            throw new InvalidArgumentException('Add the Zoho Desk organization id (a number) to the connection.');
+        }
+
+        $login = app(CrmAccessTokens::class)->zohoApp($data, 'desk');
+
+        return ZohoDeskClient::withToken($login['token'], ['base' => $login['base'], 'org_id' => $org])->send($method, $path, $query, $body);
+    }
+
+    /**
+     * @throws RuntimeException
+     */
+    protected function assertOk(Response $response): void
+    {
+        ZohoDeskClient::check($response);
+    }
+
+    /**
+     * Read a list page by page until `$limit` records are in.
+     *
+     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>  $query
+     * @return list<array<string, mixed>>
+     */
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit): array
+    {
+        $records = [];
+
+        do {
+            $want = min(100, $limit - count($records));
+            $response = $this->deskResponse($run, $config, 'GET', $path, [...$query, 'from' => count($records), 'limit' => $want]);
+
+            if ($response->status() !== 204) {
+                $this->assertOk($response);
+            }
+
+            $rows = array_values(array_filter((array) ($response->json('data') ?? []), 'is_array'));
+            array_push($records, ...$rows);
+        } while (count($rows) === $want && count($records) < $limit);
+
+        return array_slice($records, 0, $limit);
+    }
+
+    /**
+     * An id (a long number) from a setting, checked so it can sit in a URL.
+     *
+     * @param  array<string, mixed>  $config
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function numericId(array $config, string $key, string $label): string
+    {
+        $value = trim((string) ($config[$key] ?? ''));
+
+        if ($value === '') {
+            throw new InvalidArgumentException("{$label} is required.");
+        }
+
+        return preg_match('/^\d{6,25}$/', $value) === 1 ? $value : throw new InvalidArgumentException("{$label} must be a Zoho Desk id (a long number).");
+    }
+
+    /**
+     * An optional id: itself, or null when the setting is empty.
+     *
+     * @param  array<string, mixed>  $config
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function optionalId(array $config, string $key, string $label): ?string
+    {
+        return filled($config[$key] ?? null) ? $this->numericId($config, $key, $label) : null;
+    }
+
+    /**
+     * A checked email address.
+     *
+     * @param  array<string, mixed>  $config
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function email(array $config, string $key = 'email'): string
+    {
+        $email = strtolower(trim((string) ($config[$key] ?? '')));
+
+        return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : throw new InvalidArgumentException($email === '' ? 'The email address is required.' : "\"{$email}\" is not an email address.");
+    }
+
+    /**
+     * Custom fields as a JSON object setting; an empty map when not given.
+     *
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function customFields(array $config): array
+    {
+        $value = $config['custom_fields'] ?? null;
+        $fields = is_string($value) ? (trim($value) === '' ? [] : json_decode($value, true)) : (array) $value;
+
+        if (! is_array($fields) || ($fields !== [] && array_is_list($fields))) {
+            throw new InvalidArgumentException('The custom fields must be a JSON object, e.g. {"cf_plan": "Gold"}.');
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param  array<string, mixed>  $ticket
+     * @return array<string, mixed>
+     */
+    protected function shapeTicket(array $ticket): array
+    {
+        return [
+            'id' => isset($ticket['id']) ? (string) $ticket['id'] : null,
+            'number' => $ticket['ticketNumber'] ?? null,
+            'subject' => $ticket['subject'] ?? null,
+            'description' => $ticket['description'] ?? null,
+            'status' => $ticket['status'] ?? null,
+            'priority' => $ticket['priority'] ?? null,
+            'channel' => $ticket['channel'] ?? null,
+            'email' => $ticket['email'] ?? data_get($ticket, 'contact.email'),
+            'contact_id' => $ticket['contactId'] ?? null,
+            'contact' => trim((string) (data_get($ticket, 'contact.firstName').' '.data_get($ticket, 'contact.lastName'))) ?: null,
+            'department_id' => $ticket['departmentId'] ?? null,
+            'assignee_id' => $ticket['assigneeId'] ?? null,
+            'assignee' => trim((string) (data_get($ticket, 'assignee.firstName').' '.data_get($ticket, 'assignee.lastName'))) ?: null,
+            'due_at' => $ticket['dueDate'] ?? null,
+            'created_at' => $ticket['createdTime'] ?? null,
+            'updated_at' => $ticket['modifiedTime'] ?? null,
+            'customer_replied_at' => $ticket['customerResponseTime'] ?? null,
+            'thread_count' => $ticket['threadCount'] ?? null,
+            'url' => $ticket['webUrl'] ?? null,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $contact
+     * @return array<string, mixed>
+     */
+    protected function shapeContact(array $contact): array
+    {
+        return ['id' => isset($contact['id']) ? (string) $contact['id'] : null, 'first_name' => $contact['firstName'] ?? null, 'last_name' => $contact['lastName'] ?? null, 'email' => $contact['email'] ?? null, 'phone' => $contact['phone'] ?? $contact['mobile'] ?? null, 'account_id' => $contact['accountId'] ?? null, 'created_at' => $contact['createdTime'] ?? null];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function departmentField(): array
+    {
+        return Field::dynamic('Department', 'zoho_desk.departments', null, 'Support');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function agentField(string $title = 'Assign to'): array
+    {
+        return Field::advanced(Field::dynamic($title, 'zoho_desk.agents', null, 'Ada Lovelace'));
+    }
+}

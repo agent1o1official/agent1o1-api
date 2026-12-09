@@ -7,7 +7,6 @@ use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Folder;
 use App\Models\Workflows\Tag;
-use App\Nodes\Integrations\GoogleSheets\GoogleSheetsCreateSpreadsheetNode;
 use App\Services\Agents\Approvals\TrustRules;
 use App\Services\Agents\Tools\ConnectedTools;
 use App\Services\Workflows\Engine\RunCanceller;
@@ -96,12 +95,9 @@ arch('agent code does not use workflow code')
     ]);
 
 /**
- * Known crossing: the Google Sheets options source that still lives with the
- * workflow engine. It moves into the toolbox package with the nodes.
+ * The node code still in the app. The nodes in the toolbox package are covered
+ * by its own architecture test, which forbids every use of the app.
  */
 arch('node code does not use either engine')
-    ->expect(['App\Nodes\Integrations', 'App\Nodes\DataTransform', 'App\Integrations'])
-    ->not->toUse([...$agentEngine, ...$workflowEngineWithoutRuns])
-    ->ignoring([
-        GoogleSheetsCreateSpreadsheetNode::class,
-    ]);
+    ->expect(['App\Nodes\DataTransform', 'App\Integrations'])
+    ->not->toUse([...$agentEngine, ...$workflowEngineWithoutRuns]);

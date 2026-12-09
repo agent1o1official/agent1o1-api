@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Skills;
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubClient;
 use App\Exceptions\SkillPublishBlocked;
-use App\Integrations\GitHub\GitHubClient;
 use App\Models\Agents\SkillSource;
 use App\Services\Connectors\ConnectorTokens;
 use Illuminate\Http\Client\Response;

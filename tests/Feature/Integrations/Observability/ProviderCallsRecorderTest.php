@@ -1,9 +1,9 @@
 <?php
 
 use Agent1o1\Toolbox\Http\Events\ApiCallFinished;
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use App\Integrations\Observability\ProviderCallsCard;
 use App\Integrations\Observability\ProviderCallsRecorder;
-use App\Integrations\Slack\SlackClient;
 use Laravel\Pulse\Facades\Pulse;
 use Livewire\Livewire;
 

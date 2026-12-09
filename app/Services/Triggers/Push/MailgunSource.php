@@ -2,8 +2,8 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Integrations\Mailgun\MailgunClient;
 use App\Exceptions\WatchRefusedException;
-use App\Integrations\Mailgun\MailgunClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

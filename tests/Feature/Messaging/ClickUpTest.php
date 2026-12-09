@@ -1,6 +1,19 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ClickUp\AbstractClickUpNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpAddCommentNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpAddTagNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpCreateChecklistNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpCreateTaskNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpCreateTimeEntryNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpFilterTasksNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpListTasksNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpListUpdatedTasksNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpOptions;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpSetCustomFieldNode;
+use Agent1o1\Toolbox\Integrations\ClickUp\ClickUpUpdateTaskNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,22 +25,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ClickUp\AbstractClickUpNode;
-use App\Nodes\Integrations\ClickUp\ClickUpAddCommentNode;
-use App\Nodes\Integrations\ClickUp\ClickUpAddTagNode;
-use App\Nodes\Integrations\ClickUp\ClickUpCreateChecklistNode;
-use App\Nodes\Integrations\ClickUp\ClickUpCreateTaskNode;
-use App\Nodes\Integrations\ClickUp\ClickUpCreateTimeEntryNode;
-use App\Nodes\Integrations\ClickUp\ClickUpFilterTasksNode;
-use App\Nodes\Integrations\ClickUp\ClickUpListTasksNode;
-use App\Nodes\Integrations\ClickUp\ClickUpListUpdatedTasksNode;
-use App\Nodes\Integrations\ClickUp\ClickUpSetCustomFieldNode;
-use App\Nodes\Integrations\ClickUp\ClickUpUpdateTaskNode;
 use App\Services\Triggers\Push\ClickUpSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ClickUpOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -217,7 +217,7 @@ describe('clickup dropdowns', function () {
             'GET /space/55/list' => ['lists' => [['id' => '902', 'name' => 'Loose']]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'pk_test');
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'pk_test');
         $source = app(ClickUpOptions::class);
 
         expect($source->load('clickup.workspaces', $query())->toArray()['options'])->toBe([['value' => '12', 'label' => 'Acme']])

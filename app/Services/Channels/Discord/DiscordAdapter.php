@@ -2,10 +2,10 @@
 
 namespace App\Services\Channels\Discord;
 
+use Agent1o1\Toolbox\Integrations\Web\LinkClient;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
-use App\Integrations\Web\LinkClient;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\DiscordGuild;

@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubClient;
+use Agent1o1\Toolbox\Integrations\Monday\MondayClient;
 use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramClient;
 use App\Integrations\AiProviders\AiProviderClient;
 use App\Integrations\E2B\E2BSandboxClient;
-use App\Integrations\GitHub\GitHubClient;
-use App\Integrations\Monday\MondayClient;
-use App\Integrations\Slack\SlackClient;
-use App\Integrations\Telegram\TelegramClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;

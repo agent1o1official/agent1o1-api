@@ -1,0 +1,45 @@
+<?php
+
+namespace Agent1o1\Toolbox\Integrations\Outlook;
+
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
+use InvalidArgumentException;
+
+#[Node('Set Categories', 'Adds categories to a message, removes some, or replaces them all.', ActionEffect::Write)]
+class OutlookSetCategoriesNode extends AbstractOutlookNode
+{
+    protected function configFields(): array
+    {
+        return [
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
+            'categories' => Field::required(Field::list('Categories', 'One category name per row, e.g. Red category.', 'Blue category')),
+            'mode' => Field::select('What to do', ['add' => 'Add to the ones it has', 'remove' => 'Remove from the ones it has', 'replace' => 'Replace them all'], null, 'add'),
+        ];
+    }
+
+    public function execute(RunContext $run, array $config, array $context): array
+    {
+        $path = '/me/messages/'.$this->pathId($config, 'message_id', 'The message');
+        $given = $config['categories'] ?? [];
+        $given = array_values(array_unique(array_filter(array_map(fn (mixed $category): string => trim((string) $category), is_array($given) ? $given : explode(',', (string) $given)))));
+        $mode = (string) ($config['mode'] ?? 'add');
+
+        if ($given === [] && $mode !== 'replace') {
+            throw new InvalidArgumentException('Give at least one category.');
+        }
+
+        $current = $mode === 'replace' ? [] : array_values(array_map('strval', (array) ($this->get($run, $path, $config, ['$select' => 'categories'])['categories'] ?? [])));
+        $categories = match ($mode) {
+            'remove' => array_values(array_diff($current, $given)),
+            'replace' => $given,
+            default => array_values(array_unique([...$current, ...$given])),
+        };
+
+        $this->patch($run, $path, $config, ['categories' => $categories]);
+
+        return ['message_id' => trim((string) $config['message_id']), 'categories' => $categories];
+    }
+}

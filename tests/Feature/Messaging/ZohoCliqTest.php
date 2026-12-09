@@ -1,6 +1,14 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoCliq\AbstractZohoCliqNode;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqListChannelsNode;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqListMessagesNode;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqOptions;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqSendChannelMessageNode;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqSendChatMessageNode;
+use Agent1o1\Toolbox\Integrations\ZohoCliq\ZohoCliqSendDirectMessageNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,15 +18,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoCliq\AbstractZohoCliqNode;
-use App\Nodes\Integrations\ZohoCliq\ZohoCliqListChannelsNode;
-use App\Nodes\Integrations\ZohoCliq\ZohoCliqListMessagesNode;
-use App\Nodes\Integrations\ZohoCliq\ZohoCliqSendChannelMessageNode;
-use App\Nodes\Integrations\ZohoCliq\ZohoCliqSendChatMessageNode;
-use App\Nodes\Integrations\ZohoCliq\ZohoCliqSendDirectMessageNode;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoCliqOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -159,7 +159,7 @@ describe('zoho cliq options', function () {
         fakeZohoCliq(['GET /channels' => ['channels' => [['name' => 'General', 'unique_name' => 'general'], ['name' => 'Ops', 'unique_name' => 'ops', 'description' => 'On call']]]]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
-        $page = app(ZohoCliqOptions::class)->load('zoho_cliq.channels', new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', 'ops', credentialData: zcliqData()));
+        $page = app(ZohoCliqOptions::class)->load('zoho_cliq.channels', new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', 'ops', credentialData: zcliqData()));
 
         expect($page->toArray()['options'])->toBe([['value' => 'ops', 'label' => 'Ops', 'description' => 'On call']]);
     });

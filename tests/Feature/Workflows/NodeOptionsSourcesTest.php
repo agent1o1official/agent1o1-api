@@ -1,25 +1,26 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubOptions;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailOptions;
+use Agent1o1\Toolbox\Integrations\GoogleAnalytics\GoogleAnalyticsOptions;
+use Agent1o1\Toolbox\Integrations\GoogleCalendar\GoogleCalendarOptions;
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsOptions;
+use Agent1o1\Toolbox\Integrations\GoogleDrive\GoogleDriveOptions;
+use Agent1o1\Toolbox\Integrations\GoogleForms\GoogleFormsOptions;
+use Agent1o1\Toolbox\Integrations\GoogleSearchConsole\GoogleSearchConsoleOptions;
+use Agent1o1\Toolbox\Integrations\GoogleSheets\GoogleSheetsOptions;
+use Agent1o1\Toolbox\Integrations\GoogleSlides\GoogleSlidesOptions;
+use Agent1o1\Toolbox\Integrations\GoogleTasks\GoogleTasksOptions;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookOptions;
+use Agent1o1\Toolbox\Integrations\Slack\SlackOptions;
+use Agent1o1\Toolbox\Integrations\YouTube\YouTubeOptions;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Models\Agents\Agent;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\GitHubOptions;
-use App\Services\Workflows\NodeOptions\Sources\GmailOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleAnalyticsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleCalendarOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleDocsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleDriveOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleFormsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSearchConsoleOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSheetsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSlidesOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleTasksOptions;
-use App\Services\Workflows\NodeOptions\Sources\OutlookOptions;
-use App\Services\Workflows\NodeOptions\Sources\SlackOptions;
+use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\NodeOptions\Sources\WorkspaceOptions;
-use App\Services\Workflows\NodeOptions\Sources\YouTubeOptions;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
@@ -34,7 +35,7 @@ function optionsQuery(array $config = [], ?string $search = null, ?string $curso
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
 
-    return new NodeOptionsQuery($workspace, $owner, $config, 'test-token', $search, $cursor);
+    return new NodeOptionsQuery($workspace->id, $owner->id, $config, 'test-token', $search, $cursor);
 }
 
 /**
@@ -244,10 +245,10 @@ it('searches workspace records case-insensitively and literally', function () {
 
 it('pages workspace records by offset', function () {
     $query = optionsQuery();
-    Workflow::factory()->count(51)->forWorkspace($query->workspace)->create();
+    Workflow::factory()->count(51)->forWorkspace(Workspace::findOrFail($query->workspaceId))->create();
 
     $first = app(WorkspaceOptions::class)->load('workspace.workflows', $query);
-    $second = app(WorkspaceOptions::class)->load('workspace.workflows', new NodeOptionsQuery($query->workspace, $query->user, [], cursor: $first->nextCursor));
+    $second = app(WorkspaceOptions::class)->load('workspace.workflows', new NodeOptionsQuery($query->workspaceId, $query->userId, [], cursor: $first->nextCursor));
 
     expect($first->options)->toHaveCount(50)
         ->and($first->nextCursor)->toBe('50')

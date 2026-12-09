@@ -1,6 +1,6 @@
 <?php
 
-use App\Nodes\Integrations\Jira\JiraAdf;
+use Agent1o1\Toolbox\Integrations\Jira\JiraAdf;
 
 it('turns markdown into the document Jira stores', function () {
     $doc = JiraAdf::fromMarkdown("# Title\n\nSome **bold**, _italic_, `code` and [a link](https://example.com/a?b=1).\nSecond line\n\n- one\n- two\n\n1. first\n2. second\n\n> quoted\n> more\n\n```php\necho 1;\n```");

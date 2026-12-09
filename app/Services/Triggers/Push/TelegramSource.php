@@ -3,15 +3,15 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramClient;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramUpdate;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Exceptions\WatchRefusedException;
-use App\Integrations\Telegram\TelegramClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\Telegram\TelegramUpdate;
 use App\Services\Connectors\ConnectorTokens;
 use Illuminate\Http\Client\ConnectionException;
 use RuntimeException;

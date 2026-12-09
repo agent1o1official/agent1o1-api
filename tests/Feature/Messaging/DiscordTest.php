@@ -1,7 +1,29 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Discord\AbstractDiscordNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordAddReactionNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordBanMemberNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordBulkDeleteMessagesNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordCreateChannelNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordCreateInviteNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordCreateThreadNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordDeleteCommandNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordEditMessageNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordInteraction;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordListMessagesNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordNewButtonClickNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordNewSlashCommandNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordOptions;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordRegisterCommandNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordRespondToInteractionNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordSendDirectMessageNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordSendMessageNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordSendWebhookMessageNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordSetNicknameNode;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordTimeoutMemberNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -13,31 +35,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Discord\AbstractDiscordNode;
-use App\Nodes\Integrations\Discord\DiscordAddReactionNode;
-use App\Nodes\Integrations\Discord\DiscordBanMemberNode;
-use App\Nodes\Integrations\Discord\DiscordBulkDeleteMessagesNode;
-use App\Nodes\Integrations\Discord\DiscordCreateChannelNode;
-use App\Nodes\Integrations\Discord\DiscordCreateInviteNode;
-use App\Nodes\Integrations\Discord\DiscordCreateThreadNode;
-use App\Nodes\Integrations\Discord\DiscordDeleteCommandNode;
-use App\Nodes\Integrations\Discord\DiscordEditMessageNode;
-use App\Nodes\Integrations\Discord\DiscordInteraction;
-use App\Nodes\Integrations\Discord\DiscordListMessagesNode;
-use App\Nodes\Integrations\Discord\DiscordNewButtonClickNode;
-use App\Nodes\Integrations\Discord\DiscordNewSlashCommandNode;
-use App\Nodes\Integrations\Discord\DiscordRegisterCommandNode;
-use App\Nodes\Integrations\Discord\DiscordRespondToInteractionNode;
-use App\Nodes\Integrations\Discord\DiscordSendDirectMessageNode;
-use App\Nodes\Integrations\Discord\DiscordSendMessageNode;
-use App\Nodes\Integrations\Discord\DiscordSendWebhookMessageNode;
-use App\Nodes\Integrations\Discord\DiscordSetNicknameNode;
-use App\Nodes\Integrations\Discord\DiscordTimeoutMemberNode;
 use App\Services\Triggers\Push\DiscordSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\DiscordOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -353,7 +353,7 @@ describe('discord dropdowns', function () {
             'GET /guilds/'.DISCORD_GUILD.'/channels' => [['id' => DISCORD_CHANNEL, 'name' => 'general', 'type' => 0, 'position' => 1], ['id' => '1', 'name' => 'Text', 'type' => 4, 'position' => 0]],
             'GET /guilds/'.DISCORD_GUILD.'/roles' => [['id' => '10', 'name' => 'Admin', 'position' => 2], ['id' => '11', 'name' => 'Bot', 'position' => 3, 'managed' => true], ['id' => '12', 'name' => 'Member', 'position' => 1]],
         ]);
-        $query = fn (array $config = [], ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), $config, 'bot_test', $search);
+        $query = fn (array $config = [], ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, $config, 'bot_test', $search);
         $source = app(DiscordOptions::class);
 
         expect($source->load('discord.guilds', $query())->toArray()['options'])->toBe([['value' => DISCORD_GUILD, 'label' => 'Acme', 'description' => '42 members']])

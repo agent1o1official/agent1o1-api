@@ -1,8 +1,27 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Shopify\AbstractShopifyNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyAdjustInventoryLevelNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCancelOrderNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCompleteDraftOrderNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateCustomerNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateFulfillmentNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateOrderNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateProductNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateRefundNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyCreateWebhookNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyGetOrderNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyListOrdersNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyOptions;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyOrderPaidNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifySetInventoryLevelNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyUpdateCustomerNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyUpdateOrderNode;
+use Agent1o1\Toolbox\Integrations\Shopify\ShopifyUpdateVariantNode;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -15,29 +34,10 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Shopify\AbstractShopifyNode;
-use App\Nodes\Integrations\Shopify\ShopifyAdjustInventoryLevelNode;
-use App\Nodes\Integrations\Shopify\ShopifyCancelOrderNode;
-use App\Nodes\Integrations\Shopify\ShopifyCompleteDraftOrderNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateCustomerNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateFulfillmentNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateOrderNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateProductNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateRefundNode;
-use App\Nodes\Integrations\Shopify\ShopifyCreateWebhookNode;
-use App\Nodes\Integrations\Shopify\ShopifyGetOrderNode;
-use App\Nodes\Integrations\Shopify\ShopifyListOrdersNode;
-use App\Nodes\Integrations\Shopify\ShopifyOrderPaidNode;
-use App\Nodes\Integrations\Shopify\ShopifySetInventoryLevelNode;
-use App\Nodes\Integrations\Shopify\ShopifyUpdateCustomerNode;
-use App\Nodes\Integrations\Shopify\ShopifyUpdateOrderNode;
-use App\Nodes\Integrations\Shopify\ShopifyUpdateVariantNode;
 use App\Services\Connectors\ConnectorCredentialTester;
 use App\Services\Triggers\Push\ShopifySource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ShopifyOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -398,7 +398,7 @@ describe('shopify nodes', function () {
 describe('shopify dropdowns', function () {
     function shopifyOptionsQuery(?string $search = null, ?string $cursor = null, array $data = ['shop' => SHOPIFY_SHOP]): NodeOptionsQuery
     {
-        return new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], SHOPIFY_TOKEN, $search, $cursor, $data);
+        return new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], SHOPIFY_TOKEN, $search, $cursor, $data);
     }
 
     it('lists active locations with where they are', function () {

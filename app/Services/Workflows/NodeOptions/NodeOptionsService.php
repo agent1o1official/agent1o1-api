@@ -5,6 +5,9 @@ namespace App\Services\Workflows\NodeOptions;
 use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsPage;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
+use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
 use App\Models\Connectors\Connector;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
@@ -72,8 +75,8 @@ class NodeOptionsService
         $token = $this->isInternal($source) ? null : $this->token($node['category'], $workspace, $user, $config);
 
         $query = new NodeOptionsQuery(
-            workspace: $workspace,
-            user: $user,
+            workspaceId: $workspace->id,
+            userId: $user->id,
             config: $config,
             token: $token,
             search: $search,

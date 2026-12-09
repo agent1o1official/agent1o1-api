@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Teams;
 
-use App\Integrations\MicrosoftTeams\BotFrameworkClient;
-use App\Integrations\MicrosoftTeams\MicrosoftLoginClient;
+use Agent1o1\Toolbox\Integrations\MicrosoftTeams\BotFrameworkClient;
+use Agent1o1\Toolbox\Integrations\MicrosoftTeams\MicrosoftLoginClient;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;

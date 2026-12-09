@@ -2,7 +2,7 @@
 
 namespace App\Services\Assistant\Channels;
 
-use App\Integrations\Twilio\TwilioClient;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioClient;
 use RuntimeException;
 
 /**

@@ -1,6 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoProjects\AbstractZohoProjectsNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsAddTaskCommentNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsCreateTaskNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsGetTaskNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsListChangedTasksNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsListNewBugsNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsListProjectsNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsLogTimeNode;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsOptions;
+use Agent1o1\Toolbox\Integrations\ZohoProjects\ZohoProjectsUpdateTaskNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,18 +21,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoProjects\AbstractZohoProjectsNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsAddTaskCommentNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsCreateTaskNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsGetTaskNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsListChangedTasksNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsListNewBugsNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsListProjectsNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsLogTimeNode;
-use App\Nodes\Integrations\ZohoProjects\ZohoProjectsUpdateTaskNode;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoProjectsOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -211,8 +211,8 @@ describe('zoho projects options', function () {
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
         $source = app(ZohoProjectsOptions::class);
 
-        $projects = $source->load('zoho_projects.projects', new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', 'web', credentialData: zprojData()));
-        $users = $source->load('zoho_projects.users', new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', credentialData: zprojData()));
+        $projects = $source->load('zoho_projects.projects', new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', 'web', credentialData: zprojData()));
+        $users = $source->load('zoho_projects.users', new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', credentialData: zprojData()));
 
         expect($projects->toArray()['options'])->toBe([['value' => '2', 'label' => 'Website']])
             ->and($users->toArray()['options'])->toBe([['value' => '9', 'label' => 'Ada', 'description' => 'ada@acme.com']]);

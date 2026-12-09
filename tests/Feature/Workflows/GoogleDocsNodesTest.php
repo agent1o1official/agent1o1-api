@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsAppendTextNode;
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsCreateDocumentNode;
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsGetDocumentNode;
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsReadTextNode;
+use Agent1o1\Toolbox\Integrations\GoogleDocs\GoogleDocsReplaceTextNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GoogleDocs\GoogleDocsAppendTextNode;
-use App\Nodes\Integrations\GoogleDocs\GoogleDocsCreateDocumentNode;
-use App\Nodes\Integrations\GoogleDocs\GoogleDocsGetDocumentNode;
-use App\Nodes\Integrations\GoogleDocs\GoogleDocsReadTextNode;
-use App\Nodes\Integrations\GoogleDocs\GoogleDocsReplaceTextNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every google docs node under its own type string', function () {

@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
 use App\Contracts\Triggers\ProviderIngress;
 use App\Contracts\Triggers\PushTriggerSource;
-use App\Services\Workflows\NodeOptions\OptionsSource;
 
 return [
 

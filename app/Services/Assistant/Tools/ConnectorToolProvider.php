@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Tools;
 
+use Agent1o1\Toolbox\Integrations\Concerns\ResolvesConnectorCredential;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Ai\Tools\Assistant\ConnectorNodeTool;
 use App\Contracts\Assistant\ProvidesAssistantTools;
@@ -10,7 +11,6 @@ use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
-use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Collection;
 
 /**

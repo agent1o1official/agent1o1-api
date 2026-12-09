@@ -2,6 +2,7 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\Toolbox\Integrations\Concerns\ActsAsTrigger;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
@@ -15,7 +16,6 @@ use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Web\WebFetcher;
-use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Carbon\Carbon;
 use RuntimeException;
 use SimpleXMLElement;

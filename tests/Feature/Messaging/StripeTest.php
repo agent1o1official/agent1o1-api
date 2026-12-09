@@ -1,7 +1,31 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Stripe\AbstractStripeNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCancelSubscriptionNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCheckoutPaidNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCloseDisputeNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreateCheckoutSessionNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreateCouponNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreateCustomerNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreatePaymentIntentNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreatePayoutNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreatePriceNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreatePromotionCodeNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeCreateRefundNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeDeleteCouponNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeDeleteCustomerNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeDisputeOpenedNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeGetCustomerNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeGetEventNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeListCustomersNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeListEventsNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeListPromotionCodesNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeOptions;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeSearchCustomersNode;
+use Agent1o1\Toolbox\Integrations\Stripe\StripeUpdateDisputeNode;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -14,34 +38,10 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Stripe\AbstractStripeNode;
-use App\Nodes\Integrations\Stripe\StripeCancelSubscriptionNode;
-use App\Nodes\Integrations\Stripe\StripeCheckoutPaidNode;
-use App\Nodes\Integrations\Stripe\StripeCloseDisputeNode;
-use App\Nodes\Integrations\Stripe\StripeCreateCheckoutSessionNode;
-use App\Nodes\Integrations\Stripe\StripeCreateCouponNode;
-use App\Nodes\Integrations\Stripe\StripeCreateCustomerNode;
-use App\Nodes\Integrations\Stripe\StripeCreatePaymentIntentNode;
-use App\Nodes\Integrations\Stripe\StripeCreatePayoutNode;
-use App\Nodes\Integrations\Stripe\StripeCreatePriceNode;
-use App\Nodes\Integrations\Stripe\StripeCreatePromotionCodeNode;
-use App\Nodes\Integrations\Stripe\StripeCreateRefundNode;
-use App\Nodes\Integrations\Stripe\StripeDeleteCouponNode;
-use App\Nodes\Integrations\Stripe\StripeDeleteCustomerNode;
-use App\Nodes\Integrations\Stripe\StripeDisputeOpenedNode;
-use App\Nodes\Integrations\Stripe\StripeGetCustomerNode;
-use App\Nodes\Integrations\Stripe\StripeGetEventNode;
-use App\Nodes\Integrations\Stripe\StripeListCustomersNode;
-use App\Nodes\Integrations\Stripe\StripeListEventsNode;
-use App\Nodes\Integrations\Stripe\StripeListPromotionCodesNode;
-use App\Nodes\Integrations\Stripe\StripeSearchCustomersNode;
-use App\Nodes\Integrations\Stripe\StripeUpdateDisputeNode;
 use App\Services\Connectors\ConnectorCredentialTester;
 use App\Services\Triggers\Push\StripeSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\StripeOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -570,7 +570,7 @@ describe('stripe connection', function () {
 describe('stripe dropdowns', function () {
     function stripeOptionsQuery(array $config = [], ?string $search = null, ?string $cursor = null): NodeOptionsQuery
     {
-        return new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), $config, 'sk_test_123', $search, $cursor);
+        return new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, $config, 'sk_test_123', $search, $cursor);
     }
 
     it('lists customers by name or email, and goes on from the last one', function () {

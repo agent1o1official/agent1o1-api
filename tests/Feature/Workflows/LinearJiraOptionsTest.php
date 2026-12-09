@@ -1,11 +1,11 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Jira\JiraOptions;
+use Agent1o1\Toolbox\Integrations\Linear\LinearOptions;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Models\User;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\NodeOptionsService;
-use App\Services\Workflows\NodeOptions\Sources\JiraOptions;
-use App\Services\Workflows\NodeOptions\Sources\LinearOptions;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
@@ -21,7 +21,7 @@ function dropdownQuery(array $config = [], ?string $search = null, ?string $curs
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
 
-    return new NodeOptionsQuery($workspace, $owner, $config, 'test-token', $search, $cursor);
+    return new NodeOptionsQuery($workspace->id, $owner->id, $config, 'test-token', $search, $cursor);
 }
 
 /**

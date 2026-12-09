@@ -1,21 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Gmail\GmailAddLabelNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailCreateDraftNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailCreateLabelNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailDeleteMessageNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailGetAttachmentNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailGetMessageNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailGetThreadNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailListLabelsNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailListMessagesNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailListMessagesWithAttachmentsNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailModifyMessageNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailReplyToMessageNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailSendDraftNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailSendEmailNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Gmail\GmailAddLabelNode;
-use App\Nodes\Integrations\Gmail\GmailCreateDraftNode;
-use App\Nodes\Integrations\Gmail\GmailCreateLabelNode;
-use App\Nodes\Integrations\Gmail\GmailDeleteMessageNode;
-use App\Nodes\Integrations\Gmail\GmailGetAttachmentNode;
-use App\Nodes\Integrations\Gmail\GmailGetMessageNode;
-use App\Nodes\Integrations\Gmail\GmailGetThreadNode;
-use App\Nodes\Integrations\Gmail\GmailListLabelsNode;
-use App\Nodes\Integrations\Gmail\GmailListMessagesNode;
-use App\Nodes\Integrations\Gmail\GmailListMessagesWithAttachmentsNode;
-use App\Nodes\Integrations\Gmail\GmailModifyMessageNode;
-use App\Nodes\Integrations\Gmail\GmailReplyToMessageNode;
-use App\Nodes\Integrations\Gmail\GmailSendDraftNode;
-use App\Nodes\Integrations\Gmail\GmailSendEmailNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every gmail node under its own type string', function () {

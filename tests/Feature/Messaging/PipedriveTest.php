@@ -1,6 +1,22 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Pipedrive\AbstractPipedriveNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveAddNoteNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveCreateActivityNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveCreateDealNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveCreateLeadNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveCreatePersonNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveDeleteDealNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveGetDealNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveListChangedDealsNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveListDealsNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveMarkDealNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveOptions;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveSearchPeopleNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveUpdateDealNode;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveUpdateLeadNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,25 +28,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Pipedrive\AbstractPipedriveNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveAddNoteNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveCreateActivityNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveCreateDealNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveCreateLeadNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveCreatePersonNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveDeleteDealNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveGetDealNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveListChangedDealsNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveListDealsNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveMarkDealNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveSearchPeopleNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveUpdateDealNode;
-use App\Nodes\Integrations\Pipedrive\PipedriveUpdateLeadNode;
 use App\Services\Triggers\Push\PipedriveSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\PipedriveOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -244,7 +244,7 @@ describe('pipedrive dropdowns', function () {
             'GET /stages' => fn (Request $request) => pipedriveOk(array_values(array_filter([['id' => 3, 'name' => 'Qualified', 'pipeline_id' => 1], ['id' => 9, 'name' => 'Upcoming', 'pipeline_id' => 2]], fn (array $stage): bool => ! str_contains($request->url(), 'pipeline_id=') || str_contains($request->url(), 'pipeline_id='.$stage['pipeline_id'])))),
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'pd_token');
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'pd_token');
         $source = app(PipedriveOptions::class);
 
         expect($source->load('pipedrive.users', $query())->toArray()['options'])->toBe([['value' => '1', 'label' => 'Ada', 'description' => 'ada@acme.com']])

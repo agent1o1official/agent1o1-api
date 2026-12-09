@@ -1,6 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Asana\AbstractAsanaNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaAddCommentNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaCompleteTaskNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaCreateTaskNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListCommentsNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListCompletedTasksNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListNewTasksNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListProjectsNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListTasksNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaListUpdatedTasksNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaMoveTaskToSectionNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaOptions;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaSearchTasksNode;
+use Agent1o1\Toolbox\Integrations\Asana\AsanaUpdateTaskNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,24 +27,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Asana\AbstractAsanaNode;
-use App\Nodes\Integrations\Asana\AsanaAddCommentNode;
-use App\Nodes\Integrations\Asana\AsanaCompleteTaskNode;
-use App\Nodes\Integrations\Asana\AsanaCreateTaskNode;
-use App\Nodes\Integrations\Asana\AsanaListCommentsNode;
-use App\Nodes\Integrations\Asana\AsanaListCompletedTasksNode;
-use App\Nodes\Integrations\Asana\AsanaListNewTasksNode;
-use App\Nodes\Integrations\Asana\AsanaListProjectsNode;
-use App\Nodes\Integrations\Asana\AsanaListTasksNode;
-use App\Nodes\Integrations\Asana\AsanaListUpdatedTasksNode;
-use App\Nodes\Integrations\Asana\AsanaMoveTaskToSectionNode;
-use App\Nodes\Integrations\Asana\AsanaSearchTasksNode;
-use App\Nodes\Integrations\Asana\AsanaUpdateTaskNode;
 use App\Services\Triggers\Push\AsanaSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\AsanaOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -228,7 +228,7 @@ describe('asana dropdowns', function () {
             'GET /projects/55/sections' => ['data' => [['gid' => '66', 'name' => 'To do']]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config, ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'asana_pat', $search);
+        $query = fn (array $config, ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'asana_pat', $search);
         $source = app(AsanaOptions::class);
 
         expect($source->load('asana.projects', $query(['workspace_id' => '12']))->toArray())->toBe(['options' => [['value' => '55', 'label' => 'Launch'], ['value' => '56', 'label' => 'Hiring']], 'next_cursor' => 'nx'])

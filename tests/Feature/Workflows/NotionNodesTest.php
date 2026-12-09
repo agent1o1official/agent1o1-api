@@ -1,27 +1,27 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Notion\AbstractNotionNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionAppendBlocksNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionArchivePageNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionCreateCommentNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionCreateDatabaseItemNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionCreateDatabaseNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionCreatePageNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionFindDatabaseItemsNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionGetPageNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListBlockChildrenNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListNewCommentsNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListNewDatabaseItemsNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListNewPagesNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListNewUsersNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionListUpdatedDatabaseItemsNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionQueryDatabaseNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionSearchNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionUpdateBlockNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionUpdatePageNode;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Notion\AbstractNotionNode;
-use App\Nodes\Integrations\Notion\NotionAppendBlocksNode;
-use App\Nodes\Integrations\Notion\NotionArchivePageNode;
-use App\Nodes\Integrations\Notion\NotionCreateCommentNode;
-use App\Nodes\Integrations\Notion\NotionCreateDatabaseItemNode;
-use App\Nodes\Integrations\Notion\NotionCreateDatabaseNode;
-use App\Nodes\Integrations\Notion\NotionCreatePageNode;
-use App\Nodes\Integrations\Notion\NotionFindDatabaseItemsNode;
-use App\Nodes\Integrations\Notion\NotionGetPageNode;
-use App\Nodes\Integrations\Notion\NotionListBlockChildrenNode;
-use App\Nodes\Integrations\Notion\NotionListNewCommentsNode;
-use App\Nodes\Integrations\Notion\NotionListNewDatabaseItemsNode;
-use App\Nodes\Integrations\Notion\NotionListNewPagesNode;
-use App\Nodes\Integrations\Notion\NotionListNewUsersNode;
-use App\Nodes\Integrations\Notion\NotionListUpdatedDatabaseItemsNode;
-use App\Nodes\Integrations\Notion\NotionQueryDatabaseNode;
-use App\Nodes\Integrations\Notion\NotionSearchNode;
-use App\Nodes\Integrations\Notion\NotionUpdateBlockNode;
-use App\Nodes\Integrations\Notion\NotionUpdatePageNode;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -104,8 +104,8 @@ function notionSent(string $suffix, string $method = 'POST', int $nth = 0): arra
 
 it('registers every notion node under its own type, in the notion category', function () {
     $registry = app(NodeRegistry::class);
-    $types = collect(glob(app_path('Nodes/Integrations/Notion/Notion*Node.php')))
-        ->map(fn (string $file): string => 'App\\Nodes\\Integrations\\Notion\\'.basename($file, '.php'));
+    $types = collect(glob(base_path('packages/toolbox/src/Integrations/Notion/Notion*Node.php')))
+        ->map(fn (string $file): string => 'Agent1o1\\Toolbox\\Integrations\\Notion\\'.basename($file, '.php'));
 
     expect($types)->toHaveCount(30);
 

@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubGetRepoNode;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Nodes\Integrations\GitHub\GitHubGetRepoNode;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 

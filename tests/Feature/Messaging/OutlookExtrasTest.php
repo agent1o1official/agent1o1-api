@@ -1,21 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookCopyMessageNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookCreateFolderNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookFlagMessageNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookForwardMessageNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookGetAttachmentNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookGetAutoReplyNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookGetProfileNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListAttachmentsNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListFoldersNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookMarkReadNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookReplyAllNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookSendDraftNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookSetAutoReplyNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookSetCategoriesNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Outlook\OutlookCopyMessageNode;
-use App\Nodes\Integrations\Outlook\OutlookCreateFolderNode;
-use App\Nodes\Integrations\Outlook\OutlookFlagMessageNode;
-use App\Nodes\Integrations\Outlook\OutlookForwardMessageNode;
-use App\Nodes\Integrations\Outlook\OutlookGetAttachmentNode;
-use App\Nodes\Integrations\Outlook\OutlookGetAutoReplyNode;
-use App\Nodes\Integrations\Outlook\OutlookGetProfileNode;
-use App\Nodes\Integrations\Outlook\OutlookListAttachmentsNode;
-use App\Nodes\Integrations\Outlook\OutlookListFoldersNode;
-use App\Nodes\Integrations\Outlook\OutlookMarkReadNode;
-use App\Nodes\Integrations\Outlook\OutlookReplyAllNode;
-use App\Nodes\Integrations\Outlook\OutlookSendDraftNode;
-use App\Nodes\Integrations\Outlook\OutlookSetAutoReplyNode;
-use App\Nodes\Integrations\Outlook\OutlookSetCategoriesNode;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

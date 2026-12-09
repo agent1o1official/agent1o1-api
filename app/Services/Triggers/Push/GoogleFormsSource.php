@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\GoogleForms\GoogleFormsClient;
+use Agent1o1\Toolbox\Integrations\GoogleForms\GoogleFormsClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use Illuminate\Support\Carbon;

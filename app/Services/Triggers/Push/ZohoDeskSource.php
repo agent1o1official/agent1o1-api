@@ -3,8 +3,8 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
+use Agent1o1\Toolbox\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Exceptions\WatchRefusedException;
-use App\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Slack\SlackCreateChannelNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackDeleteMessageNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackGetChannelHistoryNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackInviteToChannelNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListChannelsNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackListUsersNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackPostMessageNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackScheduleMessageNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackSendDirectMessageNode;
+use Agent1o1\Toolbox\Integrations\Slack\SlackUploadFileNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Slack\SlackCreateChannelNode;
-use App\Nodes\Integrations\Slack\SlackDeleteMessageNode;
-use App\Nodes\Integrations\Slack\SlackGetChannelHistoryNode;
-use App\Nodes\Integrations\Slack\SlackInviteToChannelNode;
-use App\Nodes\Integrations\Slack\SlackListChannelsNode;
-use App\Nodes\Integrations\Slack\SlackListUsersNode;
-use App\Nodes\Integrations\Slack\SlackPostMessageNode;
-use App\Nodes\Integrations\Slack\SlackScheduleMessageNode;
-use App\Nodes\Integrations\Slack\SlackSendDirectMessageNode;
-use App\Nodes\Integrations\Slack\SlackUploadFileNode;
 use Illuminate\Support\Facades\Http;
 
 it('registers every slack node under its own type string', function () {
@@ -210,7 +210,7 @@ dataset('slack actions', [
 
 it('calls the right Slack method with the right fields', function (string $class, array $config, string $method, string $endpoint, array $expected) {
     Http::fake(['slack.com/api/*' => Http::response(['ok' => true])]);
-    $node = app("App\\Nodes\\Integrations\\Slack\\{$class}");
+    $node = app("Agent1o1\\Toolbox\\Integrations\\Slack\\{$class}");
 
     $node->execute(Run::factory()->create(), [...SLACK_BASE, ...$config], []);
 
@@ -231,7 +231,7 @@ it('registers every new slack node under the slack category', function () {
 });
 
 it('marks deleting, archiving and removing as destructive and reading as read', function () {
-    $effect = fn (string $class) => app("App\\Nodes\\Integrations\\Slack\\{$class}")->effect([])->value;
+    $effect = fn (string $class) => app("Agent1o1\\Toolbox\\Integrations\\Slack\\{$class}")->effect([])->value;
 
     expect($effect('SlackDeleteMessageNode'))->toBe('destructive')
         ->and($effect('SlackArchiveChannelNode'))->toBe('destructive')

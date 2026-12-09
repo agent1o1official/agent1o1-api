@@ -1,5 +1,16 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListBranchesNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListClosedIssuesNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListCommitsNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListForksNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListIssuesNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListMergedPullRequestsNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListReleasesNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListRepoCommentsNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListReposNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListStargazersNode;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubListWorkflowRunsNode;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,17 +21,6 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\GitHub\GitHubListBranchesNode;
-use App\Nodes\Integrations\GitHub\GitHubListClosedIssuesNode;
-use App\Nodes\Integrations\GitHub\GitHubListCommitsNode;
-use App\Nodes\Integrations\GitHub\GitHubListForksNode;
-use App\Nodes\Integrations\GitHub\GitHubListIssuesNode;
-use App\Nodes\Integrations\GitHub\GitHubListMergedPullRequestsNode;
-use App\Nodes\Integrations\GitHub\GitHubListReleasesNode;
-use App\Nodes\Integrations\GitHub\GitHubListRepoCommentsNode;
-use App\Nodes\Integrations\GitHub\GitHubListReposNode;
-use App\Nodes\Integrations\GitHub\GitHubListStargazersNode;
-use App\Nodes\Integrations\GitHub\GitHubListWorkflowRunsNode;
 use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;

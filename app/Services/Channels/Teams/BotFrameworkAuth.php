@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Teams;
 
-use App\Integrations\Web\LinkClient;
+use Agent1o1\Toolbox\Integrations\Web\LinkClient;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 

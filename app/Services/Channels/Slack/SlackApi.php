@@ -3,8 +3,8 @@
 namespace App\Services\Channels\Slack;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use App\Contracts\Channels\SlackWorkspace;
-use App\Integrations\Slack\SlackClient;
 use App\Services\Channels\ChannelText;
 use Illuminate\Http\Client\Response;
 

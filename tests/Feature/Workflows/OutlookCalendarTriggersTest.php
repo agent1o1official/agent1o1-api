@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListCancelledEventsNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListNewEventsNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListUpcomingEventsNode;
+use Agent1o1\Toolbox\Integrations\Outlook\OutlookListUpdatedEventsNode;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Outlook\OutlookListCancelledEventsNode;
-use App\Nodes\Integrations\Outlook\OutlookListNewEventsNode;
-use App\Nodes\Integrations\Outlook\OutlookListUpcomingEventsNode;
-use App\Nodes\Integrations\Outlook\OutlookListUpdatedEventsNode;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;

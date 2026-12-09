@@ -1,7 +1,22 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\AbstractActiveCampaignNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignAddNoteNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignAddTagNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignAddToAutomationNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignCreateDealNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignListContactsNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignListPipelinesNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignOptions;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignRemoveFromAutomationNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignRemoveTagNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignSubscribeToListNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignSyncContactNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignUpdateContactNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignUpdateDealNode;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -13,24 +28,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ActiveCampaign\AbstractActiveCampaignNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignAddNoteNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignAddTagNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignAddToAutomationNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignCreateDealNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignListContactsNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignListPipelinesNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignRemoveFromAutomationNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignRemoveTagNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignSubscribeToListNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignSyncContactNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignUpdateContactNode;
-use App\Nodes\Integrations\ActiveCampaign\ActiveCampaignUpdateDealNode;
 use App\Services\Triggers\Push\ActiveCampaignSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ActiveCampaignOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -248,13 +248,13 @@ describe('activecampaign nodes', function () {
 describe('activecampaign dropdowns', function () {
     it('lists lists and a pipeline\'s stages, and needs a pipeline for stages', function () {
         fakeActiveCampaign(['GET /lists' => ['lists' => [['id' => '4', 'name' => 'Newsletter']]], 'GET /dealStages' => ['dealStages' => [['id' => '2', 'title' => 'Qualified']]]]);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), $config, 'ac_key', null, null, ['api_url' => AC_URL]);
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, $config, 'ac_key', null, null, ['api_url' => AC_URL]);
         $source = app(ActiveCampaignOptions::class);
 
         expect($source->load('activecampaign.lists', $query())->toArray())->toBe(['options' => [['value' => '4', 'label' => 'Newsletter']], 'next_cursor' => null])
             ->and($source->load('activecampaign.stages', $query(['pipeline_id' => 1]))->toArray()['options'])->toBe([['value' => '2', 'label' => 'Qualified']])
             ->and(fn () => $source->load('activecampaign.stages', $query()))->toThrow(ConnectorException::class, 'Choose a pipeline first')
-            ->and(fn () => $source->load('activecampaign.lists', new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'B']), User::factory()->create(), [], 'k', null, null, ['api_url' => 'https://evil.test'])))->toThrow(ConnectorException::class, 'account URL looks like');
+            ->and(fn () => $source->load('activecampaign.lists', new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'B'])->id, User::factory()->create()->id, [], 'k', null, null, ['api_url' => 'https://evil.test'])))->toThrow(ConnectorException::class, 'account URL looks like');
         Http::assertSent(fn (Request $request): bool => $request->hasHeader('Api-Token', 'ac_key') && str_contains(urldecode($request->url()), 'filters[d_groupid]=1'));
     });
 });

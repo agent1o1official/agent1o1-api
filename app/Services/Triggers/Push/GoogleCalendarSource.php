@@ -3,7 +3,7 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Http\ApiClient;
-use App\Integrations\GoogleCalendar\GoogleCalendarClient;
+use Agent1o1\Toolbox\Integrations\GoogleCalendar\GoogleCalendarClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 

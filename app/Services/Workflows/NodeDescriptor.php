@@ -2,13 +2,13 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Toolbox\Integrations\Concerns\ResolvesConnectorCredential;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
 use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Enums\Triggers\TriggerNodeType;
 use App\Models\Nodes\NodeCategory;
-use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Triggers\TriggerNodes;
 
 /**

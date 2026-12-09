@@ -1,6 +1,19 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Klaviyo\AbstractKlaviyoNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoAddProfileToListNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoListCampaignsNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoListEventsNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoListProfilesNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoOptions;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoSetFlowStatusNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoSubscribeProfileNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoTrackEventNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoUnsubscribeProfileNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoUpdateProfileNode;
+use Agent1o1\Toolbox\Integrations\Klaviyo\KlaviyoUpsertProfileNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -9,21 +22,8 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Klaviyo\AbstractKlaviyoNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoAddProfileToListNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoListCampaignsNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoListEventsNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoListProfilesNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoSetFlowStatusNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoSubscribeProfileNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoTrackEventNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoUnsubscribeProfileNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoUpdateProfileNode;
-use App\Nodes\Integrations\Klaviyo\KlaviyoUpsertProfileNode;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\KlaviyoOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -222,7 +222,7 @@ describe('klaviyo nodes', function () {
 describe('klaviyo dropdowns', function () {
     it('lists lists and metrics with the header Klaviyo wants, passing on the cursor', function () {
         fakeKlaviyo(['GET /lists' => ['data' => [['id' => 'L1', 'attributes' => ['name' => 'Newsletter']]], 'links' => ['next' => 'https://a.klaviyo.com/api/lists?page%5Bcursor%5D=abc']], 'GET /metrics' => ['data' => [['id' => 'M1', 'attributes' => ['name' => 'Placed Order']]], 'links' => []]]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'pk_test');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'pk_test');
         $source = app(KlaviyoOptions::class);
 
         expect($source->load('klaviyo.lists', $query)->toArray())->toBe(['options' => [['value' => 'L1', 'label' => 'Newsletter']], 'next_cursor' => 'abc'])

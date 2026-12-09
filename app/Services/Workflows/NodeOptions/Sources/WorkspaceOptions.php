@@ -2,18 +2,19 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\Toolbox\Nodes\Options\NodeOption;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsPage;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
+use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Ai\ModelSourceUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Connectors\ConnectorCredential;
+use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\WorkspaceModelView;
-use App\Services\Workflows\NodeOptions\NodeOption;
-use App\Services\Workflows\NodeOptions\NodeOptionsPage;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\OptionsSource;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -45,8 +46,8 @@ class WorkspaceOptions implements OptionsSource
             'ai.model_sources' => $this->modelSources($query),
             'workspace.connector_credentials' => $this->connectorCredentials($query),
             'system.timezones' => $this->timezones($query),
-            'workspace.agents' => $this->named($query, Agent::query()->where('workspace_id', $query->workspace->id)),
-            default => $this->named($query, Workflow::query()->visible()->where('workspace_id', $query->workspace->id)),
+            'workspace.agents' => $this->named($query, Agent::query()->where('workspace_id', $query->workspaceId)),
+            default => $this->named($query, Workflow::query()->visible()->where('workspace_id', $query->workspaceId)),
         };
     }
 
@@ -81,7 +82,7 @@ class WorkspaceOptions implements OptionsSource
             return new NodeOptionsPage(collect());
         }
 
-        $sources = collect(WorkspaceModelView::forSeat($query->workspace->id, $query->user->id)->sources($catalogId))
+        $sources = collect(WorkspaceModelView::forSeat($query->workspaceId, $query->userId)->sources($catalogId))
             ->filter(fn (array $source): bool => $query->matches($source['label']));
 
         return new NodeOptionsPage($sources->map(fn (array $source): NodeOption => new NodeOption(
@@ -99,8 +100,8 @@ class WorkspaceOptions implements OptionsSource
     {
         $credentials = ConnectorCredential::query()
             ->with('connector:id,name')
-            ->where('workspace_id', $query->workspace->id)
-            ->visibleTo($query->user)
+            ->where('workspace_id', $query->workspaceId)
+            ->visibleTo(User::query()->findOrFail($query->userId))
             ->orderBy('name')
             ->get(['id', 'connector_id', 'name', 'account_label'])
             ->filter(fn (ConnectorCredential $credential): bool => $query->matches($credential->name, (string) $credential->account_label));

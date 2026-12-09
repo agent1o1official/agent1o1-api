@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Webhooks;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use App\Http\Controllers\Controller;
-use App\Integrations\Slack\SlackClient;
 use App\Models\Assistant\AssistantSlackInstall;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;

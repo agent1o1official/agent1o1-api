@@ -2,9 +2,9 @@
 
 namespace App\Services\Assistant\Channels;
 
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use App\Enums\Assistant\AssistantSessionOrigin;
 use App\Enums\Assistant\AssistantTurnStatus;
-use App\Integrations\Slack\SlackClient;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Services\Assistant\Runtime\AssistantLoop;

@@ -1,7 +1,20 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Twilio\AbstractTwilioNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioCheckVerificationNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioListCallsNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioListFailedMessagesNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioListMessagesNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioLookupPhoneNumberNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioMakeCallNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioOptions;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioSendSmsNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioSendWhatsAppNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioStartVerificationNode;
+use Agent1o1\Toolbox\Integrations\Twilio\TwilioUpdateCallNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -13,22 +26,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Twilio\AbstractTwilioNode;
-use App\Nodes\Integrations\Twilio\TwilioCheckVerificationNode;
-use App\Nodes\Integrations\Twilio\TwilioListCallsNode;
-use App\Nodes\Integrations\Twilio\TwilioListFailedMessagesNode;
-use App\Nodes\Integrations\Twilio\TwilioListMessagesNode;
-use App\Nodes\Integrations\Twilio\TwilioLookupPhoneNumberNode;
-use App\Nodes\Integrations\Twilio\TwilioMakeCallNode;
-use App\Nodes\Integrations\Twilio\TwilioSendSmsNode;
-use App\Nodes\Integrations\Twilio\TwilioSendWhatsAppNode;
-use App\Nodes\Integrations\Twilio\TwilioStartVerificationNode;
-use App\Nodes\Integrations\Twilio\TwilioUpdateCallNode;
 use App\Services\Triggers\Push\TwilioSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\TwilioOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -300,7 +300,7 @@ describe('twilio dropdowns', function () {
             'api.twilio.com/*' => Http::response(['incoming_phone_numbers' => [['phone_number' => '+14155550123', 'friendly_name' => '(415) 555-0123'], ['phone_number' => '+14155550124', 'friendly_name' => 'Support line']]]),
             'verify.twilio.com/*' => Http::response(['services' => [['sid' => 'VA77777777777777777777777777777777', 'friendly_name' => 'Login codes']]]),
         ]);
-        $query = fn (array $credentialData = ['account_sid' => TWILIO_SID], ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], TWILIO_TOKEN, $search, null, $credentialData);
+        $query = fn (array $credentialData = ['account_sid' => TWILIO_SID], ?string $search = null): NodeOptionsQuery => new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], TWILIO_TOKEN, $search, null, $credentialData);
         $source = app(TwilioOptions::class);
 
         expect($source->load('twilio.numbers', $query())->toArray()['options'])->toBe([

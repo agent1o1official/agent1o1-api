@@ -1,6 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Salesforce\AbstractSalesforceNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceCreateLeadNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceCreateRecordNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceDeleteRecordNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceDescribeObjectNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceFindRecordNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceGetOrgNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceGetRecordNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceListChangedOpportunitiesNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceOptions;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceRunQueryNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceSearchNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceUpdateOpportunityNode;
+use Agent1o1\Toolbox\Integrations\Salesforce\SalesforceUpsertRecordNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -9,23 +24,8 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Salesforce\AbstractSalesforceNode;
-use App\Nodes\Integrations\Salesforce\SalesforceCreateLeadNode;
-use App\Nodes\Integrations\Salesforce\SalesforceCreateRecordNode;
-use App\Nodes\Integrations\Salesforce\SalesforceDeleteRecordNode;
-use App\Nodes\Integrations\Salesforce\SalesforceDescribeObjectNode;
-use App\Nodes\Integrations\Salesforce\SalesforceFindRecordNode;
-use App\Nodes\Integrations\Salesforce\SalesforceGetOrgNode;
-use App\Nodes\Integrations\Salesforce\SalesforceGetRecordNode;
-use App\Nodes\Integrations\Salesforce\SalesforceListChangedOpportunitiesNode;
-use App\Nodes\Integrations\Salesforce\SalesforceRunQueryNode;
-use App\Nodes\Integrations\Salesforce\SalesforceSearchNode;
-use App\Nodes\Integrations\Salesforce\SalesforceUpdateOpportunityNode;
-use App\Nodes\Integrations\Salesforce\SalesforceUpsertRecordNode;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\SalesforceOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -294,7 +294,7 @@ describe('salesforce dropdowns', function () {
             'GET /query' => ['records' => [['Id' => '005Hn00000AbCdEFGH', 'Name' => 'Ada Lovelace', 'Email' => 'ada@acme.com']]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', credentialData: ['domain' => 'acme.my.salesforce.com', 'client_id' => 'cid', 'api_key' => 'csecret']);
+        $query = new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', credentialData: ['domain' => 'acme.my.salesforce.com', 'client_id' => 'cid', 'api_key' => 'csecret']);
         $source = app(SalesforceOptions::class);
 
         expect($source->load('salesforce.objects', $query)->toArray()['options'])->toBe([['value' => 'Account', 'label' => 'Account'], ['value' => 'Invoice__c', 'label' => 'Invoice', 'description' => 'Custom']])

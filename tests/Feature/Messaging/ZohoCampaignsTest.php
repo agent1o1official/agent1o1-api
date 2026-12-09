@@ -1,6 +1,15 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\AbstractZohoCampaignsNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsAddSubscriberNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsListCampaignsNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsListListsNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsListSubscribersNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsOptions;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsSendCampaignNode;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsUnsubscribeNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -10,16 +19,7 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\ZohoCampaigns\AbstractZohoCampaignsNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsAddSubscriberNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsListCampaignsNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsListListsNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsListSubscribersNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsSendCampaignNode;
-use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsUnsubscribeNode;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoCampaignsOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -173,7 +173,7 @@ describe('zoho campaigns options', function () {
         fakeZohoCampaigns(['GET /getmailinglists' => ['list_of_details' => [['listkey' => ZCAMP_LIST, 'listname' => 'Newsletter', 'noofcontacts' => '5'], ['listkey' => 'zzz999yyy888xxx', 'listname' => 'Beta testers']]]]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
-        $page = app(ZohoCampaignsOptions::class)->load('zoho_campaigns.lists', new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', 'news', credentialData: zcampData()));
+        $page = app(ZohoCampaignsOptions::class)->load('zoho_campaigns.lists', new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', 'news', credentialData: zcampData()));
 
         expect($page->toArray()['options'])->toBe([['value' => ZCAMP_LIST, 'label' => 'Newsletter', 'description' => '5 subscribers']]);
     });

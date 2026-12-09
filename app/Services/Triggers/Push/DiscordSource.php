@@ -3,14 +3,14 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordClient;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordInteraction;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Exceptions\WatchRefusedException;
-use App\Integrations\Discord\DiscordClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\Discord\DiscordInteraction;
 use App\Services\Connectors\ConnectorTokens;
 use Illuminate\Http\Client\ConnectionException;
 use RuntimeException;

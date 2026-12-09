@@ -67,9 +67,9 @@ it('only describes concrete classes marked #[Node]', function () {
 });
 
 it('drops the integration folder from the class name only when it leads', function () {
-    expect(TypeNamer::typeFor('App\\Nodes\\Integrations\\Email\\EmailSendToManyNode', new Integration('smtp', 'Email', 'email')))
+    expect(TypeNamer::typeFor('Agent1o1\\Toolbox\\Integrations\\Email\\EmailSendToManyNode', new Integration('smtp', 'Email', 'email')))
         ->toBe('email_send_to_many')
-        ->and(TypeNamer::typeFor('App\\Nodes\\Integrations\\Gmail\\SendNode', new Integration('gmail', 'Gmail')))
+        ->and(TypeNamer::typeFor('Agent1o1\\Toolbox\\Integrations\\Gmail\\SendNode', new Integration('gmail', 'Gmail')))
         ->toBe('gmail_send');
 });
 

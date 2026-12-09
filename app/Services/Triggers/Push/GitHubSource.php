@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Integrations\GitHub\GitHubClient;
+use Agent1o1\Toolbox\Integrations\GitHub\GitHubClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 

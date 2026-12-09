@@ -1,6 +1,17 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Typeform\AbstractTypeformNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformCreateFormNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformCreateWebhookNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformDeleteResponsesNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformGetFormNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformGetResponseNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformListFormsNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformListResponsesNode;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformOptions;
+use Agent1o1\Toolbox\Integrations\Typeform\TypeformUpdateFormNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,20 +23,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Typeform\AbstractTypeformNode;
-use App\Nodes\Integrations\Typeform\TypeformCreateFormNode;
-use App\Nodes\Integrations\Typeform\TypeformCreateWebhookNode;
-use App\Nodes\Integrations\Typeform\TypeformDeleteResponsesNode;
-use App\Nodes\Integrations\Typeform\TypeformGetFormNode;
-use App\Nodes\Integrations\Typeform\TypeformGetResponseNode;
-use App\Nodes\Integrations\Typeform\TypeformListFormsNode;
-use App\Nodes\Integrations\Typeform\TypeformListResponsesNode;
-use App\Nodes\Integrations\Typeform\TypeformUpdateFormNode;
 use App\Services\Triggers\Push\TypeformSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\TypeformOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -273,7 +273,7 @@ describe('typeform dropdowns', function () {
             'GET /forms' => ['page_count' => 2, 'items' => [['id' => 'AbC123', 'title' => 'Survey']]],
             'GET /workspaces' => ['page_count' => 1, 'items' => [['id' => 'ws1', 'name' => 'Marketing', 'forms' => ['count' => 4]]]],
         ]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'tf_test');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'tf_test');
         $source = app(TypeformOptions::class);
 
         $forms = $source->load('typeform.forms', $query);

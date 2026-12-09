@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsCreateContactNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsDeleteContactNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsGetContactNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsListContactsNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsListUpdatedContactsNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsSearchContactsNode;
+use Agent1o1\Toolbox\Integrations\GoogleContacts\GoogleContactsUpdateContactNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsCreateContactNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsDeleteContactNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsGetContactNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsListContactsNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsListUpdatedContactsNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsSearchContactsNode;
-use App\Nodes\Integrations\GoogleContacts\GoogleContactsUpdateContactNode;
 use Illuminate\Support\Facades\Http;
 
 const CONTACTS_BASE = ['access_token' => 'ya29-test'];

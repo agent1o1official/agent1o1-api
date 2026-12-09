@@ -2,12 +2,12 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Integrations\Notion\AbstractNotionNode;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Contracts\Triggers\PollsOnEvent;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\Notion\AbstractNotionNode;
 
 /**
  * Notion triggers over Notion's webhooks.

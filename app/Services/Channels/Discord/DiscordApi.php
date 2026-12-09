@@ -3,7 +3,7 @@
 namespace App\Services\Channels\Discord;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
-use App\Integrations\Discord\DiscordAppClient;
+use Agent1o1\Toolbox\Integrations\Discord\DiscordAppClient;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
 

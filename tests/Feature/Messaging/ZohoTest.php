@@ -1,6 +1,21 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Zoho\AbstractZohoNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoAddNoteNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoCreateDealNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoCreateLeadNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoCreateTaskNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoDeleteLeadNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoGetLeadNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoGetMeNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoListChangedDealsNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoOptions;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoRunCoqlNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoSearchContactsNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoUpdateLeadNode;
+use Agent1o1\Toolbox\Integrations\Zoho\ZohoUpsertRecordNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,24 +27,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Zoho\AbstractZohoNode;
-use App\Nodes\Integrations\Zoho\ZohoAddNoteNode;
-use App\Nodes\Integrations\Zoho\ZohoCreateDealNode;
-use App\Nodes\Integrations\Zoho\ZohoCreateLeadNode;
-use App\Nodes\Integrations\Zoho\ZohoCreateTaskNode;
-use App\Nodes\Integrations\Zoho\ZohoDeleteLeadNode;
-use App\Nodes\Integrations\Zoho\ZohoGetLeadNode;
-use App\Nodes\Integrations\Zoho\ZohoGetMeNode;
-use App\Nodes\Integrations\Zoho\ZohoListChangedDealsNode;
-use App\Nodes\Integrations\Zoho\ZohoRunCoqlNode;
-use App\Nodes\Integrations\Zoho\ZohoSearchContactsNode;
-use App\Nodes\Integrations\Zoho\ZohoUpdateLeadNode;
-use App\Nodes\Integrations\Zoho\ZohoUpsertRecordNode;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Triggers\Push\ZohoSource;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\ZohoOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -319,7 +319,7 @@ describe('zoho dropdowns', function () {
             'GET /users' => ['users' => [['id' => '1', 'full_name' => 'Ada', 'email' => 'ada@acme.com']]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = new NodeOptionsQuery($workspace, User::factory()->create(), [], 'csecret', credentialData: zohoData());
+        $query = new NodeOptionsQuery($workspace->id, User::factory()->create()->id, [], 'csecret', credentialData: zohoData());
         $source = app(ZohoOptions::class);
 
         expect($source->load('zoho.modules', $query)->toArray()['options'])->toBe([['value' => 'Leads', 'label' => 'Leads'], ['value' => 'Invoices__c', 'label' => 'Invoices', 'description' => 'Custom']])

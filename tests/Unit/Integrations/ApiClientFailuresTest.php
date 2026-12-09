@@ -2,12 +2,12 @@
 
 use Agent1o1\Toolbox\Http\ApiClient;
 use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
-use App\Integrations\Monday\MondayClient;
-use App\Integrations\Pipedrive\PipedriveClient;
-use App\Integrations\Slack\SlackClient;
-use App\Integrations\Telegram\TelegramClient;
-use App\Integrations\ZohoBooks\ZohoBooksClient;
-use App\Integrations\ZohoCampaigns\ZohoCampaignsClient;
+use Agent1o1\Toolbox\Integrations\Monday\MondayClient;
+use Agent1o1\Toolbox\Integrations\Pipedrive\PipedriveClient;
+use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
+use Agent1o1\Toolbox\Integrations\Telegram\TelegramClient;
+use Agent1o1\Toolbox\Integrations\ZohoBooks\ZohoBooksClient;
+use Agent1o1\Toolbox\Integrations\ZohoCampaigns\ZohoCampaignsClient;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 

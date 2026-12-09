@@ -1,6 +1,22 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\HubSpot\AbstractHubSpotNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotAddNoteNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotAddToListNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotAssociateNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotCreateContactNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotCreateTaskNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotDeleteDealNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotGetContactNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotGetDealNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotListChangedDealsNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotListOwnersNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotOptions;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotSearchContactsNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotUpdateCompanyNode;
+use Agent1o1\Toolbox\Integrations\HubSpot\HubSpotUpsertContactNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -9,24 +25,8 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\HubSpot\AbstractHubSpotNode;
-use App\Nodes\Integrations\HubSpot\HubSpotAddNoteNode;
-use App\Nodes\Integrations\HubSpot\HubSpotAddToListNode;
-use App\Nodes\Integrations\HubSpot\HubSpotAssociateNode;
-use App\Nodes\Integrations\HubSpot\HubSpotCreateContactNode;
-use App\Nodes\Integrations\HubSpot\HubSpotCreateTaskNode;
-use App\Nodes\Integrations\HubSpot\HubSpotDeleteDealNode;
-use App\Nodes\Integrations\HubSpot\HubSpotGetContactNode;
-use App\Nodes\Integrations\HubSpot\HubSpotGetDealNode;
-use App\Nodes\Integrations\HubSpot\HubSpotListChangedDealsNode;
-use App\Nodes\Integrations\HubSpot\HubSpotListOwnersNode;
-use App\Nodes\Integrations\HubSpot\HubSpotSearchContactsNode;
-use App\Nodes\Integrations\HubSpot\HubSpotUpdateCompanyNode;
-use App\Nodes\Integrations\HubSpot\HubSpotUpsertContactNode;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\HubSpotOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -251,7 +251,7 @@ describe('hubspot dropdowns', function () {
             ]],
         ]);
         $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
-        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace, User::factory()->create(), $config, 'pat-hub');
+        $query = fn (array $config = []): NodeOptionsQuery => new NodeOptionsQuery($workspace->id, User::factory()->create()->id, $config, 'pat-hub');
         $source = app(HubSpotOptions::class);
 
         expect($source->load('hubspot.owners', $query())->toArray())->toBe(['options' => [['value' => '1', 'label' => 'Ada Lovelace', 'description' => 'ada@acme.com']], 'next_cursor' => 'o2'])

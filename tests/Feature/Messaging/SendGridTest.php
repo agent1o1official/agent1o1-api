@@ -1,6 +1,18 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\SendGrid\AbstractSendGridNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridAddGlobalUnsubscribeNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridDeleteContactNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridGetContactNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridGetStatsNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridListBouncesNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridOptions;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridRemoveSuppressionNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridSearchContactsNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridSendEmailNode;
+use Agent1o1\Toolbox\Integrations\SendGrid\SendGridUpsertContactNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -9,20 +21,8 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\SendGrid\AbstractSendGridNode;
-use App\Nodes\Integrations\SendGrid\SendGridAddGlobalUnsubscribeNode;
-use App\Nodes\Integrations\SendGrid\SendGridDeleteContactNode;
-use App\Nodes\Integrations\SendGrid\SendGridGetContactNode;
-use App\Nodes\Integrations\SendGrid\SendGridGetStatsNode;
-use App\Nodes\Integrations\SendGrid\SendGridListBouncesNode;
-use App\Nodes\Integrations\SendGrid\SendGridRemoveSuppressionNode;
-use App\Nodes\Integrations\SendGrid\SendGridSearchContactsNode;
-use App\Nodes\Integrations\SendGrid\SendGridSendEmailNode;
-use App\Nodes\Integrations\SendGrid\SendGridUpsertContactNode;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\SendGridOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -243,7 +243,7 @@ describe('sendgrid dropdowns', function () {
             'GET /marketing/lists' => ['result' => [['id' => 'l1', 'name' => 'Newsletter', 'contact_count' => 120]]],
             'GET /verified_senders' => ['results' => [['id' => 1, 'from_name' => 'Acme', 'from_email' => 'hello@acme.com', 'verified' => true], ['id' => 2, 'from_name' => 'Old', 'from_email' => 'old@acme.com', 'verified' => false]]],
         ]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'SG.key');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'SG.key');
         $source = app(SendGridOptions::class);
 
         expect($source->load('sendgrid.lists', $query)->toArray()['options'])->toBe([['value' => 'l1', 'label' => 'Newsletter', 'description' => '120 contacts']])

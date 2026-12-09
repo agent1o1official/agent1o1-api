@@ -1,6 +1,20 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Postmark\AbstractPostmarkNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkActivateBounceNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkAddSuppressionsNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkGetStatsNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkListBouncesNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkListInboundMessagesNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkListOutboundMessagesNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkListSendersNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkListSpamComplaintsNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkOptions;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkSendBatchNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkSendEmailNode;
+use Agent1o1\Toolbox\Integrations\Postmark\PostmarkSendTemplateEmailNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,23 +26,9 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Nodes\Integrations\Postmark\AbstractPostmarkNode;
-use App\Nodes\Integrations\Postmark\PostmarkActivateBounceNode;
-use App\Nodes\Integrations\Postmark\PostmarkAddSuppressionsNode;
-use App\Nodes\Integrations\Postmark\PostmarkGetStatsNode;
-use App\Nodes\Integrations\Postmark\PostmarkListBouncesNode;
-use App\Nodes\Integrations\Postmark\PostmarkListInboundMessagesNode;
-use App\Nodes\Integrations\Postmark\PostmarkListOutboundMessagesNode;
-use App\Nodes\Integrations\Postmark\PostmarkListSendersNode;
-use App\Nodes\Integrations\Postmark\PostmarkListSpamComplaintsNode;
-use App\Nodes\Integrations\Postmark\PostmarkSendBatchNode;
-use App\Nodes\Integrations\Postmark\PostmarkSendEmailNode;
-use App\Nodes\Integrations\Postmark\PostmarkSendTemplateEmailNode;
 use App\Services\Triggers\Push\PostmarkSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use App\Services\Workflows\NodeOptions\Sources\PostmarkOptions;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -253,7 +253,7 @@ describe('postmark dropdowns', function () {
             'GET /message-streams' => ['MessageStreams' => [['ID' => 'outbound', 'Name' => 'Default Transactional Stream', 'MessageStreamType' => 'Transactional'], ['ID' => 'old', 'Name' => 'Old', 'ArchivedAt' => '2026-01-01T00:00:00Z']]],
             'GET /templates' => ['TotalCount' => 1, 'Templates' => [['TemplateId' => 5, 'Name' => 'Welcome', 'Alias' => 'welcome']]],
         ]);
-        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']), User::factory()->create(), [], 'pm_server');
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'pm_server');
         $source = app(PostmarkOptions::class);
 
         expect($source->load('postmark.streams', $query)->toArray()['options'])->toBe([['value' => 'outbound', 'label' => 'Default Transactional Stream', 'description' => 'Transactional']])
