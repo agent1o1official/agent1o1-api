@@ -99,6 +99,7 @@ trait HasLifecycle
     {
         $status = $this->lifecycle()['running'];
 
+        // @phpstan-ignore arrayValues.list (true for a one-case enum, not for every model's)
         return array_values(array_filter(
             $status::cases(),
             fn (BackedEnum $case): bool => in_array($case->value, ['pending', 'queued'], true),

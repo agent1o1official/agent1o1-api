@@ -65,9 +65,7 @@ final class PayloadSize
             $currentBytes += $bytes;
         }
 
-        if ($current !== '') {
-            $chunks[] = $current;
-        }
+        $chunks[] = $current;
 
         return $chunks;
     }

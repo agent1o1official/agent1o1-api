@@ -100,11 +100,13 @@ class AgentInstructionsController extends Controller
     {
         // The tool list only; nothing here runs, so the run is never saved.
         $toolLines = collect($tools->toolsFor($agent, new Run(['workspace_id' => $agent->workspace_id])))
-            ->map(fn ($tool): string => match (true) {
+            ->map(fn ($tool): ?string => match (true) {
                 $tool instanceof WebSearch => '- web_search: Searches the web.',
                 $tool instanceof WebFetch => '- web_fetch: Reads a web page by URL.',
                 $tool instanceof Tool => '- '.ToolNameResolver::resolve($tool).': '.$tool->description(),
+                default => null,
             })
+            ->filter()
             ->implode("\n");
 
         return implode("\n\n", array_filter([

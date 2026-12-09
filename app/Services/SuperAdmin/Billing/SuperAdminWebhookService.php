@@ -39,7 +39,7 @@ class SuperAdminWebhookService
 
         $failure = WebhookFailure::query()->where('gateway', $gateway)->where('event_id', $eventId)->first();
         $payload = $this->payload($gateway, $eventId, $failure);
-        $type = (string) ($payload['type'] ?? $payload['event'] ?? $failure?->type ?? 'unknown');
+        $type = (string) ($payload['type'] ?? $payload['event'] ?? $failure->type ?? 'unknown');
 
         try {
             $this->ingestor->ingest(new WebhookDelivery($gateway, $eventId, $type, $payload));

@@ -229,7 +229,7 @@ class BillingEventProcessor
         // Null for a failed one-off charge, which has no dunning cycle to
         // record but still warrants telling someone.
         $subscription = $this->subscriptionFor($workspace, $event->gateway, $event->subscriptionId);
-        $attempts = max($event->attempts ?? (($subscription?->dunning_attempts ?? 0) + 1), 1);
+        $attempts = max($event->attempts ?? (($subscription->dunning_attempts ?? 0) + 1), 1);
 
         $subscription?->markDunning($event->invoiceId, $attempts);
 

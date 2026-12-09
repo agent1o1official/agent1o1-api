@@ -20,7 +20,6 @@ use App\Exceptions\InsufficientCreditsException;
 use App\Exceptions\ModelBusyException;
 use App\Exceptions\ModelNotOnPlanException;
 use App\Exceptions\ModelNotSetUpException;
-use App\Exceptions\ModelPriceUnverifiedException;
 use App\Exceptions\OwnAiKeyRequiredException;
 use App\Exceptions\ProviderPausedException;
 use App\Models\Artifacts\Artifact;
@@ -359,8 +358,7 @@ class TurnRunner
             $e instanceof OwnAiKeyRequiredException,
             $e instanceof ProviderPausedException,
             $e instanceof ModelBusyException,
-            $e instanceof ModelNotOnPlanException,
-            $e instanceof ModelPriceUnverifiedException => [AssistantTurnErrorCode::ModelUnavailable, $e->getMessage()],
+            $e instanceof ModelNotOnPlanException => [AssistantTurnErrorCode::ModelUnavailable, $e->getMessage()],
             // The provider refused the key: the SDK's message names the supplier.
             $e instanceof InvalidApiKeyException => [AssistantTurnErrorCode::ModelUnavailable, MemberErrorMessage::for($e)],
             default => [null, 'Something went wrong while answering. Please try again.'],

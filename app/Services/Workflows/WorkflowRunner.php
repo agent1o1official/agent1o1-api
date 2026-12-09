@@ -100,7 +100,7 @@ class WorkflowRunner
         // A debug run stops here, before the step is claimed, showing the
         // settings it is about to run with (secrets blanked out).
         if (! $pastBreakpoint && $this->breakpoints->shouldPause($run, $nodeRun)) {
-            $this->breakpoints->pause($nodeRun, (array) $this->secretRedactor->redact($nodeDefinition['config'] ?? [], $secrets->sensitiveValues()));
+            $this->breakpoints->pause($nodeRun, (array) $this->secretRedactor->redact($nodeDefinition['config'], $secrets->sensitiveValues()));
 
             return;
         }

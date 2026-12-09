@@ -221,7 +221,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
     {
         $title = trim((string) $conversation->session?->title);
 
-        return $title !== '' ? $title : 'Answer from '.($conversation->deployment?->agent?->name ?? 'your agent');
+        return $title !== '' ? $title : 'Answer from '.($conversation->deployment?->agent->name ?? 'your agent');
     }
 
     public function permalink(ChannelConversation $conversation): ?string
