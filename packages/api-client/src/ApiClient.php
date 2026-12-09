@@ -122,9 +122,15 @@ abstract class ApiClient
         return null;
     }
 
+    /**
+     * How failed requests are retried. By default only what cannot do harm twice
+     * is retried: reads that hit a 503 or could not connect, and any request the
+     * API rate-limited with a short Retry-After. Override to return
+     * RetryPolicy::none() or a custom policy.
+     */
     protected function retryPolicy(): RetryPolicy
     {
-        return RetryPolicy::none();
+        return RetryPolicy::safe();
     }
 
     protected function timeout(): int

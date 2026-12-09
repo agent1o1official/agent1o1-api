@@ -13,6 +13,11 @@ use Throwable;
 final readonly class RetryPolicy
 {
     /**
+     * Methods that can be sent twice without doing twice what they do.
+     */
+    private const array SAFE_METHODS = ['GET', 'HEAD'];
+
+    /**
      * @param  list<string>  $methods
      */
     private function __construct(
@@ -21,6 +26,7 @@ final readonly class RetryPolicy
         private bool $onConnectionFailures,
         private int $maxRetryAfterSeconds = 0,
         private array $methods = [],
+        private bool $safe = false,
     ) {}
 
     public static function none(): self
@@ -47,10 +53,32 @@ final readonly class RetryPolicy
         return new self($times, 1000, false, $maxRetryAfterSeconds, $methods);
     }
 
+    /**
+     * What every client does unless it says otherwise: retries what cannot
+     * have done anything yet, never what may already have. A rate limit
+     * (429) is retried for any method, since the API refused the request;
+     * an unavailable API (503) or a failed connection only for reads, since
+     * a write may have arrived. A wait longer than `$maxRetryAfterSeconds`
+     * is not waited for.
+     */
+    public static function safe(int $times = 3, int $maxRetryAfterSeconds = 5, int $sleepMilliseconds = 500): self
+    {
+        return new self($times, $sleepMilliseconds, false, $maxRetryAfterSeconds, self::SAFE_METHODS, safe: true);
+    }
+
     public function apply(PendingRequest $request): PendingRequest
     {
         if ($this->times === 0) {
             return $request;
+        }
+
+        if ($this->safe) {
+            return $request->retry(
+                $this->times,
+                fn (int $attempt, Throwable $e): int => $e instanceof RequestException ? $this->waitSeconds($e) * 1000 : $this->sleepMilliseconds * $attempt,
+                fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isSafeToRetry($e, $method),
+                throw: false,
+            );
         }
 
         if ($this->onConnectionFailures) {
@@ -63,6 +91,25 @@ final readonly class RetryPolicy
             fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isRetryable($e, $method),
             throw: false,
         );
+    }
+
+    private function isSafeToRetry(Throwable $e, ?string $method): bool
+    {
+        $isRead = $method !== null && in_array(strtoupper($method), self::SAFE_METHODS, true);
+
+        if ($e instanceof ConnectionException) {
+            return $isRead;
+        }
+
+        if (! $e instanceof RequestException || $this->waitSeconds($e) > $this->maxRetryAfterSeconds) {
+            return false;
+        }
+
+        return match ($e->response->status()) {
+            429 => true,
+            503 => $isRead,
+            default => false,
+        };
     }
 
     private function isRetryable(Throwable $e, ?string $method): bool

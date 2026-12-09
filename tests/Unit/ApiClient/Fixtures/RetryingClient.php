@@ -13,6 +13,6 @@ class RetryingClient extends ExampleClient
 
     protected function retryPolicy(): RetryPolicy
     {
-        return self::$policy ?? RetryPolicy::none();
+        return self::$policy ?? parent::retryPolicy();
     }
 }

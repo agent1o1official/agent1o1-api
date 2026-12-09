@@ -18,8 +18,58 @@ beforeEach(function () {
 
 afterEach(fn () => RetryingClient::$policy = null);
 
-it('does not retry by default', function () {
+it('does not retry when told not to', function () {
+    RetryingClient::$policy = RetryPolicy::none();
     Http::fakeSequence()->push([], 503)->push(['ok' => true]);
+
+    expect(fn () => RetryingClient::withToken('t')->get('/me'))->toThrow(ApiRequestFailed::class);
+    Http::assertSentCount(1);
+});
+
+it('retries by default a read the API could not serve', function () {
+    Http::fakeSequence()->push([], 503)->push(['ok' => true]);
+
+    expect(RetryingClient::withToken('t')->get('/me'))->toBe(['ok' => true]);
+    Http::assertSentCount(2);
+});
+
+it('retries by default a read that could not connect', function () {
+    $attempts = 0;
+    Http::fake(function () use (&$attempts) {
+        return ++$attempts === 1 ? throw new ConnectionException('reset') : Http::response(['ok' => true]);
+    });
+
+    expect(RetryingClient::withToken('t')->get('/me'))->toBe(['ok' => true])->and($attempts)->toBe(2);
+});
+
+it('retries by default a rate-limited write, which the API refused before doing anything', function () {
+    Http::fakeSequence()->push([], 429, ['Retry-After' => '1'])->push(['id' => 7]);
+
+    expect(RetryingClient::withToken('t')->post('/items', ['a' => 1]))->toBe(['id' => 7]);
+    Http::assertSentCount(2);
+});
+
+it('does not retry by default a write the API could not serve, which may have arrived', function () {
+    Http::fakeSequence()->push([], 503)->push(['id' => 7]);
+
+    expect(fn () => RetryingClient::withToken('t')->post('/items', ['a' => 1]))->toThrow(ApiRequestFailed::class);
+    Http::assertSentCount(1);
+});
+
+it('does not retry by default a write whose connection failed, which may have arrived', function () {
+    $attempts = 0;
+    Http::fake(function () use (&$attempts) {
+        $attempts++;
+
+        throw new ConnectionException('timed out');
+    });
+
+    expect(fn () => RetryingClient::withToken('t')->post('/items', ['a' => 1]))->toThrow(ApiUnreachable::class)
+        ->and($attempts)->toBe(1);
+});
+
+it('does not wait by default for a rate limit that asks for too long', function () {
+    Http::fakeSequence()->push([], 429, ['Retry-After' => '60'])->push(['ok' => true]);
 
     expect(fn () => RetryingClient::withToken('t')->get('/me'))->toThrow(ApiRequestFailed::class);
     Http::assertSentCount(1);
