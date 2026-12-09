@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoCampaigns\ZohoCampaignsClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -30,15 +29,10 @@ class ZohoCampaignsOptions extends HttpOptionsSource
         return 'Zoho Campaigns';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token']])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $start = max(1, (int) ($query->cursor ?? 1));
-        $body = $this->getJson($query, $this->login($query)['base'].'/getmailinglists', ['resfmt' => 'JSON', 'sort' => 'desc', 'fromindex' => $start, 'range' => self::PAGE_SIZE]);
+        $body = $this->callClient($this->client($query), '/getmailinglists', ['resfmt' => 'JSON', 'sort' => 'desc', 'fromindex' => $start, 'range' => self::PAGE_SIZE]);
 
         $rows = array_values(array_filter((array) ($body['list_of_details'] ?? []), fn (mixed $row): bool => is_array($row) && isset($row['listkey'])));
         $lists = collect($rows)->filter(fn (array $row): bool => $query->matches((string) ($row['listname'] ?? '')));
@@ -47,6 +41,16 @@ class ZohoCampaignsOptions extends HttpOptionsSource
             $lists->map(fn (array $row): NodeOption => new NodeOption((string) $row['listkey'], (string) ($row['listname'] ?? $row['listkey']), isset($row['noofcontacts']) ? $row['noofcontacts'].' subscribers' : null)),
             count($rows) === self::PAGE_SIZE ? (string) ($start + self::PAGE_SIZE) : null,
         );
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query): ZohoCampaignsClient
+    {
+        $login = $this->login($query);
+
+        return ZohoCampaignsClient::withToken($login['token'], ['base' => $login['base']]);
     }
 
     /**
