@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Mailchimp\MailchimpClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,10 +15,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the
@@ -48,11 +47,7 @@ abstract class AbstractMailchimpNode implements ChecksConnectorCredential, Decla
      */
     public static function baseUrl(string $apiKey): string
     {
-        $datacenter = str_contains($apiKey, '-') ? substr(strrchr($apiKey, '-'), 1) : '';
-
-        return preg_match('/^[a-z]{2,4}\d{1,3}$/', $datacenter) === 1
-            ? "https://{$datacenter}.api.mailchimp.com/3.0"
-            : throw new InvalidArgumentException('A Mailchimp API key ends with its data center, like -us21. Copy the whole key.');
+        return MailchimpClient::hostFor($apiKey);
     }
 
     /**
@@ -66,14 +61,15 @@ abstract class AbstractMailchimpNode implements ChecksConnectorCredential, Decla
      */
     protected function mailchimp(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $key = $this->resolveAccessToken($run, $config);
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
+        return $this->decode($this->mailchimpClient($run, $config)->send($method, $path, $query, $body));
+    }
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return $this->decode(Http::withBasicAuth('flows', $key)->acceptJson()->timeout(60)->send(strtoupper($method), self::baseUrl($key).$path, $options));
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function mailchimpClient(Run $run, array $config): MailchimpClient
+    {
+        return MailchimpClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -81,19 +77,9 @@ abstract class AbstractMailchimpNode implements ChecksConnectorCredential, Decla
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        MailchimpClient::check($response);
 
-        $detail = collect((array) $response->json('errors'))->map(fn (mixed $item): string => is_array($item) ? trim(($item['field'] ?? '').' '.($item['message'] ?? '')) : '')->filter()->implode('; ');
-        $message = (string) ($response->json('detail') ?? $response->json('title') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Mailchimp: the API key was refused.',
-            $response->status() === 429 => ' Mailchimp is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Mailchimp error: {$message}".($detail !== '' ? " ({$detail})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -342,14 +328,14 @@ abstract class AbstractMailchimpNode implements ChecksConnectorCredential, Decla
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $key = $check->apiKey();
-        $datacenter = str_contains($key, '-') ? substr(strrchr($key, '-'), 1) : '';
-
-        if (preg_match('/^[a-z]{2,4}\d{1,3}$/', $datacenter) !== 1) {
-            return $check->failed('A Mailchimp API key ends with its data center, like -us21. Copy the whole key.');
+        try {
+            $client = MailchimpClient::withToken($check->apiKey());
+            $client->url('/');
+        } catch (InvalidArgumentException $exception) {
+            return $check->failed($exception->getMessage());
         }
 
-        $response = $check->http()->withBasicAuth('flows', $key)->get("https://{$datacenter}.api.mailchimp.com/3.0/");
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/');
 
         return $check->fromResponse($response, $response->json('account_name'));
     }

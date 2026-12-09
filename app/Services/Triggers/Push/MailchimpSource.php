@@ -3,12 +3,10 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Mailchimp\MailchimpClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\Mailchimp\AbstractMailchimpNode;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 /**
@@ -67,7 +65,7 @@ class MailchimpSource extends AbstractTokenWatchedSource
 
         $this->registerUrl($watch, function (string $url) use ($watch, $audience): void {
             $credential = $this->credentialOf($watch);
-            $response = $this->ok($this->mailchimp($credential)->post($this->base($credential)."/lists/{$audience}/webhooks", [
+            $response = $this->ok($this->mailchimp($credential)->send('POST', "/lists/{$audience}/webhooks", body: [
                 'url' => $url,
                 'events' => self::EVENTS,
                 'sources' => ['user' => true, 'admin' => true, 'api' => true],
@@ -87,7 +85,7 @@ class MailchimpSource extends AbstractTokenWatchedSource
     {
         $audience = substr($watch->resource_key, strlen('list:'));
         $credential = $this->credentialOf($watch);
-        $response = $this->mailchimp($credential)->get($this->base($credential)."/lists/{$audience}/webhooks/{$watch->external_id}");
+        $response = $this->mailchimp($credential)->send('GET', "/lists/{$audience}/webhooks/{$watch->external_id}");
 
         if ($response->status() === 404) {
             $this->register($watch);
@@ -102,7 +100,7 @@ class MailchimpSource extends AbstractTokenWatchedSource
     public function deleteWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->mailchimp($credential)->delete($this->base($credential).'/lists/'.substr($watch->resource_key, strlen('list:'))."/webhooks/{$watch->external_id}");
+        $response = $this->mailchimp($credential)->send('DELETE', '/lists/'.substr($watch->resource_key, strlen('list:'))."/webhooks/{$watch->external_id}");
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -110,25 +108,22 @@ class MailchimpSource extends AbstractTokenWatchedSource
     }
 
     /**
-     * Mailchimp takes basic auth with the API key as the password.
-     */
-    protected function mailchimp(ConnectorCredential $credential): PendingRequest
-    {
-        return Http::withBasicAuth('flows', $this->tokens->accessToken($credential))->acceptJson()->timeout(20);
-    }
-
-    /**
-     * The API host, from the data center the key ends with.
+     * Mailchimp takes basic auth with the API key as the password, on the
+     * host of the data center the key ends with.
      *
-     * @throws ConnectorException when the key has none
+     * @throws ConnectorException when the key names no data center
      */
-    private function base(ConnectorCredential $credential): string
+    protected function mailchimp(ConnectorCredential $credential): MailchimpClient
     {
+        $client = MailchimpClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
+
         try {
-            return AbstractMailchimpNode::baseUrl($this->tokens->accessToken($credential, markUsed: false));
+            $client->url('/');
         } catch (InvalidArgumentException $exception) {
             throw new ConnectorException($exception->getMessage());
         }
+
+        return $client;
     }
 
     /**
