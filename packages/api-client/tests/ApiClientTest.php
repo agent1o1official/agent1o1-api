@@ -6,14 +6,14 @@ use Agent1o1\ApiClient\Exceptions\ApiRateLimited;
 use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use Agent1o1\ApiClient\Exceptions\ResponseTooLarge;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
-use Agent1o1\ApiClient\Tests\TestCase;
 use Agent1o1\ApiClient\Tests\Fixtures\ExampleClient;
 use Agent1o1\ApiClient\Tests\Fixtures\FormClient;
 use Agent1o1\ApiClient\Tests\Fixtures\KeyInQueryClient;
 use Agent1o1\ApiClient\Tests\Fixtures\WordedClient;
+use Agent1o1\ApiClient\Tests\TestCase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 
 uses(TestCase::class);
 

@@ -18,4 +18,9 @@ class ZoomClient extends ApiKeyServiceClient
     {
         return 'https://api.zoom.us/v2';
     }
+
+    protected function credentialedHosts(): array
+    {
+        return ['zoom.us'];
+    }
 }

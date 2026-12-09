@@ -120,6 +120,17 @@ abstract class ApiClient
      */
     abstract protected function baseUrl(): string;
 
+    /**
+     * Other hosts the API itself serves files from, which may be sent the
+     * credentials as well as the base URL's host.
+     *
+     * @return array<int, string>
+     */
+    protected function credentialedHosts(): array
+    {
+        return [];
+    }
+
     protected function authentication(): Authentication
     {
         return Authentication::bearer($this->credentials->token);
@@ -583,6 +594,10 @@ abstract class ApiClient
     {
         $content = '';
 
+        if ($stream->isSeekable()) {
+            $stream->rewind();
+        }
+
         while (! $stream->eof()) {
             $content .= $stream->read(65536);
 
@@ -604,7 +619,11 @@ abstract class ApiClient
         $host = parse_url($url, PHP_URL_HOST);
         $baseHost = parse_url($this->baseUrl(), PHP_URL_HOST);
 
-        return ! is_string($host) || ! is_string($baseHost) || strcasecmp($host, $baseHost) === 0;
+        if (! is_string($host) || ! is_string($baseHost)) {
+            return true;
+        }
+
+        return in_array(strtolower($host), array_map('strtolower', [$baseHost, ...$this->credentialedHosts()]), true);
     }
 
     private function pendingRequest(bool $acceptJson = true, ?PendingRequest $base = null, ?string $method = null): PendingRequest

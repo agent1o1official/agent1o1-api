@@ -79,12 +79,6 @@ parameters:
 			path: app/Ai/Tools/Workspace/UpdateInstructionsTool.php
 
 		-
-			message: '#^Call to function is_numeric\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Console/Commands/Referrals/Concerns/ManagesReferralsFromConsole.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
 			identifier: property.notFound
 			count: 1
@@ -953,18 +947,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Triggers/Push/PostmarkSource.php
-
-		-
-			message: '#^Call to function array_is_list\(\) with array\<string, mixed\> will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Triggers/Push/ZohoDeskIngress.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Triggers/Push/ZohoDeskIngress.php
 
 		-
 			message: '#^PHPDoc tag @var with type App\\Contracts\\SupportsTriggerMode is not subtype of native type App\\Contracts\\NodeContract\.$#'

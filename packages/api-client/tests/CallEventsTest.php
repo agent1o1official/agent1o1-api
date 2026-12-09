@@ -4,13 +4,13 @@ use Agent1o1\ApiClient\Events\ApiCallFinished;
 use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use Agent1o1\ApiClient\Retries\RetryPolicy;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Http;
-use Agent1o1\ApiClient\Tests\TestCase;
 use Agent1o1\ApiClient\Tests\Fixtures\ExampleClient;
 use Agent1o1\ApiClient\Tests\Fixtures\KeyInQueryClient;
 use Agent1o1\ApiClient\Tests\Fixtures\RetryingClient;
+use Agent1o1\ApiClient\Tests\TestCase;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 
 uses(TestCase::class);
 

@@ -25,6 +25,11 @@ class SlackClient extends ApiClient
         return 'https://slack.com/api';
     }
 
+    protected function credentialedHosts(): array
+    {
+        return ['files.slack.com', 'slack-files.com'];
+    }
+
     protected function authentication(): Authentication
     {
         return $this->credentials->token === '' ? Authentication::none() : parent::authentication();

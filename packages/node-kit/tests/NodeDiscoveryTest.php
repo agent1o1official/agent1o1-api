@@ -3,7 +3,6 @@
 use Agent1o1\NodeKit\Discovery\NodeDiscoverer;
 use Agent1o1\NodeKit\Discovery\NodeManifest;
 use Agent1o1\NodeKit\Metadata\NodeMetadata;
-use Illuminate\Filesystem\Filesystem;
 use Agent1o1\NodeKit\Tests\Fixtures\AskAiNode;
 use Agent1o1\NodeKit\Tests\Fixtures\Chat\AbstractChatNode;
 use Agent1o1\NodeKit\Tests\Fixtures\Chat\ChatListEditedMessagesNode;
@@ -12,6 +11,7 @@ use Agent1o1\NodeKit\Tests\Fixtures\Chat\ChatSendMessageNode;
 use Agent1o1\NodeKit\Tests\Plugins\ChatPlugin;
 use Agent1o1\NodeKit\Tests\Plugins\MailPlugin;
 use Agent1o1\NodeKit\Tests\Plugins\Plugin;
+use Illuminate\Filesystem\Filesystem;
 
 beforeEach(function () {
     NodeMetadata::flush();

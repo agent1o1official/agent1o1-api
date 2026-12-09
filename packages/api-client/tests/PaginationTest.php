@@ -5,10 +5,10 @@ use Agent1o1\ApiClient\Pagination\NextUrlPagination;
 use Agent1o1\ApiClient\Pagination\OffsetPagination;
 use Agent1o1\ApiClient\Pagination\PageNumberPagination;
 use Agent1o1\ApiClient\Pagination\StartingAfterPagination;
+use Agent1o1\ApiClient\Tests\Fixtures\ExampleClient;
+use Agent1o1\ApiClient\Tests\TestCase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Agent1o1\ApiClient\Tests\TestCase;
-use Agent1o1\ApiClient\Tests\Fixtures\ExampleClient;
 
 uses(TestCase::class);
 
