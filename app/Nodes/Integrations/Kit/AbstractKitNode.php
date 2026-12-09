@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Kit\KitClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Kit
@@ -37,12 +36,20 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.kit.com/v4';
-
     /**
      * The most Kit returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
+
+    /**
+     * The Kit client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function kitClient(Run $run, array $config): KitClient
+    {
+        return KitClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call Kit and return the decoded body (null for "no content").
@@ -55,13 +62,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      */
     protected function kit(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return $this->decode(Http::withHeaders(['X-Kit-Api-Key' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options));
+        return $this->decode($this->kitClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -69,19 +70,9 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        KitClient::check($response);
 
-        $errors = array_filter((array) $response->json('errors'), 'is_string');
-        $message = $errors !== [] ? implode('; ', $errors) : (string) ($response->json('message') ?? $response->json('error') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Kit: the API key was refused.',
-            $response->status() === 429 => ' Kit is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Kit error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -267,7 +258,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['X-Kit-Api-Key' => $check->apiKey()])->get('https://api.kit.com/v4/account');
+        $response = KitClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account');
 
         return $check->fromResponse($response, $response->json('account.name') ?? $response->json('user.email'));
     }

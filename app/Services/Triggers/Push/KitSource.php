@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Kit\KitClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Kit (ConvertKit) triggers through its v4 webhooks.
@@ -22,8 +21,6 @@ use Illuminate\Support\Facades\Http;
  */
 class KitSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.kit.com/v4';
-
     /**
      * Each reader node's webhook event, and the setting that names what it is about.
      *
@@ -84,7 +81,7 @@ class KitSource extends AbstractTokenWatchedSource
     public function renewWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $page = $this->ok($this->kitHttp($credential)->get(self::API.'/webhooks', ['per_page' => 1000]))->json('webhooks', []);
+        $page = $this->ok($this->kitHttp($credential)->send('GET', '/webhooks', ['per_page' => 1000]))->json('webhooks', []);
         $found = collect((array) $page)->first(fn (mixed $hook): bool => is_array($hook) && (string) ($hook['id'] ?? '') === (string) $watch->external_id);
 
         if ($found === null || ($found['active'] ?? true) === false) {
@@ -98,7 +95,7 @@ class KitSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->kitHttp($this->credentialOf($watch))->delete(self::API.'/webhooks/'.$watch->external_id);
+        $response = $this->kitHttp($this->credentialOf($watch))->send('DELETE', '/webhooks/'.$watch->external_id);
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -114,7 +111,7 @@ class KitSource extends AbstractTokenWatchedSource
         $event = array_filter(['name' => $parts[0], $parts[1] ?? '' => isset($parts[2]) ? (int) $parts[2] : null], fn (mixed $value, mixed $key): bool => $value !== null && $key !== '', ARRAY_FILTER_USE_BOTH);
 
         $this->registerUrl($watch, function (string $url) use ($watch, $event): void {
-            $response = $this->ok($this->kitHttp($this->credentialOf($watch))->post(self::API.'/webhooks', ['target_url' => $url, 'event' => $event]));
+            $response = $this->ok($this->kitHttp($this->credentialOf($watch))->send('POST', '/webhooks', body: ['target_url' => $url, 'event' => $event]));
 
             $watch->external_id = (string) $response->json('webhook.id');
         });
@@ -126,8 +123,8 @@ class KitSource extends AbstractTokenWatchedSource
     /**
      * Kit takes the key in a header.
      */
-    private function kitHttp(ConnectorCredential $credential): PendingRequest
+    private function kitHttp(ConnectorCredential $credential): KitClient
     {
-        return Http::withHeaders(['X-Kit-Api-Key' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(20);
+        return KitClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }
