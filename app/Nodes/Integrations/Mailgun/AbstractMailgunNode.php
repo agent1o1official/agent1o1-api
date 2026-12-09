@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Mailgun\MailgunClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +16,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -62,15 +62,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      */
     protected function mailgunResponse(Run $run, array $config, string $method, string $path, ?array $form = null, array $query = []): Response
     {
-        [$key, , $host] = $this->login($run, $config);
-        $queryString = $this->encode($query);
-        $request = Http::withBasicAuth('api', $key)->acceptJson()->timeout(30);
-
-        if ($form !== null) {
-            $request = $request->withBody($this->encode($form), 'application/x-www-form-urlencoded');
-        }
-
-        return $request->send(strtoupper($method), "https://{$host}{$path}".($queryString === '' ? '' : '?'.$queryString));
+        return $this->mailgunClient($run, $config)->sendForm($method, $path, $form, $query);
     }
 
     /**
@@ -89,11 +81,31 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
             throw new RuntimeException('Mailgun sent a paging link to an unexpected address.');
         }
 
-        $response = Http::withBasicAuth('api', $key)->acceptJson()->timeout(30)->get($url);
+        $response = MailgunClient::withToken($key, ['region' => $this->region($run, $config)])->send('GET', $url);
 
         $this->assertOk($response);
 
         return $response->json();
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function mailgunClient(Run $run, array $config): MailgunClient
+    {
+        [$key] = $this->login($run, $config);
+
+        return MailgunClient::withToken($key, ['region' => $this->region($run, $config)]);
+    }
+
+    /**
+     * The region of the step's account, from its API host.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    private function region(Run $run, array $config): string
+    {
+        return $this->login($run, $config)[2] === 'api.eu.mailgun.net' ? 'eu' : 'us';
     }
 
     /**
@@ -124,7 +136,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
             throw new InvalidArgumentException('Connect Mailgun: its API key is missing.');
         }
 
-        return [$key, $domain, strtolower((string) ($data['region'] ?? '')) === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net'];
+        return [$key, $domain, MailgunClient::hostFor((string) ($data['region'] ?? ''))];
     }
 
     /**
@@ -148,17 +160,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      */
     protected function encode(array $fields): string
     {
-        $pairs = [];
-
-        foreach ($fields as $name => $value) {
-            foreach (is_array($value) && array_is_list($value) ? $value : [$value] as $item) {
-                if ($item !== null && $item !== '') {
-                    $pairs[] = rawurlencode((string) $name).'='.rawurlencode(is_bool($item) ? ($item ? 'yes' : 'no') : (is_array($item) ? (string) json_encode($item) : (string) $item));
-                }
-            }
-        }
-
-        return implode('&', $pairs);
+        return MailgunClient::form($fields);
     }
 
     /**
@@ -166,18 +168,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? $response->json('error') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Mailgun: the API key was refused (the EU region uses a different host from the US).',
-            $response->status() === 429 => ' Mailgun is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Mailgun error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        MailgunClient::check($response);
     }
 
     /**
@@ -347,8 +338,9 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
             return $check->failed('Enter the sending domain, like mg.example.com.');
         }
 
-        $host = strtolower($check->value('region')) === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
-        $response = $check->http()->withBasicAuth('api', $key)->get("https://{$host}/v4/domains/{$domain}");
+        $response = MailgunClient::withToken($key, ['region' => $check->value('region')])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', "/v4/domains/{$domain}");
 
         return $check->fromResponse($response, $response->json('domain.name'));
     }
