@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
  */
 final readonly class CredentialCheck
 {
-    private const int TIMEOUT_SECONDS = 10;
+    public const int TIMEOUT_SECONDS = 10;
 
     public function __construct(
         public ConnectorCredential $credential,

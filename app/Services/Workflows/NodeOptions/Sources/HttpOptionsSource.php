@@ -2,6 +2,8 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\OptionsSource;
@@ -46,6 +48,29 @@ abstract class HttpOptionsSource implements OptionsSource
         }
 
         $this->ensureSuccessful($response, $url);
+
+        $body = $response->json();
+
+        return is_array($body) ? $body : [];
+    }
+
+    /**
+     * A GET through an API client, with this source's timeout and messages.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<mixed>
+     *
+     * @throws ConnectorException
+     */
+    protected function getJsonFrom(ApiClient $client, string $path, array $params = []): array
+    {
+        try {
+            $response = $client->withTimeout(self::TIMEOUT_SECONDS)->send('GET', $path, $params);
+        } catch (ApiUnreachable) {
+            throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
+        }
+
+        $this->ensureSuccessful($response, $client->url($path));
 
         $body = $response->json();
 
