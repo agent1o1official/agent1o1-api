@@ -156,6 +156,14 @@ abstract class ApiClient
     }
 
     /**
+     * The media type a JSON body is sent as, for APIs with their own (JSON:API).
+     */
+    protected function jsonContentType(): string
+    {
+        return 'application/json';
+    }
+
+    /**
      * The query as a ready-made string, for APIs that read it differently
      * from `http_build_query()` (see `QueryString`); null sends it as usual.
      *
@@ -300,7 +308,7 @@ abstract class ApiClient
             $format = $this->bodyFormatOverride ?? $this->bodyFormat();
 
             if ($format === BodyFormat::Json) {
-                $request = $request->withBody(json_encode($this->encodeBody($body), JSON_THROW_ON_ERROR), 'application/json');
+                $request = $request->withBody(json_encode($this->encodeBody($body), JSON_THROW_ON_ERROR), $this->jsonContentType());
             } else {
                 $request = $format->apply($request);
                 $options[$format->option()] = $this->encodeBody($body);
