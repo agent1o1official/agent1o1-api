@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Linear\LinearClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,7 +15,6 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -39,8 +39,6 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
     use DescribedByAttributes;
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.linear.app/graphql';
 
     private const string UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
@@ -85,26 +83,8 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      */
     protected function graphql(Run $run, array $config, string $query, array $variables = []): array
     {
-        $variables = array_filter($variables, fn (mixed $value): bool => $value !== null);
-
-        $response = Http::withToken($this->resolveAccessToken($run, $config))
-            ->acceptJson()
-            ->timeout(30)
-            ->post(self::API_URL, ['query' => $query, 'variables' => $variables === [] ? new \stdClass : $variables]);
-
-        $errors = (array) ($response->json('errors') ?? []);
-
-        if ($errors !== []) {
-            $messages = collect($errors)->map(fn (mixed $error): string => (string) ($error['extensions']['userPresentableMessage'] ?? $error['message'] ?? 'Unknown error'))->unique()->implode('; ');
-
-            throw new RuntimeException("Linear API error: {$messages}");
-        }
-
-        if ($response->failed()) {
-            throw new RuntimeException("Linear API error: HTTP {$response->status()}.");
-        }
-
-        return (array) ($response->json('data') ?? []);
+        return LinearClient::for($this->resolveApiCredentials($run, $config))
+            ->graphql($query, array_filter($variables, fn (mixed $value): bool => $value !== null));
     }
 
     /**
@@ -516,7 +496,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->accessToken())->post('https://api.linear.app/graphql', ['query' => '{ viewer { name email } }']);
+        $response = LinearClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('POST', '', body: ['query' => '{ viewer { name email } }']);
 
         // Linear answers a rejected token with 200 and `errors` as often as with 401.
         if ($response->successful() && ! empty($response->json('errors'))) {

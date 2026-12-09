@@ -2,11 +2,12 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
+use App\Integrations\Linear\LinearClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\ConnectionException;
 
 /**
  * Linear teams, and the statuses, labels, people, projects and initiatives
@@ -15,8 +16,6 @@ use Illuminate\Http\Client\ConnectionException;
  */
 class LinearOptions extends HttpOptionsSource
 {
-    private const string API_URL = 'https://api.linear.app/graphql';
-
     private const int PAGE_SIZE = 50;
 
     private const string UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
@@ -140,8 +139,9 @@ class LinearOptions extends HttpOptionsSource
         $variables = array_filter($variables, fn (mixed $value): bool => $value !== null);
 
         try {
-            $response = $this->http($query)->post(self::API_URL, ['query' => $document, 'variables' => $variables === [] ? new \stdClass : $variables]);
-        } catch (ConnectionException) {
+            $response = LinearClient::withToken((string) $query->token)->withTimeout(self::TIMEOUT_SECONDS)
+                ->send('POST', '', body: ['query' => $document, 'variables' => $variables === [] ? new \stdClass : $variables]);
+        } catch (ApiUnreachable) {
             throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
         }
 
