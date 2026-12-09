@@ -40,6 +40,20 @@ final class ErrorFormat
     }
 
     /**
+     * "{Name} API error [{path}]: {message}", the message being the first
+     * found at the paths, else the whole body.
+     */
+    public static function endpoint(string ...$messagePaths): self
+    {
+        $format = new self(
+            fn (string $name, string $message, string $hint, Response $response, string $path): string => "{$name} API error [{$path}]: {$message}",
+            array_values($messagePaths),
+        );
+
+        return $format->readMessageUsing(fn (Response $response): string => $format->messageAtPaths($response) ?? $response->body());
+    }
+
+    /**
      * A sentence of the client's own. `$path` is the path or URL that was
      * asked for, as the caller gave it.
      *

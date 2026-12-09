@@ -247,7 +247,7 @@ abstract class ApiClient
      */
     public function send(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): Response
     {
-        return $this->sendWith($this->pendingRequest()->acceptJson(), $method, $path, $query, $body, $headers);
+        return $this->sendWith($this->pendingRequest(), $method, $path, $query, $body, $headers);
     }
 
     /**
@@ -263,7 +263,7 @@ abstract class ApiClient
         $options = $query === [] ? [] : ['query' => $query];
 
         if ($headers !== []) {
-            $request = $request->withHeaders($headers);
+            $request = $request->replaceHeaders($headers);
         }
 
         if ($body !== null) {
@@ -371,7 +371,7 @@ abstract class ApiClient
      */
     public function download(string $path, array $query = [], int $maxBytes = PHP_INT_MAX, string $defaultMimeType = 'application/octet-stream'): DownloadedFile
     {
-        $response = $this->ensureSuccessful($this->sendWith($this->pendingRequest(), 'GET', $path, $query, null, []), $path);
+        $response = $this->ensureSuccessful($this->sendWith($this->pendingRequest(acceptJson: false), 'GET', $path, $query, null, []), $path);
         $content = $response->body();
 
         if (strlen($content) > $maxBytes) {
@@ -395,9 +395,17 @@ abstract class ApiClient
         return $path === '' ? $base : rtrim($base, '/').'/'.ltrim($path, '/');
     }
 
-    private function pendingRequest(): PendingRequest
+    /**
+     * The request every call starts from; `prepare()` comes last, so a
+     * client can replace the Accept header.
+     */
+    private function pendingRequest(bool $acceptJson = true): PendingRequest
     {
         $request = Http::timeout($this->timeoutOverride ?? $this->timeout());
+
+        if ($acceptJson) {
+            $request = $request->acceptJson();
+        }
 
         return $this->prepare($this->retryPolicy()->apply($request));
     }

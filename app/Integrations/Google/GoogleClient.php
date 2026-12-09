@@ -6,7 +6,6 @@ use Agent1o1\ApiClient\ApiClient;
 use Agent1o1\ApiClient\Errors\ErrorFormat;
 use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
-use Illuminate\Http\Client\Response;
 use stdClass;
 
 /**
@@ -19,8 +18,7 @@ abstract class GoogleClient extends ApiClient
 {
     protected function errorFormat(): ErrorFormat
     {
-        return ErrorFormat::custom(fn (string $name, string $message, string $hint, Response $response, string $path): string => "{$name} API error [{$path}]: {$message}")
-            ->readMessageUsing(fn (Response $response): string => (string) ($response->json('error.message') ?? $response->body()));
+        return ErrorFormat::endpoint('error.message');
     }
 
     /**
