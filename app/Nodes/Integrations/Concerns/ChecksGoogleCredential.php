@@ -2,6 +2,7 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use App\Integrations\Google\GoogleOAuthClient;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 
@@ -15,7 +16,7 @@ trait ChecksGoogleCredential
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->get('https://www.googleapis.com/oauth2/v3/tokeninfo', ['access_token' => $check->accessToken()]);
+        $response = GoogleOAuthClient::withToken('')->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/tokeninfo', ['access_token' => $check->accessToken()]);
 
         if ($response->status() === 400) {
             return $check->rejected();
