@@ -6,13 +6,12 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Gmail\GmailClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Shared request/error-handling for the Gmail node family
@@ -27,8 +26,6 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
     use ChecksGoogleCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://gmail.googleapis.com/gmail/v1';
 
     /**
      * @param  array<string, mixed>  $config
@@ -96,8 +93,17 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
     }
 
     /**
-     * Unlike Slack, Gmail signals failure via a normal HTTP status code, with
-     * the error detail under `error.message` in the JSON body.
+     * The Gmail client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function gmailClient(Run $run, array $config): GmailClient
+    {
+        return GmailClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * Failures are worded by the client, naming the endpoint.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -105,24 +111,12 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->gmailClient($run, $config);
 
-        $request = Http::withToken($token);
-        // An empty `query` array would replace a query string already in the endpoint.
-        $response = match ($method) {
-            'get' => $params === [] ? $request->get(self::BASE_URL.$endpoint) : $request->get(self::BASE_URL.$endpoint, $params),
-            'delete' => $request->delete(self::BASE_URL.$endpoint),
-            'put' => $request->asJson()->put(self::BASE_URL.$endpoint, $params),
-            'patch' => $request->asJson()->patch(self::BASE_URL.$endpoint, $params),
-            default => $request->asJson()->post(self::BASE_URL.$endpoint, $params),
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'delete' => $client->delete($endpoint),
+            default => $client->request($method, $endpoint, body: $params),
         };
-
-        if ($response->failed()) {
-            $message = $response->json('error.message') ?? $response->body();
-
-            throw new RuntimeException("Gmail API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
     }
 }
