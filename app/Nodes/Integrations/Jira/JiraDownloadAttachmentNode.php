@@ -28,7 +28,7 @@ class JiraDownloadAttachmentNode extends AbstractJiraNode
             throw new RuntimeException('The attachment is larger than 10 MB.');
         }
 
-        $response = $this->http($this->resolveAccessToken($run, $config))->accept('*/*')->get($this->url($run, $config, '/attachment/content/'.rawurlencode($id)));
+        $response = $this->jiraClient($run, $config)->send('GET', $this->sitePath($run, $config, '/attachment/content/'.rawurlencode($id)), headers: ['Accept' => '*/*']);
         $this->assertOk($response, 'attachment content');
 
         $bytes = $response->body();

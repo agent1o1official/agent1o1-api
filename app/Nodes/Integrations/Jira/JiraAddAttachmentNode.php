@@ -2,6 +2,7 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\ApiClient\BodyFormat;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
@@ -37,10 +38,11 @@ class JiraAddAttachmentNode extends AbstractJiraNode
             throw new InvalidArgumentException('The file is larger than 10 MB.');
         }
 
-        $response = $this->http($this->resolveAccessToken($run, $config))
-            ->withHeaders(['X-Atlassian-Token' => 'no-check'])
-            ->attach('file', $bytes, $name)
-            ->post($this->url($run, $config, '/issue/'.rawurlencode($this->issueKey($config)).'/attachments'));
+        $response = $this->jiraClient($run, $config)
+            ->withBodyFormat(BodyFormat::Multipart)
+            ->send('POST', $this->sitePath($run, $config, '/issue/'.rawurlencode($this->issueKey($config)).'/attachments'), body: [
+                ['name' => 'file', 'contents' => $bytes, 'filename' => $name],
+            ], headers: ['X-Atlassian-Token' => 'no-check']);
 
         $this->assertOk($response, 'attachments');
 

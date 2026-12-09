@@ -7,16 +7,15 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Jira\JiraClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -39,10 +38,6 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
     use DescribedByAttributes;
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string GATEWAY = 'https://api.atlassian.com';
-
-    private const string SITES_URL = 'https://api.atlassian.com/oauth/token/accessible-resources';
 
     /**
      * The most records Jira returns in one page of most lists.
@@ -84,28 +79,29 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      */
     protected function request(Run $run, array $config, string $method, string $path, array $query = [], mixed $body = null, string $api = 'api'): array
     {
+        $relativePath = $path;
         $site = $this->site($run, $config);
-        $root = $api === 'servicedesk' ? 'rest/servicedeskapi' : 'rest/api/3';
-        $url = self::GATEWAY."/ex/jira/{$site['id']}/{$root}{$path}";
+        $path = JiraClient::sitePath($site['id'], $api).$path;
         $query = array_filter($query, fn (mixed $value): bool => $value !== null && $value !== '');
-
-        $request = $this->http($this->resolveAccessToken($run, $config));
+        $client = $this->jiraClient($run, $config);
 
         $response = match (strtoupper($method)) {
-            'GET' => $request->get($url, $query),
-            'DELETE' => $request->delete($url.($query === [] ? '' : '?'.http_build_query($query))),
-            default => $request->withBody(json_encode($body ?? new \stdClass, JSON_THROW_ON_ERROR), 'application/json')
-                ->send(strtoupper($method), $url.($query === [] ? '' : '?'.http_build_query($query))),
+            'GET' => $client->send('GET', $path, $query),
+            'DELETE' => $client->send('DELETE', $path.($query === [] ? '' : '?'.http_build_query($query))),
+            default => $client->sendBody(strtoupper($method), $path.($query === [] ? '' : '?'.http_build_query($query)), json_encode($body ?? new \stdClass, JSON_THROW_ON_ERROR), JiraClient::JSON),
         };
 
-        $this->assertOk($response, $path);
+        $this->assertOk($response, $relativePath);
 
         return (array) ($response->json() ?? []);
     }
 
-    protected function http(string $token): PendingRequest
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function jiraClient(Run $run, array $config): JiraClient
     {
-        return Http::withToken($token)->acceptJson()->timeout(30);
+        return JiraClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -115,22 +111,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      */
     protected function assertOk(Response $response, string $path): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $messages = array_merge(
-            array_map('strval', (array) $response->json('errorMessages', [])),
-            array_map(fn (mixed $message, string|int $field): string => "{$field}: {$message}", (array) $response->json('errors', []), array_keys((array) $response->json('errors', []))),
-        );
-
-        if ($messages === [] && is_string($response->json('message'))) {
-            $messages[] = $response->json('message');
-        }
-
-        $detail = $messages === [] ? "HTTP {$response->status()}" : implode('; ', $messages);
-
-        throw new RuntimeException("Jira API error [{$path}]: {$detail}");
+        JiraClient::check($response, $path);
     }
 
     /**
@@ -215,7 +196,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
         $token = $this->resolveAccessToken($run, $config);
 
         $sites = Cache::remember('jira:sites:'.sha1($token), 300, function () use ($token): array {
-            $response = $this->http($token)->get(self::SITES_URL);
+            $response = JiraClient::withToken($token)->send('GET', '/oauth/token/accessible-resources');
             $this->assertOk($response, 'accessible-resources');
 
             return array_values(array_filter(
@@ -244,14 +225,14 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
     }
 
     /**
-     * The gateway address of a path on the node's site, for the few calls that
+     * The gateway path of a path on the node's site, for the few calls that
      * are not plain JSON (file uploads and downloads).
      *
      * @param  array<string, mixed>  $config
      */
-    protected function url(Run $run, array $config, string $path): string
+    protected function sitePath(Run $run, array $config, string $path): string
     {
-        return self::GATEWAY."/ex/jira/{$this->site($run, $config)['id']}/rest/api/3{$path}";
+        return JiraClient::sitePath($this->site($run, $config)['id']).$path;
     }
 
     /**
@@ -788,7 +769,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->accessToken())->get('https://api.atlassian.com/oauth/token/accessible-resources');
+        $response = JiraClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/oauth/token/accessible-resources');
         $sites = collect((array) $response->json())->pluck('name')->filter()->implode(', ');
 
         if ($response->successful() && $sites === '') {
