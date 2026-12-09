@@ -6,7 +6,6 @@ use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use Illuminate\Support\Facades\Http;
 
 #[Node('Add or Update Contact', 'Adds a contact to an audience, or updates them if their email is already there. Safe to run twice.', ActionEffect::External)]
 class ResendAddContactNode extends AbstractResendNode
@@ -33,7 +32,7 @@ class ResendAddContactNode extends AbstractResendNode
             'unsubscribed' => $state === 'unchanged' ? null : $state === 'unsubscribed',
         ];
 
-        $existing = Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)->get('https://api.resend.com/audiences/'.$audience.'/contacts/'.rawurlencode($email));
+        $existing = $this->resendClient($run, $config)->send('GET', '/audiences/'.$audience.'/contacts/'.rawurlencode($email));
 
         if ($existing->status() !== 404) {
             $this->assertOk($existing);

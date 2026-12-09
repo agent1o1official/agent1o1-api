@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Resend\ResendClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,10 +15,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Resend
@@ -32,7 +31,15 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.resend.com';
+    /**
+     * The Resend client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function resendClient(Run $run, array $config): ResendClient
+    {
+        return ResendClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call Resend and return the decoded body (null for "no content").
@@ -46,13 +53,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      */
     protected function resend(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = [], array $headers = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : (array_is_list($body) ? $body : array_filter($body, fn (mixed $value): bool => $value !== null));
-        }
-
-        $response = Http::withToken($this->resolveAccessToken($run, $config))->withHeaders($headers)->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        $response = $this->resendClient($run, $config)->send($method, $path, $query, $body, $headers);
 
         $this->assertOk($response);
 
@@ -64,20 +65,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $name = $response->json('name');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Resend: the API key was refused or is limited to sending.',
-            $response->status() === 403 => ' The sending domain is not verified, or the key does not have access.',
-            $response->status() === 429 => ' Resend is rate limiting the account (a few requests a second); try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Resend error: {$message}".($name ? " ({$name})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ResendClient::check($response);
     }
 
     /**
@@ -238,7 +226,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->apiKey())->get('https://api.resend.com/domains');
+        $response = ResendClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/domains');
 
         return $response->status() === 401 && $response->json('name') === 'restricted_api_key'
             ? $check->passed("Connected to {$check->appName} (a sending-only key).")
