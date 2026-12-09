@@ -1,10 +1,10 @@
 <?php
 
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsService;
-use App\Services\Workflows\NodeRegistry;
 
 it('gives every visible field of every node a title and an editor widget', function () {
-    foreach (app(NodeRegistry::class)->placeableTypes() as $node) {
+    foreach (app(NodeCatalog::class)->placeableTypes() as $node) {
         foreach ($node['config_schema']['properties'] ?? [] as $key => $field) {
             if ($field['x-hidden'] ?? false) {
                 continue;
@@ -20,7 +20,7 @@ it('points every dynamic field at a registered options source and real dependenc
     $sources = app(NodeOptionsService::class)->sourceKeys();
     $checked = 0;
 
-    foreach (app(NodeRegistry::class)->placeableTypes() as $node) {
+    foreach (app(NodeCatalog::class)->placeableTypes() as $node) {
         $properties = $node['config_schema']['properties'] ?? [];
 
         foreach ($properties as $key => $field) {
@@ -41,7 +41,7 @@ it('points every dynamic field at a registered options source and real dependenc
 });
 
 it('starts every connected-app node with an account picker and hides the raw token', function () {
-    $registry = app(NodeRegistry::class);
+    $registry = app(NodeCatalog::class);
 
     foreach ($registry->catalog() as $node) {
         if (! $node['requires_connector']) {
@@ -58,7 +58,7 @@ it('starts every connected-app node with an account picker and hides the raw tok
 });
 
 it('offers spreadsheet and tab dropdowns on the google sheets nodes', function () {
-    $properties = app(NodeRegistry::class)->configSchemaFor('google_sheets_get_values')['properties'];
+    $properties = app(NodeCatalog::class)->configSchemaFor('google_sheets_get_values')['properties'];
 
     expect($properties['spreadsheet_id']['x-options']['source'])->toBe('google_sheets.spreadsheets')
         ->and($properties['range']['x-options'])->toMatchArray([
@@ -69,14 +69,14 @@ it('offers spreadsheet and tab dropdowns on the google sheets nodes', function (
 });
 
 it('labels fixed choices', function () {
-    $operator = app(NodeRegistry::class)->configSchemaFor('filter')['properties']['operator'];
+    $operator = app(NodeCatalog::class)->configSchemaFor('filter')['properties']['operator'];
 
     expect($operator['enum'])->toContain('not_equals')
         ->and($operator['x-enum-labels']['not_equals'])->toBe('Does not equal');
 });
 
 it('has a node field for every registered options source', function () {
-    $used = collect(app(NodeRegistry::class)->placeableTypes())
+    $used = collect(app(NodeCatalog::class)->placeableTypes())
         ->flatMap(fn (array $node): array => array_column($node['config_schema']['properties'] ?? [], 'x-options'))
         ->pluck('source')
         ->unique();

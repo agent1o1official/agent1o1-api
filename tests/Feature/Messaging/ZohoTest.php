@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -26,9 +27,9 @@ use App\Nodes\Integrations\Zoho\ZohoUpdateLeadNode;
 use App\Nodes\Integrations\Zoho\ZohoUpsertRecordNode;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Triggers\Push\ZohoSource;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\ZohoOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -152,7 +153,7 @@ function zohoWritten(string $id = ZOHO_ID, string $action = 'insert'): array
 describe('zoho nodes', function () {
     it('registers the nodes under the zoho connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_') && ! preg_match('/^zoho_(books|campaigns|cliq|desk|mail|projects)_/', $type));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_') && ! preg_match('/^zoho_(books|campaigns|cliq|desk|mail|projects)_/', $type));
 
         expect(count($types))->toBeGreaterThanOrEqual(44);
 

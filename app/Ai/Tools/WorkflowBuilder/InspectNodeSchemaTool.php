@@ -5,7 +5,7 @@ namespace App\Ai\Tools\WorkflowBuilder;
 use App\Ai\Tools\WorkflowBuilder\Concerns\ReadsToolArguments;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -31,7 +31,7 @@ class InspectNodeSchemaTool implements Tool
     {
         return $this->answer(function () use ($request): string {
             $type = $this->stringArgument($request, 'type');
-            $node = app(NodeRegistry::class)->describe($type);
+            $node = app(NodeCatalog::class)->describe($type);
 
             if ($node === null) {
                 return "No node found with type [{$type}]. Use list_available_nodes to see valid types.";

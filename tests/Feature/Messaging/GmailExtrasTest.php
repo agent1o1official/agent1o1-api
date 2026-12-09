@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\GmailArchiveMessageNode;
 use App\Nodes\Integrations\Gmail\GmailBatchModifyMessagesNode;
@@ -15,7 +16,6 @@ use App\Nodes\Integrations\Gmail\GmailTrashThreadNode;
 use App\Nodes\Integrations\Gmail\GmailUntrashMessageNode;
 use App\Nodes\Integrations\Gmail\GmailUpdateDraftNode;
 use App\Nodes\Integrations\Gmail\GmailUpdateLabelNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

@@ -7,6 +7,7 @@ use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\Lock\DescribesNodes;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Illuminate\Support\Str;
 use ReflectionClass;
 use ReflectionMethod;

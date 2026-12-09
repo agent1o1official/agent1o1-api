@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleSearchConsole\GoogleSearchConsoleInspectUrlNode;
 use App\Nodes\Integrations\GoogleSearchConsole\GoogleSearchConsoleListSitemapsNode;
 use App\Nodes\Integrations\GoogleSearchConsole\GoogleSearchConsoleListSitesNode;
 use App\Nodes\Integrations\GoogleSearchConsole\GoogleSearchConsoleQuerySearchAnalyticsNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 const GSC_BASE = ['access_token' => 'ya29-test'];

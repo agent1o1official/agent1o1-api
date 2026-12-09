@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\NodeRunStatus;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 

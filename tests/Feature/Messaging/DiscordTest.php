@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -34,9 +35,9 @@ use App\Nodes\Integrations\Discord\DiscordSetNicknameNode;
 use App\Nodes\Integrations\Discord\DiscordTimeoutMemberNode;
 use App\Services\Triggers\Push\DiscordSource;
 use App\Services\Triggers\Push\WatchManager;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\DiscordOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -111,7 +112,7 @@ function discordMessage(array $extra = []): array
 describe('discord nodes', function () {
     it('registers the nodes under the discord connector, and only the bot ones need an account', function () {
         $registry = app(NodeRegistry::class);
-        $nodes = array_filter($registry->catalog(), fn (array $node): bool => str_starts_with($node['type'], 'discord_'));
+        $nodes = array_filter(app(NodeCatalog::class)->catalog(), fn (array $node): bool => str_starts_with($node['type'], 'discord_'));
 
         expect(count($nodes))->toBeGreaterThanOrEqual(56);
 

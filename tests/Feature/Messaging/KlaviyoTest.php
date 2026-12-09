@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -20,9 +21,9 @@ use App\Nodes\Integrations\Klaviyo\KlaviyoUnsubscribeProfileNode;
 use App\Nodes\Integrations\Klaviyo\KlaviyoUpdateProfileNode;
 use App\Nodes\Integrations\Klaviyo\KlaviyoUpsertProfileNode;
 use App\Services\Triggers\Push\PushSources;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\KlaviyoOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -91,7 +92,7 @@ function klaviyoProfile(string $id = KLAVIYO_PROFILE, array $attributes = []): a
 describe('klaviyo nodes', function () {
     it('registers the nodes under the klaviyo connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'klaviyo_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'klaviyo_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(22);
 

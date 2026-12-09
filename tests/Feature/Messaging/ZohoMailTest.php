@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -17,9 +18,9 @@ use App\Nodes\Integrations\ZohoMail\ZohoMailMarkReadNode;
 use App\Nodes\Integrations\ZohoMail\ZohoMailMoveMessageNode;
 use App\Nodes\Integrations\ZohoMail\ZohoMailSearchMessagesNode;
 use App\Nodes\Integrations\ZohoMail\ZohoMailSendEmailNode;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\ZohoMailOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -127,7 +128,7 @@ function zmailMessage(string $id = ZMAIL_MESSAGE): array
 describe('zoho mail nodes', function () {
     it('registers the nodes under the zoho_mail connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_mail_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_mail_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(9);
 

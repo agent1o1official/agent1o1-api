@@ -5,7 +5,7 @@ namespace App\Ai\Support;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 
 /**
  * The steps and connected accounts a user message picked with `/` and `@`
@@ -17,10 +17,10 @@ final class BuilderMessageReferences
     public static function describe(WorkflowBuilderMessage $message): string
     {
         $context = $message->context ?? [];
-        $registry = app(NodeRegistry::class);
+        $nodeCatalog = app(NodeCatalog::class);
 
         $steps = collect($context['nodes'] ?? [])
-            ->map(fn (string $type): ?array => $registry->describe($type))
+            ->map(fn (string $type): ?array => $nodeCatalog->describe($type))
             ->filter()
             ->map(fn (array $node): string => "- {$node['type']} ({$node['name']})");
 

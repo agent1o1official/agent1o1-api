@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Connectors\ConnectorAuthType;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
@@ -9,7 +10,6 @@ use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Connectors\ConnectorCredentialTester;
 use App\Services\Connectors\OAuthConnectorFlowService;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;

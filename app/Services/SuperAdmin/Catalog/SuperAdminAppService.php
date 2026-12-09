@@ -10,7 +10,7 @@ use App\Models\SuperAdmin\SuperAdmin;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use App\Services\Workflows\CatalogTaxonomy;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -40,7 +40,7 @@ class SuperAdminAppService
     public function __construct(
         private readonly SuperAdminAuditLogger $audit,
         private readonly CatalogTaxonomy $taxonomy,
-        private readonly NodeRegistry $registry,
+        private readonly NodeCatalog $nodeCatalog,
     ) {}
 
     /**
@@ -62,7 +62,7 @@ class SuperAdminAppService
 
         $connectors = Connector::query()->get()->keyBy('key');
         $usage = $this->usage();
-        $nodeCounts = collect($this->registry->catalog())->where('listed', true)->countBy('category');
+        $nodeCounts = collect($this->nodeCatalog->catalog())->where('listed', true)->countBy('category');
 
         return $categories
             ->map(fn (NodeCategory $category): array => $this->row($category, $connectors->get($category->slug), $usage, (int) $nodeCounts->get($category->slug, 0)))
@@ -77,7 +77,7 @@ class SuperAdminAppService
     public function show(NodeCategory $category): array
     {
         $connector = Connector::query()->where('key', $category->slug)->first();
-        $nodeCount = collect($this->registry->catalog())->where('category', $category->slug)->where('listed', true)->count();
+        $nodeCount = collect($this->nodeCatalog->catalog())->where('category', $category->slug)->where('listed', true)->count();
 
         return $this->row($category, $connector, $this->usage(), $nodeCount);
     }
@@ -315,7 +315,7 @@ class SuperAdminAppService
      */
     public function nodes(NodeCategory $category): array
     {
-        return collect($this->registry->catalog())
+        return collect($this->nodeCatalog->catalog())
             ->where('category', $category->slug)
             ->map(fn (array $node): array => [
                 'type' => $node['type'],
@@ -360,7 +360,7 @@ class SuperAdminAppService
      */
     private function nodeTypes(NodeCategory $category): array
     {
-        return collect($this->registry->catalog())->where('category', $category->slug)->pluck('type')->values()->all();
+        return collect($this->nodeCatalog->catalog())->where('category', $category->slug)->pluck('type')->values()->all();
     }
 
     /**

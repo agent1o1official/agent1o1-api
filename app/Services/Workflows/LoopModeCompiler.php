@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Workflows\Workflow;

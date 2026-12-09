@@ -11,7 +11,7 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Nodes\CustomNode;
 use App\Models\Runs\NodeRun;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -19,7 +19,7 @@ class NodeController extends Controller
 {
     private const int RECENTLY_USED_LIMIT = 6;
 
-    public function __construct(private readonly NodeRegistry $registry) {}
+    public function __construct(private readonly NodeCatalog $nodeCatalog) {}
 
     /**
      * List the built-in catalog plus this workspace's custom nodes, optionally
@@ -32,7 +32,7 @@ class NodeController extends Controller
         $category = $request->query('category');
         $search = $request->query('search');
 
-        $builtins = collect($this->registry->catalog())
+        $builtins = collect($this->nodeCatalog->catalog())
             ->map(fn (array $node): array => [...$node, 'is_custom' => false])
             ->when($category, fn ($nodes) => $nodes->where('category', $category))
             ->when($search, fn ($nodes) => $nodes->filter(fn (array $node): bool => $this->matchesSearch($node['type'], $node['name'], $node['description'], $search)));
@@ -60,7 +60,7 @@ class NodeController extends Controller
         $category = $request->query('category');
         $search = $request->query('search');
 
-        $nodes = collect($this->registry->catalog())
+        $nodes = collect($this->nodeCatalog->catalog())
             ->when($category, fn ($nodes) => $nodes->where('category', $category))
             ->when($search, fn ($nodes) => $nodes->filter(fn (array $node): bool => $this->matchesSearch($node['type'], $node['name'], $node['description'], $search)))
             ->values();
@@ -98,7 +98,7 @@ class NodeController extends Controller
             ->limit(self::RECENTLY_USED_LIMIT)
             ->pluck('usage_count', 'type');
 
-        $catalog = collect($this->registry->catalog())->keyBy('type');
+        $catalog = collect($this->nodeCatalog->catalog())->keyBy('type');
 
         if ($usedTypes->isEmpty()) {
             $nodes = $catalog->take(self::RECENTLY_USED_LIMIT)->values();

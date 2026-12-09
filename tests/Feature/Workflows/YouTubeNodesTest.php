@@ -2,6 +2,7 @@
 
 use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\YouTube\YouTubeAddVideoToPlaylistNode;
 use App\Nodes\Integrations\YouTube\YouTubeCreatePlaylistNode;
@@ -26,7 +27,6 @@ use App\Nodes\Integrations\YouTube\YouTubeUnsubscribeFromChannelNode;
 use App\Nodes\Integrations\YouTube\YouTubeUpdatePlaylistNode;
 use App\Nodes\Integrations\YouTube\YouTubeUpdateVideoNode;
 use App\Nodes\Integrations\YouTube\YouTubeUploadVideoNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 const YT_BASE = ['access_token' => 'ya29-test'];

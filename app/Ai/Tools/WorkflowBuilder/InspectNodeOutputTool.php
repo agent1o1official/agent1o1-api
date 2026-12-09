@@ -5,8 +5,8 @@ namespace App\Ai\Tools\WorkflowBuilder;
 use App\Ai\Tools\WorkflowBuilder\Concerns\ReadsToolArguments;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOutputShapes;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -49,7 +49,7 @@ class InspectNodeOutputTool implements Tool
                 $type = $node['type'];
             }
 
-            if (! app(NodeRegistry::class)->isPlaceable($type)) {
+            if (! app(NodeCatalog::class)->isPlaceable($type)) {
                 return "There is no node for type [{$type}]. Use list_available_nodes to see valid types.";
             }
 

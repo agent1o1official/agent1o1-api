@@ -4,11 +4,11 @@ namespace App\Services\Assistant\Briefings;
 
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Assistant\Assistant;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\NodeRegistry;
 use LogicException;
 
 /**

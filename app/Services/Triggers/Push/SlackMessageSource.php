@@ -4,6 +4,7 @@ namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Contracts\Triggers\PollsOnEvent;
 use App\Integrations\Slack\SlackClient;
@@ -11,7 +12,6 @@ use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\ConnectorTokens;
-use App\Services\Workflows\NodeRegistry;
 
 /**
  * "New message in a Slack channel" over the Events API.

@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleSlides\GoogleSlidesAddSlideNode;
 use App\Nodes\Integrations\GoogleSlides\GoogleSlidesCreatePresentationNode;
 use App\Nodes\Integrations\GoogleSlides\GoogleSlidesGetPresentationNode;
 use App\Nodes\Integrations\GoogleSlides\GoogleSlidesReplaceTextNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 const SLIDES_BASE = ['access_token' => 'ya29-test'];

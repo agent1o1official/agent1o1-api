@@ -2,20 +2,20 @@
 
 namespace App\Services\Workflows;
 
-use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Nodes\CatalogNodeOverride;
 use App\Models\Nodes\NodeCategory;
 use Illuminate\Support\Collection;
-use InvalidArgumentException;
 
 /**
- * Looks up every node type a workflow graph can hold.
+ * Describes every node type a workflow graph can hold, for the editor, the
+ * builder assistant and graph validation.
  *
  * There are three kinds of type:
  *
- * - Built-in: a NodeContract class registered at boot by
- *   NodeRegistryServiceProvider. The engine resolves it and calls execute().
+ * - Built-in: a node class in the toolbox's NodeRegistry. The engine
+ *   resolves it and calls execute().
  * - Flow-control (loop, join_paths, wait, human_approval, subflow): placeable
  *   and described, but never resolved, because WorkflowRunner drives them
  *   itself. Their metadata comes from FlowControlNodes.
@@ -28,17 +28,8 @@ use InvalidArgumentException;
  *
  * @see docs/WORKFLOWS_PLAN.md "Node contract & registry"
  */
-class NodeRegistry
+class NodeCatalog
 {
-    private const string CUSTOM_PREFIX = 'custom:';
-
-    /**
-     * Built-in node classes, keyed by type.
-     *
-     * @var array<string, class-string<NodeContract>>
-     */
-    private array $builtins = [];
-
     /**
      * Descriptors built so far, keyed by type.
      *
@@ -46,44 +37,7 @@ class NodeRegistry
      */
     private array $descriptors = [];
 
-    /**
-     * Register a built-in node class under its type.
-     *
-     * @param  class-string<NodeContract>  $class
-     */
-    public function register(string $type, string $class): void
-    {
-        $this->builtins[$type] = $class;
-
-        unset($this->descriptors[$type]);
-    }
-
-    /**
-     * Whether resolve() will return an executable node for this type.
-     *
-     * Custom types answer false until custom node execution exists (Stage 11).
-     * Answering true and then throwing from resolve() turned an unbuilt
-     * feature into a hard error for every has()-then-resolve() caller: saving
-     * a canvas, publishing, testing a node, binding an agent tool. Answering
-     * false sends custom types down the path an unknown type already takes:
-     * schema checks skip it, ToolRegistry drops the binding, and a run that
-     * reaches one fails only that node.
-     */
-    public function has(string $type): bool
-    {
-        return ! $this->isCustom($type) && isset($this->builtins[$type]);
-    }
-
-    /**
-     * Whether this is a workspace's own `custom:{id}` node.
-     *
-     * A graph may hold one: it saves and publishes, and fails only when a run
-     * reaches it, so the rest of the graph can route around it.
-     */
-    public function isCustom(string $type): bool
-    {
-        return str_starts_with($type, self::CUSTOM_PREFIX);
-    }
+    public function __construct(private readonly NodeRegistry $registry) {}
 
     /**
      * Whether this is an engine-driven type that is never resolved.
@@ -98,45 +52,11 @@ class NodeRegistry
      * node.
      *
      * Authoring code (a canvas save, the builder assistant) should ask this;
-     * has() is for callers about to resolve().
+     * NodeRegistry::has() is for callers about to resolve().
      */
     public function isPlaceable(string $type): bool
     {
-        return $this->has($type) || $this->isFlowControl($type);
-    }
-
-    /**
-     * Build an executable instance of a built-in node.
-     *
-     * A fresh instance each call, unlike descriptors: a node may hold
-     * per-execution state.
-     *
-     * @throws InvalidArgumentException for a custom or unknown type
-     */
-    public function resolve(string $type): NodeContract
-    {
-        // These messages are saved on the failing NodeRun and shown to whoever
-        // is watching the run, so they're written for people, not developers.
-        if ($this->isCustom($type)) {
-            throw new InvalidArgumentException("Custom nodes can't be executed yet (type [{$type}]).");
-        }
-
-        if (! isset($this->builtins[$type])) {
-            throw new InvalidArgumentException("No node is registered for type [{$type}].");
-        }
-
-        return app($this->builtins[$type]);
-    }
-
-    /**
-     * Every built-in node class, keyed by type: what a `tool` step or an
-     * agent's tool list can point at.
-     *
-     * @return array<string, class-string<NodeContract>>
-     */
-    public function connectors(): array
-    {
-        return $this->builtins;
+        return $this->registry->has($type) || $this->isFlowControl($type);
     }
 
     /**
@@ -144,8 +64,8 @@ class NodeRegistry
      */
     public function descriptor(string $type): ?NodeDescriptor
     {
-        if ($this->has($type)) {
-            return $this->descriptors[$type] ??= NodeDescriptor::fromNode($type, $this->resolve($type));
+        if ($this->registry->has($type)) {
+            return $this->descriptors[$type] ??= NodeDescriptor::fromNode($type, $this->registry->resolve($type));
         }
 
         $flowControl = FlowControlNodeType::tryFrom($type);
@@ -257,7 +177,7 @@ class NodeRegistry
     private function allDescriptors(): Collection
     {
         $types = [
-            ...array_keys($this->builtins),
+            ...array_keys($this->registry->connectors()),
             ...array_map(fn (FlowControlNodeType $case): string => $case->value, FlowControlNodeType::cases()),
         ];
 

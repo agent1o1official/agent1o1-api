@@ -1,9 +1,10 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Connectors\ConnectorAuthType;
 use App\Models\Connectors\Connector;
 use App\Models\Nodes\NodeCategory;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 
 it('seeds a connector and a node category for every google node family', function () {
     $this->syncSetup('connectors', 'app-node-categories');
@@ -59,7 +60,7 @@ it('asks Sheets and Docs for Drive file metadata, which their instant triggers n
 });
 
 it('offers every Google trigger in the Triggers & Events catalog', function () {
-    $triggers = collect(app(NodeRegistry::class)->triggerCatalog())
+    $triggers = collect(app(NodeCatalog::class)->triggerCatalog())
         ->filter(fn (array $entry): bool => $entry['category'] === 'gmail' || str_starts_with($entry['category'], 'google_'))
         ->pluck('name')
         ->sort()

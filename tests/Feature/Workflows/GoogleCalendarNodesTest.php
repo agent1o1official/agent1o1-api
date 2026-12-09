@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarCheckAvailabilityNode;
 use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarCreateEventNode;
@@ -12,7 +13,6 @@ use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarListUpcomingEventsNode;
 use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarListUpdatedEventsNode;
 use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarQuickAddEventNode;
 use App\Nodes\Integrations\GoogleCalendar\GoogleCalendarUpdateEventNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 

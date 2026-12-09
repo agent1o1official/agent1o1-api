@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Outlook\OutlookCopyMessageNode;
 use App\Nodes\Integrations\Outlook\OutlookCreateFolderNode;
@@ -15,7 +16,6 @@ use App\Nodes\Integrations\Outlook\OutlookReplyAllNode;
 use App\Nodes\Integrations\Outlook\OutlookSendDraftNode;
 use App\Nodes\Integrations\Outlook\OutlookSetAutoReplyNode;
 use App\Nodes\Integrations\Outlook\OutlookSetCategoriesNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

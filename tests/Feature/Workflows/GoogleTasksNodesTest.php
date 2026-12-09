@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksCreateTaskListNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksCreateTaskNode;
@@ -8,7 +9,6 @@ use App\Nodes\Integrations\GoogleTasks\GoogleTasksListCompletedTasksNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksListTaskListsNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksListTasksNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksUpdateTaskNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 

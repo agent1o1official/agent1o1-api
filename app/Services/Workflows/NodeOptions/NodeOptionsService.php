@@ -8,7 +8,7 @@ use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use App\Models\Connectors\Connector;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LogicException;
@@ -43,7 +43,7 @@ class NodeOptionsService
     private ?array $classesBySource = null;
 
     public function __construct(
-        private readonly NodeRegistry $registry,
+        private readonly NodeCatalog $nodeCatalog,
         private readonly ResolvesCredentials $credentials,
         private readonly NodeManifest $manifest,
     ) {}
@@ -56,7 +56,7 @@ class NodeOptionsService
      */
     public function load(Workspace $workspace, User $user, string $type, string $field, array $config, ?string $search = null, ?string $cursor = null): NodeOptionsPage
     {
-        $node = $this->registry->describe($type)
+        $node = $this->nodeCatalog->describe($type)
             ?? throw ValidationException::withMessages(['type' => "No node is registered for type [{$type}]."]);
 
         $properties = $node['config_schema']['properties'] ?? [];

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -22,9 +23,9 @@ use App\Nodes\Integrations\ZohoBooks\ZohoBooksListNewCustomersNode;
 use App\Nodes\Integrations\ZohoBooks\ZohoBooksListNewInvoicesNode;
 use App\Nodes\Integrations\ZohoBooks\ZohoBooksMarkInvoiceNode;
 use App\Nodes\Integrations\ZohoBooks\ZohoBooksRecordPaymentNode;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\ZohoBooksOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -132,7 +133,7 @@ function zbooksInvoice(string $id = ZBOOKS_ID, array $extra = []): array
 describe('zoho books nodes', function () {
     it('registers the nodes under the zoho_books connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_books_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_books_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(26);
 

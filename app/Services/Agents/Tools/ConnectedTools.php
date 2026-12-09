@@ -4,13 +4,14 @@ namespace App\Services\Agents\Tools;
 
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Enums\Agents\ActionToolKind;
 use App\Models\Agents\AgentToolBinding;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 
 /**
  * What the agent was connected to: one `NodeTool` per attached node (types
@@ -22,6 +23,7 @@ class ConnectedTools implements ToolGroup
 {
     public function __construct(
         private readonly NodeRegistry $nodes,
+        private readonly NodeCatalog $nodeCatalog,
         private readonly StartWorkflowRunAction $startWorkflowRun,
     ) {}
 
@@ -73,7 +75,7 @@ class ConnectedTools implements ToolGroup
         }
 
         $effects = collect($nodes)
-            ->reject(fn (array $node): bool => $this->nodes->isFlowControl((string) ($node['type'] ?? '')))
+            ->reject(fn (array $node): bool => $this->nodeCatalog->isFlowControl((string) ($node['type'] ?? '')))
             ->map(function (array $node): ActionEffect {
                 $type = (string) ($node['type'] ?? '');
 

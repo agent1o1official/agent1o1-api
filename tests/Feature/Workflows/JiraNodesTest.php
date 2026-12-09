@@ -2,6 +2,7 @@
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -57,7 +58,6 @@ use App\Nodes\Integrations\Jira\JiraTransitionIssueNode;
 use App\Nodes\Integrations\Jira\JiraUpdateCommentNode;
 use App\Nodes\Integrations\Jira\JiraUpdateIssueNode;
 use App\Nodes\Integrations\Jira\JiraUpdateProjectNode;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\NodeRunStatus;
@@ -20,7 +21,7 @@ use App\Notifications\Triggers\TriggerDisabledNotification;
 use App\Services\Billing\CreditGate;
 use App\Services\Triggers\TargetRunStarter;
 use App\Services\Triggers\TriggerService;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -281,7 +282,7 @@ describe('app triggers', function () {
     });
 
     it('offers trigger mode on reader nodes only', function () {
-        $catalog = collect(app(NodeRegistry::class)->catalog())->keyBy('type');
+        $catalog = collect(app(NodeCatalog::class)->catalog())->keyBy('type');
 
         expect($catalog['slack_get_channel_history']['supports_trigger'])->toBeTrue()
             ->and($catalog['slack_get_channel_history']['config_schema']['properties'])->toHaveKeys(['activate', 'poll_interval_minutes'])

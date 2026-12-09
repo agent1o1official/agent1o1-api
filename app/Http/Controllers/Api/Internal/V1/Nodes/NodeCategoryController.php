@@ -8,13 +8,13 @@ use App\Http\Requests\Api\Internal\V1\Nodes\UpdateNodeCategoryPinRequest;
 use App\Http\Resources\Api\Internal\V1\Nodes\NodeCategoryResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Nodes\NodeCategory;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
 class NodeCategoryController extends Controller
 {
-    public function __construct(private readonly NodeRegistry $registry) {}
+    public function __construct(private readonly NodeCatalog $nodeCatalog) {}
 
     /**
      * `nodes_count` counts built-in nodes only, same as `show()` (Triggers &
@@ -24,7 +24,7 @@ class NodeCategoryController extends Controller
     public function index(Request $request)
     {
         $includeNodes = $request->boolean('include_nodes');
-        $catalog = collect($this->registry->catalog())->groupBy('category');
+        $catalog = collect($this->nodeCatalog->catalog())->groupBy('category');
 
         $categories = NodeCategory::query()
             ->withExists(['pinnedByUsers as is_pinned' => fn ($query) => $query->whereKey($request->user()->id)])
@@ -69,7 +69,7 @@ class NodeCategoryController extends Controller
     {
         $nodeCategory->loadExists(['pinnedByUsers as is_pinned' => fn ($query) => $query->whereKey($request->user()->id)]);
 
-        $nodes = $this->nodesFor($nodeCategory, collect($this->registry->catalog())
+        $nodes = $this->nodesFor($nodeCategory, collect($this->nodeCatalog->catalog())
             ->where('category', $nodeCategory->slug)
             ->values());
 
@@ -94,6 +94,6 @@ class NodeCategoryController extends Controller
             return $nodes;
         }
 
-        return $nodes->concat($this->registry->triggerCatalog())->values();
+        return $nodes->concat($this->nodeCatalog->triggerCatalog())->values();
     }
 }

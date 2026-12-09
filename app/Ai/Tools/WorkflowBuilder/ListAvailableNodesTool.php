@@ -3,7 +3,7 @@
 namespace App\Ai\Tools\WorkflowBuilder;
 
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -30,7 +30,7 @@ class ListAvailableNodesTool implements Tool
             'name' => $node['name'],
             'description' => $node['description'],
             'category' => $node['category'],
-        ], app(NodeRegistry::class)->placeableTypes());
+        ], app(NodeCatalog::class)->placeableTypes());
 
         return json_encode($nodes, JSON_THROW_ON_ERROR);
     }

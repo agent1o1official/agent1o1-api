@@ -7,7 +7,7 @@ use App\Enums\Workflows\BuilderMessageMode;
 use App\Http\Requests\Concerns\PicksModel;
 use App\Http\Requests\Concerns\ValidatesMessageAttachments;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -41,7 +41,7 @@ class StoreWorkflowBuilderMessageRequest extends FormRequest
             'context' => ['nullable', 'array:nodes,credentials'],
             'context.nodes' => ['array', 'max:20'],
             'context.nodes.*' => ['string', 'distinct', function (string $attribute, mixed $value, Closure $fail): void {
-                if (! app(NodeRegistry::class)->isPlaceable($value)) {
+                if (! app(NodeCatalog::class)->isPlaceable($value)) {
                     $fail('That step type is not available to the builder.');
                 }
             }],

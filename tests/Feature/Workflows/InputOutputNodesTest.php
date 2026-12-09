@@ -10,7 +10,7 @@ use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\DryRunner;
 use App\Services\Workflows\GraphValidator;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\WorkflowInterface;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
@@ -226,7 +226,7 @@ it('resolves input references in a dry run without warnings', function () {
 });
 
 it('publishes the output shape of input and output steps in the catalog', function () {
-    $catalog = collect(app(NodeRegistry::class)->catalog())->keyBy('type');
+    $catalog = collect(app(NodeCatalog::class)->catalog())->keyBy('type');
 
     expect($catalog['workflow_input']['category'])->toBe('inputs-outputs');
     expect(array_keys($catalog['workflow_input']['output_schema']['properties']))->toBe(['value']);

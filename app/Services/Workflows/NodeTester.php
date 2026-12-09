@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\NodeRunStatus;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Exceptions\WorkflowValidationException;

@@ -2,6 +2,7 @@
 
 namespace App\Services\Runs;
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\NodeRun;
@@ -9,7 +10,6 @@ use App\Models\Runs\Run;
 use App\Models\Runs\RunShare;
 use App\Services\Referrals\ReferralCodes;
 use App\Services\Referrals\ReferralSettings;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Str;
 use Throwable;
 

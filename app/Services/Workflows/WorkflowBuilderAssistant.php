@@ -41,7 +41,7 @@ use Laravel\Ai\Contracts\Agent;
 class WorkflowBuilderAssistant
 {
     public function __construct(
-        private readonly NodeRegistry $registry,
+        private readonly NodeCatalog $nodeCatalog,
         private readonly ConfigSchemaValidator $configValidator,
         private readonly GraphValidator $graphValidator,
         private readonly NodeOutputShapes $outputShapes,
@@ -64,12 +64,12 @@ class WorkflowBuilderAssistant
         $keys = array_column($session->currentGraph()['nodes'], 'key');
 
         return collect($arguments['suggestions'] ?? [])
-            ->filter(fn (mixed $suggestion): bool => is_array($suggestion) && $this->registry->isPlaceable((string) ($suggestion['type'] ?? '')))
+            ->filter(fn (mixed $suggestion): bool => is_array($suggestion) && $this->nodeCatalog->isPlaceable((string) ($suggestion['type'] ?? '')))
             ->unique('type')
             ->take(5)
             ->map(fn (array $suggestion): array => [
                 'type' => $suggestion['type'],
-                'name' => $this->registry->describe($suggestion['type'])['name'],
+                'name' => $this->nodeCatalog->describe($suggestion['type'])['name'],
                 'reason' => (string) ($suggestion['reason'] ?? ''),
                 'connect_from' => in_array($suggestion['connect_from'] ?? null, $keys, true) ? $suggestion['connect_from'] : null,
             ])
@@ -94,7 +94,7 @@ class WorkflowBuilderAssistant
 
         $type ??= $existing['type'] ?? null;
 
-        $node = $type !== null ? $this->registry->describe($type) : null;
+        $node = $type !== null ? $this->nodeCatalog->describe($type) : null;
 
         if ($node === null) {
             throw new InvalidArgumentException("There is no node for type [{$type}].");
@@ -165,7 +165,7 @@ class WorkflowBuilderAssistant
                 'description' => (string) ($improvement['description'] ?? ''),
                 'priority' => in_array($improvement['priority'] ?? null, SubmitWorkflowImprovementsTool::PRIORITIES, true) ? $improvement['priority'] : 'medium',
                 'node_keys' => array_values(array_intersect((array) ($improvement['node_keys'] ?? []), $keys)),
-                'suggested_type' => $this->registry->isPlaceable((string) ($improvement['suggested_type'] ?? '')) ? $improvement['suggested_type'] : null,
+                'suggested_type' => $this->nodeCatalog->isPlaceable((string) ($improvement['suggested_type'] ?? '')) ? $improvement['suggested_type'] : null,
             ])
             ->values()
             ->all();
@@ -217,7 +217,7 @@ class WorkflowBuilderAssistant
 
     private function catalogSection(): string
     {
-        $lines = collect($this->registry->placeableTypes())
+        $lines = collect($this->nodeCatalog->placeableTypes())
             ->map(fn (array $node): string => "- {$node['type']} ({$node['category']}): {$node['name']}; {$node['description']}")
             ->implode("\n");
 

@@ -5,7 +5,7 @@ namespace App\Services\SuperAdmin\Catalog;
 use App\Models\Connectors\Connector;
 use App\Models\Nodes\NodeCategory;
 use App\Models\Runs\NodeRun;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,7 +17,7 @@ class SuperAdminCatalogHealthService
 {
     public const UNUSED_AFTER_DAYS = 30;
 
-    public function __construct(private readonly NodeRegistry $registry) {}
+    public function __construct(private readonly NodeCatalog $nodeCatalog) {}
 
     /**
      * @return array{summary: array{apps: int, warnings: int, info: int}, issues: list<array<string, mixed>>}
@@ -27,7 +27,7 @@ class SuperAdminCatalogHealthService
         $apps = NodeCategory::query()->where('kind', 'app')->orderBy('sort_order')->orderBy('name')->get();
         $connectors = Connector::query()->get();
         $connectorsByKey = $connectors->keyBy('key');
-        $nodes = collect($this->registry->catalog())->groupBy('category');
+        $nodes = collect($this->nodeCatalog->catalog())->groupBy('category');
         $recentTypes = NodeRun::query()->where('created_at', '>=', now()->subDays(self::UNUSED_AFTER_DAYS))->distinct()->pluck('type')->flip();
         $failing = DB::table('connector_credentials')
             ->whereNull('deleted_at')

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\NodeRunStatus;
@@ -12,7 +13,7 @@ use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Services\Triggers\TriggerService;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Collection;
 use Laravel\Passport\Passport;
@@ -61,7 +62,7 @@ function nodeTriggersOf(Workflow $workflow): Collection
 }
 
 it('lists the four trigger nodes in the Triggers & Events catalog', function () {
-    $nodes = collect(app(NodeRegistry::class)->catalog())->where('category', 'triggers-events');
+    $nodes = collect(app(NodeCatalog::class)->catalog())->where('category', 'triggers-events');
 
     expect($nodes->pluck('type')->sort()->values()->all())
         ->toBe(['manual_trigger', 'polling_trigger', 'schedule_trigger', 'webhook_trigger'])
@@ -70,13 +71,13 @@ it('lists the four trigger nodes in the Triggers & Events catalog', function () 
 
 it('keeps the manual trigger runnable but stops offering it', function () {
     $registry = app(NodeRegistry::class);
-    $catalog = collect($registry->catalog())->keyBy('type');
+    $catalog = collect(app(NodeCatalog::class)->catalog())->keyBy('type');
 
     expect($catalog['manual_trigger']['listed'])->toBeFalse()
         ->and($catalog['webhook_trigger']['listed'])->toBeTrue()
         ->and($registry->has('manual_trigger'))->toBeTrue()
-        ->and(collect($registry->placeableTypes())->pluck('type'))->not->toContain('manual_trigger')
-        ->and(collect($registry->placeableTypes())->pluck('type'))->toContain('webhook_trigger');
+        ->and(collect(app(NodeCatalog::class)->placeableTypes())->pluck('type'))->not->toContain('manual_trigger')
+        ->and(collect(app(NodeCatalog::class)->placeableTypes())->pluck('type'))->toContain('webhook_trigger');
 });
 
 it('creates a trigger row per schedule and webhook node on publish', function () {

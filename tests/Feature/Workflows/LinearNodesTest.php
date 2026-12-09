@@ -2,6 +2,7 @@
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;
@@ -48,7 +49,6 @@ use App\Nodes\Integrations\Linear\LinearUpdateIssueNode;
 use App\Nodes\Integrations\Linear\LinearUpdateIssueRelationNode;
 use App\Nodes\Integrations\Linear\LinearUpdateProjectNode;
 use App\Nodes\Integrations\Linear\LinearUpdateStatusUpdateNode;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Request;

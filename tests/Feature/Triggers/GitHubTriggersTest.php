@@ -21,7 +21,7 @@ use App\Nodes\Integrations\GitHub\GitHubListRepoCommentsNode;
 use App\Nodes\Integrations\GitHub\GitHubListReposNode;
 use App\Nodes\Integrations\GitHub\GitHubListStargazersNode;
 use App\Nodes\Integrations\GitHub\GitHubListWorkflowRunsNode;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -286,7 +286,7 @@ describe('stars', function () {
 });
 
 it('offers every GitHub and Slack trigger in the Triggers & Events catalog', function () {
-    $names = fn (string $category): array => collect(app(NodeRegistry::class)->triggerCatalog())
+    $names = fn (string $category): array => collect(app(NodeCatalog::class)->triggerCatalog())
         ->where('category', $category)->pluck('name')->sort()->values()->all();
 
     expect($names('github'))->toBe([

@@ -3,12 +3,12 @@
 namespace App\Services\Triggers;
 
 use Agent1o1\Toolbox\Nodes\Contracts\NeedsPushDelivery;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Enums\Triggers\TriggerType;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\Trigger;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Carbon;
 
 /**

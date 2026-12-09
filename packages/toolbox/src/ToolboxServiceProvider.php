@@ -10,6 +10,7 @@ use Agent1o1\Toolbox\Nodes\Console\LockNodesCommand;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeDiscoverer;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use Agent1o1\Toolbox\Nodes\Lock\NodeLock;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Composer\InstalledVersions;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Console\AboutCommand;
@@ -37,6 +38,16 @@ class ToolboxServiceProvider extends ServiceProvider
             $app->make(Filesystem::class),
             $app['config']->get('toolbox.nodes.lock_path'),
         ));
+
+        $this->app->singleton(NodeRegistry::class, function ($app): NodeRegistry {
+            $registry = new NodeRegistry;
+
+            foreach ($app->make(NodeManifest::class)->classes() as $type => $class) {
+                $registry->register($type, $class);
+            }
+
+            return $registry;
+        });
     }
 
     /**

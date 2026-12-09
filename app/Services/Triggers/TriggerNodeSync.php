@@ -3,6 +3,7 @@
 namespace App\Services\Triggers;
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Triggers\TriggerNodeType;
@@ -16,7 +17,6 @@ use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Billing\PlanLimitGate;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workflows\ValidationIssue;
 use Closure;
 

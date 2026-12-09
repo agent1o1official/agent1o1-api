@@ -2,6 +2,7 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentToolBinding;
@@ -9,7 +10,6 @@ use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 

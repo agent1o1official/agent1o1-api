@@ -14,7 +14,7 @@ use App\Services\Triggers\TriggerNodes;
 /**
  * Everything the app says about one node type.
  *
- * Built once per type by NodeRegistry, from the node's class or, for a
+ * Built once per type by NodeCatalog, from the node's class or, for a
  * flow-control type, from FlowControlNodes. describe() and the editor's
  * catalog both render from it, so they can't drift apart.
  *

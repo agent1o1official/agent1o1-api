@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -18,9 +19,9 @@ use App\Nodes\Integrations\ZohoProjects\ZohoProjectsListNewBugsNode;
 use App\Nodes\Integrations\ZohoProjects\ZohoProjectsListProjectsNode;
 use App\Nodes\Integrations\ZohoProjects\ZohoProjectsLogTimeNode;
 use App\Nodes\Integrations\ZohoProjects\ZohoProjectsUpdateTaskNode;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\ZohoProjectsOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -128,7 +129,7 @@ function zprojTask(string $id = ZPROJ_ID, array $extra = []): array
 describe('zoho projects nodes', function () {
     it('registers the nodes under the zoho_projects connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_projects_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_projects_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(17);
 

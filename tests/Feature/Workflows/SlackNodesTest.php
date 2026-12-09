@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Slack\SlackCreateChannelNode;
 use App\Nodes\Integrations\Slack\SlackDeleteMessageNode;
@@ -11,7 +12,6 @@ use App\Nodes\Integrations\Slack\SlackPostMessageNode;
 use App\Nodes\Integrations\Slack\SlackScheduleMessageNode;
 use App\Nodes\Integrations\Slack\SlackSendDirectMessageNode;
 use App\Nodes\Integrations\Slack\SlackUploadFileNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 it('registers every slack node under its own type string', function () {

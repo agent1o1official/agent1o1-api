@@ -8,7 +8,7 @@ use App\Models\Nodes\NodeCategory;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -259,14 +259,14 @@ it('lists an app\'s nodes and flags one as beta, deprecated or hidden, or clears
 
     $this->withHeaders($this->headers)->putJson(saUrl("catalog/apps/{$slack->id}/nodes/slack_post_message"), ['status' => 'beta', 'note' => 'Threads are still rough', 'reason' => 'New code path'])->assertOk();
 
-    $entry = collect(app(NodeRegistry::class)->catalog())->firstWhere('type', 'slack_post_message');
+    $entry = collect(app(NodeCatalog::class)->catalog())->firstWhere('type', 'slack_post_message');
     expect($entry)->toMatchArray(['status' => 'beta', 'status_note' => 'Threads are still rough', 'listed' => true]);
 
     $this->withHeaders($this->headers)->putJson(saUrl("catalog/apps/{$slack->id}/nodes/slack_post_message"), ['status' => 'hidden', 'reason' => 'Pulling it for now'])->assertOk();
-    expect(collect(app(NodeRegistry::class)->catalog())->firstWhere('type', 'slack_post_message'))->toMatchArray(['status' => 'hidden', 'listed' => false]);
+    expect(collect(app(NodeCatalog::class)->catalog())->firstWhere('type', 'slack_post_message'))->toMatchArray(['status' => 'hidden', 'listed' => false]);
 
     $this->withHeaders($this->headers)->putJson(saUrl("catalog/apps/{$slack->id}/nodes/slack_post_message"), ['status' => null, 'reason' => 'Fixed, putting it back'])->assertOk();
-    expect(collect(app(NodeRegistry::class)->catalog())->firstWhere('type', 'slack_post_message'))->toMatchArray(['status' => null, 'listed' => true])
+    expect(collect(app(NodeCatalog::class)->catalog())->firstWhere('type', 'slack_post_message'))->toMatchArray(['status' => null, 'listed' => true])
         ->and(CatalogNodeOverride::query()->count())->toBe(0)
         ->and(SuperAdminAuditLog::query()->where('action', 'catalog.node.status_changed')->count())->toBe(3);
 });
@@ -275,7 +275,7 @@ it('hides a flagged node from the Triggers list and refuses a node from another 
     [$slack] = appWithConnector('slack');
     CatalogNodeOverride::factory()->create(['node_type' => 'slack_get_channel_history', 'status' => 'hidden']);
 
-    expect(collect(app(NodeRegistry::class)->triggerCatalog())->pluck('type'))->not->toContain('slack_get_channel_history');
+    expect(collect(app(NodeCatalog::class)->triggerCatalog())->pluck('type'))->not->toContain('slack_get_channel_history');
 
     $this->withHeaders($this->headers)->putJson(saUrl("catalog/apps/{$slack->id}/nodes/gmail_send_email"), ['status' => 'beta', 'reason' => 'Not a Slack node'])->assertNotFound();
 });

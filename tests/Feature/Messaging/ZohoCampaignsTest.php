@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -16,9 +17,9 @@ use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsListListsNode;
 use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsListSubscribersNode;
 use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsSendCampaignNode;
 use App\Nodes\Integrations\ZohoCampaigns\ZohoCampaignsUnsubscribeNode;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\ZohoCampaignsOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -105,7 +106,7 @@ function zcampParams(string $route): array
 describe('zoho campaigns nodes', function () {
     it('registers the nodes under the zoho_campaigns connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_campaigns_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'zoho_campaigns_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(8);
 

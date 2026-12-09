@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsAddSheetNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsAppendValuesNode;
@@ -11,7 +12,6 @@ use App\Nodes\Integrations\GoogleSheets\GoogleSheetsGetValuesNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsListUpdatedRowsNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsLookupRowsNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsUpdateValuesNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 it('registers every google sheets node under its own type string', function () {

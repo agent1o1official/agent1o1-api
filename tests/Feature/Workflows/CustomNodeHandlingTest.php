@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\NodeTool;
@@ -11,7 +12,6 @@ use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Nodes\DataTransform\CallApiNode;
 use App\Services\Agents\ToolRegistry;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 

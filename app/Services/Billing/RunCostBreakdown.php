@@ -11,7 +11,7 @@ use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Services\Ai\Access\UsageLabels;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 
 /**
  * What one run cost the customer, line by line, the way a Chat
@@ -25,7 +25,7 @@ class RunCostBreakdown
 {
     public function __construct(
         private readonly CreditMeter $meter,
-        private readonly NodeRegistry $registry,
+        private readonly NodeCatalog $nodeCatalog,
     ) {}
 
     /**
@@ -86,7 +86,7 @@ class RunCostBreakdown
 
         foreach ($nodeRuns as $nodeRun) {
             $credits = $nodeRun->creditTransaction->credits ?? $this->meter->costForNodeRun($nodeRun);
-            $isAi = $this->registry->descriptor($nodeRun->type)?->category === NodeCategory::AiAutomation->value;
+            $isAi = $this->nodeCatalog->descriptor($nodeRun->type)?->category === NodeCategory::AiAutomation->value;
 
             $groups['base'] += min(1, $credits);
             $groups[$isAi ? 'ai' : 'other'] += max(0, $credits - 1);

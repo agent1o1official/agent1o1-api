@@ -12,7 +12,7 @@ use App\Services\Triggers\TriggerNodeSync;
 use App\Services\Workflows\ConfigSchemaValidator;
 use App\Services\Workflows\GraphValidator;
 use App\Services\Workflows\LoopModeCompiler;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\ValidationIssue;
 use Database\Factories\Workflows\WorkflowFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -198,7 +198,7 @@ class Workflow extends Model
         $nodes = $graph['nodes'] ?? [];
         $edges = GraphValidator::uniqueEdges($graph['edges'] ?? []);
 
-        $registry = app(NodeRegistry::class);
+        $nodeCatalog = app(NodeCatalog::class);
         $configValidator = app(ConfigSchemaValidator::class);
 
         $errors = app(GraphValidator::class)->structuralIssues($nodes, $edges);
@@ -208,7 +208,7 @@ class Workflow extends Model
         }
 
         foreach ($nodes as $node) {
-            $schema = $registry->configSchemaFor($node['type']);
+            $schema = $nodeCatalog->configSchemaFor($node['type']);
 
             if ($schema === null) {
                 continue;

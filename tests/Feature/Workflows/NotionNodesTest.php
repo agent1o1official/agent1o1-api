@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Notion\AbstractNotionNode;
 use App\Nodes\Integrations\Notion\NotionAppendBlocksNode;
@@ -21,7 +22,6 @@ use App\Nodes\Integrations\Notion\NotionQueryDatabaseNode;
 use App\Nodes\Integrations\Notion\NotionSearchNode;
 use App\Nodes\Integrations\Notion\NotionUpdateBlockNode;
 use App\Nodes\Integrations\Notion\NotionUpdatePageNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 

@@ -2,6 +2,7 @@
 
 namespace App\Models\Workflows\Builder;
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Workflows\BuilderMessageStatus;
 use App\Enums\Workflows\BuilderSessionStatus;
 use App\Enums\Workflows\FlowControlNodeType;
@@ -13,7 +14,7 @@ use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\ConfigSchemaValidator;
 use App\Services\Workflows\GraphValidator;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use Database\Factories\Workflows\Builder\WorkflowBuilderSessionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -215,8 +216,7 @@ class WorkflowBuilderSession extends Model
      */
     private function assertNodeIsValid(array $node, bool $requireKnownType = true, bool $requireFields = true): void
     {
-        $registry = app(NodeRegistry::class);
-        $schema = $registry->configSchemaFor($node['type']);
+        $schema = app(NodeCatalog::class)->configSchemaFor($node['type']);
 
         if ($schema === null && ! $requireKnownType) {
             return;

@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Nodes\NodeCategory;
 use App\Nodes\AiAutomation\AskAiNode;
 use App\Nodes\DataTransform\ArrayNode;
@@ -14,7 +15,7 @@ use App\Nodes\DataTransform\StringNode;
 use App\Nodes\DataTransform\TransformNode;
 use App\Nodes\FlowLogic\FilterNode;
 use App\Nodes\FlowLogic\RouterNode;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 
 it('registers every minimal built-in node under its own type string', function () {
     $registry = app(NodeRegistry::class);
@@ -58,7 +59,7 @@ it('gives core nodes their own icon and app nodes their category icon', function
     NodeCategory::factory()->create(['slug' => 'flow-logic', 'icon' => 'git-branch']);
     NodeCategory::factory()->create(['slug' => 'github', 'icon' => 'github']);
 
-    $icons = collect(app(NodeRegistry::class)->catalog())->pluck('icon', 'type');
+    $icons = collect(app(NodeCatalog::class)->catalog())->pluck('icon', 'type');
 
     expect($icons['call_api'])->toBe('api')
         ->and($icons['run_code'])->toBe('source-code')

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -23,9 +24,9 @@ use App\Nodes\Integrations\Airtable\AirtableUpdateRecordNode;
 use App\Nodes\Integrations\Airtable\AirtableUpsertRecordNode;
 use App\Services\Triggers\Push\AirtableSource;
 use App\Services\Triggers\Push\WatchManager;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\AirtableOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -113,7 +114,7 @@ function airtableRecord(string $id = AIRTABLE_REC, array $fields = ['Name' => 'S
 describe('airtable nodes', function () {
     it('registers the nodes under the airtable connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'airtable_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'airtable_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(15);
 

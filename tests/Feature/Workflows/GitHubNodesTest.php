@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GitHub\GitHubCreateCommentNode;
 use App\Nodes\Integrations\GitHub\GitHubCreateIssueNode;
@@ -12,7 +13,6 @@ use App\Nodes\Integrations\GitHub\GitHubListIssuesNode;
 use App\Nodes\Integrations\GitHub\GitHubListPullRequestsNode;
 use App\Nodes\Integrations\GitHub\GitHubListReposNode;
 use App\Nodes\Integrations\GitHub\GitHubMergePullRequestNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 it('registers every github node under its own type string', function () {

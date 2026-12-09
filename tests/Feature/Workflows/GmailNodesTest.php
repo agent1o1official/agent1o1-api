@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\GmailAddLabelNode;
 use App\Nodes\Integrations\Gmail\GmailCreateDraftNode;
@@ -15,7 +16,6 @@ use App\Nodes\Integrations\Gmail\GmailModifyMessageNode;
 use App\Nodes\Integrations\Gmail\GmailReplyToMessageNode;
 use App\Nodes\Integrations\Gmail\GmailSendDraftNode;
 use App\Nodes\Integrations\Gmail\GmailSendEmailNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 it('registers every gmail node under its own type string', function () {

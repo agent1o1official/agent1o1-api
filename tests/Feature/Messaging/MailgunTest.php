@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -23,9 +24,9 @@ use App\Nodes\Integrations\Mailgun\MailgunSendEmailNode;
 use App\Nodes\Integrations\Mailgun\MailgunUpdateMemberNode;
 use App\Services\Triggers\Push\MailgunSource;
 use App\Services\Triggers\Push\WatchManager;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\Sources\MailgunOptions;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
@@ -117,7 +118,7 @@ function mailgunEvent(string $id = 'ev1', string $event = 'delivered', array $ex
 describe('mailgun nodes', function () {
     it('registers the nodes under the mailgun connector', function () {
         $registry = app(NodeRegistry::class);
-        $types = array_filter(array_column($registry->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'mailgun_'));
+        $types = array_filter(array_column(app(NodeCatalog::class)->placeableTypes(), 'type'), fn (string $type): bool => str_starts_with($type, 'mailgun_'));
 
         expect(count($types))->toBeGreaterThanOrEqual(20);
 

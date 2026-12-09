@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Actions\Referrals\AttributeReferralAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\Billing\BillingInterval;
@@ -23,7 +24,6 @@ use App\Services\Billing\StripeCustomerBalance;
 use App\Services\Referrals\ReferralCodes;
 use App\Services\SuperAdmin\Auth\SuperAdminTokenService;
 use App\Services\SuperAdmin\Pricing\PricingStripe;
-use App\Services\Workflows\NodeRegistry;
 use App\Services\Workflows\WorkflowBuilderModelAvailability;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Bus\UniqueLock;

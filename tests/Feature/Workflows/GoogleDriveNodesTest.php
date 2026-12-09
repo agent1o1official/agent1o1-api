@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\GoogleDrive\GoogleDriveCopyFileNode;
 use App\Nodes\Integrations\GoogleDrive\GoogleDriveCreateFolderNode;
@@ -11,7 +12,6 @@ use App\Nodes\Integrations\GoogleDrive\GoogleDriveMoveFileNode;
 use App\Nodes\Integrations\GoogleDrive\GoogleDriveRenameFileNode;
 use App\Nodes\Integrations\GoogleDrive\GoogleDriveShareFileNode;
 use App\Nodes\Integrations\GoogleDrive\GoogleDriveUploadFileNode;
-use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 
 it('registers every google drive node under its own type string', function () {

@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\NodeRunStatus;
 use App\Enums\Triggers\TriggerType;

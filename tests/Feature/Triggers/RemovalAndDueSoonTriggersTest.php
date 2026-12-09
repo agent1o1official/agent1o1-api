@@ -2,6 +2,7 @@
 
 use Agent1o1\Toolbox\Nodes\Contracts\KeepsTriggerState;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\PresenceTracker;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
@@ -17,7 +18,7 @@ use App\Nodes\Integrations\GoogleSheets\GoogleSheetsListDeletedRowsNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksListDueSoonTasksNode;
 use App\Nodes\Integrations\Notion\NotionListDeletedDatabaseItemsNode;
 use App\Services\Triggers\TriggerSampler;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -454,7 +455,7 @@ it('registers the new triggers as app triggers with their own names', function (
             ->and($node instanceof KeepsTriggerState)->toBe($keepsState);
     }
 
-    $names = collect($registry->triggerCatalog())->pluck('name');
+    $names = collect(app(NodeCatalog::class)->triggerCatalog())->pluck('name');
 
     expect($names)->toContain('Google Sheets: Row deleted', 'Notion: Database item deleted', 'Google Drive: File trashed', 'Google Tasks: Task due soon');
 });

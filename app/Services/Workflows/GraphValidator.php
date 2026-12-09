@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
+use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\TriggerNodeType;
@@ -31,6 +32,7 @@ class GraphValidator
 {
     public function __construct(
         private readonly NodeRegistry $registry,
+        private readonly NodeCatalog $nodeCatalog,
         private readonly ConfigSchemaValidator $configValidator,
         private readonly SecretResolver $secrets,
         private readonly WorkspaceModels $workspaceModels,
@@ -552,7 +554,7 @@ class GraphValidator
         $errors = [];
 
         foreach ($nodes as $node) {
-            if (! $this->registry->isPlaceable($node['type']) && ! $this->registry->isCustom($node['type'])) {
+            if (! $this->nodeCatalog->isPlaceable($node['type']) && ! $this->registry->isCustom($node['type'])) {
                 $errors[] = new ValidationIssue(
                     "This step's type no longer exists. Replace or remove it.",
                     $node['key'],
@@ -587,7 +589,7 @@ class GraphValidator
             // are checked against their catalog schemas like any other
             // node. Types with no schema at all (`custom:` nodes and
             // unknown types (reported by `unknownTypeErrors()`)) are skipped.
-            $schema = $this->registry->configSchemaFor($node['type']);
+            $schema = $this->nodeCatalog->configSchemaFor($node['type']);
 
             if ($schema === null) {
                 continue;

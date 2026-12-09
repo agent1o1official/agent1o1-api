@@ -7,7 +7,7 @@ use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 
@@ -32,7 +32,7 @@ it('lists the builtin catalog plus workspace custom nodes', function () {
     $response = $this->getJson("/api/v1/workspaces/{$workspace->id}/nodes");
 
     $response->assertOk();
-    $builtinCount = count(app(NodeRegistry::class)->catalog());
+    $builtinCount = count(app(NodeCatalog::class)->catalog());
     expect($response->json('data.nodes'))->toHaveCount($builtinCount + 1);
 
     $types = collect($response->json('data.nodes'))->pluck('type');

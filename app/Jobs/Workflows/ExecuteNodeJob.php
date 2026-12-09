@@ -8,7 +8,7 @@ use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
 use App\Services\Billing\CreditReservations;
 use App\Services\Workflows\Engine\LostJobRecovery;
-use App\Services\Workflows\NodeRegistry;
+use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -82,6 +82,6 @@ class ExecuteNodeJob implements ShouldQueue
 
     private function isAiStep(string $type): bool
     {
-        return app(NodeRegistry::class)->descriptor($type)?->category === NodeCategory::AiAutomation->value;
+        return app(NodeCatalog::class)->descriptor($type)?->category === NodeCategory::AiAutomation->value;
     }
 }
