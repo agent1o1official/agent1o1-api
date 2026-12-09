@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ClickUp\ClickUpClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +17,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -33,7 +34,15 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.clickup.com/api/v2';
+    /**
+     * The ClickUp client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function clickUpClient(Run $run, array $config): ClickUpClient
+    {
+        return ClickUpClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call ClickUp and return the decoded body.
@@ -47,11 +56,7 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      */
     protected function clickup(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
-        $response = $this->clickupResponse($run, $config, $method, $path, $query, $body);
-
-        $this->assertOk($response);
-
-        return (array) ($response->json() ?? []);
+        return $this->clickUpClient($run, $config)->request($method, $path, $query, $body);
     }
 
     /**
@@ -63,38 +68,17 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      */
     protected function clickupResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
-        $pairs = [];
-
-        foreach (array_filter($query, fn (mixed $value): bool => $value !== null) as $name => $value) {
-            foreach (is_array($value) ? $value : [$value] as $item) {
-                $pairs[] = rawurlencode(is_array($value) ? "{$name}[]" : (string) $name).'='.rawurlencode(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
-            }
-        }
-
-        $options = $body === null ? [] : ['json' => (object) array_filter($body, fn (mixed $value): bool => $value !== null)];
-
-        return Http::withHeaders(['Authorization' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)
-            ->send(strtoupper($method), self::API_URL.$path.($pairs === [] ? '' : '?'.implode('&', $pairs)), $options);
+        return $this->clickUpClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
-     * @throws RuntimeException
+     * Throws ClickUp's error for a failed response, worded by the client.
+     *
+     * @throws ApiRequestFailed
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('err') ?? $response->json('error') ?? "HTTP {$response->status()}");
-        $code = $response->json('ECODE');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect ClickUp: the token was refused.',
-            $response->status() === 429 => ' ClickUp is rate limiting the account (100 requests a minute); try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("ClickUp error: {$message}".($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ClickUpClient::check($response);
     }
 
     /**
@@ -239,7 +223,7 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['Authorization' => $check->apiKey()])->get('https://api.clickup.com/api/v2/user');
+        $response = ClickUpClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/user');
 
         return $check->fromResponse($response, $response->json('user.email') ?? $response->json('user.username'));
     }

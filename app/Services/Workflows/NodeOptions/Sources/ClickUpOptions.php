@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\ClickUp\ClickUpClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The workspaces, and the spaces, folders and lists below them, each narrowing
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class ClickUpOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.clickup.com/api/v2';
-
     public function sources(): array
     {
         return ['clickup.workspaces', 'clickup.spaces', 'clickup.folders', 'clickup.lists'];
@@ -25,11 +22,6 @@ class ClickUpOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'ClickUp';
-    }
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -45,7 +37,7 @@ class ClickUpOptions extends HttpOptionsSource
             return new NodeOptionsPage(collect());
         }
 
-        $items = collect($this->getJson($query, self::API.$path, $source === 'clickup.workspaces' ? [] : ['archived' => 'false'])[$key] ?? [])
+        $items = collect($this->callClient(ClickUpClient::withToken((string) $query->token), $path, $source === 'clickup.workspaces' ? [] : ['archived' => 'false'])[$key] ?? [])
             ->filter(fn (mixed $item): bool => is_array($item) && isset($item['id']) && $query->matches((string) ($item['name'] ?? '')));
 
         return new NodeOptionsPage($items->map(fn (array $item): NodeOption => new NodeOption((string) $item['id'], (string) ($item['name'] ?? $item['id']))));
