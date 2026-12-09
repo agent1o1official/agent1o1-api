@@ -3,12 +3,10 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
-use App\Nodes\Integrations\ActiveCampaign\AbstractActiveCampaignNode;
+use App\Integrations\ActiveCampaign\ActiveCampaignClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 /**
@@ -44,15 +42,11 @@ class ActiveCampaignOptions extends HttpOptionsSource
         return 'ActiveCampaign';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Api-Token' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         try {
-            $root = AbstractActiveCampaignNode::apiRoot((string) ($query->credentialData['api_url'] ?? ''));
+            $apiUrl = (string) ($query->credentialData['api_url'] ?? '');
+            ActiveCampaignClient::apiRoot($apiUrl);
         } catch (InvalidArgumentException $exception) {
             throw new ConnectorException($exception->getMessage());
         }
@@ -75,7 +69,7 @@ class ActiveCampaignOptions extends HttpOptionsSource
             $params['search'] = $query->search;
         }
 
-        $body = $this->getJson($query, $root.$path, $params);
+        $body = $this->callClient(ActiveCampaignClient::withToken((string) $query->token, ['api_url' => $apiUrl]), $path, $params);
         $items = array_values(array_filter((array) ($body[$key] ?? []), fn (mixed $item): bool => is_array($item) && isset($item['id'])));
 
         return new NodeOptionsPage(

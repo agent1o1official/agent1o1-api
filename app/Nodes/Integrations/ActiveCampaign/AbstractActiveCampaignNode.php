@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ActiveCampaign\ActiveCampaignClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 use Throwable;
 
 /**
@@ -52,11 +51,7 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      */
     public static function apiRoot(string $accountUrl): string
     {
-        $url = rtrim(trim($accountUrl), '/');
-
-        return preg_match('#^https://[a-z0-9-]+\.(?:api-us1\.com|activehosted\.com|api-[a-z0-9]+\.com)$#i', $url) === 1
-            ? $url.'/api/3'
-            : throw new InvalidArgumentException('The ActiveCampaign account URL looks like https://youraccount.api-us1.com (Settings > Developer).');
+        return ActiveCampaignClient::apiRoot($accountUrl);
     }
 
     /**
@@ -70,14 +65,19 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      */
     protected function ac(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
+        return $this->decode($this->activeCampaignClient($run, $config)->send($method, $path, $query, $body));
+    }
+
+    /**
+     * The client for the step's account: its key and address.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function activeCampaignClient(Run $run, array $config): ActiveCampaignClient
+    {
         $account = $this->resolveCredentialData($run, $config);
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return $this->decode(Http::withHeaders(['Api-Token' => trim((string) ($account['api_key'] ?? ''))])->acceptJson()->timeout(30)->send(strtoupper($method), self::apiRoot((string) ($account['api_url'] ?? '')).$path, $options));
+        return ActiveCampaignClient::withToken(trim((string) ($account['api_key'] ?? '')), ['api_url' => (string) ($account['api_url'] ?? '')]);
     }
 
     /**
@@ -85,19 +85,9 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        ActiveCampaignClient::check($response);
 
-        $errors = collect((array) $response->json('errors'))->map(fn (mixed $error): string => is_array($error) ? trim((string) ($error['title'] ?? $error['detail'] ?? '')) : (string) $error)->filter()->implode('; ');
-        $message = $errors !== '' ? $errors : (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 403 => ' Check the API key and account URL on the ActiveCampaign connection.',
-            $response->status() === 429 => ' ActiveCampaign is rate limiting the account (5 requests a second); try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("ActiveCampaign error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -331,12 +321,14 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
         $key = $check->apiKey();
 
         try {
-            $root = static::apiRoot($check->value('api_url'));
+            static::apiRoot($check->value('api_url'));
         } catch (InvalidArgumentException $e) {
             return $check->failed($e->getMessage());
         }
 
-        $response = $check->http()->withHeaders(['Api-Token' => $key])->get("{$root}/users/me");
+        $response = ActiveCampaignClient::withToken($key, ['api_url' => $check->value('api_url')])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', '/users/me');
 
         return $check->fromResponse($response, $response->json('user.email') ?? rtrim($check->value('api_url'), '/'));
     }
