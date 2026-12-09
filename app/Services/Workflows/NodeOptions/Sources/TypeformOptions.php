@@ -2,6 +2,8 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use App\Integrations\Typeform\TypeformClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -26,11 +28,11 @@ class TypeformOptions extends HttpOptionsSource
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $host = strtolower((string) ($query->credentialData['region'] ?? '')) === 'eu' ? 'https://api.eu.typeform.com' : 'https://api.typeform.com';
+        $typeform = TypeformClient::for(new ApiCredentials((string) $query->token, ['region' => strtolower((string) ($query->credentialData['region'] ?? ''))]));
         $page = $this->intCursor($query);
 
         if ($source === 'typeform.workspaces') {
-            $body = $this->getJson($query, "{$host}/workspaces", ['page' => $page, 'page_size' => self::PAGE_SIZE, 'search' => $query->search]);
+            $body = $this->callClient($typeform, '/workspaces', ['page' => $page, 'page_size' => self::PAGE_SIZE, 'search' => $query->search]);
 
             return new NodeOptionsPage(
                 collect($body['items'] ?? [])->filter(fn (mixed $item): bool => is_array($item) && isset($item['id']))
@@ -39,7 +41,7 @@ class TypeformOptions extends HttpOptionsSource
             );
         }
 
-        $body = $this->getJson($query, "{$host}/forms", ['page' => $page, 'page_size' => self::PAGE_SIZE, 'search' => $query->search, 'sort_by' => 'last_updated_at', 'order_by' => 'desc']);
+        $body = $this->callClient($typeform, '/forms', ['page' => $page, 'page_size' => self::PAGE_SIZE, 'search' => $query->search, 'sort_by' => 'last_updated_at', 'order_by' => 'desc']);
 
         return new NodeOptionsPage(
             collect($body['items'] ?? [])->filter(fn (mixed $item): bool => is_array($item) && isset($item['id']))

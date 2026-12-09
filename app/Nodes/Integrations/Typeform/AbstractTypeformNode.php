@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\ApiClient\ApiCredentials;
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Typeform\TypeformClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,10 +16,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Typeform
@@ -40,6 +40,24 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      * Responses Typeform returns in one page.
      */
     protected const int RESPONSE_PAGE = 1000;
+
+    /**
+     * The Typeform client, logged in as the step's account, on its region's
+     * host. A raw token has no connection to read a region from, so it gets
+     * the US host.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function typeformClient(Run $run, array $config): TypeformClient
+    {
+        try {
+            $data = $this->resolveCredentialData($run, $config);
+        } catch (RuntimeException) {
+            $data = [];
+        }
+
+        return TypeformClient::for(new ApiCredentials($this->resolveAccessToken($run, $config), ['region' => strtolower(trim((string) ($data['region'] ?? '')))]));
+    }
 
     /**
      * The API host of the connected account's data center.
@@ -70,15 +88,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      */
     protected function typeform(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $request = Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30);
-        $query = array_filter($query, fn (mixed $value): bool => $value !== null);
-        $options = ['query' => $query];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return $this->decode($request->send(strtoupper($method), $this->host($run, $config).$path, $options));
+        return $this->decode($this->typeformClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -86,20 +96,9 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        TypeformClient::check($response);
 
-        $detail = collect((array) $response->json('details'))->map(fn (mixed $item): string => is_array($item) ? trim(($item['field'] ?? '').' '.($item['description'] ?? '')) : '')->filter()->implode('; ');
-        $message = (string) ($response->json('description') ?? $response->json('message') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Typeform: the token was refused.',
-            $response->status() === 403 => ' The token needs more scopes (forms, responses, webhooks, workspaces).',
-            $response->status() === 429 => ' Typeform is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Typeform error: {$message}".($detail !== '' ? " ({$detail})" : '').".{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -306,9 +305,8 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $key = $check->apiKey();
-        $host = strtolower($check->value('region')) === 'eu' ? 'api.eu.typeform.com' : 'api.typeform.com';
-        $response = $check->http()->withToken($key)->get("https://{$host}/me");
+        $client = TypeformClient::for(new ApiCredentials($check->apiKey(), ['region' => strtolower($check->value('region'))]));
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/me');
 
         return $check->fromResponse($response, $response->json('email') ?? $response->json('alias'));
     }
