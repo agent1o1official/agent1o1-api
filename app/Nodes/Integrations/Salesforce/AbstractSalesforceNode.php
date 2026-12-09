@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Salesforce\SalesforceClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Salesforce
@@ -36,7 +35,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    protected const string VERSION = 'v62.0';
+    protected const string VERSION = SalesforceClient::VERSION;
 
     /**
      * For each typed object: the fields read by default.
@@ -81,16 +80,19 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      */
     protected function salesforceResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
+        return $this->salesforceClient($run, $config)->send($method, $path, $query, $body);
+    }
+
+    /**
+     * The client for the step's org, logged in with its stored client credentials.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function salesforceClient(Run $run, array $config): SalesforceClient
+    {
         $login = app(CrmAccessTokens::class)->salesforce($this->resolveCredentialData($run, $config));
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        $url = $login['instance'].(str_starts_with($path, '/services/') ? $path : '/services/data/'.self::VERSION.$path);
-
-        return Http::withToken($login['token'])->acceptJson()->timeout(30)->send(strtoupper($method), $url, $options);
+        return SalesforceClient::withToken($login['token'], ['instance' => $login['instance']]);
     }
 
     /**
@@ -98,20 +100,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $first = (array) ($response->json('0') ?? $response->json() ?? []);
-        $message = (string) ($first['message'] ?? $first['error_description'] ?? "HTTP {$response->status()}");
-        $code = $first['errorCode'] ?? $first['error'] ?? null;
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Salesforce: the session was refused.',
-            $response->status() === 403 => ' The run-as user of the connected app is not allowed to do that.',
-            default => '',
-        };
-
-        throw new RuntimeException('Salesforce error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        SalesforceClient::check($response);
     }
 
     /**
@@ -269,7 +258,9 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
             return $check->failed($e->getMessage());
         }
 
-        $response = $check->http()->withToken($login['token'])->get($login['instance'].'/services/data/v62.0/limits');
+        $response = SalesforceClient::withToken($login['token'], ['instance' => $login['instance']])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', '/limits');
 
         return $check->fromResponse($response, parse_url($login['instance'], PHP_URL_HOST) ?: null);
     }
