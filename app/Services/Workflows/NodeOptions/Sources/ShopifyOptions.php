@@ -2,14 +2,13 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
+use App\Integrations\Shopify\ShopifyClient;
 use App\Nodes\Integrations\Shopify\AbstractShopifyNode;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The store's locations, products and customers. Products and customers are listed
@@ -32,20 +31,15 @@ class ShopifyOptions extends HttpOptionsSource
         return 'Shopify';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['X-Shopify-Access-Token' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $shop = AbstractShopifyNode::normalizeShop((string) ($query->credentialData['shop'] ?? ''))
             ?? throw new ConnectorException('Add the store address (your-store.myshopify.com) to the Shopify connection to load this list.');
-        $base = "https://{$shop}/admin/api/".AbstractShopifyNode::API_VERSION;
+        $client = ShopifyClient::withToken((string) $query->token, ['shop' => $shop]);
         $resource = substr($source, strlen('shopify.'));
 
         if ($resource === 'locations') {
-            $body = $this->getJson($query, "{$base}/locations.json");
+            $body = $this->callClient($client, '/locations.json');
 
             return new NodeOptionsPage(
                 collect($body['locations'] ?? [])->filter(fn (mixed $row): bool => is_array($row) && isset($row['id']) && ($row['active'] ?? true) && $query->matches((string) ($row['name'] ?? '')))
@@ -59,12 +53,12 @@ class ShopifyOptions extends HttpOptionsSource
             : ($searching ? ['query' => $query->search, 'limit' => self::PAGE_SIZE] : ['limit' => self::PAGE_SIZE, 'fields' => $resource === 'products' ? 'id,title,variants' : 'id,first_name,last_name,email']);
 
         try {
-            $response = $this->http($query)->get("{$base}/{$resource}".($searching ? '/search' : '').'.json', array_filter($params, fn (mixed $value): bool => $value !== null));
-        } catch (ConnectionException) {
+            $response = $client->withTimeout(self::TIMEOUT_SECONDS)->send('GET', "/{$resource}".($searching ? '/search' : '').'.json', $params);
+        } catch (ApiUnreachable) {
             throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
         }
 
-        $this->ensureSuccessful($response, "{$base}/{$resource}.json");
+        $this->ensureSuccessful($response, $client->url("/{$resource}.json"));
 
         $rows = collect((array) $response->json($resource))->filter(fn (mixed $row): bool => is_array($row) && isset($row['id']));
         $options = $resource === 'products'
