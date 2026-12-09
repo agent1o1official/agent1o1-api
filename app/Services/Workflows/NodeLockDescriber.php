@@ -7,6 +7,7 @@ use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Contracts\SupportsTriggerMode;
+use Illuminate\Support\Str;
 use ReflectionClass;
 use ReflectionMethod;
 use Throwable;
@@ -23,6 +24,12 @@ use Throwable;
  */
 class NodeLockDescriber implements DescribesNodes
 {
+    /**
+     * Where node contracts live: the app today, and the toolbox package once
+     * they move there.
+     */
+    private const array CONTRACT_NAMESPACES = ['App\\Contracts\\', 'Agent1o1\\Toolbox\\'];
+
     public function __construct(private readonly NodeRegistry $registry) {}
 
     public function describeNodes(): array
@@ -108,18 +115,23 @@ class NodeLockDescriber implements DescribesNodes
     }
 
     /**
-     * The app contracts the node fulfils, which decide how the engine treats
-     * it. `ChecksConnectorCredential` belongs to the integration (it checks a
-     * connected account, not what a node does), so it is left out.
+     * The node contracts the node fulfils, which decide how the engine treats
+     * it. They are recorded by short name, so moving a contract to another
+     * namespace leaves the lock unchanged. `ChecksConnectorCredential`
+     * belongs to the integration (it checks a connected account, not what a
+     * node does), so it is left out.
      *
      * @return list<string>
      */
     private function contracts(NodeContract $node): array
     {
-        $contracts = array_values(array_filter(
-            (new ReflectionClass($node))->getInterfaceNames(),
-            fn (string $interface): bool => str_starts_with($interface, 'App\\Contracts\\') && $interface !== ChecksConnectorCredential::class,
-        ));
+        $contracts = array_map(
+            fn (string $interface): string => class_basename($interface),
+            array_values(array_filter(
+                (new ReflectionClass($node))->getInterfaceNames(),
+                fn (string $interface): bool => Str::startsWith($interface, self::CONTRACT_NAMESPACES) && $interface !== ChecksConnectorCredential::class,
+            )),
+        );
         sort($contracts);
 
         return $contracts;
