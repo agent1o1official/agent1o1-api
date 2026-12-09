@@ -52,6 +52,32 @@ class ChargedPrompts
     }
 
     /**
+     * Prompts `$agent` once for what it submits through `$tool`, and charges
+     * `$workspace` only when it submitted something: a call with no usable
+     * answer throws before anything is charged.
+     *
+     * @param  string|array<string, string|null>|null  $provider
+     * @return array<string, mixed>
+     */
+    public function submission(
+        Workspace $workspace,
+        Agent $agent,
+        string $tool,
+        string $prompt,
+        CreditTransactionType $type,
+        string $reason,
+        string|array|null $provider = null,
+        ?string $model = null,
+    ): array {
+        $result = TimedPrompt::run($agent, $prompt, provider: $provider, model: $model);
+        $arguments = $result->submission($tool);
+
+        $this->charge($workspace, $type, $result->usage, $reason);
+
+        return $arguments;
+    }
+
+    /**
      * Charges `$workspace` for a call already made, returning the credits.
      * `$sourceId` identifies what was charged for; a fresh id by default.
      *

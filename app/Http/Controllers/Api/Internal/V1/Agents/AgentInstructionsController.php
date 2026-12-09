@@ -61,9 +61,10 @@ class AgentInstructionsController extends Controller
             preference: $this->sourceFor($request, $agent, $picked),
         );
 
-        $instructions = $prompts->run(
+        $instructions = $prompts->submission(
             $workspace,
             new AgentInstructionsAgent,
+            SubmitAgentInstructionsTool::NAME,
             $this->prompt(
                 $agent,
                 $tools,
@@ -74,7 +75,7 @@ class AgentInstructionsController extends Controller
             'Agent instructions',
             $provider,
             $model,
-        )->submission(SubmitAgentInstructionsTool::NAME)['instructions'] ?? '';
+        )['instructions'] ?? '';
 
         return ApiResponse::success(['instructions' => trim((string) $instructions)]);
     }
