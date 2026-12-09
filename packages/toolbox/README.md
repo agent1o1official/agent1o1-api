@@ -7,6 +7,7 @@ A private package of the Agent1o1 platform. The app installs it from `packages/t
 ## Contents
 
 - `Http`: the client every integration calls a provider through: authentication, query strings, retries, pagination, error formats and streamed downloads (`Agent1o1\Toolbox\Http`). `Http\Safety` keeps outbound calls off private networks: `SsrfGuard`, `GuardedHttp`, `EndpointUrlGuard` and the `SafeOutboundUrl` validation rule.
+- `DataTransform`: the built-in data steps that need no connected app: JSON, text, tables, maths, dates, CSV, PDF, Word and spreadsheet files, web pages and API calls (`Agent1o1\Toolbox\DataTransform`). Discovered the same way as the integrations.
 - `Web`: reading web pages: `WebFetcher` and `HtmlDocument` (`Agent1o1\Toolbox\Web`).
 - `Documents`: `DocumentRenderer` turns Markdown and tables into PDF, Word and Excel files (`Agent1o1\Toolbox\Documents`).
 - `Support`: `ConditionEvaluator` (one meaning for every "value, operator, compare-to" condition), `UntrustedContent`, `PresenceTracker` and `Timezones` (`Agent1o1\Toolbox\Support`).

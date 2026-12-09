@@ -77,3 +77,15 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: src/Integrations/Notion/NotionOptions.php
+
+		-
+			message: '#^Call to function is_bool\(\) with float\|int\|numeric\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/DataTransform/MathNode.php
+
+		-
+			message: '#^Call to function is_bool\(\) with float\|int\|numeric\-string will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/DataTransform/PureDataNode.php

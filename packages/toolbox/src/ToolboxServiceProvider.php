@@ -28,6 +28,7 @@ class ToolboxServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/toolbox.php', 'toolbox');
 
         $this->discoverNodesIn('Agent1o1\\Toolbox\\Integrations', __DIR__.'/Integrations');
+        $this->discoverNodesIn('Agent1o1\\Toolbox\\DataTransform', __DIR__.'/DataTransform');
 
         $this->app->singleton(NodeManifest::class, fn ($app): NodeManifest => new NodeManifest(
             new NodeDiscoverer(

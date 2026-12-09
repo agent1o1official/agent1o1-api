@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Nodes\DataTransform;
+namespace Agent1o1\Toolbox\DataTransform;
 
 use Agent1o1\Toolbox\Integrations\Concerns\ActsAsTrigger;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
