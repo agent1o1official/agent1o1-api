@@ -3,11 +3,14 @@
 use App\Actions\Billing\CancelSubscriptionAction;
 use App\Actions\Billing\CheckoutSubscriptionAction;
 use App\Actions\Billing\ResumeSubscriptionAction;
+use App\Enums\Billing\PaymentGateway;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Workspaces\AuditAction;
 use App\Models\Billing\Plan;
 use App\Models\Billing\Subscription;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
+use App\Services\Billing\Gateways\Data\CheckoutSession;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 
@@ -19,8 +22,9 @@ beforeEach(function () {
 });
 
 it('records subscription cancel and resume against the actor', function () {
-    $this->mock(CancelSubscriptionAction::class)->shouldReceive('execute')->andReturn(new Subscription);
-    $this->mock(ResumeSubscriptionAction::class)->shouldReceive('execute')->andReturn(new Subscription);
+    $subscription = new Subscription(['gateway' => PaymentGateway::Stripe, 'status' => SubscriptionStatus::Active]);
+    $this->mock(CancelSubscriptionAction::class)->shouldReceive('execute')->andReturn($subscription);
+    $this->mock(ResumeSubscriptionAction::class)->shouldReceive('execute')->andReturn($subscription);
 
     $this->postJson("{$this->url}/subscription/cancel")->assertOk();
     $this->postJson("{$this->url}/subscription/resume")->assertOk();
@@ -32,7 +36,7 @@ it('records subscription cancel and resume against the actor', function () {
 
 it('records a checkout being started with the plan and interval', function () {
     $plan = Plan::factory()->create();
-    $this->mock(CheckoutSubscriptionAction::class)->shouldReceive('execute')->andReturn('https://checkout.example/session');
+    $this->mock(CheckoutSubscriptionAction::class)->shouldReceive('execute')->andReturn(CheckoutSession::redirect(PaymentGateway::Stripe, 'cs_test', 'https://checkout.example/session'));
 
     $this->postJson("{$this->url}/subscription/checkout", ['plan_id' => $plan->id, 'interval' => 'monthly'])->assertOk();
 
