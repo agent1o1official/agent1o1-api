@@ -7,9 +7,11 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleAnalytics\GoogleAnalyticsClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared request handling and report shaping for the Google Analytics (GA4)
@@ -18,18 +20,18 @@ use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 #[Integration(key: 'google_analytics', name: 'Google Analytics')]
 abstract class AbstractGoogleAnalyticsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
     use ChecksGoogleCredential;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected function baseUrl(): string
+    /**
+     * The GoogleAnalytics client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleAnalyticsClient(Run $run, array $config): GoogleAnalyticsClient
     {
-        return 'https://analyticsdata.googleapis.com/v1beta';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Analytics';
+        return GoogleAnalyticsClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

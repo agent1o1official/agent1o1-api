@@ -36,7 +36,7 @@ class GoogleAnalyticsRunReportNode extends AbstractGoogleAnalyticsNode
         $orderBy = trim((string) ($config['order_by'] ?? ''));
         $dimensions = $this->names($config['dimensions'] ?? '');
 
-        $report = $this->post($run, $this->propertyPath($config).':runReport', $config, array_filter([
+        $report = $this->googleAnalyticsClient($run, $config)->post($this->propertyPath($config).':runReport', array_filter([
             'dateRanges' => [[
                 'startDate' => trim((string) ($config['start_date'] ?? '')) ?: '7daysAgo',
                 'endDate' => trim((string) ($config['end_date'] ?? '')) ?: 'yesterday',

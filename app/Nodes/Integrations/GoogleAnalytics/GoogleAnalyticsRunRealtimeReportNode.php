@@ -25,7 +25,7 @@ class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
         $metrics = $this->names($config['metrics'] ?? '') ?: ['activeUsers'];
         $dimensions = $this->names($config['dimensions'] ?? '');
 
-        $report = $this->post($run, $this->propertyPath($config).':runRealtimeReport', $config, array_filter([
+        $report = $this->googleAnalyticsClient($run, $config)->post($this->propertyPath($config).':runRealtimeReport', array_filter([
             'metrics' => array_map(fn (string $name): array => ['name' => $name], $metrics),
             'dimensions' => array_map(fn (string $name): array => ['name' => $name], $dimensions),
             'limit' => (string) ($config['limit'] ?? 50),
