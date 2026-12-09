@@ -1,0 +1,60 @@
+<?php
+
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+use Tests\TestCase;
+use Tests\Unit\ApiClient\Fixtures\RetryingClient;
+
+uses(TestCase::class);
+
+beforeEach(function () {
+    Http::preventStrayRequests();
+    Sleep::fake();
+});
+
+afterEach(fn () => RetryingClient::$policy = null);
+
+it('does not retry by default', function () {
+    Http::fakeSequence()->push([], 503)->push(['ok' => true]);
+
+    expect(fn () => RetryingClient::withToken('t')->get('/me'))->toThrow(ApiRequestFailed::class);
+    Http::assertSentCount(1);
+});
+
+it('retries a request that could not connect', function () {
+    RetryingClient::$policy = RetryPolicy::connectionFailures(times: 2);
+    $attempts = 0;
+    Http::fake(function () use (&$attempts) {
+        return ++$attempts === 1 ? throw new ConnectionException('reset') : Http::response(['ok' => true]);
+    });
+
+    expect(RetryingClient::withToken('t')->get('/me'))->toBe(['ok' => true])->and($attempts)->toBe(2);
+});
+
+it('gives up on a connection after its attempts', function () {
+    RetryingClient::$policy = RetryPolicy::connectionFailures(times: 2);
+    Http::fake(fn () => throw new ConnectionException('reset'));
+
+    expect(fn () => RetryingClient::withToken('t')->get('/me'))->toThrow(ApiUnreachable::class);
+});
+
+it('retries a rate-limited read that asks for a short wait', function () {
+    RetryingClient::$policy = RetryPolicy::rateLimits(times: 2, maxRetryAfterSeconds: 5);
+    Http::fakeSequence()->push([], 429, ['Retry-After' => '2'])->push(['ok' => true]);
+
+    expect(RetryingClient::withToken('t')->get('/me'))->toBe(['ok' => true]);
+    Http::assertSentCount(2);
+});
+
+it('does not retry a write, or a read that asks for too long a wait', function () {
+    RetryingClient::$policy = RetryPolicy::rateLimits(times: 2, maxRetryAfterSeconds: 5);
+    Http::fakeSequence()->push([], 429, ['Retry-After' => '1'])->push([], 429, ['Retry-After' => '60']);
+
+    expect(fn () => RetryingClient::withToken('t')->post('/items', ['a' => 1]))->toThrow(ApiRequestFailed::class)
+        ->and(fn () => RetryingClient::withToken('t')->get('/me'))->toThrow(ApiRequestFailed::class);
+    Http::assertSentCount(2);
+});

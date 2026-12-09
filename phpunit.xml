@@ -16,6 +16,7 @@
         <include>
             <directory>app</directory>
             <directory>packages/node-kit/src</directory>
+            <directory>packages/api-client/src</directory>
         </include>
     </source>
     <php>

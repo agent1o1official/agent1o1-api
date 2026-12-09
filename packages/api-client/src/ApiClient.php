@@ -1,0 +1,367 @@
+<?php
+
+namespace Agent1o1\ApiClient;
+
+use Agent1o1\ApiClient\Errors\ErrorFormat;
+use Agent1o1\ApiClient\Exceptions\ApiRateLimited;
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\ApiClient\Exceptions\ResponseTooLarge;
+use Agent1o1\ApiClient\Pagination\NextPage;
+use Agent1o1\ApiClient\Pagination\Pagination;
+use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\LazyCollection;
+use LogicException;
+
+/**
+ * One external API: where it is, how to log in, how it words errors and how
+ * it pages lists. Extend it once per provider and override the hooks that
+ * differ from the defaults; every request goes through Laravel's HTTP
+ * client, so `Http::fake()` works as usual.
+ */
+abstract class ApiClient
+{
+    private ?int $timeoutOverride = null;
+
+    final public function __construct(protected readonly ApiCredentials $credentials) {}
+
+    public static function for(ApiCredentials $credentials): static
+    {
+        return new static($credentials);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data  other stored fields the API needs
+     */
+    public static function withToken(string $token, array $data = []): static
+    {
+        return new static(new ApiCredentials($token, $data));
+    }
+
+    /**
+     * A copy that gives up after `$seconds` instead of the client's usual timeout.
+     */
+    public function withTimeout(int $seconds): static
+    {
+        $client = clone $this;
+        $client->timeoutOverride = $seconds;
+
+        return $client;
+    }
+
+    /**
+     * The API's name as people know it, used in error messages.
+     */
+    abstract public function name(): string;
+
+    /**
+     * The URL every relative path is added to.
+     */
+    abstract protected function baseUrl(): string;
+
+    protected function authentication(): Authentication
+    {
+        return Authentication::bearer($this->credentials->token);
+    }
+
+    protected function errorFormat(): ErrorFormat
+    {
+        return ErrorFormat::named('error.message', 'message', 'error');
+    }
+
+    /**
+     * How `paginate()` and `lazy()` walk the API's lists, when it has one style.
+     */
+    protected function pagination(): ?Pagination
+    {
+        return null;
+    }
+
+    protected function retryPolicy(): RetryPolicy
+    {
+        return RetryPolicy::none();
+    }
+
+    protected function timeout(): int
+    {
+        return 30;
+    }
+
+    protected function bodyFormat(): BodyFormat
+    {
+        return BodyFormat::Json;
+    }
+
+    /**
+     * Last changes to every request, such as an API version header.
+     */
+    protected function prepare(PendingRequest $request): PendingRequest
+    {
+        return $request;
+    }
+
+    /**
+     * Whether a response is an error, for APIs that report some errors with
+     * HTTP 200.
+     */
+    protected function isFailure(Response $response): bool
+    {
+        return ! $response->successful();
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @return array<string, mixed>
+     */
+    protected function encodeQuery(array $query): array
+    {
+        return array_filter($query, fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @return array<string, mixed>
+     */
+    protected function encodeBody(array $body): array
+    {
+        return $body;
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function get(string $path, array $query = []): array
+    {
+        return $this->request('GET', $path, $query);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<string, mixed>  $query
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function post(string $path, ?array $body = null, array $query = []): array
+    {
+        return $this->request('POST', $path, $query, $body);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<string, mixed>  $query
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function put(string $path, ?array $body = null, array $query = []): array
+    {
+        return $this->request('PUT', $path, $query, $body);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<string, mixed>  $query
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function patch(string $path, ?array $body = null, array $query = []): array
+    {
+        return $this->request('PATCH', $path, $query, $body);
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function delete(string $path, array $query = [], ?array $body = null): array
+    {
+        return $this->request('DELETE', $path, $query, $body);
+    }
+
+    /**
+     * Sends the request and returns its decoded JSON body (empty when there
+     * is none).
+     *
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<string, string>  $headers
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function request(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): array
+    {
+        $response = $this->ensureSuccessful($this->send($method, $path, $query, $body, $headers));
+
+        return (array) ($response->json() ?? []);
+    }
+
+    /**
+     * Sends the request and returns the response as it came, error or not.
+     *
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<string, string>  $headers
+     *
+     * @throws ApiUnreachable
+     */
+    public function send(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): Response
+    {
+        [$request, $query] = $this->authentication()->apply($this->pendingRequest(), $this->encodeQuery($query));
+        $options = $query === [] ? [] : ['query' => $query];
+
+        if ($headers !== []) {
+            $request = $request->withHeaders($headers);
+        }
+
+        if ($body !== null) {
+            $request = $this->bodyFormat()->apply($request);
+            $options[$this->bodyFormat()->option()] = $this->encodeBody($body);
+        }
+
+        try {
+            return $request->send(strtoupper($method), $this->url($path), $options);
+        } catch (ConnectionException $e) {
+            throw new ApiUnreachable($e->getMessage(), 0, $e);
+        }
+    }
+
+    /**
+     * Returns the response when it is a success, and otherwise throws the
+     * error in the client's own words.
+     *
+     * @throws ApiRequestFailed
+     */
+    public function ensureSuccessful(Response $response): Response
+    {
+        if (! $this->isFailure($response)) {
+            return $response;
+        }
+
+        $message = $this->errorFormat()->describe($this->name(), $response);
+
+        throw $response->status() === 429 ? new ApiRateLimited($message, $response) : new ApiRequestFailed($message, $response);
+    }
+
+    /**
+     * Every item of a list, following its pages, up to `$limit`.
+     *
+     * @param  array<string, mixed>  $query
+     * @return list<array<string, mixed>>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function paginate(string $path, array $query = [], int $limit = PHP_INT_MAX, ?Pagination $pagination = null): array
+    {
+        return $this->lazy($path, $query, $pagination, $limit)->take($limit)->values()->all();
+    }
+
+    /**
+     * The items of a list, fetching each page only when it is reached.
+     *
+     * @param  array<string, mixed>  $query
+     * @return LazyCollection<int, array<string, mixed>>
+     */
+    public function lazy(string $path, array $query = [], ?Pagination $pagination = null, int $limit = PHP_INT_MAX): LazyCollection
+    {
+        $pagination ??= $this->pagination() ?? throw new LogicException('['.static::class.'] has no pagination: pass one to paginate() or lazy().');
+
+        return LazyCollection::make(function () use ($path, $query, $pagination, $limit) {
+            $count = 0;
+            $page = new NextPage($pagination->firstPage($query, $limit));
+
+            while ($page !== null && $count < $limit) {
+                $response = $this->ensureSuccessful($this->send('GET', $page->url ?? $path, $page->url === null ? $page->query : []));
+
+                foreach ($pagination->items($response) as $item) {
+                    yield $item;
+                    $count++;
+                }
+
+                $page = $pagination->nextPage($response, $page->query, max(0, $limit - $count));
+            }
+        });
+    }
+
+    /**
+     * Runs a GraphQL query and returns its `data`. Errors in the body are
+     * failures even when the HTTP status is 200.
+     *
+     * @param  array<string, mixed>  $variables
+     * @return array<mixed>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     */
+    public function graphql(string $query, array $variables = [], string $path = ''): array
+    {
+        $response = $this->send('POST', $path, body: ['query' => $query, 'variables' => $variables === [] ? new \stdClass : $variables]);
+
+        if (! empty($response->json('errors'))) {
+            throw new ApiRequestFailed($this->errorFormat()->describe($this->name(), $response), $response);
+        }
+
+        return (array) ($this->ensureSuccessful($response)->json('data') ?? []);
+    }
+
+    /**
+     * Fetches a file as raw bytes.
+     *
+     * @param  array<string, mixed>  $query
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
+     * @throws ResponseTooLarge
+     */
+    public function download(string $path, array $query = [], int $maxBytes = PHP_INT_MAX, string $defaultMimeType = 'application/octet-stream'): DownloadedFile
+    {
+        $response = $this->ensureSuccessful($this->send('GET', $path, $query));
+        $content = $response->body();
+
+        if (strlen($content) > $maxBytes) {
+            throw new ResponseTooLarge(strlen($content), $maxBytes);
+        }
+
+        return new DownloadedFile($content, trim(explode(';', $response->header('Content-Type'))[0]) ?: $defaultMimeType);
+    }
+
+    /**
+     * The full URL for a path; a full URL is kept as it is.
+     */
+    public function url(string $path): string
+    {
+        if (preg_match('#^https?://#i', $path) === 1) {
+            return $path;
+        }
+
+        $base = $this->baseUrl();
+
+        return $path === '' ? $base : rtrim($base, '/').'/'.ltrim($path, '/');
+    }
+
+    private function pendingRequest(): PendingRequest
+    {
+        $request = Http::acceptJson()->timeout($this->timeoutOverride ?? $this->timeout());
+
+        return $this->prepare($this->retryPolicy()->apply($request));
+    }
+}

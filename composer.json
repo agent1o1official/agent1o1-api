@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.5",
+        "agent1o1/api-client": "^1.0",
         "agent1o1/node-kit": "^1.0",
         "dompdf/dompdf": "^3.1",
         "laravel/ai": "^1.3",

@@ -4,8 +4,36 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "57dbf47f509aaef4f3724a0e2015a641",
+    "content-hash": "89faf22452c11201060148dd244c2f52",
     "packages": [
+        {
+            "name": "agent1o1/api-client",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/api-client",
+                "reference": "df7fea303b59b0ccde65e0967c49ecf4a06991f2"
+            },
+            "require": {
+                "illuminate/http": "^13.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\ApiClient\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "One class per external API: base URL, login, errors, paging and retries, on Laravel's HTTP client.",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "agent1o1/node-kit",
             "version": "1.0.0",

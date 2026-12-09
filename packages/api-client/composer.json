@@ -1,0 +1,18 @@
+{
+    "name": "agent1o1/api-client",
+    "description": "One class per external API: base URL, login, errors, paging and retries, on Laravel's HTTP client.",
+    "type": "library",
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.5",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Agent1o1\\ApiClient\\": "src/"
+        }
+    },
+    "minimum-stability": "stable"
+}
