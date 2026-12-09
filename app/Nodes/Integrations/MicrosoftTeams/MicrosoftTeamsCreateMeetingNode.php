@@ -54,7 +54,7 @@ class MicrosoftTeamsCreateMeetingNode extends AbstractMicrosoftTeamsNode
             throw new InvalidArgumentException('A meeting can invite at most 100 people this way.');
         }
 
-        $event = $this->call($run, $config, 'POST', self::API_URL.'/me/events', array_filter([
+        $event = $this->microsoftTeamsClient($run, $config)->post('/me/events', array_filter([
             'subject' => mb_substr($subject, 0, 255),
             'body' => filled($config['description'] ?? null) ? ['contentType' => 'text', 'content' => mb_substr(trim((string) $config['description']), 0, 10000)] : null,
             'start' => ['dateTime' => $start->format('Y-m-d\TH:i:s'), 'timeZone' => 'UTC'],

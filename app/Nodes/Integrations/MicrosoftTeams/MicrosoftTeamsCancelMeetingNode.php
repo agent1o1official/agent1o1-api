@@ -23,7 +23,7 @@ class MicrosoftTeamsCancelMeetingNode extends AbstractMicrosoftTeamsNode
         $id = $this->eventId($config);
         $comment = trim((string) ($config['comment'] ?? ''));
 
-        $this->call($run, $config, 'POST', self::API_URL."/me/events/{$id}/cancel", ['comment' => mb_substr($comment, 0, 5000)]);
+        $this->microsoftTeamsClient($run, $config)->post("/me/events/{$id}/cancel", ['comment' => mb_substr($comment, 0, 5000)]);
 
         return ['meeting_id' => rawurldecode($id), 'cancelled' => true];
     }

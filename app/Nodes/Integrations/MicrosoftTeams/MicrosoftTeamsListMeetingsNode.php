@@ -28,7 +28,7 @@ class MicrosoftTeamsListMeetingsNode extends AbstractMicrosoftTeamsNode implemen
     {
         $now = now()->utc();
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/me/calendarView', query: [
+        $body = $this->microsoftTeamsClient($run, $config)->get('/me/calendarView', [
             'startDateTime' => $now->format('Y-m-d\TH:i:s\Z'),
             'endDateTime' => $now->copy()->addDays(max(1, min(60, (int) ($config['days'] ?? 7))))->format('Y-m-d\TH:i:s\Z'),
             '$top' => 200,

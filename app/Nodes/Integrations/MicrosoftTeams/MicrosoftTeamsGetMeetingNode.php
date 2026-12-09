@@ -19,6 +19,6 @@ class MicrosoftTeamsGetMeetingNode extends AbstractMicrosoftTeamsNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        return $this->shapeMeeting($this->call($run, $config, 'GET', self::API_URL.'/me/events/'.$this->eventId($config)));
+        return $this->shapeMeeting($this->microsoftTeamsClient($run, $config)->get('/me/events/'.$this->eventId($config)));
     }
 }

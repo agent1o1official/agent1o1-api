@@ -6,9 +6,11 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\MicrosoftTeams\MicrosoftTeamsClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
@@ -24,20 +26,18 @@ use InvalidArgumentException;
 #[Integration(key: 'microsoft_teams', name: 'Microsoft Teams')]
 abstract class AbstractMicrosoftTeamsNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
     use ParsesMeetingTimes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://graph.microsoft.com/v1.0';
-
-    protected function serviceName(): string
+    /**
+     * The MicrosoftTeams client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function microsoftTeamsClient(Run $run, array $config): MicrosoftTeamsClient
     {
-        return 'Microsoft Teams';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Bearer '.$key, 'Prefer' => 'outlook.timezone="UTC"'], $query];
+        return MicrosoftTeamsClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
