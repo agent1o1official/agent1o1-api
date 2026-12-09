@@ -36,7 +36,7 @@ class GoogleSearchConsoleQuerySearchAnalyticsNode extends AbstractGoogleSearchCo
         $asked = array_map('mb_strtolower', preg_split('/[\s,]+/', (string) ($config['dimensions'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: []);
         $dimensions = array_values(array_intersect($asked, self::DIMENSIONS));
 
-        $response = $this->post($run, $this->sitePath($config).'/searchAnalytics/query', $config, array_filter([
+        $response = $this->googleSearchConsoleClient($run, $config)->post($this->sitePath($config).'/searchAnalytics/query', array_filter([
             'startDate' => $config['start_date'],
             'endDate' => $config['end_date'],
             'dimensions' => $dimensions,

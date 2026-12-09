@@ -16,7 +16,7 @@ class GoogleSearchConsoleListSitesNode extends AbstractGoogleSearchConsoleNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/sites', $config);
+        $response = $this->googleSearchConsoleClient($run, $config)->get('/sites');
 
         return ['sites' => array_map(fn (array $site): array => [
             'site_url' => $site['siteUrl'] ?? null,

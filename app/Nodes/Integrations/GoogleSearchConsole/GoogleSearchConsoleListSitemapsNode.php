@@ -19,7 +19,7 @@ class GoogleSearchConsoleListSitemapsNode extends AbstractGoogleSearchConsoleNod
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, $this->sitePath($config).'/sitemaps', $config);
+        $response = $this->googleSearchConsoleClient($run, $config)->get($this->sitePath($config).'/sitemaps');
 
         return ['sitemaps' => array_map(fn (array $sitemap): array => [
             'path' => $sitemap['path'] ?? null,
