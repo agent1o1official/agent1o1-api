@@ -6,13 +6,13 @@ use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Discord\DiscordClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Nodes\Integrations\Discord\DiscordInteraction;
 use App\Services\Connectors\ConnectorTokens;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
@@ -33,8 +33,6 @@ use Throwable;
  */
 class DiscordSource extends AbstractWatchedSource implements ItemPushSource
 {
-    private const string API = 'https://discord.com/api/v10';
-
     public function __construct(
         ConnectorTokens $tokens,
         private readonly NodeRegistry $registry,
@@ -224,8 +222,10 @@ class DiscordSource extends AbstractWatchedSource implements ItemPushSource
     private function api(string $token, string $method, string $path, ?array $body = null): array
     {
         try {
-            $response = Http::withHeaders(['Authorization' => 'Bot '.$token, 'User-Agent' => 'DiscordBot ('.config('app.url').', 1.0)'])->acceptJson()->timeout(20)
-                ->send($method, self::API.$path, $body === null ? [] : ['json' => $body]);
+            $client = DiscordClient::withToken($token)->withTimeout(20);
+            $response = $body === null
+                ? $client->send($method, $path)
+                : $client->sendBody($method, $path, json_encode($body, JSON_THROW_ON_ERROR), DiscordClient::JSON);
         } catch (ConnectionException $exception) {
             throw new RuntimeException('Discord could not be reached: '.$exception->getMessage());
         }

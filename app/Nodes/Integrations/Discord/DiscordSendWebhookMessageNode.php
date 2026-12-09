@@ -7,11 +7,10 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
+use App\Integrations\Discord\DiscordWebhookClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Posts through a channel's webhook URL (Channel settings > Integrations >
@@ -58,11 +57,8 @@ class DiscordSendWebhookMessageNode implements DeclaresEffect, NodeContract
 
         $thread = $this->id($config, 'thread_id', 'The thread', required: false);
 
-        $response = Http::acceptJson()->asJson()->timeout(30)->post($url.'?wait=true'.($thread === null ? '' : "&thread_id={$thread}"), array_filter($body, fn (mixed $value): bool => $value !== null));
-
-        if ($response->failed()) {
-            throw new RuntimeException('Discord error: '.($response->json('message') ?? "HTTP {$response->status()}").($response->status() === 404 ? '. The webhook was deleted: create a new one.' : '.'));
-        }
+        $client = DiscordWebhookClient::withToken('');
+        $response = $client->ensureSuccessful($client->send('POST', $url.'?wait=true'.($thread === null ? '' : "&thread_id={$thread}"), body: array_filter($body, fn (mixed $value): bool => $value !== null)));
 
         return [
             'id' => $response->json('id'),

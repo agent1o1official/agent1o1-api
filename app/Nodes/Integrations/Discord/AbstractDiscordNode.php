@@ -7,18 +7,16 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Discord\DiscordClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the
@@ -40,8 +38,6 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
     use BuildsDiscordMessages;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    protected const string API_URL = 'https://discord.com/api/v10';
 
     /**
      * Discord's limits on a message.
@@ -91,24 +87,13 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
      */
     private function send(string $token, string $method, string $path, ?array $body, array $query, ?string $reason): Response
     {
-        $request = $this->http($token);
-
-        if ($reason !== null && trim($reason) !== '') {
-            $request = $request->withHeaders(['X-Audit-Log-Reason' => rawurlencode(mb_substr(trim($reason), 0, 512))]);
-        }
-
-        $options = ['query' => $query];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return $request->send(strtoupper($method), self::API_URL.$path, $options);
-    }
-
-    private function http(string $token): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Bot '.$token, 'User-Agent' => 'DiscordBot ('.config('app.url').', 1.0)'])->acceptJson()->timeout(30);
+        return DiscordClient::withToken($token)->send(
+            $method,
+            $path,
+            $query,
+            $body,
+            $reason !== null && trim($reason) !== '' ? ['X-Audit-Log-Reason' => rawurlencode(mb_substr(trim($reason), 0, 512))] : [],
+        );
     }
 
     /**
@@ -118,20 +103,9 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        DiscordClient::check($response);
 
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect the Discord bot: its token was refused.',
-            $response->status() === 403 => ' Give the bot that permission in the server (or the channel).',
-            $response->status() === 429 => ' Discord is rate limiting the bot; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Discord error: {$message}".($code ? " (code {$code})" : '').".{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -309,7 +283,7 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['Authorization' => 'Bot '.$check->value('api_key')])->get('https://discord.com/api/v10/users/@me');
+        $response = DiscordClient::withToken($check->value('api_key'))->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/@me');
 
         return $check->fromResponse($response, $response->json('username'));
     }
