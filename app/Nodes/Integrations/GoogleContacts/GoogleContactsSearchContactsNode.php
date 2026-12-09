@@ -20,7 +20,7 @@ class GoogleContactsSearchContactsNode extends AbstractGoogleContactsNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/people:searchContacts', $config, [
+        $response = $this->googleContactsClient($run, $config)->get('/people:searchContacts', [
             'query' => $config['query'],
             'readMask' => self::PERSON_FIELDS,
             'pageSize' => $config['max_results'] ?? 10,

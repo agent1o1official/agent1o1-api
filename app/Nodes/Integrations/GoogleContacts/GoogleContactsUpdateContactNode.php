@@ -29,10 +29,10 @@ class GoogleContactsUpdateContactNode extends AbstractGoogleContactsNode
         }
 
         // An update must carry the contact's current etag, or Google refuses it as stale.
-        $current = $this->get($run, $path, $config, ['personFields' => 'metadata']);
+        $current = $this->googleContactsClient($run, $config)->get($path, ['personFields' => 'metadata']);
 
         $query = http_build_query(['updatePersonFields' => implode(',', array_keys($body)), 'personFields' => self::PERSON_FIELDS]);
 
-        return $this->contact($this->patch($run, "{$path}:updateContact?{$query}", $config, [...$body, 'etag' => $current['etag'] ?? null]));
+        return $this->contact($this->googleContactsClient($run, $config)->patch("{$path}:updateContact?{$query}", [...$body, 'etag' => $current['etag'] ?? null]));
     }
 }

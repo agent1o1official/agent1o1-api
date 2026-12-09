@@ -25,7 +25,7 @@ class GoogleContactsListUpdatedContactsNode extends AbstractGoogleContactsNode i
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/people/me/connections', $config, [
+        $response = $this->googleContactsClient($run, $config)->get('/people/me/connections', [
             'personFields' => self::PERSON_FIELDS,
             'pageSize' => $config['max_results'] ?? 25,
             'sortOrder' => 'LAST_MODIFIED_DESCENDING',

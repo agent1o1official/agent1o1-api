@@ -25,6 +25,6 @@ class GoogleContactsCreateContactNode extends AbstractGoogleContactsNode
             throw new InvalidArgumentException('Google Contacts: fill in at least a name, an email address or a phone number.');
         }
 
-        return $this->contact($this->post($run, '/people:createContact?'.http_build_query(['personFields' => self::PERSON_FIELDS]), $config, $body));
+        return $this->contact($this->googleContactsClient($run, $config)->post('/people:createContact?'.http_build_query(['personFields' => self::PERSON_FIELDS]), $body));
     }
 }

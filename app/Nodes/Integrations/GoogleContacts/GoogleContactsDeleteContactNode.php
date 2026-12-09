@@ -19,7 +19,7 @@ class GoogleContactsDeleteContactNode extends AbstractGoogleContactsNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $this->delete($run, $this->personPath($config['resource_name']).':deleteContact', $config);
+        $this->googleContactsClient($run, $config)->delete($this->personPath($config['resource_name']).':deleteContact');
 
         return ['deleted' => true, 'resource_name' => $config['resource_name']];
     }

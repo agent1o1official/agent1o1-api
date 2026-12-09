@@ -19,6 +19,6 @@ class GoogleContactsGetContactNode extends AbstractGoogleContactsNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        return $this->contact($this->get($run, $this->personPath($config['resource_name']), $config, ['personFields' => self::PERSON_FIELDS]));
+        return $this->contact($this->googleContactsClient($run, $config)->get($this->personPath($config['resource_name']), ['personFields' => self::PERSON_FIELDS]));
     }
 }
