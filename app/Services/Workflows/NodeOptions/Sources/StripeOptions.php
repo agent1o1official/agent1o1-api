@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Stripe\StripeClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's customers, products, prices, subscriptions and coupons, newest
@@ -20,8 +19,6 @@ use Illuminate\Support\Facades\Http;
  */
 class StripeOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.stripe.com/v1';
-
     private const int PAGE_SIZE = 50;
 
     /**
@@ -39,24 +36,16 @@ class StripeOptions extends HttpOptionsSource
         return 'Stripe';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        $account = $query->configString('stripe_account');
-
-        return Http::withToken((string) $query->token)
-            ->withHeaders($account !== null && preg_match('/^acct_[A-Za-z0-9]+$/', $account) === 1 ? ['Stripe-Account' => $account] : [])
-            ->acceptJson()
-            ->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $resource = substr($source, strlen('stripe.'));
         $search = $query->search !== null && mb_strlen($query->search) >= 3 && in_array($resource, ['customers', 'products'], true) ? $this->searchClause($resource, $query->search) : null;
 
+        $account = $query->configString('stripe_account');
+        $client = StripeClient::withToken((string) $query->token, ['account' => $account !== null && preg_match('/^acct_[A-Za-z0-9]+$/', $account) === 1 ? $account : '']);
         $body = $search !== null
-            ? $this->getJson($query, self::API."/{$resource}/search", ['query' => $search, 'limit' => self::PAGE_SIZE, 'page' => $query->cursor])
-            : $this->getJson($query, self::API."/{$resource}", [...$this->filters($resource, $query), 'limit' => self::PAGE_SIZE, 'starting_after' => $this->safeId($query->cursor)]);
+            ? $this->callClient($client, "/{$resource}/search", ['query' => $search, 'limit' => self::PAGE_SIZE, 'page' => $query->cursor])
+            : $this->callClient($client, "/{$resource}", [...$this->filters($resource, $query), 'limit' => self::PAGE_SIZE, 'starting_after' => $this->safeId($query->cursor)]);
 
         $records = array_values(array_filter((array) ($body['data'] ?? []), fn (mixed $record): bool => is_array($record) && is_string($record['id'] ?? null)));
         $options = collect($records)->map(fn (array $record): NodeOption => $this->option($resource, $record));

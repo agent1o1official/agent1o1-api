@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Stripe\StripeClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +16,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -57,26 +57,28 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      */
     protected function stripe(Run $run, array $config, string $method, string $path, array $params = [], ?string $idempotencyKey = null): array
     {
-        $request = Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30);
-        $params = $this->encode($params);
-        $url = self::API.$path;
+        $client = $this->stripeClient($run, $config);
         $headers = array_filter([
             'Stripe-Account' => $this->connectedAccount($config),
             'Stripe-Version' => $this->apiVersion(),
             'Idempotency-Key' => $idempotencyKey !== '' ? $idempotencyKey : null,
         ]);
 
-        if ($headers !== []) {
-            $request = $request->withHeaders($headers);
-        }
-
         $response = match (strtoupper($method)) {
-            'GET' => $request->get($url, $params),
-            'DELETE' => $request->asForm()->delete($url, $params),
-            default => $request->asForm()->post($url, $params),
+            'GET' => $client->send('GET', $path, $params, headers: $headers),
+            'DELETE' => $client->send('DELETE', $path, body: $params, headers: $headers),
+            default => $client->send('POST', $path, body: $params, headers: $headers),
         };
 
         return $this->decode($response);
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function stripeClient(Run $run, array $config): StripeClient
+    {
+        return StripeClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -121,20 +123,9 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      */
     protected function decode(Response $response): array
     {
-        if ($response->successful()) {
-            return (array) $response->json();
-        }
+        StripeClient::check($response);
 
-        $message = (string) ($response->json('error.message') ?? "HTTP {$response->status()}");
-        $param = $response->json('error.param');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Stripe: the key was refused.',
-            $response->status() === 403 => ' The key can\'t do this. A restricted key needs permission for this resource.',
-            $response->status() === 429 => ' Stripe is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Stripe error: {$message}".(is_string($param) && $param !== '' ? " (field: {$param})" : '').".{$hint}");
+        return (array) $response->json();
     }
 
     /**
@@ -145,21 +136,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      */
     protected function encode(array $params): array
     {
-        $encoded = [];
-
-        foreach ($params as $key => $value) {
-            if ($value === null) {
-                continue;
-            }
-
-            $encoded[$key] = match (true) {
-                is_bool($value) => $value ? 'true' : 'false',
-                is_array($value) => $this->encode($value),
-                default => $value,
-            };
-        }
-
-        return $encoded;
+        return StripeClient::wireFormat($params);
     }
 
     /**
@@ -402,7 +379,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
             return $check->failed('A Stripe secret key starts with sk_ (or rk_ for a restricted key). A publishable key (pk_) can\'t be used.');
         }
 
-        $response = $check->http()->withToken($key)->get('https://api.stripe.com/v1/account');
+        $response = StripeClient::withToken($key)->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account');
         $name = $response->json('business_profile.name') ?? $response->json('settings.dashboard.display_name') ?? $response->json('email');
 
         return $check->fromResponse($response, ($name ?? $response->json('id')).(str_contains($key, '_test_') ? ' (test mode)' : ''));
