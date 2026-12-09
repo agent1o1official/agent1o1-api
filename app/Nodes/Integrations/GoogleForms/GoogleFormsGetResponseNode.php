@@ -20,7 +20,7 @@ class GoogleFormsGetResponseNode extends AbstractGoogleFormsNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, $this->formPath($config).'/responses/'.rawurlencode((string) $config['response_id']), $config);
+        $response = $this->googleFormsClient($run, $config)->get($this->formPath($config).'/responses/'.rawurlencode((string) $config['response_id']));
 
         return $this->response($response, $this->questionTitles($this->fetchForm($run, $config)));
     }

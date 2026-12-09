@@ -38,7 +38,7 @@ class GoogleFormsDeleteItemNode extends AbstractGoogleFormsNode
             throw new InvalidArgumentException("More than one question matches \"{$wanted}\": use its item id.");
         }
 
-        $this->post($run, $this->formPath($config).':batchUpdate', $config, ['requests' => [['deleteItem' => ['location' => ['index' => $matches[0]]]]]]);
+        $this->googleFormsClient($run, $config)->post($this->formPath($config).':batchUpdate', ['requests' => [['deleteItem' => ['location' => ['index' => $matches[0]]]]]]);
 
         return ['deleted' => true, 'form_id' => (string) $config['form_id'], 'title' => $items[$matches[0]]['title'] ?? null, 'position' => $matches[0]];
     }

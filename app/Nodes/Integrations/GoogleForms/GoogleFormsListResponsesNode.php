@@ -29,7 +29,7 @@ class GoogleFormsListResponsesNode extends AbstractGoogleFormsNode implements Su
     {
         $after = trim((string) ($config['submitted_after'] ?? ''));
 
-        $responses = $this->get($run, $this->formPath($config).'/responses', $config, [
+        $responses = $this->googleFormsClient($run, $config)->get($this->formPath($config).'/responses', [
             'pageSize' => $config['max_results'] ?? 50,
             'filter' => $after !== '' ? 'timestamp > '.$after : null,
         ]);

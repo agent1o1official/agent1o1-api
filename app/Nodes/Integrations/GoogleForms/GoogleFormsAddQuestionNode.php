@@ -51,7 +51,7 @@ class GoogleFormsAddQuestionNode extends AbstractGoogleFormsNode
         $position = is_numeric($config['position'] ?? null) ? (int) $config['position'] : count((array) ($this->fetchForm($run, $config)['items'] ?? []));
 
         $help = trim((string) ($config['help_text'] ?? ''));
-        $reply = $this->post($run, $this->formPath($config).':batchUpdate', $config, ['requests' => [['createItem' => [
+        $reply = $this->googleFormsClient($run, $config)->post($this->formPath($config).':batchUpdate', ['requests' => [['createItem' => [
             'item' => ['title' => $title, ...($help === '' ? [] : ['description' => $help]), 'questionItem' => ['question' => $question]],
             'location' => ['index' => $position],
         ]]]]);

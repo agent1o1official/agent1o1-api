@@ -25,7 +25,7 @@ class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
         $title = (string) $config['title'];
 
         // A new form takes only its title; everything else goes in a second request.
-        $form = $this->post($run, '/forms', $config, ['info' => ['title' => $title, 'documentTitle' => $title]]);
+        $form = $this->googleFormsClient($run, $config)->post('/forms', ['info' => ['title' => $title, 'documentTitle' => $title]]);
         $formId = rawurlencode((string) $form['formId']);
 
         $requests = [];
@@ -48,7 +48,7 @@ class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
         }
 
         if ($requests !== []) {
-            $this->post($run, "/forms/{$formId}:batchUpdate", $config, ['requests' => $requests]);
+            $this->googleFormsClient($run, $config)->post("/forms/{$formId}:batchUpdate", ['requests' => $requests]);
         }
 
         return [

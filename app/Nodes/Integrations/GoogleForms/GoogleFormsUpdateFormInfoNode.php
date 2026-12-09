@@ -34,7 +34,7 @@ class GoogleFormsUpdateFormInfoNode extends AbstractGoogleFormsNode
             throw new InvalidArgumentException('Change at least the title or the description.');
         }
 
-        $this->post($run, $this->formPath($config).':batchUpdate', $config, ['requests' => [
+        $this->googleFormsClient($run, $config)->post($this->formPath($config).':batchUpdate', ['requests' => [
             ['updateFormInfo' => ['info' => $info, 'updateMask' => implode(',', array_keys($info))]],
         ]]);
 

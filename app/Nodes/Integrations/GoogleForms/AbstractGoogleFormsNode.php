@@ -7,10 +7,11 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleForms\GoogleFormsClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared request handling and response shaping for the Google Forms node
@@ -19,18 +20,18 @@ use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 #[Integration(key: 'google_forms', name: 'Google Forms')]
 abstract class AbstractGoogleFormsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
     use ChecksGoogleCredential;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected function baseUrl(): string
+    /**
+     * The GoogleForms client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleFormsClient(Run $run, array $config): GoogleFormsClient
     {
-        return 'https://forms.googleapis.com/v1';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Forms';
+        return GoogleFormsClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -122,6 +123,6 @@ abstract class AbstractGoogleFormsNode implements ChecksConnectorCredential, Dec
      */
     protected function fetchForm(Run $run, array $config): array
     {
-        return $this->get($run, $this->formPath($config), $config);
+        return $this->googleFormsClient($run, $config)->get($this->formPath($config));
     }
 }
