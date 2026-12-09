@@ -2,12 +2,12 @@
 
 namespace App\Services\Ai;
 
+use Agent1o1\ApiClient\Retries\RetryPolicy;
 use App\Enums\Ai\AiProviderCredentialStatus;
+use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\AiProviderCredential;
 use App\Services\Ai\Connect\AiProviderTokenRefresher;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -34,7 +34,10 @@ class AiProviderKeyChecker
         }
 
         try {
-            $response = $this->request($check['auth'], $apiKey)->get($check['url'], $check['auth'] === 'query' ? ['key' => $apiKey] : []);
+            $response = AiProviderClient::using($check['auth'], $apiKey, $label)
+                ->withTimeout(self::TIMEOUT_SECONDS)
+                ->withRetries(RetryPolicy::none())
+                ->send('GET', $check['url']);
         } catch (ConnectionException) {
             return ['ok' => false, 'rejected' => false, 'message' => "Couldn't reach {$label}. We'll check the key again shortly."];
         }
@@ -96,16 +99,5 @@ class AiProviderKeyChecker
     public function label(string $provider): string
     {
         return (string) config("byok.providers.{$provider}.label", Str::headline($provider));
-    }
-
-    private function request(string $auth, string $apiKey): PendingRequest
-    {
-        $request = Http::acceptJson()->timeout(self::TIMEOUT_SECONDS);
-
-        return match ($auth) {
-            'anthropic' => $request->withHeaders(['x-api-key' => $apiKey, 'anthropic-version' => '2023-06-01']),
-            'query' => $request,
-            default => $request->withToken($apiKey),
-        };
     }
 }

@@ -33,6 +33,8 @@ abstract class ApiClient
 
     private bool $followsRedirects = true;
 
+    private ?RetryPolicy $retryPolicyOverride = null;
+
     final public function __construct(protected readonly ApiCredentials $credentials) {}
 
     public static function for(ApiCredentials $credentials): static
@@ -55,6 +57,18 @@ abstract class ApiClient
     {
         $client = clone $this;
         $client->timeoutOverride = $seconds;
+
+        return $client;
+    }
+
+    /**
+     * A copy that retries by `$policy` instead of the client's usual policy,
+     * such as RetryPolicy::none() for a check that must answer at once.
+     */
+    public function withRetries(RetryPolicy $policy): static
+    {
+        $client = clone $this;
+        $client->retryPolicyOverride = $policy;
 
         return $client;
     }
@@ -520,6 +534,6 @@ abstract class ApiClient
             $request = $request->acceptJson();
         }
 
-        return $this->prepare($this->retryPolicy()->apply($request));
+        return $this->prepare(($this->retryPolicyOverride ?? $this->retryPolicy())->apply($request));
     }
 }

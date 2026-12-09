@@ -17,9 +17,7 @@ class AnthropicSource extends ConfiguredSource
 
         for ($page = 0; $page < $this->maxPages(); $page++) {
             $body = $this->request('anthropic', $this->key())
-                ->get((string) $this->url(), array_filter(['limit' => 1000, 'after_id' => $after]))
-                ->throw()
-                ->json();
+                ->get((string) $this->url(), array_filter(['limit' => 1000, 'after_id' => $after]));
 
             foreach ((array) ($body['data'] ?? []) as $model) {
                 if (! is_array($model) || ! is_string($model['id'] ?? null) || $model['id'] === '') {

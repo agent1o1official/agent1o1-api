@@ -38,7 +38,7 @@ class EndpointSource extends OpenAiCompatibleSource
             throw new RuntimeException($problem);
         }
 
-        return $this->parse($this->request('bearer', $this->key())->withoutRedirecting()->get((string) $this->url())->throw()->json());
+        return $this->parse($this->request('bearer', $this->key())->withoutRedirects()->get((string) $this->url()));
     }
 
     protected function key(): ?string

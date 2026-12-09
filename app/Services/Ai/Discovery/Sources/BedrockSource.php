@@ -16,7 +16,7 @@ class BedrockSource extends ConfiguredSource
 {
     public function fetch(): array
     {
-        $models = $this->request('bearer', $this->key())->get((string) $this->url())->throw()->json('modelSummaries', []);
+        $models = $this->request('bearer', $this->key())->get((string) $this->url())['modelSummaries'] ?? [];
         $found = [];
 
         foreach ((array) $models as $model) {

@@ -16,7 +16,7 @@ class OpenAiCompatibleSource extends ConfiguredSource
 {
     public function fetch(): array
     {
-        return $this->parse($this->request('bearer', $this->key())->get((string) $this->url())->throw()->json());
+        return $this->parse($this->request('bearer', $this->key())->get((string) $this->url()));
     }
 
     /**

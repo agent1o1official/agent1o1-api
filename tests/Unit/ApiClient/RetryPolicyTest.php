@@ -26,6 +26,13 @@ it('does not retry when told not to', function () {
     Http::assertSentCount(1);
 });
 
+it('retries by the policy one copy of a client is given, instead of its own', function () {
+    Http::fakeSequence()->push([], 503)->push(['ok' => true]);
+
+    expect(fn () => RetryingClient::withToken('t')->withRetries(RetryPolicy::none())->get('/me'))->toThrow(ApiRequestFailed::class);
+    Http::assertSentCount(1);
+});
+
 it('retries by default a read the API could not serve', function () {
     Http::fakeSequence()->push([], 503)->push(['ok' => true]);
 

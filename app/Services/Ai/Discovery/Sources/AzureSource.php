@@ -16,9 +16,7 @@ class AzureSource extends ConfiguredSource
     public function fetch(): array
     {
         $models = $this->request('api-key', $this->key())
-            ->get((string) $this->url(), ['api-version' => $this->config['api_version'] ?? '2024-10-21'])
-            ->throw()
-            ->json('data', []);
+            ->get((string) $this->url(), ['api-version' => $this->config['api_version'] ?? '2024-10-21'])['data'] ?? [];
         $found = [];
 
         foreach ((array) $models as $model) {

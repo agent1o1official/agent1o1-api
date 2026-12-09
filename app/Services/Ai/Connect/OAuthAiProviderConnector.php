@@ -5,11 +5,11 @@ namespace App\Services\Ai\Connect;
 use App\Contracts\Ai\AiProviderConnector;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Exceptions\AiProviderConnectException;
+use App\Integrations\OAuth\OAuthTokenClient;
 use App\Models\Ai\AiProviderCredential;
 use App\Services\Ai\AiProviderSettings;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -114,12 +114,11 @@ class OAuthAiProviderConnector implements AiProviderConnector
         ['client_id' => $clientId, 'client_secret' => $secret] = $this->client();
 
         try {
-            return Http::acceptJson()->asForm()->timeout(30)->connectTimeout(10)
-                ->post((string) $this->config('token_url'), [
-                    ...$params,
-                    'client_id' => (string) $clientId,
-                    ...(filled($secret) ? ['client_secret' => (string) $secret] : []),
-                ]);
+            return OAuthTokenClient::withToken('')->send('POST', (string) $this->config('token_url'), body: [
+                ...$params,
+                'client_id' => (string) $clientId,
+                ...(filled($secret) ? ['client_secret' => (string) $secret] : []),
+            ]);
         } catch (ConnectionException) {
             throw AiProviderConnectException::unreachable($this->providerLabel());
         }

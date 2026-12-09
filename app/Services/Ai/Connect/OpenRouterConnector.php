@@ -2,13 +2,14 @@
 
 namespace App\Services\Ai\Connect;
 
+use Agent1o1\ApiClient\BodyFormat;
 use App\Contracts\Ai\AiProviderConnector;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Exceptions\AiProviderConnectException;
+use App\Integrations\OAuth\OAuthTokenClient;
 use App\Models\Ai\AiProviderCredential;
 use App\Services\Ai\AiProviderSettings;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -59,8 +60,8 @@ class OpenRouterConnector implements AiProviderConnector
     public function exchange(string $code, string $codeVerifier, string $redirectUri): ConnectedAiCredential
     {
         try {
-            $response = Http::acceptJson()->asJson()->timeout(30)->connectTimeout(10)
-                ->post((string) $this->config('exchange_url'), [
+            $response = OAuthTokenClient::withToken('')->withBodyFormat(BodyFormat::Json)
+                ->send('POST', (string) $this->config('exchange_url'), body: [
                     'code' => $code,
                     'code_verifier' => $codeVerifier,
                     'code_challenge_method' => 'S256',

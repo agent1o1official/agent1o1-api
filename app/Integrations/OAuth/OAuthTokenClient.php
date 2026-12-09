@@ -5,6 +5,7 @@ namespace App\Integrations\OAuth;
 use Agent1o1\ApiClient\ApiClient;
 use Agent1o1\ApiClient\Authentication;
 use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\ApiClient\Retries\RetryPolicy;
 use Illuminate\Http\Client\PendingRequest;
 
 /**
@@ -35,6 +36,16 @@ class OAuthTokenClient extends ApiClient
     protected function bodyFormat(): BodyFormat
     {
         return BodyFormat::Form;
+    }
+
+    /**
+     * Never retried: a provider that rotates refresh tokens may have spent
+     * the one sent even when it answers with an error, and a second try
+     * with it would then fail for good.
+     */
+    protected function retryPolicy(): RetryPolicy
+    {
+        return RetryPolicy::none();
     }
 
     /**

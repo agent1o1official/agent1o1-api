@@ -14,7 +14,7 @@ class OpenRouterSource extends ConfiguredSource
 {
     public function fetch(): array
     {
-        $models = $this->request('bearer', $this->key())->get((string) $this->url())->throw()->json('data', []);
+        $models = $this->request('bearer', $this->key())->get((string) $this->url())['data'] ?? [];
         $found = [];
 
         foreach ((array) $models as $model) {
