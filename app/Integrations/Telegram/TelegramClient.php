@@ -5,6 +5,7 @@ namespace App\Integrations\Telegram;
 use Agent1o1\ApiClient\ApiClient;
 use Agent1o1\ApiClient\Authentication;
 use Agent1o1\ApiClient\Errors\ErrorFormat;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -27,6 +28,14 @@ class TelegramClient extends ApiClient
     protected function authentication(): Authentication
     {
         return Authentication::none();
+    }
+
+    /**
+     * The framework's message names the URL, and with it the token.
+     */
+    protected function unreachableMessage(ConnectionException $exception): string
+    {
+        return "Couldn't reach Telegram.";
     }
 
     protected function isFailure(Response $response): bool
