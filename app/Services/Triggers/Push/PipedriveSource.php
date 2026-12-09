@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Pipedrive\PipedriveClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Pipedrive triggers through its webhooks.
@@ -19,8 +18,6 @@ use Illuminate\Support\Facades\Http;
  */
 class PipedriveSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.pipedrive.com/v1';
-
     /**
      * Each reader node's webhook object and action.
      *
@@ -64,7 +61,7 @@ class PipedriveSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $hooks = (array) $this->ok($this->pipedriveHttp($this->credentialOf($watch))->get(self::API.'/webhooks'))->json('data', []);
+        $hooks = (array) $this->ok($this->pipedriveHttp($this->credentialOf($watch))->send('GET', '/webhooks'))->json('data', []);
         $found = collect($hooks)->first(fn (mixed $hook): bool => is_array($hook) && (string) ($hook['id'] ?? '') === (string) $watch->external_id);
 
         if ($found === null || ($found['is_active'] ?? true) === false) {
@@ -78,7 +75,7 @@ class PipedriveSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->pipedriveHttp($this->credentialOf($watch))->delete(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->pipedriveHttp($this->credentialOf($watch))->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -95,21 +92,21 @@ class PipedriveSource extends AbstractTokenWatchedSource
         $old = $watch->external_id;
 
         $this->registerUrl($watch, function (string $url) use ($watch, $http, $object, $action): void {
-            $response = $this->ok($http->post(self::API.'/webhooks', ['subscription_url' => $url, 'event_action' => $action, 'event_object' => $object]));
+            $response = $this->ok($http->send('POST', '/webhooks', body: ['subscription_url' => $url, 'event_action' => $action, 'event_object' => $object]));
             $watch->external_id = (string) $response->json('data.id');
         });
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete(self::API.'/webhooks/'.rawurlencode((string) $old));
+            $http->send('DELETE', '/webhooks/'.rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
         $watch->renew_at = now()->addDay();
     }
 
-    private function pipedriveHttp(ConnectorCredential $credential): PendingRequest
+    private function pipedriveHttp(ConnectorCredential $credential): PipedriveClient
     {
-        return Http::withHeaders(['x-api-token' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(30);
+        return PipedriveClient::withToken($this->tokens->accessToken($credential));
     }
 }

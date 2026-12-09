@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Pipedrive\PipedriveClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +17,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -34,7 +35,15 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.pipedrive.com/v1';
+    /**
+     * The Pipedrive client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function pipedriveClient(Run $run, array $config): PipedriveClient
+    {
+        return PipedriveClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call Pipedrive and return the whole decoded body.
@@ -48,11 +57,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      */
     protected function pipedrive(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
-        $response = $this->pipedriveResponse($run, $config, $method, $path, $query, $body);
-
-        $this->assertOk($response);
-
-        return (array) ($response->json() ?? []);
+        return $this->pipedriveClient($run, $config)->request($method, $path, $query, $body);
     }
 
     /**
@@ -64,34 +69,17 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      */
     protected function pipedriveResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
-        $options = ['query' => array_map(fn (mixed $value): mixed => is_bool($value) ? (int) $value : $value, array_filter($query, fn (mixed $value): bool => $value !== null))];
-
-        if ($body !== null) {
-            $options['json'] = (object) array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return Http::withHeaders(['x-api-token' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        return $this->pipedriveClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
-     * @throws RuntimeException
+     * Throws Pipedrive's error for a failed response, worded by the client.
+     *
+     * @throws ApiRequestFailed
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful() && $response->json('success') !== false) {
-            return;
-        }
-
-        $message = (string) ($response->json('error') ?? "HTTP {$response->status()}");
-        $info = $response->json('error_info');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Pipedrive: the API token was refused.',
-            $response->status() === 403 => ' This Pipedrive user is not allowed to do that.',
-            $response->status() === 429 => ' Pipedrive is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Pipedrive error: '.mb_substr($message, 0, 300).(str_ends_with($message, '.') ? '' : '.').(is_string($info) && $info !== '' ? ' '.mb_substr($info, 0, 200) : '').$hint);
+        PipedriveClient::check($response);
     }
 
     /**
@@ -310,7 +298,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['x-api-token' => $check->apiKey()])->get('https://api.pipedrive.com/v1/users/me');
+        $response = PipedriveClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/me');
 
         return $check->fromResponse($response, $response->json('data.email') ?? $response->json('data.name'));
     }
