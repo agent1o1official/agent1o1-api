@@ -5,9 +5,8 @@ namespace App\Nodes\Integrations\Slack;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
+use App\Integrations\Slack\SlackFileUploadClient;
 use App\Models\Runs\Run;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * Uploads a text file to channels through Slack's three-step external upload
@@ -39,12 +38,8 @@ class SlackUploadFileNode extends AbstractSlackNode
 
         $slot = $this->get($run, 'files.getUploadURLExternal', $config, ['filename' => $filename, 'length' => strlen($content)]);
 
-        // The upload address takes the bytes as they are and needs no token.
-        $sent = Http::withBody($content, 'application/octet-stream')->timeout(60)->post((string) $slot['upload_url']);
-
-        if ($sent->failed()) {
-            throw new RuntimeException('Slack API error [file upload]: the upload address answered '.$sent->status().'.');
-        }
+        $uploader = SlackFileUploadClient::withToken('');
+        $uploader->ensureSuccessful($uploader->sendBody('POST', (string) $slot['upload_url'], $content, 'application/octet-stream'));
 
         $channels = array_values(array_filter(array_map('strval', (array) $config['channels'])));
         $comment = trim((string) ($config['initial_comment'] ?? ''));

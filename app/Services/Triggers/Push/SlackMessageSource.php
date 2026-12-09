@@ -6,12 +6,12 @@ use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Contracts\Triggers\PollsOnEvent;
 use App\Exceptions\ConnectorException;
+use App\Integrations\Slack\SlackClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\ConnectorTokens;
 use App\Services\Workflows\NodeRegistry;
-use Illuminate\Support\Facades\Http;
 
 /**
  * "New message in a Slack channel" over the Events API.
@@ -126,9 +126,7 @@ class SlackMessageSource implements ItemPushSource, PollsOnEvent
             return (string) $known;
         }
 
-        $response = Http::withToken($this->tokens->accessToken($credential))
-            ->timeout(15)
-            ->post('https://slack.com/api/auth.test');
+        $response = $this->client($credential)->send('POST', '/auth.test', body: []);
 
         $teamId = $response->json('team_id');
 
@@ -157,9 +155,7 @@ class SlackMessageSource implements ItemPushSource, PollsOnEvent
         }
 
         try {
-            $response = Http::withToken($this->tokens->accessToken($credential))
-                ->timeout(15)
-                ->get('https://slack.com/api/conversations.info', ['channel' => $channel]);
+            $response = $this->client($credential)->send('GET', '/conversations.info', ['channel' => $channel]);
         } catch (\Throwable) {
             return null;
         }
@@ -257,5 +253,13 @@ class SlackMessageSource implements ItemPushSource, PollsOnEvent
         return str_starts_with((string) ($item['channel'] ?? ''), 'D')
             ? $item['channel'].':'.($item['ts'] ?? '')
             : (string) ($item['ts'] ?? '');
+    }
+
+    /**
+     * The Slack client for the trigger's connected account.
+     */
+    private function client(ConnectorCredential $credential): SlackClient
+    {
+        return SlackClient::withToken($this->tokens->accessToken($credential))->withTimeout(15);
     }
 }
