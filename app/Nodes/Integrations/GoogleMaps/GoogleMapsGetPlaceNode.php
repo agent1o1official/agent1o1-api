@@ -42,7 +42,7 @@ class GoogleMapsGetPlaceNode extends AbstractGoogleMapsNode
             throw new InvalidArgumentException('That is not a place ID. Use the ID from Search Places.');
         }
 
-        $body = $this->call($run, $config, 'GET', self::PLACES_URL.'/places/'.$id, query: ['languageCode' => filled($config['language'] ?? null) ? strtolower(trim((string) $config['language'])) : null], headers: ['X-Goog-FieldMask' => str_replace('places.', '', self::PLACE_FIELDS)]);
+        $body = $this->googleMapsClient($run, $config)->request('GET', '/places/'.$id, query: ['languageCode' => filled($config['language'] ?? null) ? strtolower(trim((string) $config['language'])) : null], headers: ['X-Goog-FieldMask' => str_replace('places.', '', self::PLACE_FIELDS)]);
         $place = $this->shapePlace($body);
 
         return ['place' => $place, 'name' => $place['name'], 'address' => $place['address'], 'phone' => $place['phone'], 'website' => $place['website'], 'rating' => $place['rating']];

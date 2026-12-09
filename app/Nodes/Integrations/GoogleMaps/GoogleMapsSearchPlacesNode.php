@@ -41,7 +41,7 @@ class GoogleMapsSearchPlacesNode extends AbstractGoogleMapsNode
             throw new InvalidArgumentException('What to search for is empty.');
         }
 
-        $body = $this->call($run, $config, 'POST', self::PLACES_URL.'/places:searchText', array_filter([
+        $body = $this->googleMapsClient($run, $config)->request('POST', '/places:searchText', body: array_filter([
             'textQuery' => mb_substr($query, 0, 300),
             'maxResultCount' => max(1, min(20, (int) ($config['max_results'] ?? 10))),
             'minRating' => filled($config['min_rating'] ?? null) ? max(1, min(5, (int) $config['min_rating'])) : null,

@@ -5,6 +5,7 @@ namespace App\Nodes\Integrations\GoogleMaps;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
+use App\Integrations\GoogleMaps\GoogleMapsClient;
 use App\Models\Runs\Run;
 use InvalidArgumentException;
 
@@ -57,7 +58,7 @@ class GoogleMapsGeocodeNode extends AbstractGoogleMapsNode
             throw new InvalidArgumentException('The latitude must be between -90 and 90 and the longitude between -180 and 180.');
         }
 
-        $body = $this->call($run, $config, 'GET', self::GEOCODE_URL, query: [
+        $body = $this->googleMapsClient($run, $config)->get(GoogleMapsClient::GEOCODE_URL, [
             ...($address !== '' ? ['address' => $address] : ['latlng' => "{$latitude},{$longitude}"]),
             'region' => filled($config['region'] ?? null) ? strtolower(trim((string) $config['region'])) : null,
             // The key travels in the query for Geocoding, which does not read the header.
