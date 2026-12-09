@@ -3,13 +3,13 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Contracts\KeepsTriggerState;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\KeepsTriggerState;
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Support\PresenceTracker;
 use App\Nodes\Integrations\Concerns\ActsAsRemovalTrigger;
-use App\Services\Triggers\PresenceTracker;
 
 /**
  * Reads the items of a database. As a trigger it fires when an item is

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Audience', 'Creates an audience. Mailchimp requires a postal address and a reminder of why people are on it.', ActionEffect::Write)]
 class MailchimpCreateAudienceNode extends AbstractMailchimpNode

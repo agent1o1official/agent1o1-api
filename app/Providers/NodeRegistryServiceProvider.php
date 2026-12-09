@@ -2,9 +2,9 @@
 
 namespace App\Providers;
 
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use Agent1o1\Toolbox\Nodes\Lock\DescribesNodes;
-use App\Contracts\NodeContract;
 use App\Nodes\InputsOutputs\WorkflowInputNode;
 use App\Nodes\InputsOutputs\WorkflowOutputNode;
 use App\Nodes\TriggersEvents\ManualTriggerNode;

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Find Database Items', 'Finds the items of a database whose column has a value.', ActionEffect::Read)]
 class NotionFindDatabaseItemsNode extends AbstractNotionNode

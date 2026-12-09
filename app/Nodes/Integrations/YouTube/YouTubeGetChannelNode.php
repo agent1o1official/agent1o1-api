@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Get Channel', 'Reads a channel\'s details and subscriber, video and view counts. Leave it empty for your own channel.', ActionEffect::Read)]

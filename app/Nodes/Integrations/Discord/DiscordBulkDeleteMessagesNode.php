@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Delete Messages in Bulk', 'Deletes 2 to 100 messages at once. Discord only allows it for messages less than 14 days old.', ActionEffect::Destructive)]

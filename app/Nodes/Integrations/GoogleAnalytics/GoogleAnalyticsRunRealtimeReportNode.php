@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Run Realtime Report', 'Who is on your site right now: activeUsers by country, device or page, for the last 30 minutes.', ActionEffect::Read)]
 class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode

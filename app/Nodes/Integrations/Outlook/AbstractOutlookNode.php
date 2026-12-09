@@ -5,12 +5,12 @@ namespace App\Nodes\Integrations\Outlook;
 use Agent1o1\Toolbox\Credentials\CredentialCheck;
 use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
+use Agent1o1\Toolbox\Nodes\Contracts\ChecksConnectorCredential;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\ChecksConnectorCredential;
-use App\Contracts\DeclaresEffect;
-use App\Contracts\NodeContract;
 use App\Integrations\Outlook\OutlookClient;
-use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 

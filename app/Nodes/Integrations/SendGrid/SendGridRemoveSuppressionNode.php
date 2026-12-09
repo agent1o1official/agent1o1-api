@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Remove from Suppression List', 'Takes an address off a suppression list so SendGrid will try to send to it again.', ActionEffect::Destructive)]

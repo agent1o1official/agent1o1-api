@@ -1,6 +1,6 @@
 <?php
 
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Enums\NodeRunStatus;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;

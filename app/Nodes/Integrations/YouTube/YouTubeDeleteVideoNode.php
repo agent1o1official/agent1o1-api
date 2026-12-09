@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Video', 'Permanently deletes a video from the connected account\'s channel.', ActionEffect::Destructive)]
 class YouTubeDeleteVideoNode extends AbstractYouTubeNode

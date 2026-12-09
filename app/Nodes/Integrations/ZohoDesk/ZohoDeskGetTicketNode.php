@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Ticket', 'Reads a ticket with its contact and agent. Says whether it exists.', ActionEffect::Read)]
 class ZohoDeskGetTicketNode extends AbstractZohoDeskNode

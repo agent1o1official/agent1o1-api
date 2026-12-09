@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Contact', 'Reads a contact by email or id. Says whether they exist.', ActionEffect::Read)]
 class ResendGetContactNode extends AbstractResendNode

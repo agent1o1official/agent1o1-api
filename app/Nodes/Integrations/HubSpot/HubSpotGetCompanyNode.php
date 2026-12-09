@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Company', 'Reads a company by id.', ActionEffect::Read)]
 class HubSpotGetCompanyNode extends AbstractHubSpotNode

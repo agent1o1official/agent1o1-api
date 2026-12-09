@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Create Refund', 'Refunds items, shipping or an amount on an order, and can put the items back in stock and tell the customer.', ActionEffect::External)]

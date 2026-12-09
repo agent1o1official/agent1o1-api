@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Profile', 'Reads the connected mailbox: its address and how many messages and conversations it holds.', ActionEffect::Read)]
 class GmailGetProfileNode extends AbstractGmailNode

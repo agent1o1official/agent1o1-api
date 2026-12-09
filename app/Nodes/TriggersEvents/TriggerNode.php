@@ -2,16 +2,16 @@
 
 namespace App\Nodes\TriggersEvents;
 
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
+use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\DeclaresEffect;
-use App\Contracts\DeclaresOutputSchema;
-use App\Contracts\HasIcon;
-use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
-use App\Enums\NodeCategory;
+use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use App\Enums\Triggers\TriggerNodeType;
-use App\Services\Workflows\ConditionEvaluator;
 
 /**
  * Base for the dedicated trigger nodes: where a workflow starts.

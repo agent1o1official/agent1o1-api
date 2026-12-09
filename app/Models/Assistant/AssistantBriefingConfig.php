@@ -2,8 +2,8 @@
 
 namespace App\Models\Assistant;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Assistant\AssistantBriefingType;
-use App\Services\Timezones\Timezones;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;

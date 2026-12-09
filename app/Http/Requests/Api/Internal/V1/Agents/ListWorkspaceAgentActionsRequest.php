@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Enums\Agents\ActionRisk;
 use App\Enums\Agents\AgentActionStatus;
 use Illuminate\Foundation\Http\FormRequest;

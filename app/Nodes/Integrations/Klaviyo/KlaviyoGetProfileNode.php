@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Profile', 'Gets a profile by email or id, with their properties and marketing consent.', ActionEffect::Read)]
 class KlaviyoGetProfileNode extends AbstractKlaviyoNode

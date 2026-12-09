@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('List Customers', 'Lists customers, newest first. As a trigger it starts the flow once for each new customer, instantly.', ActionEffect::Read)]
 #[Trigger('Shopify: New customer', 'Starts the flow once for each new customer, with their name, email and addresses.')]

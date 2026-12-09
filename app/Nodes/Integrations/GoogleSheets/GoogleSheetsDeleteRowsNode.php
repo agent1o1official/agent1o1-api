@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Rows', 'Removes rows from a tab and shifts the rows below up.', ActionEffect::Destructive)]
 class GoogleSheetsDeleteRowsNode extends AbstractGoogleSheetsNode

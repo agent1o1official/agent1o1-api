@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Ai\EndpointUrlGuard;
+use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 
 /**
  * A guard whose DNS answers are scripted, so no test depends on the network.

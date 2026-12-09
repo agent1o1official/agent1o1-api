@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Webhook Endpoints', 'Lists the webhook endpoints set up on the account.', ActionEffect::Read)]
 class StripeListWebhookEndpointsNode extends AbstractStripeNode

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use Illuminate\Support\Str;
 
 #[Node('Create List', 'Creates a list. ActiveCampaign requires the sender\'s website and a reminder of why people are on it.', ActionEffect::Write)]

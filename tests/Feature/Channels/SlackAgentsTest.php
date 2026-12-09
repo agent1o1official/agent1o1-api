@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Agents\AutonomyMode;
@@ -19,7 +20,6 @@ use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\Slack\SlackEvents;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;

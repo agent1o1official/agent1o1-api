@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Cancel Subscription', 'Cancels a subscription now, or when the period the customer paid for ends.', ActionEffect::Destructive)]
 class StripeCancelSubscriptionNode extends AbstractStripeNode

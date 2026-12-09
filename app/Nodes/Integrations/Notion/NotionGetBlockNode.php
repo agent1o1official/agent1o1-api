@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Block', 'Gets one block of a page.', ActionEffect::Read)]
 class NotionGetBlockNode extends AbstractNotionNode

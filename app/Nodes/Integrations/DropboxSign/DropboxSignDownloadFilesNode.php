@@ -3,10 +3,10 @@
 namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Support\FilePayload;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Support\FilePayload;
 
 #[Node('Download Signed Document', 'Downloads the signed document as one PDF, to file in Drive, attach to an email or keep as a record.', ActionEffect::Read)]
 class DropboxSignDownloadFilesNode extends AbstractDropboxSignNode

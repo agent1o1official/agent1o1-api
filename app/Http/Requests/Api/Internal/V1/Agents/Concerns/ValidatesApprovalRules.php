@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents\Concerns;
 
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Enums\Agents\ActionVerdict;
 use App\Services\Agents\Approvals\ConditionEvaluator;
 use Illuminate\Validation\Rule;

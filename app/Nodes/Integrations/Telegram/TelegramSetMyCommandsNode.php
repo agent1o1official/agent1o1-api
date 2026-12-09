@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Set Bot Commands', 'Sets the command menu people see when they type / to the bot.', ActionEffect::Write)]

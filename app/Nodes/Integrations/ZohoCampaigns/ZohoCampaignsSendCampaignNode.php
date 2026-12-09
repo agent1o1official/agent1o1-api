@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Campaign', 'Sends a campaign that is ready (a draft with its content and list set up in Zoho Campaigns).', ActionEffect::External)]
 class ZohoCampaignsSendCampaignNode extends AbstractZohoCampaignsNode

@@ -9,7 +9,7 @@ use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use Agent1o1\Toolbox\Http\Exceptions\ResponseTooLarge;
 use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
-use App\Nodes\Support\FilePayload;
+use Agent1o1\Toolbox\Nodes\Support\FilePayload;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use RuntimeException;

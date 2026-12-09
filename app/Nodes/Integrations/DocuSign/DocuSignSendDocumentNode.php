@@ -3,10 +3,10 @@
 namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Support\FilePayload;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 
 #[Node('Send Document for Signature', 'Sends a document, such as a PDF a previous step made, for signature, with a signature field at the marker you place.', ActionEffect::External)]

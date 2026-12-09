@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Workspaces', 'Lists the workspaces the user belongs to, with their members.', ActionEffect::Read)]
 class ClickUpListWorkspacesNode extends AbstractClickUpNode

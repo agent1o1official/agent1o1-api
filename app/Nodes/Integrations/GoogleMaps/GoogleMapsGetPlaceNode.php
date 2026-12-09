@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Get Place', 'Gets the details of one place from its ID: address, phone, website, rating and whether it is still open for business.', ActionEffect::Read)]

@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Timezones\Timezones;
+use Agent1o1\Toolbox\Support\Timezones;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 

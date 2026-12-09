@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Runtime\TranscriptReplay;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
@@ -9,7 +10,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Agents\ToolRegistry;
-use App\Services\Agents\UntrustedContent;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\Tools\Request;

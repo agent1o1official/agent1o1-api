@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\BraveSearch;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Search Web', 'Searches the web and returns the top results: title, address and a short description of each.', ActionEffect::Read)]
 class BraveSearchWebNode extends AbstractBraveSearchNode

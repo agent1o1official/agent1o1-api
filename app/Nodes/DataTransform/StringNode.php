@@ -3,10 +3,10 @@
 namespace App\Nodes\DataTransform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
-use App\Services\Workflows\ConditionEvaluator;
+use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 

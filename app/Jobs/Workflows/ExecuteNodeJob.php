@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Workflows;
 
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use App\Ai\Observability\AiCallContext;
-use App\Enums\NodeCategory;
 use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
 use App\Services\Billing\CreditReservations;

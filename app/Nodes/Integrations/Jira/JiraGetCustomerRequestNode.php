@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Customer Request', 'Gets one Service Management request by its issue key, with its status and customer portal link.', ActionEffect::Read)]
 class JiraGetCustomerRequestNode extends AbstractJiraNode

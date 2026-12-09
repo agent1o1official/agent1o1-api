@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Hunter;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Verify Email', 'Checks whether an email address is real and deliverable before you send to it, and flags disposable and catch-all addresses.', ActionEffect::Read)]

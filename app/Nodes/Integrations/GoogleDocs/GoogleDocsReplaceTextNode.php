@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleDocs;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Replace Text', 'Replaces every occurrence of some text, such as {{name}} placeholders in a template.', ActionEffect::Write)]

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleSlides;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use Illuminate\Support\Str;
 
 #[Node('Add Slide', 'Adds a slide at the end, with a title and body text.', ActionEffect::Write)]

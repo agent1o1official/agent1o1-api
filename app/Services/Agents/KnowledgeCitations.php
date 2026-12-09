@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;

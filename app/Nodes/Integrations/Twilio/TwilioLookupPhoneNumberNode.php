@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Look Up Phone Number', 'Checks that a number is real and formats it, and optionally tells its line type (mobile, landline, VoIP), carrier and caller name (extra cost).', ActionEffect::Read)]

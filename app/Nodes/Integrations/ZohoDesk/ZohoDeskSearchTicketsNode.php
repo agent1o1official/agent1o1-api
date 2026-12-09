@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Search Tickets', 'Finds tickets by words in the subject, a customer\'s email, a status or a ticket number.', ActionEffect::Read)]

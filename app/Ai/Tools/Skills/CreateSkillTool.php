@@ -2,9 +2,9 @@
 
 namespace App\Ai\Tools\Skills;
 
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Authorization\WorkspaceContext;
-use App\Enums\Agents\ActionEffect;
 use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;

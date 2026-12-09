@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Change Labels on Many Messages', 'Adds and removes labels on up to 1000 messages at once, e.g. mark a list read or archive it.', ActionEffect::Write)]

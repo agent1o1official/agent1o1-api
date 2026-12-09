@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Label', 'Creates a label. Use "Parent/Child" in the name to nest it.', ActionEffect::Write)]
 class GmailCreateLabelNode extends AbstractGmailNode

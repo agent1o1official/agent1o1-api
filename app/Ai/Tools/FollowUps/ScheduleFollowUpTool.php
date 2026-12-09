@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\FollowUps;
 
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Enums\Agents\ActionEffect;
 use App\Exceptions\PlanLimitExceededException;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

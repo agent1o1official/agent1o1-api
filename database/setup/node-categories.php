@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\NodeCategory;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 
 /**
  * The core, built-in node categories: one entry per `Enums\NodeCategory` case.

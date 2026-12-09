@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Time Entries', 'Lists the time entries of a workspace in a date range (the last 30 days by default).', ActionEffect::Read)]
 class ClickUpListTimeEntriesNode extends AbstractClickUpNode

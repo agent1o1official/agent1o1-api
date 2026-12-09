@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get My Permissions', 'Checks what the connected account may do, in a project or on an issue.', ActionEffect::Read)]
 class JiraGetMyPermissionsNode extends AbstractJiraNode

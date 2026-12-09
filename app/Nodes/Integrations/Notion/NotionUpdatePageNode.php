@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Update Page or Database Item', 'Changes the properties or icon of a page or a database item.', ActionEffect::Write)]
 class NotionUpdatePageNode extends AbstractNotionNode

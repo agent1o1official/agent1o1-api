@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Folder', 'Creates a folder, in My Drive or inside another folder.', ActionEffect::Write)]
 class GoogleDriveCreateFolderNode extends AbstractGoogleDriveNode

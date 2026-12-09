@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Invite', 'Creates an invite link to a channel, with an optional expiry and use limit.', ActionEffect::Write)]
 class DiscordCreateInviteNode extends AbstractDiscordNode

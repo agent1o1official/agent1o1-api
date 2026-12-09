@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Bot Commands', 'Empties the bot\'s command menu.', ActionEffect::Write)]
 class TelegramDeleteMyCommandsNode extends AbstractTelegramNode

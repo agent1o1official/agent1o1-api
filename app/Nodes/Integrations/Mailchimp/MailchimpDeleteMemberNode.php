@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Member Permanently', 'Deletes a person and their history for good (for privacy requests). They can\'t be added back.', ActionEffect::Destructive)]
 class MailchimpDeleteMemberNode extends AbstractMailchimpNode

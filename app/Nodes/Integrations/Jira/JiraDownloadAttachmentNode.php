@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Download Attachment', 'Downloads a file attached to an issue as base64 (and as text when it is a text file).', ActionEffect::Read)]

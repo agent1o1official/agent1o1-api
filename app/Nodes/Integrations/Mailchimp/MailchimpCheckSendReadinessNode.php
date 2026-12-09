@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Check Campaign Is Ready', 'Runs Mailchimp\'s send checklist on a draft: is it ready to send, and if not, what is missing.', ActionEffect::Read)]
 class MailchimpCheckSendReadinessNode extends AbstractMailchimpNode

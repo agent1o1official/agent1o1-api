@@ -1,6 +1,6 @@
 <?php
 
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Notion\AbstractNotionNode;
 use App\Nodes\Integrations\Notion\NotionAppendBlocksNode;

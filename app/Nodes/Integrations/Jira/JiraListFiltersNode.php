@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Saved Filters', 'Lists the saved filters the account can use, with their JQL.', ActionEffect::Read)]
 class JiraListFiltersNode extends AbstractJiraNode

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Enums\Agents\AutonomyMode;
@@ -8,7 +9,6 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionGuard;
 use App\Services\Agents\ToolRegistry;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;

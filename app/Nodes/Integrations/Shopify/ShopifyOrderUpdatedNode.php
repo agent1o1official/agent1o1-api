@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('Order Updated', 'Lists orders that changed lately, most recently changed first. As a trigger it starts the flow each time an order changes, instantly.', ActionEffect::Read)]
 #[Trigger('Shopify: Order updated', 'Starts the flow each time an order changes (paid, fulfilled, edited, tagged), with the order as it is now.')]

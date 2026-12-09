@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Direct Message', 'Sends a private message to a person. They must share a server with the bot and allow messages from server members.', ActionEffect::External)]
 class DiscordSendDirectMessageNode extends AbstractDiscordNode

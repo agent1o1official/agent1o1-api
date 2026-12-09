@@ -2,12 +2,12 @@
 
 namespace App\Notifications\Agents;
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Notifications\AppNotification;
-use App\Services\Artifacts\DocumentRenderer;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;

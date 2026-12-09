@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools\Concerns;
 
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Exceptions\AgentTurnPausedException;
 use App\Exceptions\InsufficientCreditsException;
 use App\Exceptions\PlanLimitExceededException;

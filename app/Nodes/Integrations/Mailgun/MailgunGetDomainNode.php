@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Domain', 'Reads a sending domain with the DNS records it needs and whether each is valid.', ActionEffect::Read)]
 class MailgunGetDomainNode extends AbstractMailgunNode

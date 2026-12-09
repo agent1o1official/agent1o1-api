@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('List New Deals', 'Lists the deals created lately, newest first. As a trigger it starts the flow for each one. Checks every few minutes.', ActionEffect::Read)]
 #[Trigger('HubSpot: New deal', 'Starts the flow when a deal is created in HubSpot. Checks every few minutes.')]

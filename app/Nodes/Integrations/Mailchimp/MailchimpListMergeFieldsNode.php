@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Merge Fields', 'Lists the fields an audience keeps about each person, with their tags (FNAME, LNAME, your own).', ActionEffect::Read)]
 class MailchimpListMergeFieldsNode extends AbstractMailchimpNode

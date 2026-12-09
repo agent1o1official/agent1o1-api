@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
 use App\Enums\Agents\AgentMessageRole;
@@ -13,7 +14,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\User;
-use App\Services\Timezones\Timezones;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

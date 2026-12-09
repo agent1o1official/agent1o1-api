@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ZohoCliq;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Chat Message', 'Posts a message to a chat (a group or direct chat) by its chat id.', ActionEffect::External)]
 class ZohoCliqSendChatMessageNode extends AbstractZohoCliqNode

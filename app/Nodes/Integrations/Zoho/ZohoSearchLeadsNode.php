@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Search Leads', 'Finds leads by words in any field, or by one field\'s value.', ActionEffect::Read)]

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Find Record', 'Finds the newest record of an object whose field equals a value. Says whether one was found.', ActionEffect::Read)]
 class SalesforceFindRecordNode extends AbstractSalesforceNode

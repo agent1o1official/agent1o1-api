@@ -1,7 +1,7 @@
 <?php
 
-use App\Exceptions\Http\BlockedUrlException;
-use App\Services\Http\SsrfGuard;
+use Agent1o1\Toolbox\Http\Safety\BlockedUrlException;
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 
 $publicResolver = fn () => ['93.184.216.34'];
 

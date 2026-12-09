@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Member Count', 'Counts the members of a group or channel.', ActionEffect::Read)]
 class TelegramGetChatMemberCountNode extends AbstractTelegramNode

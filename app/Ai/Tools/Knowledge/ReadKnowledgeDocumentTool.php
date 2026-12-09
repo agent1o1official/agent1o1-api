@@ -2,10 +2,10 @@
 
 namespace App\Ai\Tools\Knowledge;
 
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\KnowledgeCitations;
-use App\Services\Agents\UntrustedContent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

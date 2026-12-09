@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Update Pull Request', 'Edits a pull request: its title, text, state or base branch. Fields you leave empty stay as they are.', ActionEffect::Write)]

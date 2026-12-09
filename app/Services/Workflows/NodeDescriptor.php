@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows;
 
-use App\Contracts\DeclaresOutputSchema;
-use App\Contracts\HasIcon;
-use App\Contracts\NodeContract;
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
+use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Enums\Triggers\TriggerNodeType;
 use App\Models\Nodes\NodeCategory;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;

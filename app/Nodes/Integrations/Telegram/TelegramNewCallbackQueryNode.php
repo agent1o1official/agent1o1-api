@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Button Pressed', 'Starts a flow when someone presses a button with callback data under a message the bot sent. Answer it with "Answer Button Press" so the button stops spinning. Needs instant delivery.', ActionEffect::Read)]
 #[Trigger('Telegram: Button pressed', 'Starts the flow when someone presses an inline button under a message the bot sent.')]

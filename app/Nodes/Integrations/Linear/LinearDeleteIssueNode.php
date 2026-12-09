@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Issue', 'Deletes an issue. Without "Delete for good" it goes to Linear\'s trash for a while; with it, it is gone at once.', ActionEffect::Destructive)]
 class LinearDeleteIssueNode extends AbstractLinearNode

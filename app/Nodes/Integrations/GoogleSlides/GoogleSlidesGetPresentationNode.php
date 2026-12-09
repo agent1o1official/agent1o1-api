@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleSlides;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Presentation', 'Reads a presentation: its title and the text on each slide.', ActionEffect::Read)]
 class GoogleSlidesGetPresentationNode extends AbstractGoogleSlidesNode

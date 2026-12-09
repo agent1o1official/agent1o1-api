@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Chat Action', 'Shows "typing…" or "sending a photo…" in a chat for a few seconds, while a longer step runs.', ActionEffect::External)]
 class TelegramSendChatActionNode extends AbstractTelegramNode

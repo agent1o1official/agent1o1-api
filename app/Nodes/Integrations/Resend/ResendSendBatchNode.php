@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Send Batch', 'Sends up to 100 different emails in one call (each with its own recipient and content). Does not take attachments or scheduling.', ActionEffect::External)]

@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Workflows\ConditionEvaluator;
+use Agent1o1\Toolbox\Support\ConditionEvaluator;
 
 it('decides each operator', function (mixed $actual, string $operator, mixed $expected, bool $result) {
     expect(ConditionEvaluator::matches($actual, $operator, $expected))->toBe($result);

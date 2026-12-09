@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Mark Estimate Accepted or Declined', 'Marks an estimate as sent, accepted or declined.', ActionEffect::Write)]
 class ZohoBooksMarkEstimateNode extends AbstractZohoBooksNode

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Slash Commands', 'Lists the bot\'s slash commands, everywhere or in one server.', ActionEffect::Read)]
 class DiscordListCommandsNode extends AbstractDiscordNode

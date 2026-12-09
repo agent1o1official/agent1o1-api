@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Move Card', 'Moves a card to another list, on the same board or another.', ActionEffect::Write)]
 class TrelloMoveCardNode extends AbstractTrelloNode

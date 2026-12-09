@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Briefings;
 
-use App\Contracts\DeclaresEffect;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Models\Assistant\Assistant;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;

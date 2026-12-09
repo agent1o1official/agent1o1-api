@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Http\LocalDevelopmentRequest;
+use Agent1o1\Toolbox\Http\Safety\LocalDevelopmentRequest;
 use App\Services\SuperAdmin\Dashboards\DashboardAccess;
 use Illuminate\Http\Request;
 

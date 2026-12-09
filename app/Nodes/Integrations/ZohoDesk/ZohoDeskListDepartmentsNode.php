@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Departments', 'Lists the departments, whose ids a new ticket needs.', ActionEffect::Read)]
 class ZohoDeskListDepartmentsNode extends AbstractZohoDeskNode

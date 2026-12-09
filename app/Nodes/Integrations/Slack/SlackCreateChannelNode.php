@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Channel', 'Creates a new Slack channel, public or private.', ActionEffect::Write)]
 class SlackCreateChannelNode extends AbstractSlackNode

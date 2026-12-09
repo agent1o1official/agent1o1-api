@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Jobs\Triggers\FireTriggerEvent;
@@ -10,7 +11,6 @@ use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\Triggers\TriggerDisabledNotification;
-use App\Services\Http\SsrfGuard;
 use App\Services\Triggers\TriggerService;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request;

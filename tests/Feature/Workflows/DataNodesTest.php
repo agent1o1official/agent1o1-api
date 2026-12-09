@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Web\HtmlDocument;
+use Agent1o1\Toolbox\Web\SelectorToXPath;
 use App\Enums\NodeRunStatus;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceDataEntry;
 use App\Nodes\DataTransform\DataStoreNode;
-use App\Services\Web\HtmlDocument;
-use App\Services\Web\SelectorToXPath;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;

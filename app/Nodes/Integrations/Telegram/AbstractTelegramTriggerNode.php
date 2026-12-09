@@ -2,10 +2,10 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\Toolbox\Nodes\Contracts\NeedsPushDelivery;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\SupportsTriggerMode;
-use App\Contracts\Triggers\NeedsPushDelivery;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**

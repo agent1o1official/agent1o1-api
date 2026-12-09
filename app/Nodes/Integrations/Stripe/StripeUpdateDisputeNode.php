@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Update Dispute', 'Adds evidence to a dispute, and sends it to the bank when you say so. Once sent it can\'t be changed.', ActionEffect::External)]
 class StripeUpdateDisputeNode extends AbstractStripeNode

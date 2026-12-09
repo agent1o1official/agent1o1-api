@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Archive Item', 'Archives an item. It can be restored from the board\'s archive for 30 days.', ActionEffect::Write)]
 class MondayArchiveItemNode extends AbstractMondayNode

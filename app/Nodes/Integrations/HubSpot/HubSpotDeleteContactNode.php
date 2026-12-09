@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Contact', 'Deletes a contact. HubSpot keeps it in the recycling bin for 90 days.', ActionEffect::Destructive)]
 class HubSpotDeleteContactNode extends AbstractHubSpotNode

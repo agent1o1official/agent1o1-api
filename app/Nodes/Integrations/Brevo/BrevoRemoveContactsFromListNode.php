@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Remove Contacts from List', 'Takes up to 150 contacts off a list by email (they stay in Brevo).', ActionEffect::Write)]
 class BrevoRemoveContactsFromListNode extends AbstractBrevoNode

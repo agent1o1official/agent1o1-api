@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Pipedrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Person', 'Deletes a person. Pipedrive keeps it for 30 days.', ActionEffect::Destructive)]
 class PipedriveDeletePersonNode extends AbstractPipedriveNode

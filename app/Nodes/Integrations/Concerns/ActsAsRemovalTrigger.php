@@ -3,7 +3,7 @@
 namespace App\Nodes\Integrations\Concerns;
 
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Services\Triggers\PresenceTracker;
+use Agent1o1\Toolbox\Support\PresenceTracker;
 
 /**
  * Defaults for a SupportsTriggerMode node that also implements

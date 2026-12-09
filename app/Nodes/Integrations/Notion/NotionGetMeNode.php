@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Connected Account', 'Gets the bot behind the connection, and the workspace it is in.', ActionEffect::Read)]
 class NotionGetMeNode extends AbstractNotionNode

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Message', 'Sends a text message to a chat, group or channel as the bot, with optional formatting, buttons and a reply.', ActionEffect::External)]
 class TelegramSendMessageNode extends AbstractTelegramNode

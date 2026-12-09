@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Contact', 'Removes a contact from an audience. This can\'t be undone.', ActionEffect::Destructive)]
 class ResendDeleteContactNode extends AbstractResendNode

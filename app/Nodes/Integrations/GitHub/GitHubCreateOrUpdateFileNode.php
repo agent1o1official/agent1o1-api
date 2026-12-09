@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Create or Update File', 'Commits a text file to a repository: makes it, or replaces it if it exists.', ActionEffect::Write)]

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Me', 'Reads the connected Asana user and their workspaces. Checks the connection works.', ActionEffect::Read)]
 class AsanaGetMeNode extends AbstractAsanaNode

@@ -3,6 +3,7 @@
 namespace App\Services\Channels;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Channels\ChannelAdapter;
@@ -23,7 +24,6 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\TurnStops;
-use App\Services\Agents\UntrustedContent;
 use App\Services\Channels\Slack\SlackMarkdown;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;

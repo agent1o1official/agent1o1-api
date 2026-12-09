@@ -1,6 +1,7 @@
 <?php
 
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\YouTube\YouTubeAddVideoToPlaylistNode;
 use App\Nodes\Integrations\YouTube\YouTubeCreatePlaylistNode;
@@ -25,7 +26,6 @@ use App\Nodes\Integrations\YouTube\YouTubeUnsubscribeFromChannelNode;
 use App\Nodes\Integrations\YouTube\YouTubeUpdatePlaylistNode;
 use App\Nodes\Integrations\YouTube\YouTubeUpdateVideoNode;
 use App\Nodes\Integrations\YouTube\YouTubeUploadVideoNode;
-use App\Services\Ai\EndpointUrlGuard;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Facades\Http;
 

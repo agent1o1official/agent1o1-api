@@ -2,11 +2,11 @@
 
 namespace App\Notifications\Auth;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Auth\AuthEvent;
 use App\Enums\Notifications\NotificationType;
 use App\Models\User;
 use App\Notifications\AppNotification;
-use App\Services\Timezones\Timezones;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\Messages\MailMessage;
 

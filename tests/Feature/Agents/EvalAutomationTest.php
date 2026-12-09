@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Agents\Workspace\EmbeddedAgent;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Agents\AutonomyMode;
@@ -15,7 +16,6 @@ use App\Models\Agents\AgentEvalSuite;
 use App\Models\User;
 use App\Notifications\Agents\EvalRegressionNotification;
 use App\Services\Agents\EvalRunner;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;

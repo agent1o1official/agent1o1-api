@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Voice Message', 'Sends an OGG (Opus), MP3 or M4A file as a voice message.', ActionEffect::External)]
 class TelegramSendVoiceNode extends AbstractTelegramNode

@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Recordings', 'Lists your cloud recordings, newest first. As a trigger it starts the flow when a new recording is ready.', ActionEffect::Read)]

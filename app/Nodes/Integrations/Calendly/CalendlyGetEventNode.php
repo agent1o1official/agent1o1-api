@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Event', 'Gets one booked meeting’s details: when, where, who is hosting and whether it was cancelled.', ActionEffect::Read)]
 class CalendlyGetEventNode extends AbstractCalendlyNode

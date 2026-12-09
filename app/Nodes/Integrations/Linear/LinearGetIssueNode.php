@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Get Issue', 'Gets one issue by its identifier (ENG-123) or id.', ActionEffect::Read)]

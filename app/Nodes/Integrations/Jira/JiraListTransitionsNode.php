@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Transitions', 'Lists the statuses an issue can move to right now, and the transition for each.', ActionEffect::Read)]
 class JiraListTransitionsNode extends AbstractJiraNode

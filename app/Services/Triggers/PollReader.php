@@ -2,15 +2,15 @@
 
 namespace App\Services\Triggers;
 
+use Agent1o1\Toolbox\Http\Safety\GuardedHttp;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
-use App\Contracts\KeepsTriggerState;
-use App\Contracts\SchedulesTriggerPolls;
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\KeepsTriggerState;
+use Agent1o1\Toolbox\Nodes\Contracts\SchedulesTriggerPolls;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\ConnectorTokens;
-use App\Services\Http\GuardedHttp;
 use App\Services\Workflows\NodeRegistry;
 use Carbon\CarbonInterface;
 use Closure;

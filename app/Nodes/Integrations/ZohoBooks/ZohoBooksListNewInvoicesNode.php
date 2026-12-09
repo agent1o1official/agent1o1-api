@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('List New Invoices', 'Lists the invoices created lately, newest first. As a trigger it starts the flow for each one. Checked every few minutes.', ActionEffect::Read)]
 #[Trigger('Zoho Books: New invoice', 'Starts the flow when an invoice is created in Zoho Books. Checked every few minutes.')]

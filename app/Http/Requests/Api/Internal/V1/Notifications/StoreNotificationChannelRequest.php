@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Notifications;
 
+use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
 use App\Enums\Workspaces\Permission;
-use App\Rules\SafeOutboundUrl;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

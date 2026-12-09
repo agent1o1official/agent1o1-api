@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\NodeCategory as NodeCategoryEnum;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory as NodeCategoryEnum;
 use Database\Seeders\Setup\NodeCategoriesDataset;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;

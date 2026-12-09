@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Teams', 'Lists the teams of the workspace, with their keys.', ActionEffect::Read)]
 class LinearListTeamsNode extends AbstractLinearNode

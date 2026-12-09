@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Issue Link Types', 'Lists the ways issues can be linked (Blocks, Duplicate, Relates...).', ActionEffect::Read)]
 class JiraListIssueLinkTypesNode extends AbstractJiraNode

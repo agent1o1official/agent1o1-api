@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Tools\Assistant\ExportFileTool;
 use App\Ai\Tools\Assistant\RunCodeTool;
@@ -12,7 +13,6 @@ use App\Models\Billing\CreditTransaction;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\User;
-use App\Services\Artifacts\DocumentRenderer;
 use App\Services\Assistant\Computer\ComputerToolProvider;
 use App\Services\Assistant\Computer\Sandboxes;
 use App\Services\Workspaces\WorkspaceService;

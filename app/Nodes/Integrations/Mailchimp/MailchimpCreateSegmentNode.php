@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Create Segment', 'Creates a tag (a static segment), optionally with some people in it.', ActionEffect::Write)]
 class MailchimpCreateSegmentNode extends AbstractMailchimpNode

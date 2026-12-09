@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Add Contacts to List', 'Puts up to 150 existing contacts on a list by email.', ActionEffect::Write)]
 class BrevoAddContactsToListNode extends AbstractBrevoNode

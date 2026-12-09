@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Flag Message', 'Flags a message for follow-up, marks the follow-up done, or clears the flag.', ActionEffect::Write)]
 class OutlookFlagMessageNode extends AbstractOutlookNode

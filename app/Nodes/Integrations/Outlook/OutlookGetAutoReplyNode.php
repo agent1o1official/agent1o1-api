@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Automatic Replies', 'Reads the out-of-office setting: whether it is on, its schedule and its messages.', ActionEffect::Read)]
 class OutlookGetAutoReplyNode extends AbstractOutlookNode

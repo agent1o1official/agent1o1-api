@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Reply to Message', 'Replies to a message in its thread (reply-all when asked).', ActionEffect::External)]
 class OutlookReplyToMessageNode extends AbstractOutlookNode

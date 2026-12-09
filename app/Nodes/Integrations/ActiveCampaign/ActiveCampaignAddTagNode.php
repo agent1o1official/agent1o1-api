@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Add Tag to Contact', 'Puts a tag on a contact, which can start automations that wait for it.', ActionEffect::Write)]
 class ActiveCampaignAddTagNode extends AbstractActiveCampaignNode

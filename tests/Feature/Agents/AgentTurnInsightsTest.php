@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Agents\AgentActionStatus;
@@ -11,7 +12,6 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Agents\AgentRunner;
 use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Responses\Data\ToolCall;
 

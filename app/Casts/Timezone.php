@@ -2,7 +2,7 @@
 
 namespace App\Casts;
 
-use App\Services\Timezones\Timezones;
+use Agent1o1\Toolbox\Support\Timezones;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 

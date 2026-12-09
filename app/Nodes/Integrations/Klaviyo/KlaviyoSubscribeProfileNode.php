@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Subscribe Profile', 'Subscribes a person to marketing email (and optionally text) on a list, creating the profile if needed. Only use it for people who agreed to hear from you. Klaviyo processes it in the background.', ActionEffect::External)]

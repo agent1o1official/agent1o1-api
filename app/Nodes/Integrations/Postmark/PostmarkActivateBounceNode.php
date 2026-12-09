@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Reactivate Bounced Address', 'Lets Postmark send to an address again after a bounce deactivated it.', ActionEffect::Write)]
 class PostmarkActivateBounceNode extends AbstractPostmarkNode

@@ -949,7 +949,7 @@ parameters:
 			path: app/Services/Triggers/Push/PostmarkSource.php
 
 		-
-			message: '#^PHPDoc tag @var with type App\\Contracts\\SupportsTriggerMode is not subtype of native type App\\Contracts\\NodeContract\.$#'
+			message: '#^PHPDoc tag @var with type Agent1o1\\Toolbox\\Nodes\\Contracts\\SupportsTriggerMode is not subtype of native type Agent1o1\\Toolbox\\Nodes\\Contracts\\NodeContract\.$#'
 			identifier: varTag.nativeType
 			count: 1
 			path: app/Services/Triggers/TriggerNodeSync.php
@@ -977,24 +977,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Services/Triggers/TriggerStatus.php
-
-		-
-			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Web/HtmlDocument.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type DOMNodeList\<DOMNameSpaceNode\|DOMNode\>\|false\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Web/HtmlDocument.php
-
-		-
-			message: '#^Call to function is_bool\(\) with float\|int\|numeric\-string will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 2
-			path: app/Services/Workflows/ConditionEvaluator.php
 
 		-
 			message: '#^Offset ''config'' on array\{key\: string, type\: string, config\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'

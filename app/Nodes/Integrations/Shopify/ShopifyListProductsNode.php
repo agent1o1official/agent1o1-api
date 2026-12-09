@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Products', 'Lists products with their variants and images, newest first. As a trigger it starts the flow once for each new product, instantly.', ActionEffect::Read)]
 #[Trigger('Shopify: New product', 'Starts the flow once for each new product, with its variants and images.')]

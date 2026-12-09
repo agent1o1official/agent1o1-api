@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Search Tasks', 'Finds tasks in a workspace by words, assignee, project or status. Asana only offers search on paid plans.', ActionEffect::Read)]
 class AsanaSearchTasksNode extends AbstractAsanaNode

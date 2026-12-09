@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Create or Update Record by External Id', 'Updates the record whose external id field has this value, or creates it. Safe to run twice.', ActionEffect::Write)]

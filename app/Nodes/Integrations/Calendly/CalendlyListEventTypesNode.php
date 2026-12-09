@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Event Types', 'Lists the kinds of meeting people can book with you, with their length and booking page.', ActionEffect::Read)]
 class CalendlyListEventTypesNode extends AbstractCalendlyNode

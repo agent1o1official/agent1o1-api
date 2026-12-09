@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\Workspace\SubmitPlanTool;
@@ -19,7 +20,6 @@ use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\Approvals\ActionApprovers;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Crypt;

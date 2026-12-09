@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('End or Redirect Call', 'Hangs up a call, cancels one that hasn\'t been answered, or sends it to new TwiML while it is going.', ActionEffect::Write)]

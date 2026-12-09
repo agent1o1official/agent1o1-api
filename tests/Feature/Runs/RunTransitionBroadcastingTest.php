@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
@@ -15,7 +16,6 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentRunner;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;

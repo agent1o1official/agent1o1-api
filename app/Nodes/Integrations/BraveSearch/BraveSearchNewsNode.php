@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\BraveSearch;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Search News', 'Searches recent news articles and returns the headlines, addresses, sources and how old each is.', ActionEffect::Read)]
 class BraveSearchNewsNode extends AbstractBraveSearchNode

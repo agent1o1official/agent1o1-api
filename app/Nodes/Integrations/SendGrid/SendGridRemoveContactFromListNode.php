@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Remove Contact from List', 'Takes a contact off a marketing list. They stay in SendGrid.', ActionEffect::Write)]
 class SendGridRemoveContactFromListNode extends AbstractSendGridNode

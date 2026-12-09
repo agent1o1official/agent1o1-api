@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Account', 'Gets the account the token belongs to: its email, alias and language.', ActionEffect::Read)]
 class TypeformGetMeNode extends AbstractTypeformNode

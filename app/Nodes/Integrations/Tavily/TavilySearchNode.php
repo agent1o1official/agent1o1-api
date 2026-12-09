@@ -3,10 +3,10 @@
 namespace App\Nodes\Integrations\Tavily;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
-use App\Services\Agents\UntrustedContent;
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use InvalidArgumentException;
 
 #[Node('Search', 'Searches the web and returns the relevant text of each page, plus an optional short answer. Built to feed an AI step.', ActionEffect::Read)]

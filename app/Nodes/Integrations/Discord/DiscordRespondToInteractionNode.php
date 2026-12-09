@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Respond to Slash Command or Button', 'Answers a slash command or button press, within 15 minutes of it: fills in the "thinking…" reply, or sends another message (which can be private to the person).', ActionEffect::External)]
 class DiscordRespondToInteractionNode extends AbstractDiscordNode

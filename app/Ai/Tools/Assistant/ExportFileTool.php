@@ -2,10 +2,10 @@
 
 namespace App\Ai\Tools\Assistant;
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Enums\Assistant\AssistantToolEffect;
 use App\Models\Assistant\AssistantSession;
-use App\Services\Artifacts\DocumentRenderer;
 use App\Services\Assistant\Computer\Sandboxes;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Tools\Request;

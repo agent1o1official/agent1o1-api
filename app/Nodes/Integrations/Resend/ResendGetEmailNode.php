@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Email', 'Reads a sent email: its recipients, subject and latest status (delivered, bounced, opened...).', ActionEffect::Read)]
 class ResendGetEmailNode extends AbstractResendNode

@@ -2,15 +2,15 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Contracts\DeclaresEffect;
-use App\Contracts\DeclaresOutputSchema;
-use App\Contracts\NodeContract;
-use App\Enums\NodeCategory;
 use App\Models\Ai\ModelCatalog;
-use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;

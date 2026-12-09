@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Shop', 'Reads the store\'s name, currency, plan and time zone.', ActionEffect::Read)]
 class ShopifyGetShopNode extends AbstractShopifyNode

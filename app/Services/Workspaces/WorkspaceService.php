@@ -2,13 +2,13 @@
 
 namespace App\Services\Workspaces;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\TriggerType;
 use App\Enums\Workspaces\Role;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\Policies\FreeCreditPolicy;
-use App\Services\Timezones\Timezones;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

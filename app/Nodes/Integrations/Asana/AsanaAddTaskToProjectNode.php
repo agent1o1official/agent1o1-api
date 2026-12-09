@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Add Task to Project', 'Puts a task in a project, and in a section of it if you pick one. A task can be in many projects.', ActionEffect::Write)]
 class AsanaAddTaskToProjectNode extends AbstractAsanaNode

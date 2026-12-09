@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\System\Checks;
 
-use App\Services\Http\LocalDevelopmentRequest;
+use Agent1o1\Toolbox\Http\Safety\LocalDevelopmentRequest;
 
 /**
  * Whether the app is configured for the place it is served from. A server

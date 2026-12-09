@@ -2,9 +2,9 @@
 
 namespace App\Services\Notifications;
 
-use App\Exceptions\Http\BlockedUrlException;
+use Agent1o1\Toolbox\Http\Safety\BlockedUrlException;
+use Agent1o1\Toolbox\Http\Safety\GuardedHttp;
 use App\Models\Notifications\NotificationChannel;
-use App\Services\Http\GuardedHttp;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;

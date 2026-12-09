@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Bot Added or Removed', 'Starts a flow when the bot is added to, or removed from, a chat, or its rights there change. Needs instant delivery.', ActionEffect::Read)]
 #[Trigger('Telegram: Bot added or removed', 'Starts the flow when the bot is added to, removed from or blocked in a chat.')]

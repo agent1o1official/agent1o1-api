@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Unsubscribe Member', 'Unsubscribes a person from an audience. They stay on it as unsubscribed, so they can\'t be emailed.', ActionEffect::Write)]
 class MailchimpUnsubscribeMemberNode extends AbstractMailchimpNode

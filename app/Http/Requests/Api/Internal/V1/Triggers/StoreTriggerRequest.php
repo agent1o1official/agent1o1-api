@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Triggers;
 
+use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
 use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Enums\Connectors\ConnectorCredentialScope;
@@ -11,7 +12,6 @@ use App\Enums\Triggers\WebhookAuthentication;
 use App\Listeners\Agents\SendAgentReport;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;
-use App\Rules\SafeOutboundUrl;
 use App\Rules\Timezone;
 use App\Rules\TriggerReader;
 use App\Services\Channels\TriggerChannelPosts;

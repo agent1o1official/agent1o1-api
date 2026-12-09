@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Subscribers', 'Lists the people subscribed to the connected account\'s channel. Only subscribers who made their subscriptions public are listed.', ActionEffect::Read)]

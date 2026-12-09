@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Triggers\TriggerType;
 use App\Exceptions\PlanLimitExceededException;
@@ -9,7 +10,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
-use App\Services\Timezones\Timezones;
 use App\Services\Triggers\TriggerService;
 use Carbon\CarbonInterface;
 use Cron\CronExpression;

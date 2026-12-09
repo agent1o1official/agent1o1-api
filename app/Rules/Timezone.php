@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use App\Services\Timezones\Timezones;
+use Agent1o1\Toolbox\Support\Timezones;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

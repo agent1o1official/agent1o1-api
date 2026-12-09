@@ -7,12 +7,7 @@ use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Folder;
 use App\Models\Workflows\Tag;
-use App\Nodes\DataTransform\PageToMarkdownNode;
-use App\Nodes\DataTransform\StringNode;
-use App\Nodes\DataTransform\TableNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsCreateSpreadsheetNode;
-use App\Nodes\Integrations\Tavily\TavilyExtractNode;
-use App\Nodes\Integrations\Tavily\TavilySearchNode;
 use App\Services\Agents\Approvals\TrustRules;
 use App\Services\Agents\Tools\ConnectedTools;
 use App\Services\Workflows\Engine\RunCanceller;
@@ -22,8 +17,7 @@ use App\Services\Workflows\WorkflowRunner;
 /**
  * The code that becomes the workflows package and the agents package. The two
  * must not use each other, and the nodes (the future toolbox package) must
- * use neither. `App\Enums\Agents` is left out on purpose: `ActionEffect` lives
- * there today but belongs to the nodes.
+ * use neither.
  */
 $workflowEngine = [
     'App\Services\Workflows',
@@ -43,6 +37,7 @@ $agentEngine = [
     'App\Services\Agents',
     'App\Models\Agents',
     'App\Actions\Agents',
+    'App\Enums\Agents',
     'App\Jobs\Agents',
     'App\Jobs\Knowledge',
     'App\Events\Agents',
@@ -101,18 +96,12 @@ arch('agent code does not use workflow code')
     ]);
 
 /**
- * Known crossings: helpers the nodes need that still live in the engines
- * (`UntrustedContent`, `ConditionEvaluator` and a Google Sheets options
- * source). They move into the toolbox package with the nodes.
+ * Known crossing: the Google Sheets options source that still lives with the
+ * workflow engine. It moves into the toolbox package with the nodes.
  */
 arch('node code does not use either engine')
     ->expect(['App\Nodes\Integrations', 'App\Nodes\DataTransform', 'App\Integrations'])
     ->not->toUse([...$agentEngine, ...$workflowEngineWithoutRuns])
     ->ignoring([
         GoogleSheetsCreateSpreadsheetNode::class,
-        PageToMarkdownNode::class,
-        StringNode::class,
-        TableNode::class,
-        TavilyExtractNode::class,
-        TavilySearchNode::class,
     ]);

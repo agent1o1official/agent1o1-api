@@ -2,10 +2,10 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
-use App\Services\Agents\UntrustedContent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

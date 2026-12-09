@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Get Board', 'Reads a board with its groups and columns (the ids to use when writing values).', ActionEffect::Read)]

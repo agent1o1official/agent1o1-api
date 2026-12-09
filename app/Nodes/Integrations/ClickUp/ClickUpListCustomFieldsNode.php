@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Custom Fields', 'Lists the custom fields available on a list, with their ids and types.', ActionEffect::Read)]
 class ClickUpListCustomFieldsNode extends AbstractClickUpNode

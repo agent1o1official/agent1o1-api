@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Remind Signer', 'Sends a signer a reminder to sign. Dropbox Sign allows one reminder per signer every so often.', ActionEffect::External)]

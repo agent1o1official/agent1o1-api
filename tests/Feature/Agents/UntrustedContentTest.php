@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
@@ -14,8 +16,6 @@ use App\Models\Workflows\Workflow;
 use App\Nodes\DataTransform\CallApiNode;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\SkillInjector;
-use App\Services\Agents\UntrustedContent;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Embeddings;

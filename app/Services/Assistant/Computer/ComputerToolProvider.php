@@ -2,13 +2,13 @@
 
 namespace App\Services\Assistant\Computer;
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Tools\Assistant\ExportFileTool;
 use App\Ai\Tools\Assistant\RunCodeTool;
 use App\Contracts\Assistant\ProvidesAssistantTools;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantSession;
-use App\Services\Artifacts\DocumentRenderer;
 
 /**
  * Making things: files for the owner, and (where the plan and server allow

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
@@ -23,7 +24,6 @@ use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
-use App\Services\Http\SsrfGuard;
 use App\Services\Triggers\TriggerService;
 use App\Services\Workflows\Engine\RunCanceller;
 use App\Services\Workspaces\WorkspaceService;

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Set Column Value', 'Sets one column of an item from plain text: a status label, a number, text, a date (2026-03-31).', ActionEffect::Write)]
 class MondaySetColumnNode extends AbstractMondayNode

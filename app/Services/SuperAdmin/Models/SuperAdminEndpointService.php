@@ -3,11 +3,11 @@
 namespace App\Services\SuperAdmin\Models;
 
 use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
+use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\AiEndpoint;
 use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdmin;
-use App\Services\Ai\EndpointUrlGuard;
 use App\Services\Ai\OperatorEndpoints;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Support\Facades\DB;

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Email Templates', 'Lists the transactional email templates.', ActionEffect::Read)]
 class BrevoListTemplatesNode extends AbstractBrevoNode

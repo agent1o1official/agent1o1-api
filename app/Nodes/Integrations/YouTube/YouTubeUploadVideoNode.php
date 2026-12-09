@@ -2,12 +2,12 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use App\Integrations\YouTube\YouTubeUploadClient;
-use App\Services\Ai\EndpointUrlGuard;
 use InvalidArgumentException;
 
 #[Node('Upload Video', 'Uploads a video from a link to the connected account\'s channel. Costs 1,600 of your daily YouTube quota units. Videos from API projects Google has not audited stay private.', ActionEffect::Write)]

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('New Message', 'Starts a flow when someone sends the bot a message, or posts in a group it is in. Optionally only a command such as /start, a chat or a kind of chat. Needs instant delivery: Telegram does not list messages.', ActionEffect::Read)]
 #[Trigger('Telegram: New message', 'Starts the flow when the bot receives a message.')]

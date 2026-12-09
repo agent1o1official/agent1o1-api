@@ -4,9 +4,9 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Add Attachment', 'Attaches a file to an issue, from text or from base64 content (for example from a Drive or Gmail step).', ActionEffect::External)]

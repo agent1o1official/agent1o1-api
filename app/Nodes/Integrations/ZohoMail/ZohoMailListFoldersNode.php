@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ZohoMail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Folders', 'Lists the folders of the mail account, with their ids.', ActionEffect::Read)]
 class ZohoMailListFoldersNode extends AbstractZohoMailNode

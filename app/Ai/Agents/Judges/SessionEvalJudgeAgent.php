@@ -2,11 +2,11 @@
 
 namespace App\Ai\Agents\Judges;
 
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;
-use App\Services\Agents\UntrustedContent;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent as AgentContract;
 use Laravel\Ai\Contracts\HasStructuredOutput;

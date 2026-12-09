@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Items', 'Lists the items of a board, newest first, optionally only one group\'s. Each item\'s column values are keyed by column title and by id.', ActionEffect::Read)]
 class MondayListItemsNode extends AbstractMondayNode

@@ -2,7 +2,7 @@
 
 namespace App\Services\Setup\Datasets;
 
-use App\Enums\NodeCategory as NodeCategoryEnum;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory as NodeCategoryEnum;
 use App\Enums\Setup\Ownership;
 use App\Models\Nodes\NodeCategory;
 use App\Services\Setup\AbstractSetupDataset;

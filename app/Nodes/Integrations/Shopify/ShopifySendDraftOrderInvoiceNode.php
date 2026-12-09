@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Send Draft Order Invoice', 'Emails the customer a link to pay a draft order.', ActionEffect::External)]
 class ShopifySendDraftOrderInvoiceNode extends AbstractShopifyNode

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Enums\Notifications\NotificationCategory;
 use App\Enums\Notifications\NotificationType;
 use App\Enums\Workspaces\Role;
@@ -11,7 +12,6 @@ use App\Models\Notifications\NotificationPreference;
 use App\Models\Notifications\NotificationRoute;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Http\SsrfGuard;
 use App\Services\Notifications\NotificationLinks;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Str;

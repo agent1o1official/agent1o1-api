@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Member Activity', 'Lists what a person did with your emails: opens, clicks, bounces and unsubscribes.', ActionEffect::Read)]
 class MailchimpGetMemberActivityNode extends AbstractMailchimpNode

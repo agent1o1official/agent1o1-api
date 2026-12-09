@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Verify Domain', 'Asks Resend to check a domain\'s DNS records again.', ActionEffect::Write)]
 class ResendVerifyDomainNode extends AbstractResendNode

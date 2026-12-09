@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Run COQL Query', 'Runs a COQL query (Zoho\'s SQL-like language) and returns the records it finds. Without a LIMIT it follows the pages up to the limit.', ActionEffect::Read)]

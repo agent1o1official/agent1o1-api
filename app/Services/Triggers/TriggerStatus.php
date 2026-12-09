@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers;
 
-use App\Contracts\Triggers\NeedsPushDelivery;
+use Agent1o1\Toolbox\Nodes\Contracts\NeedsPushDelivery;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Enums\Triggers\TriggerType;

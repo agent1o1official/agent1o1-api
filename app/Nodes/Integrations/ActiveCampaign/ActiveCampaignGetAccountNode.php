@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Current User', 'Gets the user the API key belongs to.', ActionEffect::Read)]
 class ActiveCampaignGetAccountNode extends AbstractActiveCampaignNode

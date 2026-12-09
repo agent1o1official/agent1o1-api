@@ -162,14 +162,19 @@
             "dist": {
                 "type": "path",
                 "url": "packages/toolbox",
-                "reference": "95e20d4e94f1236761de5aa08d4aaa94c6fd4a4b"
+                "reference": "5ae15f3cb05e671dd9c58fa8c73a24c644019d24"
             },
             "require": {
+                "dompdf/dompdf": "^3.1",
+                "illuminate/cache": "^13.0",
                 "illuminate/console": "^13.0",
                 "illuminate/filesystem": "^13.0",
                 "illuminate/http": "^13.0",
                 "illuminate/support": "^13.0",
+                "league/commonmark": "^2.10",
                 "php": "^8.5",
+                "phpoffice/phpspreadsheet": "^5.10",
+                "phpoffice/phpword": "^1.4",
                 "psr/http-message": "^2.0",
                 "symfony/finder": "^7.4|^8.0"
             },

@@ -1,7 +1,7 @@
 <?php
 
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\Connector;

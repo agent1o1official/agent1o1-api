@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Dispute', 'Reads one dispute, with its reason, status and the date the evidence is due.', ActionEffect::Read)]
 class StripeGetDisputeNode extends AbstractStripeNode

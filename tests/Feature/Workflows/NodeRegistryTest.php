@@ -1,6 +1,6 @@
 <?php
 
-use App\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use App\Models\Nodes\NodeCategory;
 use App\Nodes\AiAutomation\AskAiNode;
 use App\Nodes\DataTransform\ArrayNode;

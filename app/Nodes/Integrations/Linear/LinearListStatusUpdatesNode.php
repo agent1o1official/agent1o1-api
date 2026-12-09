@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Project Updates', 'Lists the status updates (health reports) posted on projects, newest first.', ActionEffect::Read)]
 class LinearListStatusUpdatesNode extends AbstractLinearNode

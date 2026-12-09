@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Search Places', 'Finds businesses and places from a search like “dentists in Leeds”, with their address, phone, website and rating.', ActionEffect::Read)]

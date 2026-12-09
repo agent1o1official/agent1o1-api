@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Lead', 'Reads a lead by id. Says whether it exists.', ActionEffect::Read)]
 class ZohoGetLeadNode extends AbstractZohoNode

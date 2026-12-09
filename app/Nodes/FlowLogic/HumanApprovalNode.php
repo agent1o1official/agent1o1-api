@@ -2,7 +2,7 @@
 
 namespace App\Nodes\FlowLogic;
 
-use App\Enums\NodeCategory;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use App\Enums\Workflows\FlowControlNodeType;
 
 /**

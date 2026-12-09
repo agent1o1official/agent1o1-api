@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('Product Updated', 'Lists products that changed lately. As a trigger it starts the flow each time a product changes, instantly.', ActionEffect::Read)]
 #[Trigger('Shopify: Product updated', 'Starts the flow each time a product changes (price, stock, description), with the product as it is now.')]

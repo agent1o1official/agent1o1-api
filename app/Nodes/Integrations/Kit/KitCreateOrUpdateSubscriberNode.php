@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Add or Update Subscriber', 'Adds a subscriber, or updates their first name and fields if the email is already there. Safe to run twice.', ActionEffect::External)]
 class KitCreateOrUpdateSubscriberNode extends AbstractKitNode

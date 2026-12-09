@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Recently Changed Contacts', 'Lists the contacts that were added or edited most recently.', ActionEffect::Read)]

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Button Clicked', 'Starts a flow when someone presses a button (or picks from a menu) under a message the bot sent. Give the button a custom_id in "Send Message". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.', ActionEffect::Read)]
 #[Trigger('Discord: Button clicked', 'Starts the flow when someone presses a button under a message the bot sent.')]

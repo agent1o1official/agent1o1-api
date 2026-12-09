@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Casts\Timezone;
 use App\Enums\Onboarding\DiscoverySource;
 use App\Enums\Onboarding\JobRole;
@@ -19,7 +20,6 @@ use App\Models\Referrals\ReferralCode;
 use App\Models\Referrals\ReferralReward;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Timezones\Timezones;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;

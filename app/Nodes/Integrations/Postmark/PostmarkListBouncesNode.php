@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Bounces', 'Lists the bounces, newest first, by type or time. As a trigger it starts the flow for each new bounce.', ActionEffect::Read)]

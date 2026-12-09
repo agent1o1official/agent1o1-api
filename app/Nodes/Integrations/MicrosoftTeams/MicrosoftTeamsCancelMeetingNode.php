@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Cancel Meeting', 'Cancels a meeting you organise and sends the attendees a cancellation with your note.', ActionEffect::Destructive)]
 class MicrosoftTeamsCancelMeetingNode extends AbstractMicrosoftTeamsNode

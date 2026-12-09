@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Timezones;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
-use App\Services\Timezones\Timezones;
 use Illuminate\Http\JsonResponse;
 
 /**

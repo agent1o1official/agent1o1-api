@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Update Form', 'Changes a form\'s title, language, visibility or workspace, or applies your own JSON Patch operations. Only what is filled in changes.', ActionEffect::Write)]

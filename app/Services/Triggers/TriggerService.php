@@ -3,6 +3,7 @@
 namespace App\Services\Triggers;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Triggers\TriggerEventStatus;
@@ -19,7 +20,6 @@ use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CreditGate;
 use App\Services\Billing\PlanLimitGate;
-use App\Services\Workflows\ConditionEvaluator;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;

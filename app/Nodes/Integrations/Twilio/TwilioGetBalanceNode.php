@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Balance', 'Gets how much credit the account has left.', ActionEffect::Read)]
 class TwilioGetBalanceNode extends AbstractTwilioNode

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Check Availability', 'Returns the busy time slots of one or more calendars in a time window.', ActionEffect::Read)]
 class GoogleCalendarCheckAvailabilityNode extends AbstractGoogleCalendarNode

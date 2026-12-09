@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Modules', 'Lists the modules (Leads, Deals, your own) you can create records in.', ActionEffect::Read)]
 class ZohoListModulesNode extends AbstractZohoNode

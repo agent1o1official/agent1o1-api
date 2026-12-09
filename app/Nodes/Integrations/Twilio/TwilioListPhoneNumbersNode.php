@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Phone Numbers', 'Lists the phone numbers of the account, with what each can do and where it sends messages.', ActionEffect::Read)]
 class TwilioListPhoneNumbersNode extends AbstractTwilioNode

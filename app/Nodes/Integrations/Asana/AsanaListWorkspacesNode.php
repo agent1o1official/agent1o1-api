@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Workspaces', 'Lists the workspaces and organisations the user belongs to.', ActionEffect::Read)]
 class AsanaListWorkspacesNode extends AbstractAsanaNode

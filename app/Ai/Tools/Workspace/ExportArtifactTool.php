@@ -2,11 +2,11 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
-use App\Services\Artifacts\DocumentRenderer;
 use App\Services\Secrets\PlatformSecrets;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;

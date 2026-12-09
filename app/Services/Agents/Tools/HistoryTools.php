@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
 use App\Models\User;
 use App\Services\Agents\ConversationSearch;
-use App\Services\Timezones\Timezones;
 
 /**
  * For a member's turn of a top-level conversation, once there are earlier

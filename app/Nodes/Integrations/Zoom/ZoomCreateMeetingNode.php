@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Create Meeting', 'Creates a Zoom meeting at a set time, or an instant one, and returns the link to share with attendees.', ActionEffect::Write)]

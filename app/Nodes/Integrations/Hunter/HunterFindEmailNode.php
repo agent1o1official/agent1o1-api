@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Hunter;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Find Email', 'Finds the most likely work email for a person from their name and their company’s domain, with a confidence score.', ActionEffect::Read)]

@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Runs\RunContext;
 use App\Ai\Tools\Workspace\NodeTool;
-use App\Contracts\NodeContract;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentToolBinding;
 use App\Models\Agents\DocumentEmbedding;

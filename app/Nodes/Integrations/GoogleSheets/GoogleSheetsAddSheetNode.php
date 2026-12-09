@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Add Sheet Tab', 'Adds a new tab to an existing spreadsheet.', ActionEffect::Write)]
 class GoogleSheetsAddSheetNode extends AbstractGoogleSheetsNode

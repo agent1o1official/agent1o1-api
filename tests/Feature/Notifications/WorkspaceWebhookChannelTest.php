@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Enums\Notifications\DeliveryStatus;
 use App\Jobs\Notifications\DeliverIntegrationJob;
 use App\Models\Notifications\NotificationChannel;
 use App\Models\Notifications\NotificationDelivery;
 use App\Models\User;
 use App\Notifications\Workspace\IntegrationChannelDisabledNotification;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

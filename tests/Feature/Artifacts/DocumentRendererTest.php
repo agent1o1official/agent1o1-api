@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Artifacts\DocumentRenderer;
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use PhpOffice\PhpSpreadsheet\IOFactory as SpreadsheetIOFactory;
 use PhpOffice\PhpWord\IOFactory as WordIOFactory;
 

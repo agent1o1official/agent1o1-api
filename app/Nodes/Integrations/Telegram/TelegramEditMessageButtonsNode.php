@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Edit Message Buttons', 'Replaces or removes the buttons under a message the bot sent, without touching its text.', ActionEffect::Write)]
 class TelegramEditMessageButtonsNode extends AbstractTelegramNode

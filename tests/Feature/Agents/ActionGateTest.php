@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Agents\Judges\ActionReviewerAgent;
-use App\Enums\Agents\ActionEffect;
 use App\Enums\Agents\ActionRisk;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\ActionVerdict;

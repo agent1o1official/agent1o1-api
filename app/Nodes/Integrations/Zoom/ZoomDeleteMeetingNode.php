@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Delete Meeting', 'Deletes a meeting, and can tell registered attendees it was cancelled.', ActionEffect::Destructive)]
 class ZoomDeleteMeetingNode extends AbstractZoomNode

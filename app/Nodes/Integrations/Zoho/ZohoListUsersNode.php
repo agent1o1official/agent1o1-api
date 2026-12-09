@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Users', 'Lists the active users, to assign records to.', ActionEffect::Read)]
 class ZohoListUsersNode extends AbstractZohoNode

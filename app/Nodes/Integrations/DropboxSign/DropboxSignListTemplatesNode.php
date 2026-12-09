@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Templates', 'Lists your Dropbox Sign templates with their IDs and the roles each expects, to pick the one to send.', ActionEffect::Read)]
 class DropboxSignListTemplatesNode extends AbstractDropboxSignNode

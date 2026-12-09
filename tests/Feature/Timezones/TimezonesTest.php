@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Models\User;
-use App\Services\Timezones\Timezones;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 

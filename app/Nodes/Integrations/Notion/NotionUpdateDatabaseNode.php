@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Update Database', 'Renames a database, changes its description, or adds, renames and removes columns.', ActionEffect::Write)]
 class NotionUpdateDatabaseNode extends AbstractNotionNode

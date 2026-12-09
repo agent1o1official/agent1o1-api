@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleForms;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use InvalidArgumentException;
 
 #[Node('Delete Question', 'Removes a question (or section) from a form, found by its title, item id or question id. Answers already given to it stay in the responses.', ActionEffect::Destructive)]

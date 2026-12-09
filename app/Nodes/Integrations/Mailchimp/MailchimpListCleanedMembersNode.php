@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('List Cleaned Members', 'Lists the people Mailchimp removed after a bounce, newest first. As a trigger it starts the flow for each one.', ActionEffect::Read)]
 #[Trigger('Mailchimp: Member cleaned', 'Starts the flow when Mailchimp cleans an address from an audience (it bounced).')]

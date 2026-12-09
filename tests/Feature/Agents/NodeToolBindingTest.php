@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Models\Agents\AgentToolBinding;
 use App\Models\Runs\Run;
 use App\Nodes\DataTransform\CallApiNode;
 use App\Nodes\DataTransform\RunCodeNode;
 use App\Nodes\FlowLogic\RouterNode;
-use App\Services\Http\SsrfGuard;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Tools\Request;

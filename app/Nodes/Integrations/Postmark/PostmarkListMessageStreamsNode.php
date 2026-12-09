@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Message Streams', 'Lists the server\'s message streams (transactional, broadcast, inbound).', ActionEffect::Read)]
 class PostmarkListMessageStreamsNode extends AbstractPostmarkNode

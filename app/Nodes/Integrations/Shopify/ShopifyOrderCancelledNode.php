@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 
 #[Node('Order Cancelled', 'Lists orders that were cancelled, most recently changed first. As a trigger it starts the flow once for each cancelled order, instantly.', ActionEffect::Read)]
 #[Trigger('Shopify: Order cancelled', 'Starts the flow once when an order is cancelled, with the reason and the order.')]

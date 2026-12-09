@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Current User', 'Gets the connected person’s name, email, timezone and personal booking page.', ActionEffect::Read)]
 class CalendlyGetCurrentUserNode extends AbstractCalendlyNode

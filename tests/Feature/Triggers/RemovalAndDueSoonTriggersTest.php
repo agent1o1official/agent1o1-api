@@ -1,7 +1,8 @@
 <?php
 
-use App\Contracts\KeepsTriggerState;
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\KeepsTriggerState;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Support\PresenceTracker;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -15,7 +16,6 @@ use App\Nodes\Integrations\GoogleDrive\GoogleDriveListTrashedFilesNode;
 use App\Nodes\Integrations\GoogleSheets\GoogleSheetsListDeletedRowsNode;
 use App\Nodes\Integrations\GoogleTasks\GoogleTasksListDueSoonTasksNode;
 use App\Nodes\Integrations\Notion\NotionListDeletedDatabaseItemsNode;
-use App\Services\Triggers\PresenceTracker;
 use App\Services\Triggers\TriggerSampler;
 use App\Services\Workflows\NodeRegistry;
 use App\Services\Workspaces\WorkspaceService;

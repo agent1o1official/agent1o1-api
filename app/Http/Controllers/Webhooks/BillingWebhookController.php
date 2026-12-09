@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use Agent1o1\Toolbox\Http\Safety\LocalDevelopmentRequest;
 use App\Enums\Billing\PaymentGateway;
 use App\Http\Controllers\Controller;
 use App\Services\Billing\Webhooks\WebhookIngestor;
-use App\Services\Http\LocalDevelopmentRequest;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 

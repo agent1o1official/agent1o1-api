@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Contracts\NeedsPushDelivery;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\Triggers\NeedsPushDelivery;
 
 /**
  * A reaction someone took off a message. Slack never lists removals, so this

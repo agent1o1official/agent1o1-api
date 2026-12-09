@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Task', 'Reads a task with its status, assignees, tags, dates and subtasks.', ActionEffect::Read)]
 class ClickUpGetTaskNode extends AbstractClickUpNode

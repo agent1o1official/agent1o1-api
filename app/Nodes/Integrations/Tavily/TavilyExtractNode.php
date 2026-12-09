@@ -3,10 +3,10 @@
 namespace App\Nodes\Integrations\Tavily;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
-use App\Services\Agents\UntrustedContent;
+use Agent1o1\Toolbox\Support\UntrustedContent;
 use InvalidArgumentException;
 
 #[Node('Extract Pages', 'Reads the full text of up to ten web pages, including ones a plain fetch cannot, and returns each as clean text.', ActionEffect::Read)]

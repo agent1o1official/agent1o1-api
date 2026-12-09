@@ -2,11 +2,11 @@
 
 namespace App\Services\Assistant\Triggers;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Assistant\AssistantTriggerStatus;
 use App\Enums\Assistant\AssistantTriggerType;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantTrigger;
-use App\Services\Timezones\Timezones;
 use Cron\CronExpression;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;

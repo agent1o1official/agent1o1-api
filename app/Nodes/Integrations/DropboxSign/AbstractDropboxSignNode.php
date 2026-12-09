@@ -4,13 +4,13 @@ namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
+use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
+use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Contracts\DeclaresEffect;
-use App\Contracts\DeclaresOutputSchema;
-use App\Contracts\NodeContract;
 use App\Integrations\DropboxSign\DropboxSignClient;
-use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;

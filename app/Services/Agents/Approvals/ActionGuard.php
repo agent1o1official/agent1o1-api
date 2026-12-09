@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\ActionEffect;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\ActionVerdict;
 use App\Enums\Agents\AgentActionStatus;

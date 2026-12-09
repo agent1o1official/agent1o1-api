@@ -2,6 +2,7 @@
 
 namespace App\Models\Triggers;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Enums\Triggers\TriggerType;
@@ -11,7 +12,6 @@ use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceMember;
 use App\Notifications\Triggers\TriggerDisabledNotification;
 use App\Services\Notifications\NotificationDispatcher;
-use App\Services\Timezones\Timezones;
 use App\Services\Triggers\Push\PushSources;
 use Carbon\CarbonInterface;
 use Cron\CronExpression;

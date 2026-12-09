@@ -1,8 +1,8 @@
 <?php
 
-use App\Exceptions\Http\BlockedUrlException;
-use App\Services\Http\GuardedHttp;
-use App\Services\Http\SsrfGuard;
+use Agent1o1\Toolbox\Http\Safety\BlockedUrlException;
+use Agent1o1\Toolbox\Http\Safety\GuardedHttp;
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Remove Task from Project', 'Takes a task out of a project. The task itself stays.', ActionEffect::Write)]
 class AsanaRemoveTaskFromProjectNode extends AbstractAsanaNode

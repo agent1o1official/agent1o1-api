@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Enums\Agents\KnowledgeSourceStatus;
 use App\Enums\Connectors\ConnectorCredentialScope;
@@ -11,7 +12,6 @@ use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Services\Agents\Knowledge\KnowledgeSync;
 use App\Services\Agents\KnowledgeBase;
-use App\Services\Http\SsrfGuard;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;

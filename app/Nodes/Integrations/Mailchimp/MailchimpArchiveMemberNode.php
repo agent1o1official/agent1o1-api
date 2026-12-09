@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Archive Member', 'Archives a person: removes them from the audience\'s active list but keeps their history, and they can be added again.', ActionEffect::Destructive)]
 class MailchimpArchiveMemberNode extends AbstractMailchimpNode

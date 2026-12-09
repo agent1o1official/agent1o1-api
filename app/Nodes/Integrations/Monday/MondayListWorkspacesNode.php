@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Workspaces', 'Lists the workspaces the user can see.', ActionEffect::Read)]
 class MondayListWorkspacesNode extends AbstractMondayNode

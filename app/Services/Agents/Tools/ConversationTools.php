@@ -2,12 +2,12 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Tools\Workspace\ExportArtifactTool;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
 use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\AgentSession;
-use App\Services\Artifacts\DocumentRenderer;
 
 /**
  * Tools that work on the conversation itself, so only when there is one:

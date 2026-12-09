@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Assistant;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Assistant\AssistantBriefingType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Api\Internal\V1\Assistant\Concerns\ResolvesOwnAssistant;
@@ -15,7 +16,6 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Assistant\Briefings\BriefingScheduler;
 use App\Services\Assistant\Briefings\BriefingSources;
 use App\Services\Assistant\Meetings\MeetingPrepScheduler;
-use App\Services\Timezones\Timezones;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

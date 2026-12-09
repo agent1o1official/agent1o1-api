@@ -2,13 +2,13 @@
 
 namespace App\Services\Agents\Knowledge\Readers;
 
+use Agent1o1\Toolbox\Http\Safety\BlockedUrlException;
+use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Enums\Agents\KnowledgeSourceType;
-use App\Exceptions\Http\BlockedUrlException;
 use App\Integrations\Web\LinkClient;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\Knowledge\KnowledgeBatch;
 use App\Services\Agents\Knowledge\KnowledgeDocumentData;
-use App\Services\Http\SsrfGuard;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
 use RuntimeException;

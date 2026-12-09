@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Account', 'Gets the Brevo account: its company, plan and credits.', ActionEffect::Read)]
 class BrevoGetAccountNode extends AbstractBrevoNode

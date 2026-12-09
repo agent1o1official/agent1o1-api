@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use RuntimeException;
 
 #[Node('Get Captions', 'Reads the captions (transcript) of one of your own videos. YouTube only gives captions to the video\'s owner. Costs about 250 quota units.', ActionEffect::Read)]

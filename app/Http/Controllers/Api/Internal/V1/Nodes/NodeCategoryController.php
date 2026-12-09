@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Nodes;
 
-use App\Enums\NodeCategory as NodeCategoryEnum;
+use Agent1o1\Toolbox\Nodes\Enums\NodeCategory as NodeCategoryEnum;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Nodes\UpdateNodeCategoryPinRequest;
 use App\Http\Resources\Api\Internal\V1\Nodes\NodeCategoryResource;

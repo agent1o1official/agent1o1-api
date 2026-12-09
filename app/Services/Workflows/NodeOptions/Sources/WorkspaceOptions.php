@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Ai\ModelSourceUnavailable;
 use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
@@ -9,7 +10,6 @@ use App\Models\Connectors\ConnectorCredential;
 use App\Models\Workflows\Workflow;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\WorkspaceModelView;
-use App\Services\Timezones\Timezones;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;

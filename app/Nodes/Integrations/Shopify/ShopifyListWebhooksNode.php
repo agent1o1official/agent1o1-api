@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Webhooks', 'Lists the webhooks this app has set up on the store.', ActionEffect::Read)]
 class ShopifyListWebhooksNode extends AbstractShopifyNode

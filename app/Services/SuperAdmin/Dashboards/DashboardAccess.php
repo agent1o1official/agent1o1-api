@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Dashboards;
 
-use App\Services\Http\LocalDevelopmentRequest;
+use Agent1o1\Toolbox\Http\Safety\LocalDevelopmentRequest;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\IpUtils;
 

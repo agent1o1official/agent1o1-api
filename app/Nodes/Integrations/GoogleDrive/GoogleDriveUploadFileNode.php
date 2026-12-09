@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Upload File', 'Creates a text file (a note, CSV, JSON or HTML page) in Drive.', ActionEffect::Write)]
 class GoogleDriveUploadFileNode extends AbstractGoogleDriveNode

@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Get Subscriber', 'Gets a subscriber by email or id, with their state and custom fields.', ActionEffect::Read)]
 class KitGetSubscriberNode extends AbstractKitNode

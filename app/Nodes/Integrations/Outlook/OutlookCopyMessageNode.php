@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('Copy Message to Folder', 'Puts a copy of a message in another folder. The original stays where it is.', ActionEffect::Write)]
 class OutlookCopyMessageNode extends AbstractOutlookNode

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Custom Fields', 'Lists the contact custom fields with their ids, to use in "custom fields".', ActionEffect::Read)]
 class ActiveCampaignListCustomFieldsNode extends AbstractActiveCampaignNode

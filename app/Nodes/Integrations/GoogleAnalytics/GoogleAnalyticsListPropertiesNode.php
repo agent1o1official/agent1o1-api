@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 use App\Integrations\GoogleAnalytics\GoogleAnalyticsAdminClient;
 
 #[Node('List Properties', 'Lists the GA4 properties the account can see.', ActionEffect::Read)]

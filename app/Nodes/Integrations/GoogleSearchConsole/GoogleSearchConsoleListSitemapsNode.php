@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleSearchConsole;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Agents\ActionEffect;
 
 #[Node('List Sitemaps', 'Lists a site\'s sitemaps, when they were last read and whether they have errors.', ActionEffect::Read)]
 class GoogleSearchConsoleListSitemapsNode extends AbstractGoogleSearchConsoleNode
