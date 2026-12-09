@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -26,7 +29,7 @@ use stdClass;
  * "Alice@Example.com" and "alice@example.com" are the same person.
  */
 #[Integration(key: 'mailchimp', name: 'Mailchimp')]
-abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
+abstract class AbstractMailchimpNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -352,5 +355,22 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
     protected function campaignField(string $description = 'Pick a campaign, or give its id.'): array
     {
         return Field::dynamic('Campaign', 'mailchimp.campaigns', $description, 'March newsletter');
+    }
+
+    /**
+     * Reads the Mailchimp account in the data center the key names.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $datacenter = str_contains($key, '-') ? substr(strrchr($key, '-'), 1) : '';
+
+        if (preg_match('/^[a-z]{2,4}\d{1,3}$/', $datacenter) !== 1) {
+            return $check->failed('A Mailchimp API key ends with its data center, like -us21. Copy the whole key.');
+        }
+
+        $response = $check->http()->withBasicAuth('flows', $key)->get("https://{$datacenter}.api.mailchimp.com/3.0/");
+
+        return $check->fromResponse($response, $response->json('account_name'));
     }
 }

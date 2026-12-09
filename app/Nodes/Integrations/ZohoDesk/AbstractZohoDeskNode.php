@@ -4,10 +4,12 @@ namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
@@ -25,8 +27,9 @@ use stdClass;
  * (204) when there is nothing to list.
  */
 #[Integration(key: 'zoho_desk', name: 'Zoho Desk')]
-abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
+abstract class AbstractZohoDeskNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

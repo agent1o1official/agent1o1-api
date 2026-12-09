@@ -4,10 +4,12 @@ namespace App\Nodes\Integrations\ZohoCliq;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
@@ -24,8 +26,9 @@ use stdClass;
  * chat by its id, a person by their email address.
  */
 #[Integration(key: 'zoho_cliq', name: 'Zoho Cliq')]
-abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
+abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

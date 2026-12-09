@@ -4,12 +4,16 @@ namespace App\Nodes\Integrations\Email;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\SmtpMailer;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Mime\Address;
@@ -27,7 +31,7 @@ use Throwable;
  * that is too big fails the step with a sentence saying which.
  */
 #[Integration(key: 'smtp', name: 'Email', typePrefix: 'email')]
-abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
+abstract class AbstractEmailNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -224,5 +228,19 @@ abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
             'from_name' => Field::advanced(Field::text('From name', 'Shown as the sender. Defaults to the name on the connection.')),
             'attachments' => Field::advanced(Field::list('Attachments', 'Links to files to attach (up to '.self::MAX_ATTACHMENTS.', '.(self::MAX_ATTACHMENT_BYTES / 1024 / 1024).' MB in all).', 'https://example.com/invoice.pdf')),
         ];
+    }
+
+    /**
+     * Opens a connection to the mail server and logs in, without sending anything.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        try {
+            app(SmtpMailer::class)->verify($check->data());
+        } catch (Throwable $e) {
+            return $check->failed('The mail server did not accept these settings: '.Str::limit($e->getMessage(), 200));
+        }
+
+        return $check->passed("Connected to {$check->appName}.", $check->value('from_address') ?: null);
     }
 }

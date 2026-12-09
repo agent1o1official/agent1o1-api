@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -29,7 +32,7 @@ use Throwable;
  * of a charge for a message to the wrong number.
  */
 #[Integration(key: 'twilio', name: 'Twilio')]
-abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
+abstract class AbstractTwilioNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -383,5 +386,22 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
             'from' => Field::dynamic('From number', 'twilio.numbers', 'A Twilio number of the account. Leave empty if you use a Messaging Service.', '+14155550123'),
             'messaging_service_sid' => Field::advanced(Field::dynamic('Messaging Service', 'twilio.messaging_services', 'Send through a Messaging Service (it picks the number) instead of a From number.', 'MG...')),
         ];
+    }
+
+    /**
+     * Reads the Twilio account the SID and auth token open.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $sid = $check->value('account_sid');
+        $token = $check->value('api_key');
+
+        if ($sid === '' || $token === '') {
+            return $check->failed('Twilio needs both the account SID and the auth token.');
+        }
+
+        $response = $check->http()->withBasicAuth($sid, $token)->get("https://api.twilio.com/2010-04-01/Accounts/{$sid}.json");
+
+        return $check->fromResponse($response, $response->json('friendly_name'));
     }
 }

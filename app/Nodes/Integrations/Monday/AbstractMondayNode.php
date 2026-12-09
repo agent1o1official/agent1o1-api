@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -23,7 +26,7 @@ use RuntimeException;
  * `status`; a column's value is written as JSON.
  */
 #[Integration(key: 'monday', name: 'monday.com')]
-abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
+abstract class AbstractMondayNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -225,5 +228,20 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
     protected function groupField(string $title = 'Group'): array
     {
         return Field::dynamic($title, 'monday.groups', 'Pick a group on the board.', 'This week', dependsOn: ['board_id']);
+    }
+
+    /**
+     * Asks monday.com who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['Authorization' => $check->apiKey(), 'API-Version' => self::API_VERSION])->post('https://api.monday.com/v2', ['query' => '{ me { name email } }']);
+
+        // monday answers a bad token with 200 and an errors list.
+        if ($response->successful() && $response->json('errors') !== null) {
+            return $check->failed((string) ($response->json('errors.0.message') ?? 'monday.com refused the token.'));
+        }
+
+        return $check->fromResponse($response, $response->json('data.me.email'));
     }
 }

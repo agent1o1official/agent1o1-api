@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -23,7 +26,7 @@ use RuntimeException;
  * list > task; a list may sit straight in a space.
  */
 #[Integration(key: 'clickup', name: 'ClickUp')]
-abstract class AbstractClickUpNode implements DeclaresEffect, NodeContract
+abstract class AbstractClickUpNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -249,5 +252,15 @@ abstract class AbstractClickUpNode implements DeclaresEffect, NodeContract
             'folder_id' => Field::advanced(Field::dynamic('Folder', 'clickup.folders', 'Leave empty for a list that sits straight in the space.', 'Campaigns', dependsOn: ['space_id'])),
             'list_id' => Field::dynamic('List', 'clickup.lists', $listRequired ? 'Pick a list.' : null, 'Backlog', dependsOn: ['space_id', 'folder_id']),
         ];
+    }
+
+    /**
+     * Asks ClickUp who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['Authorization' => $check->apiKey()])->get('https://api.clickup.com/api/v2/user');
+
+        return $check->fromResponse($response, $response->json('user.email') ?? $response->json('user.username'));
     }
 }

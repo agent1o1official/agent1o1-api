@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -26,7 +29,7 @@ use RuntimeException;
  * goes into a URL, so a value from an earlier step can't reach another path.
  */
 #[Integration(key: 'stripe', name: 'Stripe')]
-abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
+abstract class AbstractStripeNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential {
@@ -406,5 +409,22 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
         $key = trim((string) ($config['idempotency_key'] ?? ''));
 
         return $key === '' ? null : substr($key, 0, 255);
+    }
+
+    /**
+     * Reads the Stripe account a secret (or restricted) key opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+
+        if (preg_match('/^(sk|rk)_(live|test)_/', $key) !== 1) {
+            return $check->failed('A Stripe secret key starts with sk_ (or rk_ for a restricted key). A publishable key (pk_) can\'t be used.');
+        }
+
+        $response = $check->http()->withToken($key)->get('https://api.stripe.com/v1/account');
+        $name = $response->json('business_profile.name') ?? $response->json('settings.dashboard.display_name') ?? $response->json('email');
+
+        return $check->fromResponse($response, ($name ?? $response->json('id')).(str_contains($key, '_test_') ? ' (test mode)' : ''));
     }
 }

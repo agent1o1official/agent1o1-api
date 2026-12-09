@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -24,7 +27,7 @@ use RuntimeException;
  * given as its numeric id or, for a public channel or group, `@username`.
  */
 #[Integration(key: 'telegram', name: 'Telegram')]
-abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
+abstract class AbstractTelegramNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -348,5 +351,21 @@ abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
     protected function chatField(string $description = 'The chat\'s numeric id, or @username for a public channel or group. A person\'s id arrives with each message they send the bot.'): array
     {
         return ['chat_id' => Field::text('Chat', $description, '-1001234567890')];
+    }
+
+    /**
+     * Asks Telegram which bot the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->get('https://api.telegram.org/bot'.$check->value('api_key').'/getMe');
+
+        if ($response->status() === 401 || $response->status() === 404 || ($response->successful() && $response->json('ok') !== true)) {
+            return $check->rejected();
+        }
+
+        $username = $response->json('result.username');
+
+        return $check->fromResponse($response, is_string($username) ? '@'.$username : null);
     }
 }

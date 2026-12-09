@@ -4,10 +4,12 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use InvalidArgumentException;
 
 /**
@@ -15,9 +17,10 @@ use InvalidArgumentException;
  * family (the People API).
  */
 #[Integration(key: 'google_contacts', name: 'Google Contacts')]
-abstract class AbstractGoogleContactsNode implements DeclaresEffect, NodeContract
+abstract class AbstractGoogleContactsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
 
     /**

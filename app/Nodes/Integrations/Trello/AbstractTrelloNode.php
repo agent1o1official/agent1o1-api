@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -23,7 +26,7 @@ use RuntimeException;
  * checked before they go in a URL.
  */
 #[Integration(key: 'trello', name: 'Trello')]
-abstract class AbstractTrelloNode implements DeclaresEffect, NodeContract
+abstract class AbstractTrelloNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -245,5 +248,22 @@ abstract class AbstractTrelloNode implements DeclaresEffect, NodeContract
     protected function listField(string $title = 'List'): array
     {
         return Field::dynamic($title, 'trello.lists', 'Pick a list on the board.', 'To do', dependsOn: ['board_id']);
+    }
+
+    /**
+     * Asks Trello who the token belongs to; it needs the API key too.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $appKey = trim($check->value('app_key'));
+
+        if ($appKey === '') {
+            return $check->failed("{$check->appName} needs the API key as well as the token.");
+        }
+
+        $response = $check->http()->get('https://api.trello.com/1/members/me', ['key' => $appKey, 'token' => $key, 'fields' => 'fullName,username']);
+
+        return $check->fromResponse($response, $response->json('username') ?? $response->json('fullName'));
     }
 }

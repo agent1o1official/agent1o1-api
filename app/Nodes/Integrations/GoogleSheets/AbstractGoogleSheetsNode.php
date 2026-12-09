@@ -3,10 +3,12 @@
 namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -18,8 +20,9 @@ use RuntimeException;
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
 #[Integration(key: 'google_sheets', name: 'Google Sheets')]
-abstract class AbstractGoogleSheetsNode implements DeclaresEffect, NodeContract
+abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

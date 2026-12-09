@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -22,7 +25,7 @@ use RuntimeException;
  * its title.
  */
 #[Integration(key: 'airtable', name: 'Airtable')]
-abstract class AbstractAirtableNode implements DeclaresEffect, NodeContract
+abstract class AbstractAirtableNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -249,5 +252,15 @@ abstract class AbstractAirtableNode implements DeclaresEffect, NodeContract
     protected function tableField(): array
     {
         return Field::dynamic('Table', 'airtable.tables', 'Pick a table.', 'Campaigns', dependsOn: ['base_id']);
+    }
+
+    /**
+     * Asks Airtable who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->apiKey())->get('https://api.airtable.com/v0/meta/whoami');
+
+        return $check->fromResponse($response, $response->json('email') ?? $response->json('id'));
     }
 }

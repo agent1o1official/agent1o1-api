@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +28,7 @@ use RuntimeException;
  * `event`) sent once per value, which PHP's own encoding does not do.
  */
 #[Integration(key: 'mailgun', name: 'Mailgun')]
-abstract class AbstractMailgunNode implements DeclaresEffect, NodeContract
+abstract class AbstractMailgunNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -350,5 +353,23 @@ abstract class AbstractMailgunNode implements DeclaresEffect, NodeContract
     protected function listField(string $title = 'Mailing list'): array
     {
         return Field::dynamic($title, 'mailgun.lists', 'Pick a mailing list.', 'news@mg.example.com', allowCustom: true);
+    }
+
+    /**
+     * Reads the sending domain from Mailgun, in the account's region.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $domain = strtolower(trim($check->value('domain')));
+
+        if (preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $domain) !== 1) {
+            return $check->failed('Enter the sending domain, like mg.example.com.');
+        }
+
+        $host = strtolower($check->value('region')) === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net';
+        $response = $check->http()->withBasicAuth('api', $key)->get("https://{$host}/v4/domains/{$domain}");
+
+        return $check->fromResponse($response, $response->json('domain.name'));
     }
 }

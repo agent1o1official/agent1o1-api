@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +27,7 @@ use stdClass;
  * an `after` cursor and returns at most 10 000 records.
  */
 #[Integration(key: 'hubspot', name: 'HubSpot')]
-abstract class AbstractHubSpotNode implements DeclaresEffect, NodeContract
+abstract class AbstractHubSpotNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -329,5 +332,15 @@ abstract class AbstractHubSpotNode implements DeclaresEffect, NodeContract
     protected function extraPropertiesField(): array
     {
         return Field::advanced(Field::json('Other properties (JSON)', 'Any HubSpot property by its internal name, e.g. {"city": "Berlin", "lifecyclestage": "lead"}.'));
+    }
+
+    /**
+     * Reads the HubSpot portal the token opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->apiKey())->get('https://api.hubapi.com/account-info/v3/details');
+
+        return $check->fromResponse($response, $response->json('portalId') !== null ? 'Portal '.$response->json('portalId') : null);
     }
 }

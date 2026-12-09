@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -30,7 +33,7 @@ use Throwable;
  * from an earlier step ("Engineering", "ada@acme.com") works as it is.
  */
 #[Integration(key: 'linear', name: 'Linear')]
-abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
+abstract class AbstractLinearNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -528,5 +531,20 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
             'admin' => $user['admin'] ?? null,
             'url' => $user['url'] ?? null,
         ];
+    }
+
+    /**
+     * Asks Linear who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->post('https://api.linear.app/graphql', ['query' => '{ viewer { name email } }']);
+
+        // Linear answers a rejected token with 200 and `errors` as often as with 401.
+        if ($response->successful() && ! empty($response->json('errors'))) {
+            return $check->rejected();
+        }
+
+        return $check->fromResponse($response, $response->json('data.viewer.email') ?? $response->json('data.viewer.name'));
     }
 }

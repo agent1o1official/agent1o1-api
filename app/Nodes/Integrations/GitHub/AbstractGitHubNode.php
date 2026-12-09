@@ -3,11 +3,14 @@
 namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
@@ -20,7 +23,7 @@ use RuntimeException;
  * field for nodes configured before `ConnectorCredential` existed.
  */
 #[Integration(key: 'github', name: 'GitHub')]
-abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
+abstract class AbstractGitHubNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -161,5 +164,15 @@ abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
         }
 
         return $response->json() ?? [];
+    }
+
+    /**
+     * Asks GitHub whose token it is.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->get('https://api.github.com/user');
+
+        return $check->fromResponse($response, $response->json('login'));
     }
 }

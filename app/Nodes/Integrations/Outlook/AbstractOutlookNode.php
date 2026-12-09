@@ -3,11 +3,14 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -19,7 +22,7 @@ use RuntimeException;
  * `ResolvesConnectorCredential` like every other integration.
  */
 #[Integration(key: 'outlook', name: 'Outlook')]
-abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
+abstract class AbstractOutlookNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -145,5 +148,15 @@ abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
             ->map(fn (string $address): array => ['emailAddress' => ['address' => $address]])
             ->values()
             ->all();
+    }
+
+    /**
+     * Asks Microsoft Graph whose mailbox the token opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->get('https://graph.microsoft.com/v1.0/me');
+
+        return $check->fromResponse($response, $response->json('mail') ?? $response->json('userPrincipalName'));
     }
 }

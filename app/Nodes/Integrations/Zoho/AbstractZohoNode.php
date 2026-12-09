@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +28,7 @@ use RuntimeException;
  * result for each record, and a lookup field is written as `{"id": "..."}`.
  */
 #[Integration(key: 'zoho', name: 'Zoho CRM')]
-abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
+abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -305,5 +308,23 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
     protected function extraFieldsField(): array
     {
         return Field::advanced(Field::json('Other fields (JSON)', 'Any field by its API name, e.g. {"Industry": "Retail", "Region": "EMEA"}.'));
+    }
+
+    /**
+     * Logs in with the stored client credentials and reads the current CRM user.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $check->apiKey();
+
+        try {
+            $login = app(CrmAccessTokens::class)->zoho($check->data());
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return $check->failed($e->getMessage());
+        }
+
+        $response = $check->http()->withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->get($login['api'].'/crm/v7/users', ['type' => 'CurrentUser']);
+
+        return $check->fromResponse($response, $response->json('users.0.email'));
     }
 }

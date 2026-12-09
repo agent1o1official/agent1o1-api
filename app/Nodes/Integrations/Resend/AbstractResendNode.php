@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -22,7 +25,7 @@ use stdClass;
  * accepts in the same place.
  */
 #[Integration(key: 'resend', name: 'Resend')]
-abstract class AbstractResendNode implements DeclaresEffect, NodeContract
+abstract class AbstractResendNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -248,5 +251,17 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
     protected function audienceField(string $title = 'Audience'): array
     {
         return Field::dynamic($title, 'resend.audiences', 'Pick an audience.', 'General');
+    }
+
+    /**
+     * Lists Resend domains; a sending-only key is refused that, which still proves it is real.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->apiKey())->get('https://api.resend.com/domains');
+
+        return $response->status() === 401 && $response->json('name') === 'restricted_api_key'
+            ? $check->passed("Connected to {$check->appName} (a sending-only key).")
+            : $check->fromResponse($response, null);
     }
 }

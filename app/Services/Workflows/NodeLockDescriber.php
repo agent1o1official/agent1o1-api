@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\NodeKit\Lock\DescribesNodes;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Contracts\SupportsTriggerMode;
@@ -107,7 +108,9 @@ class NodeLockDescriber implements DescribesNodes
     }
 
     /**
-     * The app contracts the node fulfils, which decide how the engine treats it.
+     * The app contracts the node fulfils, which decide how the engine treats
+     * it. `ChecksConnectorCredential` belongs to the integration (it checks a
+     * connected account, not what a node does), so it is left out.
      *
      * @return list<string>
      */
@@ -115,7 +118,7 @@ class NodeLockDescriber implements DescribesNodes
     {
         $contracts = array_values(array_filter(
             (new ReflectionClass($node))->getInterfaceNames(),
-            fn (string $interface): bool => str_starts_with($interface, 'App\\Contracts\\'),
+            fn (string $interface): bool => str_starts_with($interface, 'App\\Contracts\\') && $interface !== ChecksConnectorCredential::class,
         ));
         sort($contracts);
 

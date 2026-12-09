@@ -4,19 +4,22 @@ namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 
 /**
  * Shared request handling and report shaping for the Google Analytics (GA4)
  * node family.
  */
 #[Integration(key: 'google_analytics', name: 'Google Analytics')]
-abstract class AbstractGoogleAnalyticsNode implements DeclaresEffect, NodeContract
+abstract class AbstractGoogleAnalyticsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
 
     protected function baseUrl(): string

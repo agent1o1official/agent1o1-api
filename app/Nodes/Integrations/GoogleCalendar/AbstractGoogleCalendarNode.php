@@ -3,10 +3,12 @@
 namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Http;
@@ -19,8 +21,9 @@ use RuntimeException;
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
 #[Integration(key: 'google_calendar', name: 'Google Calendar')]
-abstract class AbstractGoogleCalendarNode implements DeclaresEffect, NodeContract
+abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

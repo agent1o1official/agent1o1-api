@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -30,7 +33,7 @@ use Throwable;
  * as people write it (49.00).
  */
 #[Integration(key: 'activecampaign', name: 'ActiveCampaign')]
-abstract class AbstractActiveCampaignNode implements DeclaresEffect, NodeContract
+abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -338,5 +341,23 @@ abstract class AbstractActiveCampaignNode implements DeclaresEffect, NodeContrac
     protected function listField(string $title = 'List'): array
     {
         return Field::dynamic($title, 'activecampaign.lists', 'Pick a list.', 'Newsletter', type: 'integer');
+    }
+
+    /**
+     * Asks the ActiveCampaign account at the stored URL who the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+
+        try {
+            $root = static::apiRoot($check->value('api_url'));
+        } catch (InvalidArgumentException $e) {
+            return $check->failed($e->getMessage());
+        }
+
+        $response = $check->http()->withHeaders(['Api-Token' => $key])->get("{$root}/users/me");
+
+        return $check->fromResponse($response, $response->json('user.email') ?? rtrim($check->value('api_url'), '/'));
     }
 }

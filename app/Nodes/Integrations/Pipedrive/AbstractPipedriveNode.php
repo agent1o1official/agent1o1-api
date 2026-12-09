@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Pipedrive;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +27,7 @@ use RuntimeException;
  * map of key and value.
  */
 #[Integration(key: 'pipedrive', name: 'Pipedrive')]
-abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
+abstract class AbstractPipedriveNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -320,5 +323,15 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
     protected function userField(string $title = 'Owner'): array
     {
         return Field::advanced(Field::dynamic($title, 'pipedrive.users', 'Empty uses the connected user.', 'Ada Lovelace'));
+    }
+
+    /**
+     * Asks Pipedrive who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['x-api-token' => $check->apiKey()])->get('https://api.pipedrive.com/v1/users/me');
+
+        return $check->fromResponse($response, $response->json('data.email') ?? $response->json('data.name'));
     }
 }

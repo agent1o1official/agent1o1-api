@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -25,7 +28,7 @@ use RuntimeException;
  * into one is quoted and escaped first.
  */
 #[Integration(key: 'klaviyo', name: 'Klaviyo')]
-abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
+abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -351,5 +354,15 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
             'zip' => Field::advanced(Field::text('Postal code')),
             'properties' => Field::advanced(Field::json('Custom properties (JSON)', 'Your own profile properties, e.g. {"plan": "pro"}.')),
         ];
+    }
+
+    /**
+     * Reads the Klaviyo account the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['Authorization' => 'Klaviyo-API-Key '.$check->apiKey(), 'revision' => '2024-10-15'])->get('https://a.klaviyo.com/api/accounts/');
+
+        return $check->fromResponse($response, $response->json('data.0.attributes.contact_information.organization_name'));
     }
 }

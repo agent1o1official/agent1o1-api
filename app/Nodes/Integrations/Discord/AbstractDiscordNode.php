@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
@@ -32,7 +35,7 @@ use stdClass;
  * names, which is what a following step usually wants.
  */
 #[Integration(key: 'discord', name: 'Discord')]
-abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
+abstract class AbstractDiscordNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use BuildsDiscordMessages;
     use DescribedByAttributes;
@@ -309,5 +312,15 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
     protected function channelField(string $title = 'Channel', string $description = 'Pick a channel, or map its id.'): array
     {
         return Field::dynamic($title, 'discord.channels', $description, '#general');
+    }
+
+    /**
+     * Asks Discord which bot the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['Authorization' => 'Bot '.$check->value('api_key')])->get('https://discord.com/api/v10/users/@me');
+
+        return $check->fromResponse($response, $response->json('username'));
     }
 }

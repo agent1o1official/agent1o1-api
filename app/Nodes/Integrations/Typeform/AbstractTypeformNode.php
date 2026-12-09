@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -26,7 +29,7 @@ use stdClass;
  * `answers_by_ref` keyed by the ref, which stays the same when a question is renamed.
  */
 #[Integration(key: 'typeform', name: 'Typeform')]
-abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
+abstract class AbstractTypeformNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -316,5 +319,17 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
     protected function formField(string $description = 'Pick a form, or give its id or link.'): array
     {
         return Field::dynamic('Form', 'typeform.forms', $description, 'Customer survey');
+    }
+
+    /**
+     * Asks Typeform whose token it is, in the account's region.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $host = strtolower($check->value('region')) === 'eu' ? 'api.eu.typeform.com' : 'api.typeform.com';
+        $response = $check->http()->withToken($key)->get("https://{$host}/me");
+
+        return $check->fromResponse($response, $response->json('email') ?? $response->json('alias'));
     }
 }

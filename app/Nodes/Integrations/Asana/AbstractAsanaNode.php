@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -23,7 +26,7 @@ use RuntimeException;
  * `next_page.offset`.
  */
 #[Integration(key: 'asana', name: 'Asana')]
-abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
+abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -240,5 +243,15 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
     protected function projectField(string $title = 'Project'): array
     {
         return Field::dynamic($title, 'asana.projects', 'Pick a project.', 'Website launch', dependsOn: ['workspace_id']);
+    }
+
+    /**
+     * Asks Asana who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->apiKey())->get('https://app.asana.com/api/1.0/users/me');
+
+        return $check->fromResponse($response, $response->json('data.email') ?? $response->json('data.name'));
     }
 }

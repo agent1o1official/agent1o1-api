@@ -3,11 +3,14 @@
 namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -19,7 +22,7 @@ use RuntimeException;
  * field for nodes configured before `ConnectorCredential` existed.
  */
 #[Integration(key: 'slack', name: 'Slack')]
-abstract class AbstractSlackNode implements DeclaresEffect, NodeContract
+abstract class AbstractSlackNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -71,5 +74,21 @@ abstract class AbstractSlackNode implements DeclaresEffect, NodeContract
         }
 
         return $body;
+    }
+
+    /**
+     * Asks Slack which user and workspace the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->post('https://slack.com/api/auth.test');
+
+        if ($response->successful() && $response->json('ok') !== true) {
+            return $check->rejected();
+        }
+
+        $account = collect([$response->json('user'), $response->json('team')])->filter()->implode(' @ ');
+
+        return $check->fromResponse($response, $account !== '' ? $account : null);
     }
 }

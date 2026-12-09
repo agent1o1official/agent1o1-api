@@ -3,10 +3,12 @@
 namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -20,8 +22,9 @@ use RuntimeException;
  * field for nodes configured before `ConnectorCredential` existed.
  */
 #[Integration(key: 'gmail', name: 'Gmail')]
-abstract class AbstractGmailNode implements DeclaresEffect, NodeContract
+abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -26,7 +29,7 @@ use stdClass;
  * `nextRecordsUrl`.
  */
 #[Integration(key: 'salesforce', name: 'Salesforce')]
-abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
+abstract class AbstractSalesforceNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -271,5 +274,23 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
     protected function extraFieldsField(): array
     {
         return Field::advanced(Field::json('Other fields (JSON)', 'Any field by its API name, e.g. {"Industry": "Retail", "Region__c": "EMEA"}.'));
+    }
+
+    /**
+     * Logs in with the stored client credentials and reads the org's limits.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $check->apiKey();
+
+        try {
+            $login = app(CrmAccessTokens::class)->salesforce($check->data());
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return $check->failed($e->getMessage());
+        }
+
+        $response = $check->http()->withToken($login['token'])->get($login['instance'].'/services/data/v62.0/limits');
+
+        return $check->fromResponse($response, parse_url($login['instance'], PHP_URL_HOST) ?: null);
     }
 }

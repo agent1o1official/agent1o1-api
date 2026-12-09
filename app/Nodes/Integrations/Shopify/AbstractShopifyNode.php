@@ -3,11 +3,14 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -25,7 +28,7 @@ use stdClass;
  * (a `page_info` cursor); ids are checked to be numbers before they go into a path.
  */
 #[Integration(key: 'shopify', name: 'Shopify')]
-abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
+abstract class AbstractShopifyNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -383,5 +386,22 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
         }
 
         return $lines !== [] ? $lines : throw new InvalidArgumentException('Add at least one line item.');
+    }
+
+    /**
+     * Reads the shop the access token opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $shop = static::normalizeShop($check->value('shop'));
+
+        if ($shop === null) {
+            return $check->failed('Shopify needs the store address, like your-store.myshopify.com (not the store\'s own domain).');
+        }
+
+        $response = $check->http()->withHeaders(['X-Shopify-Access-Token' => $key])->get("https://{$shop}/admin/api/".self::API_VERSION.'/shop.json');
+
+        return $check->fromResponse($response, $response->json('shop.name') ?? $shop);
     }
 }

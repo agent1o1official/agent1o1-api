@@ -4,10 +4,12 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
@@ -26,8 +28,9 @@ use stdClass;
  * `page_context.has_more_page` whether there is more. Ids are long numbers.
  */
 #[Integration(key: 'zoho_books', name: 'Zoho Books')]
-abstract class AbstractZohoBooksNode implements DeclaresEffect, NodeContract
+abstract class AbstractZohoBooksNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

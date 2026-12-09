@@ -4,11 +4,13 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use RuntimeException;
 
 /**
@@ -16,9 +18,10 @@ use RuntimeException;
  * videos, channels, playlists, comments and subscriptions.
  */
 #[Integration(key: 'google_youtube', name: 'YouTube')]
-abstract class AbstractYouTubeNode implements DeclaresEffect, NodeContract
+abstract class AbstractYouTubeNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
 
     protected function baseUrl(): string

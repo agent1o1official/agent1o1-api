@@ -3,18 +3,21 @@
 namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 
 /**
  * Shared request handling for the Google Tasks node family.
  */
 #[Integration(key: 'google_tasks', name: 'Google Tasks')]
-abstract class AbstractGoogleTasksNode implements DeclaresEffect, NodeContract
+abstract class AbstractGoogleTasksNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
     use DescribedByAttributes;
 
     protected function baseUrl(): string

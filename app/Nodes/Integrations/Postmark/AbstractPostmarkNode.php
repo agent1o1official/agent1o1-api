@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -24,7 +27,7 @@ use stdClass;
  * stops at 10 000 records in all), and every field is in PascalCase.
  */
 #[Integration(key: 'postmark', name: 'Postmark')]
-abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
+abstract class AbstractPostmarkNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -375,5 +378,15 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
         $stream = trim((string) ($config['stream'] ?? ''));
 
         return $stream !== '' ? $stream : 'outbound';
+    }
+
+    /**
+     * Reads the Postmark server the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['X-Postmark-Server-Token' => $check->apiKey()])->get('https://api.postmarkapp.com/server');
+
+        return $check->fromResponse($response, $response->json('Name'));
     }
 }

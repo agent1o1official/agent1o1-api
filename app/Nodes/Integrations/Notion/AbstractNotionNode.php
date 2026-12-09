@@ -3,11 +3,14 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +28,7 @@ use RuntimeException;
  * following step usually wants.
  */
 #[Integration(key: 'notion', name: 'Notion')]
-abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
+abstract class AbstractNotionNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -663,5 +666,16 @@ abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
     private function request(string $token): PendingRequest
     {
         return Http::withToken($token)->withHeaders(['Notion-Version' => self::API_VERSION])->acceptJson()->timeout(30);
+    }
+
+    /**
+     * Asks Notion which workspace the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->withHeaders(['Notion-Version' => self::API_VERSION])->get('https://api.notion.com/v1/users/me');
+        $account = $response->json('bot.workspace_name') ?? $response->json('name');
+
+        return $check->fromResponse($response, is_string($account) ? $account : null);
     }
 }

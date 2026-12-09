@@ -4,10 +4,12 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
@@ -24,8 +26,9 @@ use RuntimeException;
  * and `"status": "error"`. Lists and campaigns are named by a key (a long hex string).
  */
 #[Integration(key: 'zoho_campaigns', name: 'Zoho Campaigns')]
-abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
+abstract class AbstractZohoCampaignsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
 

@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -30,7 +33,7 @@ use RuntimeException;
  * A field that names a person takes an account id, an email or a display name.
  */
 #[Integration(key: 'jira', name: 'Jira')]
-abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
+abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -800,5 +803,20 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
             'lead_id' => data_get($project, 'lead.accountId'),
             'url' => $project['url'] ?? null,
         ];
+    }
+
+    /**
+     * Lists the Jira sites the account can open; an account with none is no use.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withToken($check->accessToken())->get('https://api.atlassian.com/oauth/token/accessible-resources');
+        $sites = collect((array) $response->json())->pluck('name')->filter()->implode(', ');
+
+        if ($response->successful() && $sites === '') {
+            return $check->failed('This Atlassian account has no Jira site. Connect one that can open a site.');
+        }
+
+        return $check->fromResponse($response, $sites !== '' ? $sites : null);
     }
 }

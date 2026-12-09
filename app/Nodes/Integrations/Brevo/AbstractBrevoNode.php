@@ -4,11 +4,14 @@ namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
@@ -25,7 +28,7 @@ use stdClass;
  * Contact fields (attributes) are upper-case names such as FNAME and LNAME.
  */
 #[Integration(key: 'brevo', name: 'Brevo')]
-abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
+abstract class AbstractBrevoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
@@ -304,5 +307,15 @@ abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
     protected function contactField(): array
     {
         return Field::text('Contact', 'Their email address or Brevo id.', 'ada@example.com');
+    }
+
+    /**
+     * Reads the Brevo account the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = $check->http()->withHeaders(['api-key' => $check->apiKey()])->get('https://api.brevo.com/v3/account');
+
+        return $check->fromResponse($response, $response->json('email'));
     }
 }
