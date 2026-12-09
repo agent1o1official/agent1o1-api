@@ -74,7 +74,7 @@ it('answers a message sent while it was busy once it has finished', function () 
 
     $conversation = ChannelConversation::query()->sole();
     expect($conversation->queued_messages)->toHaveCount(1)
-        ->and(($this->texts)())->toContain("I'll answer this once I've finished the last message. Send `!stop` to stop that one.");
+        ->and(($this->texts)())->toContain("I'll answer this once I've finished the last message. Send <code>!stop</code> to stop that one.");
 
     $running->forceFill(['status' => RunStatus::Completed, 'finished_at' => now(), 'output' => ['text' => 'Long answer.']])->save();
     event(new RunCompleted($running));
@@ -121,7 +121,7 @@ it('closes a stopped turn out as cancelled and tells the chat', function () {
         ->and($session->messages()->where('role', 'assistant')->latest('id')->first()->content)->toBe('_(Stopped before answering.)_')
         ->and($charge->credits)->toBe(app(CreditReservations::class)->agentTurnCredits())
         ->and(app(TurnStops::class)->requested($run->id))->toBeFalse()
-        ->and(($this->texts)())->toContain('_Stopped._');
+        ->and(($this->texts)())->toContain('<i>Stopped.</i>');
 });
 
 it('fills in the placeholder as the reply is written, then replaces it with the whole reply', function () {
