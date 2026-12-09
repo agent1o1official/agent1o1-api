@@ -19,7 +19,7 @@ class GoogleSlidesGetPresentationNode extends AbstractGoogleSlidesNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $presentation = $this->get($run, $this->presentationPath($config), $config);
+        $presentation = $this->googleSlidesClient($run, $config)->get($this->presentationPath($config));
 
         $slides = [];
 

@@ -19,7 +19,7 @@ class GoogleSlidesCreatePresentationNode extends AbstractGoogleSlidesNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $presentation = $this->post($run, '/presentations', $config, ['title' => $config['title']]);
+        $presentation = $this->googleSlidesClient($run, $config)->post('/presentations', ['title' => $config['title']]);
 
         return [
             'presentation_id' => $presentation['presentationId'] ?? null,

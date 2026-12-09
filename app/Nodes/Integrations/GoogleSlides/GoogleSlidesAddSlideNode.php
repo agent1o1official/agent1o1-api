@@ -69,7 +69,7 @@ class GoogleSlidesAddSlideNode extends AbstractGoogleSlidesNode
             unset($requests[0]['createSlide']['placeholderIdMappings']);
         }
 
-        $this->post($run, $this->presentationPath($config).':batchUpdate', $config, ['requests' => $requests]);
+        $this->googleSlidesClient($run, $config)->post($this->presentationPath($config).':batchUpdate', ['requests' => $requests]);
 
         return ['presentation_id' => $config['presentation_id'], 'slide_id' => $slideId];
     }

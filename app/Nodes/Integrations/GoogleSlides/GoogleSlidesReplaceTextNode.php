@@ -39,7 +39,7 @@ class GoogleSlidesReplaceTextNode extends AbstractGoogleSlidesNode
             throw new InvalidArgumentException('Google Slides: add at least one text to replace.');
         }
 
-        $response = $this->post($run, $this->presentationPath($config).':batchUpdate', $config, ['requests' => $requests]);
+        $response = $this->googleSlidesClient($run, $config)->post($this->presentationPath($config).':batchUpdate', ['requests' => $requests]);
 
         return [
             'presentation_id' => $response['presentationId'] ?? $config['presentation_id'],
