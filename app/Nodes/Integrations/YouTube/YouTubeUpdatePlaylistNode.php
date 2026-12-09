@@ -25,7 +25,7 @@ class YouTubeUpdatePlaylistNode extends AbstractYouTubeNode
     {
         $id = trim((string) $config['playlist_id']);
 
-        $existing = $this->get($run, '/playlists', $config, ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
+        $existing = $this->youTubeClient($run, $config)->get('/playlists', ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
 
         if (! is_array($existing)) {
             throw new RuntimeException("YouTube: no playlist found with the ID \"{$id}\".");
@@ -35,7 +35,7 @@ class YouTubeUpdatePlaylistNode extends AbstractYouTubeNode
         $description = trim((string) ($config['description'] ?? ''));
         $privacy = trim((string) ($config['privacy'] ?? ''));
 
-        $response = $this->put($run, '/playlists?part=snippet,status', $config, [
+        $response = $this->youTubeClient($run, $config)->put('/playlists?part=snippet,status', [
             'id' => $id,
             'snippet' => [
                 'title' => $title !== '' ? $title : ($existing['snippet']['title'] ?? ''),

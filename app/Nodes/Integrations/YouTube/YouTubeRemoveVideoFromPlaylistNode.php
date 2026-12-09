@@ -23,7 +23,7 @@ class YouTubeRemoveVideoFromPlaylistNode extends AbstractYouTubeNode
     {
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
 
-        $items = (array) ($this->get($run, '/playlistItems', $config, [
+        $items = (array) ($this->youTubeClient($run, $config)->get('/playlistItems', [
             'part' => 'id',
             'playlistId' => $config['playlist_id'],
             'videoId' => $videoId,
@@ -35,7 +35,7 @@ class YouTubeRemoveVideoFromPlaylistNode extends AbstractYouTubeNode
         }
 
         foreach ($items as $item) {
-            $this->delete($run, '/playlistItems?'.http_build_query(['id' => $item['id']]), $config);
+            $this->youTubeClient($run, $config)->delete('/playlistItems?'.http_build_query(['id' => $item['id']]));
         }
 
         return ['removed' => count($items), 'playlist_id' => $config['playlist_id'], 'video_id' => $videoId];

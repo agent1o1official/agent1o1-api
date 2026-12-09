@@ -28,7 +28,7 @@ class YouTubeSearchVideosNode extends AbstractYouTubeNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/search', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/search', [
             'part' => 'snippet',
             'type' => 'video',
             'q' => $config['query'],

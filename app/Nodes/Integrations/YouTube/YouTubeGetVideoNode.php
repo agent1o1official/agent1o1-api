@@ -22,7 +22,7 @@ class YouTubeGetVideoNode extends AbstractYouTubeNode
     {
         $id = $this->videoIdFromLink((string) $config['video_id']);
 
-        $response = $this->get($run, '/videos', $config, ['part' => 'snippet,contentDetails,statistics', 'id' => $id]);
+        $response = $this->youTubeClient($run, $config)->get('/videos', ['part' => 'snippet,contentDetails,statistics', 'id' => $id]);
         $video = $response['items'][0] ?? null;
 
         if (! is_array($video)) {

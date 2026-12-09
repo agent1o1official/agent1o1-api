@@ -22,7 +22,7 @@ class YouTubeListPlaylistsNode extends AbstractYouTubeNode
     {
         $channelId = trim((string) ($config['channel_id'] ?? ''));
 
-        $response = $this->get($run, '/playlists', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/playlists', [
             'part' => 'snippet,contentDetails,status',
             'mine' => $channelId === '' ? 'true' : null,
             'channelId' => $channelId !== '' ? $channelId : null,

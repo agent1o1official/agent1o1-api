@@ -22,7 +22,7 @@ class YouTubeGetChannelNode extends AbstractYouTubeNode
     {
         $channel = trim((string) ($config['channel'] ?? ''));
 
-        $response = $this->get($run, '/channels', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/channels', [
             'part' => 'snippet,statistics,contentDetails',
             'mine' => $channel === '' ? 'true' : null,
             'forHandle' => str_starts_with($channel, '@') ? $channel : null,

@@ -25,7 +25,7 @@ class YouTubeListSubscribersNode extends AbstractYouTubeNode implements Supports
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/subscriptions', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/subscriptions', [
             'part' => 'snippet,subscriberSnippet',
             'mySubscribers' => 'true',
             'maxResults' => $config['max_results'] ?? 50,

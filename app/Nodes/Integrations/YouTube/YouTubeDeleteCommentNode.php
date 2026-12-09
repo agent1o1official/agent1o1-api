@@ -19,7 +19,7 @@ class YouTubeDeleteCommentNode extends AbstractYouTubeNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $this->delete($run, '/comments?'.http_build_query(['id' => $config['comment_id']]), $config);
+        $this->youTubeClient($run, $config)->delete('/comments?'.http_build_query(['id' => $config['comment_id']]));
 
         return ['deleted' => true, 'comment_id' => $config['comment_id']];
     }

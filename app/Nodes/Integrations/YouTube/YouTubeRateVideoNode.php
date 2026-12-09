@@ -22,7 +22,7 @@ class YouTubeRateVideoNode extends AbstractYouTubeNode
     {
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
 
-        $this->post($run, '/videos/rate?'.http_build_query(['id' => $videoId, 'rating' => $config['rating']]), $config);
+        $this->youTubeClient($run, $config)->post('/videos/rate?'.http_build_query(['id' => $videoId, 'rating' => $config['rating']]), []);
 
         return ['video_id' => $videoId, 'rating' => $config['rating']];
     }

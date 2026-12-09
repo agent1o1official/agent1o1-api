@@ -7,10 +7,11 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\YouTube\YouTubeClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use RuntimeException;
 
 /**
@@ -20,18 +21,18 @@ use RuntimeException;
 #[Integration(key: 'google_youtube', name: 'YouTube')]
 abstract class AbstractYouTubeNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
     use ChecksGoogleCredential;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected function baseUrl(): string
+    /**
+     * The YouTube client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function youTubeClient(Run $run, array $config): YouTubeClient
     {
-        return 'https://www.googleapis.com/youtube/v3';
-    }
-
-    protected function appName(): string
-    {
-        return 'YouTube';
+        return YouTubeClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -176,7 +177,7 @@ abstract class AbstractYouTubeNode implements ChecksConnectorCredential, Declare
             return $channel;
         }
 
-        $id = $this->get($run, '/channels', $config, ['part' => 'id', 'forHandle' => $channel])['items'][0]['id'] ?? null;
+        $id = $this->youTubeClient($run, $config)->get('/channels', ['part' => 'id', 'forHandle' => $channel])['items'][0]['id'] ?? null;
 
         if (! is_string($id)) {
             throw new RuntimeException("YouTube: no channel found with the handle \"{$channel}\".");

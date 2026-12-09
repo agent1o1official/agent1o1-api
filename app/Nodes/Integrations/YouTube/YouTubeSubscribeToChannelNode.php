@@ -21,7 +21,7 @@ class YouTubeSubscribeToChannelNode extends AbstractYouTubeNode
     {
         $channelId = $this->resolveChannelId($run, $config, (string) $config['channel']);
 
-        $response = $this->post($run, '/subscriptions?part=snippet', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/subscriptions?part=snippet', [
             'snippet' => ['resourceId' => ['kind' => 'youtube#channel', 'channelId' => $channelId]],
         ]);
 

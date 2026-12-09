@@ -22,7 +22,7 @@ class YouTubePostCommentNode extends AbstractYouTubeNode
     {
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
 
-        $response = $this->post($run, '/commentThreads?part=snippet', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/commentThreads?part=snippet', [
             'snippet' => [
                 'videoId' => $videoId,
                 'topLevelComment' => ['snippet' => ['textOriginal' => $config['text']]],

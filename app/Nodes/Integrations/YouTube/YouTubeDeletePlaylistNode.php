@@ -19,7 +19,7 @@ class YouTubeDeletePlaylistNode extends AbstractYouTubeNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $this->delete($run, '/playlists?'.http_build_query(['id' => $config['playlist_id']]), $config);
+        $this->youTubeClient($run, $config)->delete('/playlists?'.http_build_query(['id' => $config['playlist_id']]));
 
         return ['deleted' => true, 'playlist_id' => $config['playlist_id']];
     }

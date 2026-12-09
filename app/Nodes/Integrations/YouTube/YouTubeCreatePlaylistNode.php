@@ -21,7 +21,7 @@ class YouTubeCreatePlaylistNode extends AbstractYouTubeNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->post($run, '/playlists?part=snippet,status', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/playlists?part=snippet,status', [
             'snippet' => array_filter([
                 'title' => $config['title'],
                 'description' => trim((string) ($config['description'] ?? '')) ?: null,

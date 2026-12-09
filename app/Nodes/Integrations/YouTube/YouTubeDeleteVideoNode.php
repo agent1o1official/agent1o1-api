@@ -21,7 +21,7 @@ class YouTubeDeleteVideoNode extends AbstractYouTubeNode
     {
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
 
-        $this->delete($run, '/videos?'.http_build_query(['id' => $videoId]), $config);
+        $this->youTubeClient($run, $config)->delete('/videos?'.http_build_query(['id' => $videoId]));
 
         return ['deleted' => true, 'video_id' => $videoId];
     }

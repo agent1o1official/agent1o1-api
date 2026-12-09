@@ -25,7 +25,7 @@ class YouTubeGetCaptionsNode extends AbstractYouTubeNode
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
         $language = strtolower(trim((string) ($config['language'] ?? '')));
 
-        $tracks = (array) ($this->get($run, '/captions', $config, ['part' => 'snippet', 'videoId' => $videoId])['items'] ?? []);
+        $tracks = (array) ($this->youTubeClient($run, $config)->get('/captions', ['part' => 'snippet', 'videoId' => $videoId])['items'] ?? []);
 
         $track = collect($tracks)->first(fn (array $item): bool => $language === '' || strtolower((string) ($item['snippet']['language'] ?? '')) === $language);
 
@@ -40,7 +40,7 @@ class YouTubeGetCaptionsNode extends AbstractYouTubeNode
             'caption_id' => $track['id'],
             'language' => $track['snippet']['language'] ?? null,
             'format' => $format,
-            'captions' => $this->getText($run, '/captions/'.rawurlencode((string) $track['id']), $config, ['tfmt' => $format]),
+            'captions' => $this->youTubeClient($run, $config)->text('/captions/'.rawurlencode((string) $track['id']), ['tfmt' => $format]),
         ];
     }
 }

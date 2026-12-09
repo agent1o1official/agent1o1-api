@@ -26,7 +26,7 @@ class YouTubeUpdateVideoNode extends AbstractYouTubeNode
     {
         $id = $this->videoIdFromLink((string) $config['video_id']);
 
-        $existing = $this->get($run, '/videos', $config, ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
+        $existing = $this->youTubeClient($run, $config)->get('/videos', ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
 
         if (! is_array($existing)) {
             throw new RuntimeException("YouTube: no video found with the ID \"{$id}\".");
@@ -58,6 +58,6 @@ class YouTubeUpdateVideoNode extends AbstractYouTubeNode
             $status['privacyStatus'] = $privacy;
         }
 
-        return $this->video($this->put($run, '/videos?part=snippet,status', $config, ['id' => $id, 'snippet' => $snippet, 'status' => $status]));
+        return $this->video($this->youTubeClient($run, $config)->put('/videos?part=snippet,status', ['id' => $id, 'snippet' => $snippet, 'status' => $status]));
     }
 }

@@ -35,7 +35,7 @@ class YouTubeListPlaylistVideosNode extends AbstractYouTubeNode implements Suppo
             throw new InvalidArgumentException('YouTube: choose a playlist or enter a channel ID.');
         }
 
-        $response = $this->get($run, '/playlistItems', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/playlistItems', [
             'part' => 'snippet,contentDetails',
             'playlistId' => $playlistId !== '' ? $playlistId : $this->uploadsPlaylistId($channelId),
             'maxResults' => $config['max_results'] ?? 25,

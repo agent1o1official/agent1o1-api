@@ -24,7 +24,7 @@ class YouTubeAddVideoToPlaylistNode extends AbstractYouTubeNode
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
         $position = $config['position'] ?? null;
 
-        $response = $this->post($run, '/playlistItems?part=snippet', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/playlistItems?part=snippet', [
             'snippet' => array_filter([
                 'playlistId' => $config['playlist_id'],
                 'resourceId' => ['kind' => 'youtube#video', 'videoId' => $videoId],

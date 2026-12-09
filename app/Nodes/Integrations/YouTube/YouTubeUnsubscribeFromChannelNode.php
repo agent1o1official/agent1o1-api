@@ -22,13 +22,13 @@ class YouTubeUnsubscribeFromChannelNode extends AbstractYouTubeNode
     {
         $channelId = $this->resolveChannelId($run, $config, (string) $config['channel']);
 
-        $subscription = $this->get($run, '/subscriptions', $config, ['part' => 'id', 'mine' => 'true', 'forChannelId' => $channelId])['items'][0] ?? null;
+        $subscription = $this->youTubeClient($run, $config)->get('/subscriptions', ['part' => 'id', 'mine' => 'true', 'forChannelId' => $channelId])['items'][0] ?? null;
 
         if (! is_array($subscription)) {
             throw new RuntimeException("YouTube: the connected account is not subscribed to the channel \"{$channelId}\".");
         }
 
-        $this->delete($run, '/subscriptions?'.http_build_query(['id' => $subscription['id']]), $config);
+        $this->youTubeClient($run, $config)->delete('/subscriptions?'.http_build_query(['id' => $subscription['id']]));
 
         return ['unsubscribed' => true, 'channel_id' => $channelId];
     }

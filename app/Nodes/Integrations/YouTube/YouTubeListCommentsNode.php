@@ -26,7 +26,7 @@ class YouTubeListCommentsNode extends AbstractYouTubeNode implements SupportsTri
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/commentThreads', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/commentThreads', [
             'part' => 'snippet',
             'videoId' => $config['video_id'],
             'order' => 'time',

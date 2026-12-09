@@ -20,7 +20,7 @@ class YouTubeReplyToCommentNode extends AbstractYouTubeNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->post($run, '/comments?part=snippet', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/comments?part=snippet', [
             'snippet' => ['parentId' => $config['comment_id'], 'textOriginal' => $config['text']],
         ]);
 
