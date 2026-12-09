@@ -13,7 +13,6 @@ use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 

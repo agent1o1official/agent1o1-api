@@ -7,17 +7,14 @@ use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\OptionsSource;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Shared plumbing for sources that read a third-party API with the
- * member's connected account. Provider error bodies are logged, never
- * returned: the member sees a short, fixed message instead, so nothing a
- * provider says (or leaks) reaches the browser.
+ * Shared plumbing for sources that read a third-party API, through its API
+ * client, with the member's connected account. Provider error bodies are
+ * logged, never returned: the member sees a short, fixed message instead,
+ * so nothing a provider says (or leaks) reaches the browser.
  */
 abstract class HttpOptionsSource implements OptionsSource
 {
@@ -27,32 +24,6 @@ abstract class HttpOptionsSource implements OptionsSource
      * Shown in error messages, e.g. "Google Sheets".
      */
     abstract protected function appName(): string;
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withToken((string) $query->token)->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
-    /**
-     * @param  array<string, mixed>  $params  null values are dropped
-     * @return array<mixed>
-     *
-     * @throws ConnectorException
-     */
-    protected function getJson(NodeOptionsQuery $query, string $url, array $params = []): array
-    {
-        try {
-            $response = $this->http($query)->get($url, array_filter($params, fn (mixed $value): bool => $value !== null));
-        } catch (ConnectionException) {
-            throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
-        }
-
-        $this->ensureSuccessful($response, $url);
-
-        $body = $response->json();
-
-        return is_array($body) ? $body : [];
-    }
 
     /**
      * A request through an API client, with this source's timeout and messages.

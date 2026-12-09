@@ -8,9 +8,7 @@ use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\ConnectorTokens;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * What every watched source shares: being on when its config says so, serving
@@ -81,14 +79,6 @@ abstract class AbstractWatchedSource implements WatchedTriggerSource
             ->where('workspace_id', $watch->workspace_id)
             ->find($watch->credential_id)
             ?? throw new ConnectorException('The connected account for this trigger is gone. Reconnect it.');
-    }
-
-    /**
-     * A request signed with the account's token.
-     */
-    protected function http(ConnectorCredential $credential): PendingRequest
-    {
-        return Http::withToken($this->tokens->accessToken($credential))->acceptJson()->timeout(20);
     }
 
     /**
