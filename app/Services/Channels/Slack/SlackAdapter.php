@@ -79,7 +79,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
     {
         $install = $this->install($message->connection);
 
-        if ($message->isDirect && $this->panelThreads->showThinking($install, $message->context['channel'], $message->context['thread_ts'], $message->text)) {
+        if ($message->isDirect && $this->panelThreads->showThinking($install, $message->context['channel'], $message->context['thread_ts'], $message->typed())) {
             return;
         }
 
