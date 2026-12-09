@@ -5,7 +5,7 @@ namespace App\Nodes\Integrations\Slack;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
-use App\Integrations\Slack\SlackFileUploadClient;
+use App\Integrations\Slack\SlackUrlClient;
 use App\Models\Runs\Run;
 
 /**
@@ -38,7 +38,7 @@ class SlackUploadFileNode extends AbstractSlackNode
 
         $slot = $this->get($run, 'files.getUploadURLExternal', $config, ['filename' => $filename, 'length' => strlen($content)]);
 
-        $uploader = SlackFileUploadClient::withToken('');
+        $uploader = SlackUrlClient::withToken('');
         $uploader->ensureSuccessful($uploader->sendBody('POST', (string) $slot['upload_url'], $content, 'application/octet-stream'));
 
         $channels = array_values(array_filter(array_map('strval', (array) $config['channels'])));

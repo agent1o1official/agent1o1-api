@@ -8,10 +8,12 @@ use Agent1o1\ApiClient\Errors\ErrorFormat;
 use Illuminate\Http\Client\Response;
 
 /**
- * The one-off address `files.getUploadURLExternal` hands out: it takes a
- * file's bytes as they are, needs no token and is called by its full URL.
+ * The one-off addresses Slack hands out, called by their full URL with no
+ * token: the upload slot from `files.getUploadURLExternal`, which takes a
+ * file's bytes as they are, and a button click's `response_url`. An error
+ * is the upload's, the only one that is checked.
  */
-class SlackFileUploadClient extends ApiClient
+class SlackUrlClient extends ApiClient
 {
     public function name(): string
     {

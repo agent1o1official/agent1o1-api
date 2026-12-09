@@ -31,6 +31,8 @@ abstract class ApiClient
 
     private ?BodyFormat $bodyFormatOverride = null;
 
+    private bool $followsRedirects = true;
+
     final public function __construct(protected readonly ApiCredentials $credentials) {}
 
     public static function for(ApiCredentials $credentials): static
@@ -53,6 +55,18 @@ abstract class ApiClient
     {
         $client = clone $this;
         $client->timeoutOverride = $seconds;
+
+        return $client;
+    }
+
+    /**
+     * A copy that returns a redirect as it is instead of following it, for
+     * a request whose credentials must not reach another host.
+     */
+    public function withoutRedirects(): static
+    {
+        $client = clone $this;
+        $client->followsRedirects = false;
 
         return $client;
     }
@@ -491,6 +505,10 @@ abstract class ApiClient
     private function pendingRequest(bool $acceptJson = true, ?PendingRequest $base = null): PendingRequest
     {
         $request = ($base ?? Http::createPendingRequest())->timeout($this->timeoutOverride ?? $this->timeout());
+
+        if (! $this->followsRedirects) {
+            $request = $request->withoutRedirecting();
+        }
 
         if ($acceptJson && $this->acceptsJson()) {
             $request = $request->acceptJson();
