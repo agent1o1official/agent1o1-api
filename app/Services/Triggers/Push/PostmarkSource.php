@@ -4,11 +4,10 @@ namespace App\Services\Triggers\Push;
 
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Postmark\PostmarkClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Postmark triggers through its webhooks.
@@ -22,8 +21,6 @@ use Illuminate\Support\Facades\Http;
  */
 class PostmarkSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.postmarkapp.com';
-
     /**
      * Each reader node's webhook trigger name in Postmark.
      *
@@ -81,7 +78,7 @@ class PostmarkSource extends AbstractTokenWatchedSource
         $http = $this->postmarkHttp($this->credentialOf($watch));
 
         if ($watch->resource_key === 'Inbound') {
-            $current = (string) $this->ok($http->get(self::API.'/server'))->json('InboundHookUrl');
+            $current = (string) $this->ok($http->send('GET', '/server'))->json('InboundHookUrl');
 
             if ($current !== '' && ! $this->isOurs($current)) {
                 throw new ConnectorException('The Postmark server now sends received email to another address, so its triggers fall back to checking every few minutes. Clear the inbound webhook in Postmark to get instant delivery again.');
@@ -93,7 +90,7 @@ class PostmarkSource extends AbstractTokenWatchedSource
                 return;
             }
         } else {
-            $response = $http->get(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+            $response = $http->send('GET', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
             if ($response->status() === 404 || ($response->successful() && $response->json('Enabled') === false)) {
                 $this->register($watch);
@@ -112,16 +109,16 @@ class PostmarkSource extends AbstractTokenWatchedSource
         $http = $this->postmarkHttp($this->credentialOf($watch));
 
         if ($watch->resource_key === 'Inbound') {
-            $current = (string) $this->ok($http->get(self::API.'/server'))->json('InboundHookUrl');
+            $current = (string) $this->ok($http->send('GET', '/server'))->json('InboundHookUrl');
 
             if ($this->isOurs($current)) {
-                $this->ok($http->put(self::API.'/server', ['InboundHookUrl' => '']));
+                $this->ok($http->send('PUT', '/server', body: ['InboundHookUrl' => '']));
             }
 
             return;
         }
 
-        $response = $http->delete(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $http->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -139,20 +136,20 @@ class PostmarkSource extends AbstractTokenWatchedSource
         [$event, $stream] = array_pad(explode(':', $watch->resource_key, 2), 2, 'outbound');
 
         if ($event === 'Inbound') {
-            $current = (string) $this->ok($http->get(self::API.'/server'))->json('InboundHookUrl');
+            $current = (string) $this->ok($http->send('GET', '/server'))->json('InboundHookUrl');
 
             if ($current !== '' && ! $this->isOurs($current)) {
                 throw new WatchRefusedException('The Postmark server already sends received email to another address ('.(parse_url($current, PHP_URL_HOST) ?: 'unknown').'), and it can have only one. Clear the inbound webhook in Postmark to get instant delivery.');
             }
 
-            $this->registerUrl($watch, fn (string $url) => $this->ok($http->put(self::API.'/server', ['InboundHookUrl' => $url])));
+            $this->registerUrl($watch, fn (string $url) => $this->ok($http->send('PUT', '/server', body: ['InboundHookUrl' => $url])));
 
             // The server has one inbound webhook and no id for it; a watch without an
             // external id counts as not created yet, so it would be registered again on every sync.
             $watch->external_id = 'server';
         } else {
             $this->registerUrl($watch, function (string $url) use ($watch, $http, $event, $stream): void {
-                $response = $this->ok($http->post(self::API.'/webhooks', ['Url' => $url, 'MessageStream' => $stream, 'Triggers' => [$event => ['Enabled' => true]]]));
+                $response = $this->ok($http->send('POST', '/webhooks', body: ['Url' => $url, 'MessageStream' => $stream, 'Triggers' => [$event => ['Enabled' => true]]]));
                 $watch->external_id = (string) $response->json('ID');
             });
         }
@@ -166,8 +163,8 @@ class PostmarkSource extends AbstractTokenWatchedSource
         return $url !== '' && str_starts_with($url, $this->callbackUrl());
     }
 
-    private function postmarkHttp(ConnectorCredential $credential): PendingRequest
+    private function postmarkHttp(ConnectorCredential $credential): PostmarkClient
     {
-        return Http::withHeaders(['X-Postmark-Server-Token' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(20);
+        return PostmarkClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }

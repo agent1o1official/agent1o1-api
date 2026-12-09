@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Postmark\PostmarkClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The server's message streams and templates. Postmark takes the server token in
@@ -14,8 +13,6 @@ use Illuminate\Support\Facades\Http;
  */
 class PostmarkOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.postmarkapp.com';
-
     private const int PAGE_SIZE = 100;
 
     public function sources(): array
@@ -28,22 +25,17 @@ class PostmarkOptions extends HttpOptionsSource
         return 'Postmark';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['X-Postmark-Server-Token' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         if ($source === 'postmark.streams') {
-            $streams = collect($this->getJson($query, self::API.'/message-streams')['MessageStreams'] ?? [])
+            $streams = collect($this->callClient(PostmarkClient::withToken((string) $query->token), '/message-streams')['MessageStreams'] ?? [])
                 ->filter(fn (mixed $stream): bool => is_array($stream) && isset($stream['ID']) && empty($stream['ArchivedAt']) && $query->matches((string) ($stream['Name'] ?? ''), (string) $stream['ID']));
 
             return new NodeOptionsPage($streams->map(fn (array $stream): NodeOption => new NodeOption((string) $stream['ID'], $stream['Name'] ?? $stream['ID'], $stream['MessageStreamType'] ?? null)));
         }
 
         $offset = max(0, $this->intCursor($query, 0));
-        $body = $this->getJson($query, self::API.'/templates', ['count' => self::PAGE_SIZE, 'offset' => $offset, 'TemplateType' => 'Standard']);
+        $body = $this->callClient(PostmarkClient::withToken((string) $query->token), '/templates', ['count' => self::PAGE_SIZE, 'offset' => $offset, 'TemplateType' => 'Standard']);
         $items = array_values(array_filter((array) ($body['Templates'] ?? []), fn (mixed $item): bool => is_array($item) && isset($item['TemplateId'])));
 
         return new NodeOptionsPage(
