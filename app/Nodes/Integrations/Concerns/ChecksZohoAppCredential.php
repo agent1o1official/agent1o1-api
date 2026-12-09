@@ -2,6 +2,12 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use App\Integrations\ZohoBooks\ZohoBooksClient;
+use App\Integrations\ZohoCampaigns\ZohoCampaignsClient;
+use App\Integrations\ZohoCliq\ZohoCliqClient;
+use App\Integrations\ZohoDesk\ZohoDeskClient;
+use App\Integrations\ZohoMail\ZohoMailClient;
+use App\Integrations\ZohoProjects\ZohoProjectsClient;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
@@ -29,16 +35,17 @@ trait ChecksZohoAppCredential
             return $check->failed($e->getMessage());
         }
 
-        [$path, $headers, $query] = match ($zohoApp) {
-            'desk' => ['/organizations', ['orgId' => trim($check->value('org_id'))], []],
-            'books' => ['/organizations', [], []],
-            'projects' => ['/portals', [], []],
-            'campaigns' => ['/getmailinglists', [], ['resfmt' => 'JSON', 'range' => 1, 'fromindex' => 1]],
-            'mail' => ['/accounts', [], []],
-            default => ['/users', [], ['limit' => 1]],
+        $credentials = ['base' => $login['base'], 'org_id' => trim($check->value('org_id'))];
+        [$client, $path, $query] = match ($zohoApp) {
+            'desk' => [ZohoDeskClient::withToken($login['token'], $credentials), '/organizations', []],
+            'books' => [ZohoBooksClient::withToken($login['token'], $credentials), '/organizations', []],
+            'projects' => [ZohoProjectsClient::withToken($login['token'], $credentials), $login['base'].'/portals', []],
+            'campaigns' => [ZohoCampaignsClient::withToken($login['token'], $credentials), '/getmailinglists', ['resfmt' => 'JSON', 'range' => 1, 'fromindex' => 1]],
+            'mail' => [ZohoMailClient::withToken($login['token'], $credentials), '/accounts', []],
+            default => [ZohoCliqClient::withToken($login['token'], $credentials), '/users', ['limit' => 1]],
         };
 
-        $response = $check->http()->withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token'], ...$headers])->get($login['base'].$path, $query);
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', $path, $query);
 
         return $check->fromResponse($response, null);
     }

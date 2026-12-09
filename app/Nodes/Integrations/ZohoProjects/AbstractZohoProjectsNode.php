@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ZohoProjects\ZohoProjectsClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 use Throwable;
 
 /**
@@ -74,13 +73,8 @@ abstract class AbstractZohoProjectsNode implements ChecksConnectorCredential, De
         }
 
         $login = app(CrmAccessTokens::class)->zohoApp($data, 'projects');
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30)->send(strtoupper($method), $login['base']."/portal/{$portal}".$path, $options);
+        return ZohoProjectsClient::withToken($login['token'], ['base' => $login['base'], 'portal_id' => $portal])->send($method, $path, $query, $body);
     }
 
     /**
@@ -88,19 +82,7 @@ abstract class AbstractZohoProjectsNode implements ChecksConnectorCredential, De
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? $response->json('error.message') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho Projects: the token was refused or lacks the Projects scopes.',
-            $response->status() === 403 => ' The Zoho Projects user is not allowed to do that.',
-            $response->status() === 429 => ' Zoho Projects is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho Projects error: '.mb_substr($message, 0, 400).(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoProjectsClient::check($response);
     }
 
     /**
