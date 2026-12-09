@@ -2,6 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\GoogleForms\GoogleFormsClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use Illuminate\Support\Carbon;
@@ -20,8 +21,6 @@ use Illuminate\Support\Carbon;
  */
 class GoogleFormsSource extends AbstractWatchedSource
 {
-    private const string API = 'https://forms.googleapis.com/v1/forms';
-
     public function provider(): string
     {
         return 'google_forms';
@@ -57,7 +56,7 @@ class GoogleFormsSource extends AbstractWatchedSource
     {
         $formId = $this->formIdOf($watch);
 
-        $body = $this->ok($this->http($this->credentialOf($watch))->post(self::API.'/'.rawurlencode($formId).'/watches', [
+        $body = $this->ok($this->forms($watch)->send('POST', '/forms/'.rawurlencode($formId).'/watches', body: [
             'watch' => [
                 'target' => ['topic' => ['topicName' => config('triggers.push.google_forms.topic')]],
                 'eventType' => 'RESPONSES',
@@ -75,14 +74,14 @@ class GoogleFormsSource extends AbstractWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $body = $this->ok($this->http($this->credentialOf($watch))->post($this->watchUrl($watch).':renew', new \stdClass))->json();
+        $body = $this->ok($this->forms($watch)->send('POST', $this->watchPath($watch).':renew', body: []))->json();
 
         $this->schedule($watch, $body);
     }
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $this->ok($this->http($this->credentialOf($watch))->delete($this->watchUrl($watch)));
+        $this->ok($this->forms($watch)->send('DELETE', $this->watchPath($watch)));
     }
 
     /**
@@ -100,9 +99,14 @@ class GoogleFormsSource extends AbstractWatchedSource
         return substr($watch->resource_key, strlen('form:'));
     }
 
-    private function watchUrl(ProviderWatch $watch): string
+    private function forms(ProviderWatch $watch): GoogleFormsClient
     {
-        return self::API.'/'.rawurlencode((string) ($watch->meta['form_id'] ?? $this->formIdOf($watch))).'/watches/'.rawurlencode((string) $watch->external_id);
+        return GoogleFormsClient::withToken($this->tokens->accessToken($this->credentialOf($watch)))->withTimeout(20);
+    }
+
+    private function watchPath(ProviderWatch $watch): string
+    {
+        return '/forms/'.rawurlencode((string) ($watch->meta['form_id'] ?? $this->formIdOf($watch))).'/watches/'.rawurlencode((string) $watch->external_id);
     }
 
     /**

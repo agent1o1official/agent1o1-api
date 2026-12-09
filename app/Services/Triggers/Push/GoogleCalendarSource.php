@@ -2,9 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiClient;
+use App\Integrations\GoogleCalendar\GoogleCalendarClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
 
 /**
  * Events in a Google Calendar through a channel on the calendar, shared by
@@ -22,9 +23,9 @@ class GoogleCalendarSource extends GoogleChannelSource
         return ['google_calendar_list_events', 'google_calendar_list_updated_events', 'google_calendar_list_cancelled_events', 'google_calendar_list_upcoming_events'];
     }
 
-    protected function api(): string
+    protected function client(string $token): ApiClient
     {
-        return 'https://www.googleapis.com/calendar/v3';
+        return GoogleCalendarClient::withToken($token);
     }
 
     public function watchKeyFor(Trigger $trigger): ?string
@@ -32,11 +33,11 @@ class GoogleCalendarSource extends GoogleChannelSource
         return 'calendar:'.$this->calendarId($trigger);
     }
 
-    protected function openChannel(PendingRequest $http, ProviderWatch $watch, array $channel): array
+    protected function openChannel(ApiClient $client, ProviderWatch $watch, array $channel): array
     {
         $calendar = str_starts_with($watch->resource_key, 'calendar:') ? substr($watch->resource_key, 9) : 'primary';
 
-        return $this->ok($http->post($this->api().'/calendars/'.rawurlencode($calendar).'/events/watch', $channel))->json();
+        return $this->ok($client->send('POST', '/calendars/'.rawurlencode($calendar).'/events/watch', body: $channel))->json();
     }
 
     private function calendarId(Trigger $trigger): string

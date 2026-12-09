@@ -2,9 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiClient;
+use App\Integrations\GoogleDrive\GoogleDriveClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
 
 /**
  * "New file" in Google Drive through the account's change feed. One channel
@@ -23,9 +24,9 @@ class GoogleDriveSource extends GoogleChannelSource
         return ['google_drive_list_files', 'google_drive_list_updated_files', 'google_drive_list_trashed_files'];
     }
 
-    protected function api(): string
+    protected function client(string $token): ApiClient
     {
-        return 'https://www.googleapis.com/drive/v3';
+        return GoogleDriveClient::withToken($token);
     }
 
     public function watchKeyFor(Trigger $trigger): ?string
@@ -33,10 +34,10 @@ class GoogleDriveSource extends GoogleChannelSource
         return 'changes';
     }
 
-    protected function openChannel(PendingRequest $http, ProviderWatch $watch, array $channel): array
+    protected function openChannel(ApiClient $client, ProviderWatch $watch, array $channel): array
     {
-        $pageToken = $this->ok($http->get($this->api().'/changes/startPageToken'))->json('startPageToken');
+        $pageToken = $this->ok($client->send('GET', '/changes/startPageToken'))->json('startPageToken');
 
-        return $this->ok($http->post($this->api().'/changes/watch?pageToken='.urlencode((string) $pageToken), $channel))->json();
+        return $this->ok($client->send('POST', '/changes/watch', ['pageToken' => (string) $pageToken], $channel))->json();
     }
 }

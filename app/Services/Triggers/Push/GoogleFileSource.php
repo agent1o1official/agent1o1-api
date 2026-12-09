@@ -2,9 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiClient;
+use App\Integrations\GoogleDrive\GoogleDriveClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
 
 /**
  * Changes to one Google file (a spreadsheet, a document) through Drive's push
@@ -21,9 +22,9 @@ abstract class GoogleFileSource extends GoogleChannelSource
      */
     abstract protected function fileIdField(): string;
 
-    protected function api(): string
+    protected function client(string $token): ApiClient
     {
-        return 'https://www.googleapis.com/drive/v3';
+        return GoogleDriveClient::withToken($token);
     }
 
     /**
@@ -46,10 +47,10 @@ abstract class GoogleFileSource extends GoogleChannelSource
         return is_string($id) && $id !== '' && ! str_contains($id, '{{') ? 'file:'.$id : null;
     }
 
-    protected function openChannel(PendingRequest $http, ProviderWatch $watch, array $channel): array
+    protected function openChannel(ApiClient $client, ProviderWatch $watch, array $channel): array
     {
         $fileId = substr($watch->resource_key, strlen('file:'));
 
-        return $this->ok($http->post($this->api().'/files/'.rawurlencode($fileId).'/watch?supportsAllDrives=true', $channel))->json();
+        return $this->ok($client->send('POST', '/files/'.rawurlencode($fileId).'/watch', ['supportsAllDrives' => 'true'], $channel))->json();
     }
 }

@@ -2,9 +2,9 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -24,9 +24,9 @@ abstract class GoogleChannelSource extends AbstractWatchedSource
     private const int LIFETIME_DAYS = 6;
 
     /**
-     * The API's base URL, without a trailing slash.
+     * The API the channel is opened on, with the account's token.
      */
-    abstract protected function api(): string;
+    abstract protected function client(string $token): ApiClient;
 
     /**
      * Open the channel on the resource and return Google's answer.
@@ -34,7 +34,7 @@ abstract class GoogleChannelSource extends AbstractWatchedSource
      * @param  array<string, mixed>  $channel  id, type, address, token, expiration
      * @return array<string, mixed>
      */
-    abstract protected function openChannel(PendingRequest $http, ProviderWatch $watch, array $channel): array;
+    abstract protected function openChannel(ApiClient $client, ProviderWatch $watch, array $channel): array;
 
     public function createWatch(ProviderWatch $watch, Trigger $trigger): void
     {
@@ -73,11 +73,11 @@ abstract class GoogleChannelSource extends AbstractWatchedSource
 
     private function open(ProviderWatch $watch): void
     {
-        $http = $this->http($this->credentialOf($watch));
+        $client = $this->clientFor($watch);
         $secret = $this->newSecret();
         $channelId = (string) Str::uuid();
 
-        $body = $this->openChannel($http, $watch, [
+        $body = $this->openChannel($client, $watch, [
             'id' => $channelId,
             'type' => 'web_hook',
             'address' => $this->callbackUrl(),
@@ -94,10 +94,15 @@ abstract class GoogleChannelSource extends AbstractWatchedSource
         $watch->renew_at = max(now()->addHour(), $expires->copy()->subDay());
     }
 
+    private function clientFor(ProviderWatch $watch): ApiClient
+    {
+        return $this->client($this->tokens->accessToken($this->credentialOf($watch)))->withTimeout(20);
+    }
+
     private function stop(ProviderWatch $watch, string $channelId, string $resourceId): void
     {
         try {
-            $this->http($this->credentialOf($watch))->post($this->api().'/channels/stop', ['id' => $channelId, 'resourceId' => $resourceId]);
+            $this->clientFor($watch)->send('POST', '/channels/stop', body: ['id' => $channelId, 'resourceId' => $resourceId]);
         } catch (\Throwable) {
             // Already gone or expired: nothing to close.
         }
