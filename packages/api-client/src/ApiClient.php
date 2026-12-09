@@ -68,6 +68,17 @@ abstract class ApiClient
     }
 
     /**
+     * Throws the client's error for a response got some other way, such as
+     * from `send()` after handling a status of its own. Needs no credentials.
+     *
+     * @throws ApiRequestFailed
+     */
+    public static function check(Response $response, string $path = ''): Response
+    {
+        return (new static(new ApiCredentials('')))->ensureSuccessful($response, $path);
+    }
+
+    /**
      * The API's name as people know it, used in error messages.
      */
     abstract public function name(): string;
@@ -142,6 +153,17 @@ abstract class ApiClient
     protected function unreachableMessage(ConnectionException $exception): string
     {
         return $exception->getMessage();
+    }
+
+    /**
+     * The query as a ready-made string, for APIs that read it differently
+     * from `http_build_query()` (see `QueryString`); null sends it as usual.
+     *
+     * @param  array<string, mixed>  $query  already through `encodeQuery()` and authentication
+     */
+    protected function queryString(array $query): ?string
+    {
+        return null;
     }
 
     /**
@@ -260,7 +282,15 @@ abstract class ApiClient
     private function sendWith(PendingRequest $request, string $method, string $path, array $query, ?array $body, array $headers): Response
     {
         [$request, $query] = $this->authentication()->apply($request, $this->encodeQuery($query));
-        $options = $query === [] ? [] : ['query' => $query];
+        $url = $this->url($path);
+        $options = [];
+        $queryString = $query === [] ? null : $this->queryString($query);
+
+        if ($queryString !== null) {
+            $url .= $queryString === '' ? '' : (str_contains($url, '?') ? '&' : '?').$queryString;
+        } elseif ($query !== []) {
+            $options['query'] = $query;
+        }
 
         if ($headers !== []) {
             $request = $request->replaceHeaders($headers);
@@ -278,7 +308,7 @@ abstract class ApiClient
         }
 
         try {
-            return $request->send(strtoupper($method), $this->url($path), $options);
+            return $request->send(strtoupper($method), $url, $options);
         } catch (ConnectionException $e) {
             throw new ApiUnreachable($this->unreachableMessage($e), 0, $e);
         }
