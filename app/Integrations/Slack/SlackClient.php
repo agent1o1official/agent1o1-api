@@ -3,13 +3,15 @@
 namespace App\Integrations\Slack;
 
 use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\ApiClient\Authentication;
 use Agent1o1\ApiClient\Errors\ErrorFormat;
 use Illuminate\Http\Client\Response;
 
 /**
  * Slack's Web API with a bot or user token. Slack answers 200 to almost
  * everything and says whether a method worked in `ok`, with an `error` code
- * when it did not; the error names the method.
+ * when it did not; the error names the method. With no token it sends
+ * none, for `oauth.v2.access`, which takes the app's own credentials.
  */
 class SlackClient extends ApiClient
 {
@@ -21,6 +23,11 @@ class SlackClient extends ApiClient
     protected function baseUrl(): string
     {
         return 'https://slack.com/api';
+    }
+
+    protected function authentication(): Authentication
+    {
+        return $this->credentials->token === '' ? Authentication::none() : parent::authentication();
     }
 
     protected function acceptsJson(): bool
