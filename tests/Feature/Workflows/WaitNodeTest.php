@@ -70,7 +70,7 @@ it('fails the run when a wait expires with no continue_on_timeout', function () 
     $waitNode = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'w');
     $waitNode->forceFill(['callback_expires_at' => now()->subMinute()])->save();
 
-    (new ExpireStaleWaitsJob)->handle(app(WorkflowRunner::class));
+    app()->call([new ExpireStaleWaitsJob, 'handle']);
 
     $run = $run->fresh(['nodeRuns']);
     expect($run->status)->toBe(RunStatus::Failed);
@@ -84,7 +84,7 @@ it('completes with timed_out output when continue_on_timeout is set', function (
     $waitNode = $run->fresh(['nodeRuns'])->nodeRuns->firstWhere('key', 'w');
     $waitNode->forceFill(['callback_expires_at' => now()->subMinute()])->save();
 
-    (new ExpireStaleWaitsJob)->handle(app(WorkflowRunner::class));
+    app()->call([new ExpireStaleWaitsJob, 'handle']);
 
     $run = $run->fresh(['nodeRuns']);
     expect($run->status)->toBe(RunStatus::Completed);
