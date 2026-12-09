@@ -27,6 +27,8 @@ abstract class ApiClient
 {
     private ?int $timeoutOverride = null;
 
+    private ?BodyFormat $bodyFormatOverride = null;
+
     final public function __construct(protected readonly ApiCredentials $credentials) {}
 
     public static function for(ApiCredentials $credentials): static
@@ -49,6 +51,18 @@ abstract class ApiClient
     {
         $client = clone $this;
         $client->timeoutOverride = $seconds;
+
+        return $client;
+    }
+
+    /**
+     * A copy that sends bodies another way, for the one endpoint that takes
+     * a form or files.
+     */
+    public function withBodyFormat(BodyFormat $format): static
+    {
+        $client = clone $this;
+        $client->bodyFormatOverride = $format;
 
         return $client;
     }
@@ -123,10 +137,18 @@ abstract class ApiClient
     }
 
     /**
-     * @param  array<string, mixed>  $body
-     * @return array<string, mixed>
+     * The words of the exception thrown when the API can't be reached.
      */
-    protected function encodeBody(array $body): array
+    protected function unreachableMessage(ConnectionException $exception): string
+    {
+        return $exception->getMessage();
+    }
+
+    /**
+     * @param  array<mixed>  $body
+     * @return array<mixed>|object an object for a JSON body that must be `{}`
+     */
+    protected function encodeBody(array $body): array|object
     {
         return $body;
     }
@@ -144,7 +166,7 @@ abstract class ApiClient
     }
 
     /**
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @param  array<string, mixed>  $query
      * @return array<mixed>
      *
@@ -157,7 +179,7 @@ abstract class ApiClient
     }
 
     /**
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @param  array<string, mixed>  $query
      * @return array<mixed>
      *
@@ -170,7 +192,7 @@ abstract class ApiClient
     }
 
     /**
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @param  array<string, mixed>  $query
      * @return array<mixed>
      *
@@ -184,7 +206,7 @@ abstract class ApiClient
 
     /**
      * @param  array<string, mixed>  $query
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @return array<mixed>
      *
      * @throws ApiRequestFailed
@@ -200,7 +222,7 @@ abstract class ApiClient
      * is none).
      *
      * @param  array<string, mixed>  $query
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @param  array<string, string>  $headers
      * @return array<mixed>
      *
@@ -209,7 +231,7 @@ abstract class ApiClient
      */
     public function request(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): array
     {
-        $response = $this->ensureSuccessful($this->send($method, $path, $query, $body, $headers));
+        $response = $this->ensureSuccessful($this->send($method, $path, $query, $body, $headers), $path);
 
         return (array) ($response->json() ?? []);
     }
@@ -218,14 +240,26 @@ abstract class ApiClient
      * Sends the request and returns the response as it came, error or not.
      *
      * @param  array<string, mixed>  $query
-     * @param  array<string, mixed>|null  $body  null sends no body
+     * @param  array<mixed>|null  $body  null sends no body
      * @param  array<string, string>  $headers
      *
      * @throws ApiUnreachable
      */
     public function send(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): Response
     {
-        [$request, $query] = $this->authentication()->apply($this->pendingRequest(), $this->encodeQuery($query));
+        return $this->sendWith($this->pendingRequest()->acceptJson(), $method, $path, $query, $body, $headers);
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @param  array<mixed>|null  $body
+     * @param  array<string, string>  $headers
+     *
+     * @throws ApiUnreachable
+     */
+    private function sendWith(PendingRequest $request, string $method, string $path, array $query, ?array $body, array $headers): Response
+    {
+        [$request, $query] = $this->authentication()->apply($request, $this->encodeQuery($query));
         $options = $query === [] ? [] : ['query' => $query];
 
         if ($headers !== []) {
@@ -233,30 +267,32 @@ abstract class ApiClient
         }
 
         if ($body !== null) {
-            $request = $this->bodyFormat()->apply($request);
-            $options[$this->bodyFormat()->option()] = $this->encodeBody($body);
+            $format = $this->bodyFormatOverride ?? $this->bodyFormat();
+            $request = $format->apply($request);
+            $options[$format->option()] = $this->encodeBody($body);
         }
 
         try {
             return $request->send(strtoupper($method), $this->url($path), $options);
         } catch (ConnectionException $e) {
-            throw new ApiUnreachable($e->getMessage(), 0, $e);
+            throw new ApiUnreachable($this->unreachableMessage($e), 0, $e);
         }
     }
 
     /**
      * Returns the response when it is a success, and otherwise throws the
-     * error in the client's own words.
+     * error in the client's own words. `$path` is what was asked for, for
+     * clients whose errors name it.
      *
      * @throws ApiRequestFailed
      */
-    public function ensureSuccessful(Response $response): Response
+    public function ensureSuccessful(Response $response, string $path = ''): Response
     {
         if (! $this->isFailure($response)) {
             return $response;
         }
 
-        $message = $this->errorFormat()->describe($this->name(), $response);
+        $message = $this->errorFormat()->describe($this->name(), $response, $path);
 
         throw $response->status() === 429 ? new ApiRateLimited($message, $response) : new ApiRequestFailed($message, $response);
     }
@@ -290,7 +326,7 @@ abstract class ApiClient
             $page = new NextPage($pagination->firstPage($query, $limit));
 
             while ($page !== null && $count < $limit) {
-                $response = $this->ensureSuccessful($this->send('GET', $page->url ?? $path, $page->url === null ? $page->query : []));
+                $response = $this->ensureSuccessful($this->send('GET', $page->url ?? $path, $page->url === null ? $page->query : []), $page->url ?? $path);
 
                 foreach ($pagination->items($response) as $item) {
                     yield $item;
@@ -317,14 +353,15 @@ abstract class ApiClient
         $response = $this->send('POST', $path, body: ['query' => $query, 'variables' => $variables === [] ? new \stdClass : $variables]);
 
         if (! empty($response->json('errors'))) {
-            throw new ApiRequestFailed($this->errorFormat()->describe($this->name(), $response), $response);
+            throw new ApiRequestFailed($this->errorFormat()->describe($this->name(), $response, $path), $response);
         }
 
-        return (array) ($this->ensureSuccessful($response)->json('data') ?? []);
+        return (array) ($this->ensureSuccessful($response, $path)->json('data') ?? []);
     }
 
     /**
-     * Fetches a file as raw bytes.
+     * Fetches a file as raw bytes; unlike the other requests it does not ask
+     * for JSON.
      *
      * @param  array<string, mixed>  $query
      *
@@ -334,7 +371,7 @@ abstract class ApiClient
      */
     public function download(string $path, array $query = [], int $maxBytes = PHP_INT_MAX, string $defaultMimeType = 'application/octet-stream'): DownloadedFile
     {
-        $response = $this->ensureSuccessful($this->send('GET', $path, $query));
+        $response = $this->ensureSuccessful($this->sendWith($this->pendingRequest(), 'GET', $path, $query, null, []), $path);
         $content = $response->body();
 
         if (strlen($content) > $maxBytes) {
@@ -360,7 +397,7 @@ abstract class ApiClient
 
     private function pendingRequest(): PendingRequest
     {
-        $request = Http::acceptJson()->timeout($this->timeoutOverride ?? $this->timeout());
+        $request = Http::timeout($this->timeoutOverride ?? $this->timeout());
 
         return $this->prepare($this->retryPolicy()->apply($request));
     }

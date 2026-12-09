@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\ApiClient\ApiCredentials;
+use Agent1o1\ApiClient\BodyFormat;
 use Agent1o1\ApiClient\Exceptions\ApiRateLimited;
 use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
@@ -12,6 +13,7 @@ use Tests\TestCase;
 use Tests\Unit\ApiClient\Fixtures\ExampleClient;
 use Tests\Unit\ApiClient\Fixtures\FormClient;
 use Tests\Unit\ApiClient\Fixtures\KeyInQueryClient;
+use Tests\Unit\ApiClient\Fixtures\WordedClient;
 
 uses(TestCase::class);
 
@@ -125,6 +127,27 @@ it('downloads a file and refuses one over the size limit', function () {
 
     expect($file->content)->toBe('%PDF-1.7 hello')->and($file->mimeType)->toBe('application/pdf')
         ->and(fn () => ExampleClient::withToken('secret')->download('/files/1', maxBytes: 4))->toThrow(ResponseTooLarge::class);
+    Http::assertSent(fn (Request $request): bool => ! $request->hasHeader('Accept'));
+});
+
+it('names the endpoint in its own error sentence and words a failed connection its own way', function () {
+    Http::fake(['worded.test/v2/broken' => Http::response(['error' => ['message' => 'quotaExceeded']], 403), 'worded.test/v2/down' => fn () => throw new ConnectionException('cURL error 7')]);
+
+    $client = WordedClient::withToken('secret');
+
+    expect(fn () => $client->get('/broken'))->toThrow(ApiRequestFailed::class, 'Worded [/broken] said quotaExceeded')
+        ->and(fn () => $client->get('/down'))->toThrow(ApiUnreachable::class, 'Worded is down.');
+});
+
+it('sends an empty body as the client encodes it, and files for one request', function () {
+    Http::fake(['*' => Http::response([])]);
+
+    $client = WordedClient::withToken('secret');
+    $client->post('/runs', []);
+    $client->withBodyFormat(BodyFormat::Multipart)->post('/uploads', [['name' => 'file', 'contents' => 'hello', 'filename' => 'a.txt']]);
+
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://worded.test/v2/runs' && $request->body() === '{}');
+    Http::assertSent(fn (Request $request): bool => $request->url() === 'https://worded.test/v2/uploads' && $request->isMultipart() && str_contains($request->body(), 'filename="a.txt"'));
 });
 
 it('returns GraphQL data and fails on errors sent with HTTP 200', function () {

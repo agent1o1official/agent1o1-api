@@ -17,7 +17,7 @@ final class ErrorFormat
     private array $hints = [];
 
     /**
-     * @param  Closure(string $name, string $message, string $hint, Response $response): string  $sentence
+     * @param  Closure(string $name, string $message, string $hint, Response $response, string $path): string  $sentence
      * @param  list<string>  $messagePaths
      * @param  (Closure(Response): ?string)|null  $messageReader
      */
@@ -40,9 +40,10 @@ final class ErrorFormat
     }
 
     /**
-     * A sentence of the client's own.
+     * A sentence of the client's own. `$path` is the path or URL that was
+     * asked for, as the caller gave it.
      *
-     * @param  Closure(string $name, string $message, string $hint, Response $response): string  $sentence
+     * @param  Closure(string $name, string $message, string $hint, Response $response, string $path): string  $sentence
      */
     public static function custom(Closure $sentence, string ...$messagePaths): self
     {
@@ -71,9 +72,9 @@ final class ErrorFormat
         return $format;
     }
 
-    public function describe(string $name, Response $response): string
+    public function describe(string $name, Response $response, string $path = ''): string
     {
-        return ($this->sentence)($name, $this->message($response), $this->hints[$response->status()] ?? '', $response);
+        return ($this->sentence)($name, $this->message($response), $this->hints[$response->status()] ?? '', $response, $path);
     }
 
     /**
