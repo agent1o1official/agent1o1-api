@@ -7,8 +7,10 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\BraveSearch\BraveSearchClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
@@ -19,19 +21,17 @@ use InvalidArgumentException;
 #[Integration(key: 'brave_search', name: 'Brave Search')]
 abstract class AbstractBraveSearchNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.search.brave.com/res/v1';
-
-    protected function serviceName(): string
+    /**
+     * The BraveSearch client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function braveSearchClient(Run $run, array $config): BraveSearchClient
     {
-        return 'Brave Search';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'X-Subscription-Token' => $key], $query];
+        return BraveSearchClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

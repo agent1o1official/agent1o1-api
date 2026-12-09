@@ -17,7 +17,7 @@ class BraveSearchNewsNode extends AbstractBraveSearchNode
     public function execute(Run $run, array $config, array $context): array
     {
         $query = $this->searchQuery($config);
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/news/search', query: $query);
+        $body = $this->braveSearchClient($run, $config)->get('/news/search', $query);
 
         return $this->shape((array) ($body['results'] ?? []), $query['q']);
     }
