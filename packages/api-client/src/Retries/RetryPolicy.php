@@ -66,7 +66,7 @@ final readonly class RetryPolicy
         return new self($times, $sleepMilliseconds, false, $maxRetryAfterSeconds, self::SAFE_METHODS, safe: true);
     }
 
-    public function apply(PendingRequest $request): PendingRequest
+    public function apply(PendingRequest $request, ?string $requestMethod = null): PendingRequest
     {
         if ($this->times === 0) {
             return $request;
@@ -76,26 +76,31 @@ final readonly class RetryPolicy
             return $request->retry(
                 $this->times,
                 fn (int $attempt, Throwable $e): int => $e instanceof RequestException ? $this->waitSeconds($e) * 1000 : $this->sleepMilliseconds * $attempt,
-                fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isSafeToRetry($e, $method),
+                fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isSafeToRetry($e, $method ?? $requestMethod),
                 throw: false,
             );
         }
 
         if ($this->onConnectionFailures) {
-            return $request->retry($this->times, $this->sleepMilliseconds, fn (Throwable $e): bool => $e instanceof ConnectionException, throw: false);
+            return $request->retry(
+                $this->times,
+                $this->sleepMilliseconds,
+                fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $e instanceof ConnectionException && $this->isSafeMethod($method ?? $requestMethod),
+                throw: false,
+            );
         }
 
         return $request->retry(
             $this->times,
             fn (int $attempt, Throwable $e): int => $this->waitSeconds($e) * 1000,
-            fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isRetryable($e, $method),
+            fn (Throwable $e, PendingRequest $pending, ?string $method = null): bool => $this->isRetryable($e, $method ?? $requestMethod),
             throw: false,
         );
     }
 
     private function isSafeToRetry(Throwable $e, ?string $method): bool
     {
-        $isRead = $method !== null && in_array(strtoupper($method), self::SAFE_METHODS, true);
+        $isRead = $this->isSafeMethod($method);
 
         if ($e instanceof ConnectionException) {
             return $isRead;
@@ -119,6 +124,11 @@ final readonly class RetryPolicy
             && $method !== null
             && in_array(strtoupper($method), $this->methods, true)
             && $this->waitSeconds($e) <= $this->maxRetryAfterSeconds;
+    }
+
+    private function isSafeMethod(?string $method): bool
+    {
+        return $method !== null && in_array(strtoupper($method), self::SAFE_METHODS, true);
     }
 
     private function waitSeconds(Throwable $e): int

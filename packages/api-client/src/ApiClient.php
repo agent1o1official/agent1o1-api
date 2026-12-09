@@ -324,7 +324,7 @@ abstract class ApiClient
      */
     public function send(string $method, string $path, array $query = [], ?array $body = null, array $headers = []): Response
     {
-        return $this->sendWith($this->pendingRequest(), $method, $path, $query, $body, $headers);
+        return $this->sendWith($this->pendingRequest(method: $method), $method, $path, $query, $body, $headers);
     }
 
     /**
@@ -336,10 +336,19 @@ abstract class ApiClient
      */
     private function sendWith(PendingRequest $request, string $method, string $path, array $query, ?array $body, array $headers): Response
     {
-        [$request, $query] = $this->authentication()->apply($request, $this->encodeQuery($query));
         $url = $this->url($path);
+        $query = $this->encodeQuery($query);
+
+        if ($this->isOnBaseHost($url)) {
+            [$request, $query] = $this->authentication()->apply($request, $query);
+        }
+
         $options = [];
         $queryString = $query === [] ? null : $this->queryString($query);
+
+        if ($queryString === null && $query !== [] && str_contains($url, '?')) {
+            $queryString = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
+        }
 
         if ($queryString !== null) {
             $url .= $queryString === '' ? '' : (str_contains($url, '?') ? '&' : '?').$queryString;
@@ -409,8 +418,14 @@ abstract class ApiClient
             $requests = [];
 
             foreach ($paths as $key => $path) {
-                [$request] = $this->authentication()->apply($this->pendingRequest(base: $pool->as((string) $key)), []);
-                $requests[] = $request->get($this->url($path));
+                $url = $this->url($path);
+                $request = $this->pendingRequest(base: $pool->as((string) $key), method: 'GET');
+
+                if ($this->isOnBaseHost($url)) {
+                    [$request] = $this->authentication()->apply($request, []);
+                }
+
+                $requests[] = $request->get($url);
             }
 
             return $requests;
@@ -433,7 +448,7 @@ abstract class ApiClient
      */
     public function sendBody(string $method, string $path, StreamInterface|string $content, string $contentType, array $query = []): Response
     {
-        return $this->sendWith($this->pendingRequest()->withBody($content, $contentType), $method, $path, $query, null, []);
+        return $this->sendWith($this->pendingRequest(method: $method)->withBody($content, $contentType), $method, $path, $query, null, []);
     }
 
     /**
@@ -528,12 +543,15 @@ abstract class ApiClient
      */
     public function download(string $path, array $query = [], int $maxBytes = PHP_INT_MAX, string $defaultMimeType = 'application/octet-stream'): DownloadedFile
     {
-        $response = $this->ensureSuccessful($this->sendWith($this->pendingRequest(acceptJson: false), 'GET', $path, $query, null, []), $path);
-        $content = $response->body();
+        $request = $this->pendingRequest(acceptJson: false, method: 'GET')->withOptions(['stream' => true]);
+        $response = $this->ensureSuccessful($this->sendWith($request, 'GET', $path, $query, null, []), $path);
+        $declaredLength = $response->header('Content-Length');
 
-        if (strlen($content) > $maxBytes) {
-            throw new ResponseTooLarge(strlen($content), $maxBytes);
+        if (ctype_digit($declaredLength) && (int) $declaredLength > $maxBytes) {
+            throw new ResponseTooLarge((int) $declaredLength, $maxBytes);
         }
+
+        $content = $this->readAtMost($response->toPsrResponse()->getBody(), $maxBytes);
 
         return new DownloadedFile($content, trim(explode(';', $response->header('Content-Type'))[0]) ?: $defaultMimeType);
     }
@@ -556,7 +574,40 @@ abstract class ApiClient
      * The request every call starts from; `prepare()` comes last, so a
      * client can replace the Accept header.
      */
-    private function pendingRequest(bool $acceptJson = true, ?PendingRequest $base = null): PendingRequest
+    /**
+     * Read a response body, stopping as soon as it grows past the byte limit.
+     *
+     * @throws ResponseTooLarge
+     */
+    private function readAtMost(StreamInterface $stream, int $maxBytes): string
+    {
+        $content = '';
+
+        while (! $stream->eof()) {
+            $content .= $stream->read(65536);
+
+            if (strlen($content) > $maxBytes) {
+                $stream->close();
+
+                throw new ResponseTooLarge(strlen($content), $maxBytes);
+            }
+        }
+
+        return $content;
+    }
+
+    /**
+     * Whether a URL points at the API's own host, so credentials may be sent to it.
+     */
+    private function isOnBaseHost(string $url): bool
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+        $baseHost = parse_url($this->baseUrl(), PHP_URL_HOST);
+
+        return ! is_string($host) || ! is_string($baseHost) || strcasecmp($host, $baseHost) === 0;
+    }
+
+    private function pendingRequest(bool $acceptJson = true, ?PendingRequest $base = null, ?string $method = null): PendingRequest
     {
         $request = ($base ?? Http::createPendingRequest())->timeout($this->timeoutOverride ?? $this->timeout());
 
@@ -568,6 +619,6 @@ abstract class ApiClient
             $request = $request->acceptJson();
         }
 
-        return $this->prepare(($this->retryPolicyOverride ?? $this->retryPolicy())->apply($request));
+        return $this->prepare(($this->retryPolicyOverride ?? $this->retryPolicy())->apply($request, $method));
     }
 }
