@@ -40,7 +40,7 @@ class HunterDomainSearchNode extends AbstractHunterNode
         $department = (string) ($config['department'] ?? 'any');
         $type = (string) ($config['type'] ?? 'any');
 
-        $data = $this->data($this->call($run, $config, 'GET', self::API_URL.'/domain-search', query: [
+        $data = $this->data($this->hunterClient($run, $config)->get('/domain-search', [
             'domain' => $domain,
             'limit' => max(1, min(100, (int) ($config['limit'] ?? 10))),
             'type' => in_array($type, ['personal', 'generic'], true) ? $type : null,

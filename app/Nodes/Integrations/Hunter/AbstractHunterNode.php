@@ -6,8 +6,10 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\Hunter\HunterClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
@@ -19,19 +21,17 @@ use InvalidArgumentException;
 #[Integration(key: 'hunter', name: 'Hunter')]
 abstract class AbstractHunterNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.hunter.io/v2';
-
-    protected function serviceName(): string
+    /**
+     * The Hunter client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function hunterClient(Run $run, array $config): HunterClient
     {
-        return 'Hunter';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'X-API-KEY' => $key], $query];
+        return HunterClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

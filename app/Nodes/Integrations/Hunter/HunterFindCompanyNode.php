@@ -38,7 +38,7 @@ class HunterFindCompanyNode extends AbstractHunterNode
     public function execute(Run $run, array $config, array $context): array
     {
         $domain = $this->domain($config);
-        $data = $this->data($this->call($run, $config, 'GET', self::API_URL.'/companies/find', query: ['domain' => $domain]));
+        $data = $this->data($this->hunterClient($run, $config)->get('/companies/find', ['domain' => $domain]));
 
         return [
             'found' => filled($data['name'] ?? null),

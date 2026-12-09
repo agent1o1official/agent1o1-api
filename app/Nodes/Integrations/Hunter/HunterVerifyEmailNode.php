@@ -42,7 +42,7 @@ class HunterVerifyEmailNode extends AbstractHunterNode
             throw new InvalidArgumentException('“'.$email.'” is not an email address.');
         }
 
-        $data = $this->data($this->call($run, $config, 'GET', self::API_URL.'/email-verifier', query: ['email' => $email]));
+        $data = $this->data($this->hunterClient($run, $config)->get('/email-verifier', ['email' => $email]));
         $result = (string) ($data['result'] ?? '');
         $result = in_array($result, ['deliverable', 'undeliverable', 'risky'], true) ? $result : 'risky';
 

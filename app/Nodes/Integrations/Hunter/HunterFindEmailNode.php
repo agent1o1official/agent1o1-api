@@ -47,7 +47,7 @@ class HunterFindEmailNode extends AbstractHunterNode
             throw new InvalidArgumentException('Give a first and last name, or a full name.');
         }
 
-        $data = $this->data($this->call($run, $config, 'GET', self::API_URL.'/email-finder', query: [
+        $data = $this->data($this->hunterClient($run, $config)->get('/email-finder', [
             'domain' => $domain,
             ...($full !== '' ? ['full_name' => $full] : ['first_name' => $first, 'last_name' => $last]),
         ]));
