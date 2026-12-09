@@ -64,7 +64,7 @@ it('serialises absolute asset urls and resolved feature names', function () {
 });
 
 it('fills the brand name into the sms signature', function () {
-    config(['assistant.brand.name' => 'Nimbus']);
+    config(['assistant.brand.name' => 'Nimbus', 'assistant.brand.sms_signature' => '- :name']);
 
     expect(brand()->smsSignature())->toBe('- Nimbus');
 });
