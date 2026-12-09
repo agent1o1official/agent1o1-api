@@ -116,6 +116,8 @@ class SubWorkflowCoordinator
     /**
      * Read from the database, not the model in hand: a cancellation settles
      * the node from another process.
+     *
+     * @phpstan-impure
      */
     private function isStillRunning(NodeRun $nodeRun): bool
     {

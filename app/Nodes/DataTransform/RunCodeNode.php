@@ -2,13 +2,15 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -22,64 +24,38 @@ use InvalidArgumentException;
  * the `NodeContract`/engine wiring can be proven end-to-end without opening
  * a code-execution hole.
  */
+#[Node('Run Code', 'Runs a whitelisted set of pure operations (set/copy/uppercase/lowercase/concat) against the run context, not arbitrary code execution.', ActionEffect::Write, category: NodeCategory::DataTransform)]
 class RunCodeNode implements DeclaresEffect, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     private const array ALLOWED_OPERATIONS = ['set', 'copy', 'uppercase', 'lowercase', 'concat'];
-
-    public function type(): string
-    {
-        return 'run_code';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Run Code';
-    }
 
     public function icon(): string
     {
         return 'source-code';
     }
 
-    public function description(): string
-    {
-        return 'Runs a whitelisted set of pure operations (set/copy/uppercase/lowercase/concat) against the run context, not arbitrary code execution.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operations'],
-            'properties' => [
-                'operations' => [
-                    'type' => 'array',
-                    'title' => 'Steps',
-                    'description' => 'Run in order; each step writes one output key.',
-                    'x-widget' => 'list',
-                    'items' => [
-                        'type' => 'object',
-                        'required' => ['op', 'output'],
-                        'properties' => [
-                            'op' => Field::select('Operation', ['set' => 'Set a value', 'copy' => 'Copy a value', 'uppercase' => 'Uppercase', 'lowercase' => 'Lowercase', 'concat' => 'Join values']),
-                            'output' => Field::text('Output key', null, 'full_name'),
-                            'path' => Field::text('From path', 'Used by Copy, Uppercase and Lowercase.', 'input.name'),
-                            'value' => Field::text('Value', 'Used by Set.'),
-                            'paths' => Field::list('From paths', 'Used by Join values.', 'input.first_name'),
-                        ],
+            'operations' => Field::required([
+                'type' => 'array',
+                'title' => 'Steps',
+                'description' => 'Run in order; each step writes one output key.',
+                'x-widget' => 'list',
+                'items' => [
+                    'type' => 'object',
+                    'required' => ['op', 'output'],
+                    'properties' => [
+                        'op' => Field::select('Operation', ['set' => 'Set a value', 'copy' => 'Copy a value', 'uppercase' => 'Uppercase', 'lowercase' => 'Lowercase', 'concat' => 'Join values']),
+                        'output' => Field::text('Output key', null, 'full_name'),
+                        'path' => Field::text('From path', 'Used by Copy, Uppercase and Lowercase.', 'input.name'),
+                        'value' => Field::text('Value', 'Used by Set.'),
+                        'paths' => Field::list('From paths', 'Used by Join values.', 'input.first_name'),
                     ],
                 ],
-            ],
+            ]),
         ];
     }
 

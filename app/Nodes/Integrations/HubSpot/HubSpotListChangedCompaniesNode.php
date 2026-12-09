@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Changed Companies', 'Lists the companies changed lately, most recent first (a company changed twice appears as two events). As a trigger it starts the flow for each one. Checks every few minutes.', ActionEffect::Read)]
+#[Trigger('HubSpot: Company changed', 'Starts the flow when a company is changed in HubSpot, or created. Checks every few minutes.')]
 class HubSpotListChangedCompaniesNode extends AbstractHubSpotRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'hubspot_list_changed_companies';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: List Changed Companies';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the companies changed lately, most recent first (a company changed twice appears as two events). As a trigger it starts the flow for each one. Checks every few minutes.';
-    }
-
     protected function object(): string
     {
         return 'companies';
@@ -27,15 +18,5 @@ class HubSpotListChangedCompaniesNode extends AbstractHubSpotRecordTriggerNode
     protected function createdOnly(): bool
     {
         return false;
-    }
-
-    public function triggerName(): string
-    {
-        return 'HubSpot: Company changed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a company is changed in HubSpot, or created. Checks every few minutes.';
     }
 }

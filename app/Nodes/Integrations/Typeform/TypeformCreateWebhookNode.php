@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Webhook', 'Sends each new response of a form to a URL (create or update, by tag). Not needed for triggers: those are set up for you.', ActionEffect::Write)]
 class TypeformCreateWebhookNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_create_webhook';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Create Webhook';
-    }
-
-    public function description(): string
-    {
-        return 'Sends each new response of a form to a URL (create or update, by tag). Not needed for triggers: those are set up for you.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'tag', 'url'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'tag' => Field::text('Tag', 'A name for this webhook on the form (letters, digits, - and _).', 'crm-sync'),
-                'url' => Field::text('URL', 'Where to send responses. Must be https.', 'https://example.com/hook'),
-                'secret' => Field::advanced(Field::text('Secret', 'Typeform signs each request with it (Typeform-Signature).')),
-                'enabled' => Field::boolean('Enabled', null, true),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'tag' => Field::required(Field::text('Tag', 'A name for this webhook on the form (letters, digits, - and _).', 'crm-sync')),
+            'url' => Field::required(Field::text('URL', 'Where to send responses. Must be https.', 'https://example.com/hook')),
+            'secret' => Field::advanced(Field::text('Secret', 'Typeform signs each request with it (Typeform-Signature).')),
+            'enabled' => Field::boolean('Enabled', null, true),
         ];
     }
 

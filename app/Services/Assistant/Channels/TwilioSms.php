@@ -2,7 +2,7 @@
 
 namespace App\Services\Assistant\Channels;
 
-use Illuminate\Support\Facades\Http;
+use App\Integrations\Twilio\TwilioClient;
 use RuntimeException;
 
 /**
@@ -22,14 +22,13 @@ class TwilioSms
     {
         $sid = (string) config('assistant.channels.sms.account_sid');
 
-        $response = Http::asForm()
-            ->withBasicAuth($sid, (string) config('assistant.channels.sms.auth_token'))
-            ->timeout(20)
-            ->post("https://api.twilio.com/2010-04-01/Accounts/{$sid}/Messages.json", [
-                'To' => $to,
-                'From' => config('assistant.channels.sms.from'),
-                'Body' => $body,
-            ]);
+        $client = TwilioClient::withToken((string) config('assistant.channels.sms.auth_token'), ['account_sid' => $sid])->withTimeout(20);
+
+        $response = $client->send('POST', $client->accountPath('/Messages.json'), body: [
+            'To' => $to,
+            'From' => config('assistant.channels.sms.from'),
+            'Body' => $body,
+        ]);
 
         if ($response->failed()) {
             throw new RuntimeException('Twilio refused the text: '.($response->json('message') ?? $response->body()));

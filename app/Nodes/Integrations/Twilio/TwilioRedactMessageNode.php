@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Redact Message', 'Blanks the text of a message in Twilio\'s records and keeps the record itself (for privacy requests).', ActionEffect::Destructive)]
 class TwilioRedactMessageNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_redact_message';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Redact Message';
-    }
-
-    public function description(): string
-    {
-        return 'Blanks the text of a message in Twilio\'s records and keeps the record itself (for privacy requests).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_sid'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_sid' => Field::text('Message SID', 'It starts with SM or MM.', 'SM...'),
-            ],
+            'message_sid' => Field::required(Field::text('Message SID', 'It starts with SM or MM.', 'SM...')),
         ];
     }
 

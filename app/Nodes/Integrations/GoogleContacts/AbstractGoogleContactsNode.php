@@ -2,38 +2,42 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
+use App\Integrations\GoogleContacts\GoogleContactsClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
  * Shared request handling and contact shaping for the Google Contacts node
  * family (the People API).
  */
-abstract class AbstractGoogleContactsNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_contacts', name: 'Google Contacts')]
+abstract class AbstractGoogleContactsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
     /**
      * The person fields every node reads and writes.
      */
     protected const string PERSON_FIELDS = 'names,emailAddresses,phoneNumbers,organizations,biographies';
 
-    public function category(): string
+    /**
+     * The GoogleContacts client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleContactsClient(Run $run, array $config): GoogleContactsClient
     {
-        return 'google_contacts';
-    }
-
-    protected function baseUrl(): string
-    {
-        return 'https://people.googleapis.com/v1';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Contacts';
+        return GoogleContactsClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

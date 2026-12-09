@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Boards', 'Lists the boards the member can see.', ActionEffect::Read)]
 class TrelloListBoardsNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_list_boards';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: List Boards';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the boards the member can see.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'include_closed' => Field::advanced(Field::boolean('Include closed boards', null, false)),
-            ],
+            'include_closed' => Field::advanced(Field::boolean('Include closed boards', null, false)),
         ];
     }
 

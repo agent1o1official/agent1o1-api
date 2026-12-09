@@ -2,51 +2,28 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Meeting', 'Creates a Zoom meeting at a set time, or an instant one, and returns the link to share with attendees.', ActionEffect::Write)]
 class ZoomCreateMeetingNode extends AbstractZoomNode
 {
-    public function type(): string
-    {
-        return 'zoom_create_meeting';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: Create Meeting';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a Zoom meeting at a set time, or an instant one, and returns the link to share with attendees.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['topic'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'topic' => Field::text('Topic', 'The meeting’s title.', 'Intro call with {{ nodes.lead.company }}'),
-                'start_at' => Field::datetime('Starts at', 'Leave empty for an instant meeting that can be started right away.'),
-                'timezone' => Field::text('Timezone', 'How to read the start time, e.g. Europe/London. Defaults to UTC.', 'Europe/London'),
-                'duration' => Field::integer('Length (minutes)', null, 30, 1, 1440),
-                'agenda' => Field::textarea('Agenda'),
-                'password' => Field::advanced(Field::text('Passcode', 'Up to 10 letters, numbers or @ - _ *. Leave empty to let Zoom choose one.')),
-                'waiting_room' => Field::advanced(Field::boolean('Waiting room', 'Attendees wait until the host lets them in.', true)),
-                'join_before_host' => Field::advanced(Field::boolean('Let attendees join before the host', null, false)),
-                'mute_upon_entry' => Field::advanced(Field::boolean('Mute attendees on entry', null, true)),
-                'auto_recording' => Field::advanced(Field::select('Record', ['none' => 'Don’t record', 'cloud' => 'To the cloud', 'local' => 'On the host’s computer'], null, 'none')),
-            ],
+            'topic' => Field::required(Field::text('Topic', 'The meeting’s title.', 'Intro call with {{ nodes.lead.company }}')),
+            'start_at' => Field::datetime('Starts at', 'Leave empty for an instant meeting that can be started right away.'),
+            'timezone' => Field::text('Timezone', 'How to read the start time, e.g. Europe/London. Defaults to UTC.', 'Europe/London'),
+            'duration' => Field::integer('Length (minutes)', null, 30, 1, 1440),
+            'agenda' => Field::textarea('Agenda'),
+            'password' => Field::advanced(Field::text('Passcode', 'Up to 10 letters, numbers or @ - _ *. Leave empty to let Zoom choose one.')),
+            'waiting_room' => Field::advanced(Field::boolean('Waiting room', 'Attendees wait until the host lets them in.', true)),
+            'join_before_host' => Field::advanced(Field::boolean('Let attendees join before the host', null, false)),
+            'mute_upon_entry' => Field::advanced(Field::boolean('Mute attendees on entry', null, true)),
+            'auto_recording' => Field::advanced(Field::select('Record', ['none' => 'Don’t record', 'cloud' => 'To the cloud', 'local' => 'On the host’s computer'], null, 'none')),
         ];
     }
 
@@ -66,7 +43,7 @@ class ZoomCreateMeetingNode extends AbstractZoomNode
 
         $scheduled = filled($config['start_at'] ?? null);
 
-        $meeting = $this->call($run, $config, 'POST', self::API_URL.'/users/me/meetings', array_filter([
+        $meeting = $this->zoomClient($run, $config)->post('/users/me/meetings', array_filter([
             'topic' => mb_substr($topic, 0, 200),
             'type' => $scheduled ? 2 : 1,
             'start_time' => $scheduled ? $this->utc($config['start_at'], $config['timezone'] ?? null, 'The start time')->format('Y-m-d\TH:i:s\Z') : null,

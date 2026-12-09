@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Check Campaign Is Ready', 'Runs Mailchimp\'s send checklist on a draft: is it ready to send, and if not, what is missing.', ActionEffect::Read)]
 class MailchimpCheckSendReadinessNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_check_send_readiness';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Check Campaign Is Ready';
-    }
-
-    public function description(): string
-    {
-        return 'Runs Mailchimp\'s send checklist on a draft: is it ready to send, and if not, what is missing.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
         ];
     }
 

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Comment', 'Adds a comment to an issue, or a reply to a comment.', ActionEffect::External)]
 class LinearCreateCommentNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_create_comment';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Create Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a comment to an issue, or a reply to a comment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'issue' => Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123'),
-                'body' => Field::textarea('Comment', 'Markdown is supported.'),
-                'parent_comment' => Field::advanced(Field::text('Reply to comment', 'The "id" of a comment to reply to.')),
-            ],
+            'issue' => Field::required(Field::text('Issue', 'The identifier, e.g. ENG-123, or the issue id.', 'ENG-123')),
+            'body' => Field::required(Field::textarea('Comment', 'Markdown is supported.')),
+            'parent_comment' => Field::advanced(Field::text('Reply to comment', 'The "id" of a comment to reply to.')),
         ];
     }
 

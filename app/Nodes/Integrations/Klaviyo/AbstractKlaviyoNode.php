@@ -2,13 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Klaviyo\KlaviyoClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -22,20 +28,21 @@ use RuntimeException;
  * are Klaviyo's own text (`equals(email,"a@b.co")`) and anything a person types
  * into one is quoted and escaped first.
  */
-abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'klaviyo', name: 'Klaviyo')]
+abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://a.klaviyo.com/api';
-
     /**
-     * The API revision every call asks for.
+     * The Klaviyo client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
      */
-    private const string REVISION = '2024-10-15';
-
-    public function category(): string
+    protected function klaviyoClient(Run $run, array $config): KlaviyoClient
     {
-        return 'klaviyo';
+        return KlaviyoClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -49,20 +56,7 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
      */
     protected function klaviyo(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body;
-        }
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Klaviyo-API-Key '.$this->resolveAccessToken($run, $config),
-            'revision' => self::REVISION,
-            'Accept' => 'application/vnd.api+json',
-            'Content-Type' => 'application/vnd.api+json',
-        ])->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
-
-        return $this->decode($response);
+        return $this->decode($this->klaviyoClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -70,20 +64,9 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        KlaviyoClient::check($response);
 
-        $errors = collect((array) $response->json('errors'))->map(fn (mixed $error): string => is_array($error) ? trim((string) ($error['detail'] ?? $error['title'] ?? '')) : '')->filter()->unique()->implode('; ');
-        $message = $errors !== '' ? $errors : "HTTP {$response->status()}";
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Klaviyo: the API key was refused.',
-            $response->status() === 403 => ' The API key needs more access (give it the scope this step uses).',
-            $response->status() === 429 => ' Klaviyo is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Klaviyo error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -178,28 +161,6 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
         $value = trim((string) ($config[$key] ?? ''));
 
         return preg_match('/^[A-Za-z0-9]{4,40}$/', $value) === 1 ? $value : throw new InvalidArgumentException("{$label} is required: pick one from the list.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -352,5 +313,15 @@ abstract class AbstractKlaviyoNode implements DeclaresEffect, NodeContract
             'zip' => Field::advanced(Field::text('Postal code')),
             'properties' => Field::advanced(Field::json('Custom properties (JSON)', 'Your own profile properties, e.g. {"plan": "pro"}.')),
         ];
+    }
+
+    /**
+     * Reads the Klaviyo account the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = KlaviyoClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/accounts/');
+
+        return $check->fromResponse($response, $response->json('data.0.attributes.contact_information.organization_name'));
     }
 }

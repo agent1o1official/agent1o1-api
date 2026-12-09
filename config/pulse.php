@@ -1,6 +1,7 @@
 <?php
 
 use App\Ai\Observability\AiActivityRecorder;
+use App\Integrations\Observability\ProviderCallsRecorder;
 use Laravel\Pulse\Http\Middleware\Authorize;
 use Laravel\Pulse\Pulse;
 use Laravel\Pulse\Recorders;
@@ -238,6 +239,11 @@ return [
 
         AiActivityRecorder::class => [
             'enabled' => env('PULSE_AI_ACTIVITY_ENABLED', true),
+        ],
+
+        // Every call an API client makes (`agent1o1/api-client`), per provider.
+        ProviderCallsRecorder::class => [
+            'enabled' => env('PULSE_PROVIDER_CALLS_ENABLED', true),
         ],
 
         // Reverb's own recorders. Connections are sampled every 15 s by

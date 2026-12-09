@@ -2,40 +2,23 @@
 
 namespace App\Nodes\Integrations\Apollo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Enrich Person', 'Looks a person up from their email, LinkedIn page or name and company: title, employer, location and profile.', ActionEffect::Read)]
 class ApolloEnrichPersonNode extends AbstractApolloNode
 {
-    public function type(): string
-    {
-        return 'apollo_enrich_person';
-    }
-
-    public function name(): string
-    {
-        return 'Apollo: Enrich Person';
-    }
-
-    public function description(): string
-    {
-        return 'Looks a person up from their email, LinkedIn page or name and company: title, employer, location and profile.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', 'The best way to match someone.', 'ada@example.com'),
-                'linkedin_url' => Field::text('LinkedIn page', null, 'https://www.linkedin.com/in/ada'),
-                'first_name' => Field::text('First name', 'Use with a last name and a company.'),
-                'last_name' => Field::text('Last name'),
-                'company' => Field::text('Company name or domain', 'Helps match a name.', 'acme.com'),
-            ],
+            'email' => Field::text('Email', 'The best way to match someone.', 'ada@example.com'),
+            'linkedin_url' => Field::text('LinkedIn page', null, 'https://www.linkedin.com/in/ada'),
+            'first_name' => Field::text('First name', 'Use with a last name and a company.'),
+            'last_name' => Field::text('Last name'),
+            'company' => Field::text('Company name or domain', 'Helps match a name.', 'acme.com'),
         ];
     }
 
@@ -76,7 +59,7 @@ class ApolloEnrichPersonNode extends AbstractApolloNode
 
         $domain = $this->domain($company);
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/people/match', array_filter([
+        $body = $this->apolloClient($run, $config)->post('/people/match', array_filter([
             'email' => $email ?: null,
             'linkedin_url' => $linkedin ?: null,
             'first_name' => $first ?: null,

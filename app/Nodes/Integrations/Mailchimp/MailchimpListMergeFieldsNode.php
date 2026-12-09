@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Merge Fields', 'Lists the fields an audience keeps about each person, with their tags (FNAME, LNAME, your own).', ActionEffect::Read)]
 class MailchimpListMergeFieldsNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_merge_fields';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Merge Fields';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the fields an audience keeps about each person, with their tags (FNAME, LNAME, your own).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-            ],
+            'list_id' => Field::required($this->audienceField()),
         ];
     }
 

@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Slack\SlackClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 
 /**
  * Shared request/error-handling for the Slack node family
@@ -16,16 +20,11 @@ use RuntimeException;
  * referenced by `config['credential_id']`, or a plain `access_token` config
  * field for nodes configured before `ConnectorCredential` existed.
  */
-abstract class AbstractSlackNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'slack', name: 'Slack')]
+abstract class AbstractSlackNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://slack.com/api/';
-
-    public function category(): string
-    {
-        return 'slack';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -58,19 +57,34 @@ abstract class AbstractSlackNode implements DeclaresEffect, NodeContract
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->slackClient($run, $config);
 
-        $request = Http::withToken($token);
-        $response = $method === 'get'
-            ? $request->get(self::BASE_URL.$endpoint, $params)
-            : $request->asJson()->post(self::BASE_URL.$endpoint, $params);
+        return $client->ensureSuccessful($client->method($endpoint, $params, $method === 'post'), $endpoint)->json() ?? [];
+    }
 
-        $body = $response->json() ?? [];
+    /**
+     * The Slack client for the node's connected account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function slackClient(Run $run, array $config): SlackClient
+    {
+        return SlackClient::withToken($this->resolveAccessToken($run, $config));
+    }
 
-        if (($body['ok'] ?? false) !== true) {
-            throw new RuntimeException('Slack API error ['.$endpoint.']: '.($body['error'] ?? 'unknown_error'));
+    /**
+     * Asks Slack which user and workspace the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = SlackClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('POST', '/auth.test', body: []);
+
+        if ($response->successful() && $response->json('ok') !== true) {
+            return $check->rejected();
         }
 
-        return $body;
+        $account = collect([$response->json('user'), $response->json('team')])->filter()->implode(' @ ');
+
+        return $check->fromResponse($response, $account !== '' ? $account : null);
     }
 }

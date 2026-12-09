@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Nickname', 'Changes a person\'s nickname in a server, or resets it.', ActionEffect::Write)]
 class DiscordSetNicknameNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_set_nickname';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Set Nickname';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a person\'s nickname in a server, or resets it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild', 'user_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'user_id' => Field::text('Person', 'Their id. Use the bot\'s own id to rename the bot.', '123456789012345678'),
-                'nickname' => Field::text('Nickname', 'Up to 32 characters. Leave empty to reset it.'),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'user_id' => Field::required(Field::text('Person', 'Their id. Use the bot\'s own id to rename the bot.', '123456789012345678')),
+            'nickname' => Field::text('Nickname', 'Up to 32 characters. Leave empty to reset it.'),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

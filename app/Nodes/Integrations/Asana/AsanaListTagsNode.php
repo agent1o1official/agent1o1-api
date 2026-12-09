@@ -2,40 +2,17 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Tags', 'Lists the tags of a workspace.', ActionEffect::Read)]
 class AsanaListTagsNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_tags';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tags of a workspace.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-            ],
+            'workspace_id' => $this->workspaceField(),
         ];
     }
 

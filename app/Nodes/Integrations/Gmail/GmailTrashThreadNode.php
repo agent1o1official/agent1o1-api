@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Move Conversation to Trash', 'Moves a whole conversation to the trash.', ActionEffect::Write)]
 class GmailTrashThreadNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_trash_thread';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Move Conversation to Trash';
-    }
-
-    public function description(): string
-    {
-        return 'Moves a whole conversation to the trash.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['thread_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'thread_id' => Field::dynamic('Thread', 'gmail.threads', 'The conversation to trash.'),
-            ],
+            'thread_id' => Field::required(Field::dynamic('Thread', 'gmail.threads', 'The conversation to trash.')),
         ];
     }
 

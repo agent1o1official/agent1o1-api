@@ -2,10 +2,11 @@
 
 namespace App\Services\Channels\Slack;
 
+use Agent1o1\ApiClient\BodyFormat;
 use App\Contracts\Channels\SlackWorkspace;
+use App\Integrations\Slack\SlackClient;
 use App\Services\Channels\ChannelText;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The Slack Web API calls agents need, with the install's bot token.
@@ -14,8 +15,6 @@ use Illuminate\Support\Facades\Http;
  */
 class SlackApi
 {
-    private const string BASE = 'https://slack.com/api/';
-
     /**
      * Slack's own limit is 40,000 characters; a little room for the cut mark.
      */
@@ -306,7 +305,7 @@ class SlackApi
      */
     public function whoAmI(string $botToken): array
     {
-        $response = Http::withToken($botToken)->timeout(15)->asForm()->post(self::BASE.'auth.test');
+        $response = SlackClient::withToken($botToken)->withTimeout(15)->withBodyFormat(BodyFormat::Form)->send('POST', '/auth.test', body: []);
 
         if ($response->json('ok') !== true) {
             throw new SlackApiException('auth.test', (string) ($response->json('error') ?? "http_{$response->status()}"));
@@ -337,7 +336,7 @@ class SlackApi
             throw new SlackApiException('files.download', 'invalid_url');
         }
 
-        $response = Http::withToken($install->slackBotToken())->timeout(20)->withOptions(['allow_redirects' => false])->get($url);
+        $response = SlackClient::withToken($install->slackBotToken())->withTimeout(20)->withoutRedirects()->send('GET', $url);
 
         // Slack answers a token without `files:read` with its sign-in page.
         if (! $response->successful() || str_starts_with((string) $response->header('Content-Type'), 'text/html')) {
@@ -357,11 +356,7 @@ class SlackApi
      */
     private function callWithToken(string $token, string $method, array $parameters, bool $get = false): Response
     {
-        $request = Http::withToken($token)->timeout(15);
-
-        $response = $get
-            ? $request->get(self::BASE.$method, $parameters)
-            : $request->asJson()->post(self::BASE.$method, $parameters);
+        $response = SlackClient::withToken($token)->withTimeout(15)->method($method, $parameters, post: ! $get);
 
         if ($response->status() === 429) {
             throw new SlackApiException($method, 'ratelimited', max(1, (int) $response->header('Retry-After')));

@@ -2,52 +2,31 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Comments', 'Lists the newest top-level comments on a video.', ActionEffect::Read)]
+#[Trigger('YouTube: New comment', 'Starts the flow when someone comments on a video.', itemsPath: 'comments', pollMinutes: 10, newestFirst: true)]
 class YouTubeListCommentsNode extends AbstractYouTubeNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'google_youtube_list_comments';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: List Comments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the newest top-level comments on a video.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['video_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'video_id' => Field::text('Video ID', 'The ID from the video\'s link (watch?v=...).', 'dQw4w9WgXcQ'),
-                'max_results' => Field::integer('Max results', null, 20, 1, 100),
-            ],
+            'video_id' => Field::required(Field::text('Video ID', 'The ID from the video\'s link (watch?v=...).', 'dQw4w9WgXcQ')),
+            'max_results' => Field::integer('Max results', null, 20, 1, 100),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/commentThreads', $config, [
+        $response = $this->youTubeClient($run, $config)->get('/commentThreads', [
             'part' => 'snippet',
             'videoId' => $config['video_id'],
             'order' => 'time',
@@ -72,35 +51,11 @@ class YouTubeListCommentsNode extends AbstractYouTubeNode implements SupportsTri
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'comments';
-    }
-
-    /**
      * A comment's id is its stable id.
      */
     public function triggerItemId(array $item): string
     {
         return (string) ($item['comment_id'] ?? '');
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'YouTube: New comment';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone comments on a video.';
     }
 
     /**
@@ -110,21 +65,5 @@ class YouTubeListCommentsNode extends AbstractYouTubeNode implements SupportsTri
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'max_results' => 100];
-    }
-
-    /**
-     * Newest first, as the list is requested.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 10;
     }
 }

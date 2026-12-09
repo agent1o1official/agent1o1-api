@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Log Time', 'Records time spent on a task.', ActionEffect::Write)]
 class ClickUpCreateTimeEntryNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_create_time_entry';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Log Time';
-    }
-
-    public function description(): string
-    {
-        return 'Records time spent on a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['workspace_id', 'task_id', 'minutes'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123'),
-                'minutes' => Field::integer('Minutes', null, 30, 1, 1440),
-                'started_at' => Field::advanced(Field::datetime('Started', 'Empty is now.')),
-                'description' => Field::advanced(Field::text('Note')),
-            ],
+            'workspace_id' => Field::required($this->workspaceField()),
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123')),
+            'minutes' => Field::required(Field::integer('Minutes', null, 30, 1, 1440)),
+            'started_at' => Field::advanced(Field::datetime('Started', 'Empty is now.')),
+            'description' => Field::advanced(Field::text('Note')),
         ];
     }
 

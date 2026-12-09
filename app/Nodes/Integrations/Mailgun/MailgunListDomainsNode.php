@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Domains', 'Lists the account\'s sending domains and their state.', ActionEffect::Read)]
 class MailgunListDomainsNode extends AbstractMailgunNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'mailgun_list_domains';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: List Domains';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s sending domains and their state.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

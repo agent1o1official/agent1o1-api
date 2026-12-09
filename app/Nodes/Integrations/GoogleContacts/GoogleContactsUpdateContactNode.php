@@ -2,42 +2,20 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use InvalidArgumentException;
 
+#[Node('Update Contact', 'Changes a contact. Fields you leave empty stay as they are; an email or phone you set replaces the old ones.', ActionEffect::Write)]
 class GoogleContactsUpdateContactNode extends AbstractGoogleContactsNode
 {
-    public function type(): string
-    {
-        return 'google_contacts_update_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Google Contacts: Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a contact. Fields you leave empty stay as they are; an email or phone you set replaces the old ones.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['resource_name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'resource_name' => $this->resourceNameField(),
-                ...$this->personFields(),
-            ],
+            'resource_name' => Field::required($this->resourceNameField()),
+            ...$this->personFields(),
         ];
     }
 
@@ -51,10 +29,10 @@ class GoogleContactsUpdateContactNode extends AbstractGoogleContactsNode
         }
 
         // An update must carry the contact's current etag, or Google refuses it as stale.
-        $current = $this->get($run, $path, $config, ['personFields' => 'metadata']);
+        $current = $this->googleContactsClient($run, $config)->get($path, ['personFields' => 'metadata']);
 
         $query = http_build_query(['updatePersonFields' => implode(',', array_keys($body)), 'personFields' => self::PERSON_FIELDS]);
 
-        return $this->contact($this->patch($run, "{$path}:updateContact?{$query}", $config, [...$body, 'etag' => $current['etag'] ?? null]));
+        return $this->contact($this->googleContactsClient($run, $config)->patch("{$path}:updateContact?{$query}", [...$body, 'etag' => $current['etag'] ?? null]));
     }
 }

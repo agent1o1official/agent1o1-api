@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Database', 'Creates a database inside a page.', ActionEffect::External)]
 class NotionCreateDatabaseNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_create_database';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Create Database';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a database inside a page.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['parent_page', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'parent_page' => Field::dynamic('Parent page', 'notion.pages', 'The page to create it in. Pick one, or paste its link or id.'),
-                'title' => Field::text('Title'),
-                'properties' => Field::json('Columns (JSON)', 'Notion column definitions, e.g. {"Name": {"title": {}}, "Status": {"select": {}}}. Leave empty for a single Name column.'),
-                'is_inline' => Field::boolean('Show inline on the page', default: false),
-            ],
+            'parent_page' => Field::required(Field::dynamic('Parent page', 'notion.pages', 'The page to create it in. Pick one, or paste its link or id.')),
+            'title' => Field::required(Field::text('Title')),
+            'properties' => Field::json('Columns (JSON)', 'Notion column definitions, e.g. {"Name": {"title": {}}, "Status": {"select": {}}}. Leave empty for a single Name column.'),
+            'is_inline' => Field::boolean('Show inline on the page', default: false),
         ];
     }
 

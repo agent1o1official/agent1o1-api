@@ -2,6 +2,8 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -9,7 +11,7 @@ use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Agents\UntrustedContent;
 use App\Services\Web\HtmlDocument;
 use App\Services\Web\WebFetcher;
@@ -18,52 +20,26 @@ use App\Services\Web\WebFetcher;
  * Opens a public web page and returns it as clean Markdown and text, ready
  * for an AI step: no menus, scripts or styles, links kept, length bounded.
  */
+#[Node('Page to Markdown', 'Opens a public web page and returns its title and content as clean Markdown and text, ready to hand to an AI step.', ActionEffect::Read, category: NodeCategory::DataTransform)]
 class PageToMarkdownNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     private const int DEFAULT_MAX_CHARACTERS = 30000;
 
     public function __construct(private readonly WebFetcher $fetcher) {}
-
-    public function type(): string
-    {
-        return 'page_to_markdown';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Page to Markdown';
-    }
 
     public function icon(): string
     {
         return 'link-01';
     }
 
-    public function description(): string
-    {
-        return 'Opens a public web page and returns its title and content as clean Markdown and text, ready to hand to an AI step.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['url'],
-            'properties' => [
-                'url' => [...Field::text('Page address', 'A public web page. Use {{templates}} to take it from an earlier step.', 'https://example.com/blog/post'), 'format' => 'uri'],
-                'main_content_only' => Field::advanced(Field::boolean('Main content only', 'Leave out menus, headers, footers and sidebars.', true)),
-                'max_characters' => Field::advanced(Field::integer('Longest result', 'Cut the Markdown and text off at this many characters, so a huge page cannot flood an AI prompt.', self::DEFAULT_MAX_CHARACTERS, 500, 200000)),
-            ],
+            'url' => Field::required([...Field::text('Page address', 'A public web page. Use {{templates}} to take it from an earlier step.', 'https://example.com/blog/post'), 'format' => 'uri']),
+            'main_content_only' => Field::advanced(Field::boolean('Main content only', 'Leave out menus, headers, footers and sidebars.', true)),
+            'max_characters' => Field::advanced(Field::integer('Longest result', 'Cut the Markdown and text off at this many characters, so a huge page cannot flood an AI prompt.', self::DEFAULT_MAX_CHARACTERS, 500, 200000)),
         ];
     }
 

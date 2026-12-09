@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Kit\KitClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's tags, forms, sequences and email templates. Kit takes the key in
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class KitOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.kit.com/v4';
-
     /**
      * Which collection each source reads, and the label of one.
      *
@@ -39,15 +36,10 @@ class KitOptions extends HttpOptionsSource
         return 'Kit';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['X-Kit-Api-Key' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         [$path, $key] = self::COLLECTIONS[$source];
-        $body = $this->getJson($query, self::API.$path, ['per_page' => 200, 'after' => $query->cursor]);
+        $body = $this->callClient(KitClient::withToken((string) $query->token), $path, ['per_page' => 200, 'after' => $query->cursor]);
 
         return new NodeOptionsPage(
             collect($body[$key] ?? [])

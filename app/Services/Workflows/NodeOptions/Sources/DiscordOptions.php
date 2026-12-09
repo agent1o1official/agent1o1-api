@@ -3,11 +3,10 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Discord\DiscordClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The servers the bot is in, their channels, and a server's roles. A bot sees
@@ -16,8 +15,6 @@ use Illuminate\Support\Facades\Http;
  */
 class DiscordOptions extends HttpOptionsSource
 {
-    private const string API_URL = 'https://discord.com/api/v10';
-
     /**
      * Most servers whose channels are read for one list.
      */
@@ -31,14 +28,6 @@ class DiscordOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'Discord';
-    }
-
-    /**
-     * The bot token goes in a `Bot` authorization header, not a bearer token.
-     */
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Bot '.$query->token, 'User-Agent' => 'DiscordBot ('.config('app.url').', 1.0)'])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -67,7 +56,7 @@ class DiscordOptions extends HttpOptionsSource
         $options = [];
 
         foreach (array_slice($this->guildList($query), 0, self::MAX_GUILDS) as $guild) {
-            $channels = collect($this->getJson($query, self::API_URL."/guilds/{$guild['id']}/channels"))
+            $channels = collect($this->callClient(DiscordClient::withToken((string) $query->token), "/guilds/{$guild['id']}/channels"))
                 ->filter(fn (mixed $channel): bool => is_array($channel) && isset($channel['id']) && ($channel['type'] ?? null) !== 4 && $query->matches((string) ($channel['name'] ?? ''), (string) ($guild['name'] ?? '')))
                 ->sortBy(fn (array $channel): int => (int) ($channel['position'] ?? 0));
 
@@ -88,7 +77,7 @@ class DiscordOptions extends HttpOptionsSource
         }
 
         return new NodeOptionsPage(
-            collect($this->getJson($query, self::API_URL."/guilds/{$guild}/roles"))
+            collect($this->callClient(DiscordClient::withToken((string) $query->token), "/guilds/{$guild}/roles"))
                 ->filter(fn (mixed $role): bool => is_array($role) && isset($role['id']) && ! ($role['managed'] ?? false) && $query->matches((string) ($role['name'] ?? '')))
                 ->sortByDesc(fn (array $role): int => (int) ($role['position'] ?? 0))
                 ->map(fn (array $role): NodeOption => new NodeOption((string) $role['id'], $role['name'] ?? null)),
@@ -100,6 +89,6 @@ class DiscordOptions extends HttpOptionsSource
      */
     private function guildList(NodeOptionsQuery $query): array
     {
-        return array_values(array_filter($this->getJson($query, self::API_URL.'/users/@me/guilds', ['limit' => 200, 'with_counts' => 'true']), 'is_array'));
+        return array_values(array_filter($this->callClient(DiscordClient::withToken((string) $query->token), '/users/@me/guilds', ['limit' => 200, 'with_counts' => 'true']), 'is_array'));
     }
 }

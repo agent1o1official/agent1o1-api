@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Run COQL Query', 'Runs a COQL query (Zoho\'s SQL-like language) and returns the records it finds. Without a LIMIT it follows the pages up to the limit.', ActionEffect::Read)]
 class ZohoRunCoqlNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_run_coql';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Run COQL Query';
-    }
-
-    public function description(): string
-    {
-        return 'Runs a COQL query (Zoho\'s SQL-like language) and returns the records it finds. Without a LIMIT it follows the pages up to the limit.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::textarea('COQL query', 'e.g. select id, Last_Name from Contacts where Email like \'%@acme.com\'. Reading only; a WHERE is required by Zoho.'),
-                'limit' => Field::integer('Max results', null, 100, 1, 2000),
-            ],
+            'query' => Field::required(Field::textarea('COQL query', 'e.g. select id, Last_Name from Contacts where Email like \'%@acme.com\'. Reading only; a WHERE is required by Zoho.')),
+            'limit' => Field::integer('Max results', null, 100, 1, 2000),
         ];
     }
 

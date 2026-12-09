@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Update Dispute', 'Adds evidence to a dispute, and sends it to the bank when you say so. Once sent it can\'t be changed.', ActionEffect::External)]
 class StripeUpdateDisputeNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_update_dispute';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Update Dispute';
-    }
-
-    public function description(): string
-    {
-        return 'Adds evidence to a dispute, and sends it to the bank when you say so. Once sent it can\'t be changed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['dispute_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'dispute_id' => Field::text('Dispute ID', null, 'dp_...'),
-                'evidence' => Field::json('Evidence', 'Stripe\'s evidence fields as JSON, such as {"customer_name": "Ada", "product_description": "Pro plan", "uncategorized_text": "..."}.'),
-                'submit' => Field::boolean('Send to the bank now', 'Submits the evidence. It can\'t be changed afterwards.'),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-            ],
+            'dispute_id' => Field::required(Field::text('Dispute ID', null, 'dp_...')),
+            'evidence' => Field::json('Evidence', 'Stripe\'s evidence fields as JSON, such as {"customer_name": "Ada", "product_description": "Pro plan", "uncategorized_text": "..."}.'),
+            'submit' => Field::boolean('Send to the bank now', 'Submits the evidence. It can\'t be changed afterwards.'),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
         ];
     }
 

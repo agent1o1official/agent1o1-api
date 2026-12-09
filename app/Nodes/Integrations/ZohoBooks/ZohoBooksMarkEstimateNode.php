@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Mark Estimate Accepted or Declined', 'Marks an estimate as sent, accepted or declined.', ActionEffect::Write)]
 class ZohoBooksMarkEstimateNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_mark_estimate';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Mark Estimate Accepted or Declined';
-    }
-
-    public function description(): string
-    {
-        return 'Marks an estimate as sent, accepted or declined.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['estimate_id', 'status'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'estimate_id' => Field::text('Estimate id', 'An id from a previous step (a long number).'),
-                'status' => Field::select('Mark as', ['sent' => 'Sent', 'accepted' => 'Accepted', 'declined' => 'Declined'], null, 'accepted'),
-            ],
+            'estimate_id' => Field::required(Field::text('Estimate id', 'An id from a previous step (a long number).')),
+            'status' => Field::required(Field::select('Mark as', ['sent' => 'Sent', 'accepted' => 'Accepted', 'declined' => 'Declined'], null, 'accepted')),
         ];
     }
 

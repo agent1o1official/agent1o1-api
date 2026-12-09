@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Hosted;
 
-use Illuminate\Support\Facades\Http;
+use App\Integrations\Cloudflare\TurnstileClient;
 use Throwable;
 
 /**
@@ -11,8 +11,6 @@ use Throwable;
  */
 class TurnstileVerifier
 {
-    private const string VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-
     public function enabled(): bool
     {
         return filled(config('channels.hosted.turnstile_secret'));
@@ -29,7 +27,7 @@ class TurnstileVerifier
         }
 
         try {
-            $response = Http::asForm()->timeout(10)->post(self::VERIFY_URL, array_filter([
+            $response = TurnstileClient::withToken('')->send('POST', '/siteverify', body: array_filter([
                 'secret' => config('channels.hosted.turnstile_secret'),
                 'response' => $token,
                 'remoteip' => $ip,

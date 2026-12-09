@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoProjects\ZohoProjectsClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -30,11 +29,6 @@ class ZohoProjectsOptions extends HttpOptionsSource
         return 'Zoho Projects';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token']])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $portal = trim((string) ($query->credentialData['portal_id'] ?? ''));
@@ -45,7 +39,7 @@ class ZohoProjectsOptions extends HttpOptionsSource
 
         $users = $source === 'zoho_projects.users';
         $start = max(1, (int) ($query->cursor ?? 1));
-        $body = $this->getJson($query, $this->login($query)['base']."/portal/{$portal}/".($users ? 'users' : 'projects'), array_filter([
+        $body = $this->callClient($this->client($query, $portal), '/'.($users ? 'users' : 'projects'), array_filter([
             'index' => $start,
             'range' => self::PAGE_SIZE,
             'status' => $users ? null : 'active',
@@ -58,6 +52,16 @@ class ZohoProjectsOptions extends HttpOptionsSource
             $options->map(fn (array $row): NodeOption => new NodeOption((string) $row['id'], (string) ($row['name'] ?? $row['id']), $users ? ($row['email'] ?? null) : null)),
             count($rows) === self::PAGE_SIZE ? (string) ($start + self::PAGE_SIZE) : null,
         );
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query, string $portal): ZohoProjectsClient
+    {
+        $login = $this->login($query);
+
+        return ZohoProjectsClient::withToken($login['token'], ['base' => $login['base'], 'portal_id' => $portal]);
     }
 
     /**

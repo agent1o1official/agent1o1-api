@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Updated Events', 'Lists events that were changed lately: moved, renamed, or given new guests.', ActionEffect::Read)]
+#[Trigger('Google Calendar: Event updated', 'Starts the flow when an event is changed: moved, renamed, or given new guests.', itemsPath: 'items')]
 class GoogleCalendarListUpdatedEventsNode extends AbstractGoogleCalendarNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -23,37 +27,12 @@ class GoogleCalendarListUpdatedEventsNode extends AbstractGoogleCalendarNode imp
      */
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    public function type(): string
-    {
-        return 'google_calendar_list_updated_events';
-    }
-
-    public function name(): string
-    {
-        return 'Google Calendar: List Updated Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists events that were changed lately: moved, renamed, or given new guests.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
-                'changed_within_minutes' => Field::integer('Changed within (minutes)', 'Only events changed this recently.', 60, 1, 43200),
-                'max_results' => Field::integer('Max results', null, 50, 1, 250),
-            ],
+            'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
+            'changed_within_minutes' => Field::integer('Changed within (minutes)', 'Only events changed this recently.', 60, 1, 43200),
+            'max_results' => Field::integer('Max results', null, 50, 1, 250),
         ];
     }
 
@@ -66,14 +45,6 @@ class GoogleCalendarListUpdatedEventsNode extends AbstractGoogleCalendarNode imp
             'order_by' => 'updated',
             'updated_min' => now()->subMinutes((int) ($config['changed_within_minutes'] ?? 60))->toRfc3339String(),
         ]);
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
     }
 
     /**
@@ -99,34 +70,10 @@ class GoogleCalendarListUpdatedEventsNode extends AbstractGoogleCalendarNode imp
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Calendar: Event updated';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an event is changed: moved, renamed, or given new guests.';
-    }
-
-    /**
      * Read the changes since the poll last ran.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'changed_within_minutes' => self::TRIGGER_WINDOW_MINUTES, 'max_results' => 250];
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
     }
 }

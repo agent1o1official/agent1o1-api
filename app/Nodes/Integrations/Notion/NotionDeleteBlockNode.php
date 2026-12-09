@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Block', 'Deletes a block (moves it to the trash).', ActionEffect::Destructive)]
 class NotionDeleteBlockNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_delete_block';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Delete Block';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a block (moves it to the trash).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['block'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'block' => Field::text('Block', 'The id (or link) of the block.'),
-            ],
+            'block' => Field::required(Field::text('Block', 'The id (or link) of the block.')),
         ];
     }
 

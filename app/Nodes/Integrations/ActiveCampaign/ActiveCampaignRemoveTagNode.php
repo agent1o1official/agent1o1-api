@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Tag from Contact', 'Takes a tag off a contact.', ActionEffect::Write)]
 class ActiveCampaignRemoveTagNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_remove_tag';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Remove Tag from Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a tag off a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['tag_id', 'contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'tag_id' => Field::dynamic('Tag', 'activecampaign.tags', 'Pick a tag.', 'customer', type: 'integer'),
-                'contact' => $this->contactField(),
-            ],
+            'tag_id' => Field::required(Field::dynamic('Tag', 'activecampaign.tags', 'Pick a tag.', 'customer', type: 'integer')),
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

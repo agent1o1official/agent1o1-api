@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Record (any module)', 'Creates a record in any module, standard or custom, from a JSON map of fields.', ActionEffect::External)]
 class ZohoCreateRecordNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_create_record';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Create Record (any module)';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a record in any module, standard or custom, from a JSON map of fields.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['module', 'fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'module' => Field::dynamic('Module', 'zoho.modules', null, 'Leads', allowCustom: true),
-                'fields' => Field::json('Fields (JSON)', 'By API name, e.g. {"Last_Name": "Lovelace", "Company": "Acme"}. A lookup is {"id": "…"}.'),
-            ],
+            'module' => Field::required(Field::dynamic('Module', 'zoho.modules', null, 'Leads', allowCustom: true)),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'By API name, e.g. {"Last_Name": "Lovelace", "Company": "Acme"}. A lookup is {"id": "…"}.')),
         ];
     }
 

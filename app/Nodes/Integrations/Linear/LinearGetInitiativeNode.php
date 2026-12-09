@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Initiative', 'Gets one initiative, with the projects linked to it.', ActionEffect::Read)]
 class LinearGetInitiativeNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_get_initiative';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Get Initiative';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one initiative, with the projects linked to it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['initiative'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'initiative' => Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA'),
-            ],
+            'initiative' => Field::required(Field::dynamic('Initiative', 'linear.initiatives', 'Pick an initiative, or give its name or id.', 'Grow EMEA')),
         ];
     }
 

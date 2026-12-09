@@ -2,12 +2,15 @@
 
 namespace App\Nodes\Integrations\BraveSearch;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use App\Nodes\Support\Field;
+use App\Integrations\BraveSearch\BraveSearchClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
@@ -15,30 +18,20 @@ use InvalidArgumentException;
  * header, and a search needs a query and optionally a country, language,
  * freshness window and safe-search level.
  */
+#[Integration(key: 'brave_search', name: 'Brave Search')]
 abstract class AbstractBraveSearchNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.search.brave.com/res/v1';
-
-    public function category(): string
+    /**
+     * The BraveSearch client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function braveSearchClient(Run $run, array $config): BraveSearchClient
     {
-        return 'brave_search';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Brave Search';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'X-Subscription-Token' => $key], $query];
+        return BraveSearchClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

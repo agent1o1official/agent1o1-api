@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\ClickUp\ClickUpClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * ClickUp triggers through a webhook on the list.
@@ -19,8 +18,6 @@ use Illuminate\Support\Facades\Http;
  */
 class ClickUpSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.clickup.com/api/v2';
-
     /**
      * The webhook events of each kind.
      *
@@ -73,7 +70,7 @@ class ClickUpSource extends AbstractTokenWatchedSource
     public function renewWatch(ProviderWatch $watch): void
     {
         [, $workspace] = explode(':', $watch->resource_key);
-        $webhooks = (array) $this->ok($this->clickupHttp($this->credentialOf($watch))->get(self::API."/team/{$workspace}/webhook"))->json('webhooks', []);
+        $webhooks = (array) $this->ok($this->clickupHttp($this->credentialOf($watch))->send('GET', "/team/{$workspace}/webhook"))->json('webhooks', []);
         $found = collect($webhooks)->first(fn (mixed $hook): bool => is_array($hook) && (string) ($hook['id'] ?? '') === (string) $watch->external_id);
 
         if ($found === null || ($found['health']['status'] ?? 'active') !== 'active') {
@@ -87,7 +84,7 @@ class ClickUpSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->clickupHttp($this->credentialOf($watch))->delete(self::API.'/webhook/'.rawurlencode((string) $watch->external_id));
+        $response = $this->clickupHttp($this->credentialOf($watch))->send('DELETE', '/webhook/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -104,21 +101,21 @@ class ClickUpSource extends AbstractTokenWatchedSource
         $old = $watch->external_id;
 
         $this->registerUrl($watch, function (string $url) use ($watch, $http, $kind, $workspace, $list): void {
-            $response = $this->ok($http->post(self::API."/team/{$workspace}/webhook", ['endpoint' => $url, 'events' => self::EVENTS[$kind], 'list_id' => (int) $list]));
+            $response = $this->ok($http->send('POST', "/team/{$workspace}/webhook", body: ['endpoint' => $url, 'events' => self::EVENTS[$kind], 'list_id' => (int) $list]));
             $watch->external_id = (string) $response->json('id');
         });
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete(self::API.'/webhook/'.rawurlencode((string) $old));
+            $http->send('DELETE', '/webhook/'.rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
         $watch->renew_at = now()->addDay();
     }
 
-    private function clickupHttp(ConnectorCredential $credential): PendingRequest
+    private function clickupHttp(ConnectorCredential $credential): ClickUpClient
     {
-        return Http::withHeaders(['Authorization' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(30);
+        return ClickUpClient::withToken($this->tokens->accessToken($credential));
     }
 }

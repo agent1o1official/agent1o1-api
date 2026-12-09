@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Salesforce\SalesforceClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -20,8 +19,6 @@ use RuntimeException;
  */
 class SalesforceOptions extends HttpOptionsSource
 {
-    private const string VERSION = 'v62.0';
-
     public function sources(): array
     {
         return ['salesforce.objects', 'salesforce.users'];
@@ -32,23 +29,19 @@ class SalesforceOptions extends HttpOptionsSource
         return 'Salesforce';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withToken($this->login($query)['token'])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $base = $this->login($query)['instance'].'/services/data/'.self::VERSION;
+        $login = $this->login($query);
+        $client = SalesforceClient::withToken($login['token'], ['instance' => $login['instance']]);
 
         if ($source === 'salesforce.users') {
-            $users = collect($this->getJson($query, $base.'/query', ['q' => "SELECT Id, Name, Email FROM User WHERE IsActive = true AND UserType = 'Standard' ORDER BY Name LIMIT 200"])['records'] ?? [])
+            $users = collect($this->callClient($client, '/query', ['q' => "SELECT Id, Name, Email FROM User WHERE IsActive = true AND UserType = 'Standard' ORDER BY Name LIMIT 200"])['records'] ?? [])
                 ->filter(fn (mixed $user): bool => is_array($user) && isset($user['Id']) && $query->matches((string) ($user['Name'] ?? ''), (string) ($user['Email'] ?? '')));
 
             return new NodeOptionsPage($users->map(fn (array $user): NodeOption => new NodeOption((string) $user['Id'], (string) ($user['Name'] ?? $user['Id']), $user['Email'] ?? null)));
         }
 
-        $objects = collect($this->getJson($query, $base.'/sobjects')['sobjects'] ?? [])
+        $objects = collect($this->callClient($client, '/sobjects')['sobjects'] ?? [])
             ->filter(fn (mixed $object): bool => is_array($object) && isset($object['name']) && ($object['createable'] ?? false) && ($object['queryable'] ?? false) && $query->matches((string) $object['name'], (string) ($object['label'] ?? '')));
 
         return new NodeOptionsPage($objects->map(fn (array $object): NodeOption => new NodeOption((string) $object['name'], (string) ($object['label'] ?? $object['name']), ($object['custom'] ?? false) ? 'Custom' : null)));

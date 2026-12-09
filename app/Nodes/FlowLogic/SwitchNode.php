@@ -2,6 +2,8 @@
 
 namespace App\Nodes\FlowLogic;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -9,7 +11,7 @@ use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Workflows\ConditionEvaluator;
 use InvalidArgumentException;
 
@@ -23,8 +25,11 @@ use InvalidArgumentException;
  * `GraphAdvancer` matches each outgoing edge's condition to this node's
  * `result`, exactly as it does for Router.
  */
+#[Node('Switch', 'Looks at one value and sends the run down the branch of the first matching case, or down the default branch.', ActionEffect::Read, category: NodeCategory::FlowLogic)]
 class SwitchNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     private const int MAX_CASES = 100;
 
     /**
@@ -40,48 +45,19 @@ class SwitchNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeC
         'in_list' => 'Is one of the case’s values (comma-separated)',
     ];
 
-    public function type(): string
-    {
-        return 'switch';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::FlowLogic->value;
-    }
-
-    public function name(): string
-    {
-        return 'Switch';
-    }
-
     public function icon(): string
     {
         return 'git-fork';
     }
 
-    public function description(): string
-    {
-        return 'Looks at one value and sends the run down the branch of the first matching case, or down the default branch.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['value', 'cases'],
-            'properties' => [
-                'value' => Field::text('Value to check', 'Usually {{ ... }} from an earlier step, e.g. {{ nodes.lead.country }}.', '{{ input.status }}'),
-                'cases' => Field::keyValue('Cases', 'The value to match on the left and the branch it sends the run down on the right. Checked top to bottom; the first match wins. Give two cases the same branch to send both the same way.'),
-                'match' => Field::select('Match', self::MATCHES, null, 'equals'),
-                'default_branch' => Field::text('If nothing matches', 'The branch to take when no case matches.', 'default'),
-                'ignore_case' => Field::advanced(Field::boolean('Ignore capital letters', null, true)),
-            ],
+            'value' => Field::required(Field::text('Value to check', 'Usually {{ ... }} from an earlier step, e.g. {{ nodes.lead.country }}.', '{{ input.status }}')),
+            'cases' => Field::required(Field::keyValue('Cases', 'The value to match on the left and the branch it sends the run down on the right. Checked top to bottom; the first match wins. Give two cases the same branch to send both the same way.')),
+            'match' => Field::select('Match', self::MATCHES, null, 'equals'),
+            'default_branch' => Field::text('If nothing matches', 'The branch to take when no case matches.', 'default'),
+            'ignore_case' => Field::advanced(Field::boolean('Ignore capital letters', null, true)),
         ];
     }
 

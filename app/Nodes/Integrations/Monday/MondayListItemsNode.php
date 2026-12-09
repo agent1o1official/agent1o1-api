@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Items', 'Lists the items of a board, newest first, optionally only one group\'s. Each item\'s column values are keyed by column title and by id.', ActionEffect::Read)]
 class MondayListItemsNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_list_items';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: List Items';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the items of a board, newest first, optionally only one group\'s. Each item\'s column values are keyed by column title and by id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'group_id' => Field::advanced($this->groupField('Only group')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'board_id' => Field::required($this->boardField()),
+            'group_id' => Field::advanced($this->groupField('Only group')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

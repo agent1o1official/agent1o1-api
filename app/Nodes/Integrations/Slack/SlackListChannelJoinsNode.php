@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Channel Joins', 'Lists the people who joined a channel lately.', ActionEffect::Read)]
+#[Trigger('Slack: Person joined channel', 'Starts the flow when someone joins the channel.', itemsPath: 'joins', pollMinutes: 10, newestFirst: true)]
 class SlackListChannelJoinsNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -17,36 +21,11 @@ class SlackListChannelJoinsNode extends AbstractSlackNode implements SupportsTri
      */
     private const int LOOKBACK_HOURS = 6;
 
-    public function type(): string
-    {
-        return 'slack_list_channel_joins';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: List Channel Joins';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people who joined a channel lately.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789'),
-                'joined_within_hours' => Field::integer('Joined within (hours)', 'Only people who joined this recently.', 24, 1, 720),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'The channel to watch. Pick one, or enter a channel ID.', 'C0123456789')),
+            'joined_within_hours' => Field::integer('Joined within (hours)', 'Only people who joined this recently.', 24, 1, 720),
         ];
     }
 
@@ -79,14 +58,6 @@ class SlackListChannelJoinsNode extends AbstractSlackNode implements SupportsTri
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'joins';
-    }
-
-    /**
      * A person joining is named by the channel, the person and the moment.
      */
     public function triggerItemId(array $item): string
@@ -95,42 +66,10 @@ class SlackListChannelJoinsNode extends AbstractSlackNode implements SupportsTri
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Slack: Person joined channel';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone joins the channel.';
-    }
-
-    /**
      * Look back the full window, whatever the node is set to.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'joined_within_hours' => self::LOOKBACK_HOURS];
-    }
-
-    /**
-     * Newest first, as the history is listed.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * Slack tells us the moment someone joins: a slow check.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 10;
     }
 }

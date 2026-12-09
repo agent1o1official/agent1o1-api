@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoMail\ZohoMailClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -28,28 +27,32 @@ class ZohoMailOptions extends HttpOptionsSource
         return 'Zoho Mail';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token']])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $base = $this->login($query)['base'];
         $account = trim((string) ($query->credentialData['account_id'] ?? ''));
 
         if (preg_match('/^\d+$/', $account) !== 1) {
-            $account = (string) ($this->getJson($query, $base.'/accounts')['data'][0]['accountId'] ?? '');
+            $account = (string) ($this->callClient($this->client($query), '/accounts')['data'][0]['accountId'] ?? '');
         }
 
         if ($account === '') {
             throw new ConnectorException('Zoho Mail did not show an account for this login.');
         }
 
-        $folders = collect($this->getJson($query, $base."/accounts/{$account}/folders")['data'] ?? [])
+        $folders = collect($this->callClient($this->client($query), "/accounts/{$account}/folders")['data'] ?? [])
             ->filter(fn (mixed $folder): bool => is_array($folder) && isset($folder['folderId']) && $query->matches((string) ($folder['folderName'] ?? '')));
 
         return new NodeOptionsPage($folders->map(fn (array $folder): NodeOption => new NodeOption((string) $folder['folderId'], (string) ($folder['folderName'] ?? $folder['folderId']))));
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query): ZohoMailClient
+    {
+        $login = $this->login($query);
+
+        return ZohoMailClient::withToken($login['token'], ['base' => $login['base']]);
     }
 
     /**

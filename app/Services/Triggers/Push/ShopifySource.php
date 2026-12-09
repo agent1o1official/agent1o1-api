@@ -3,15 +3,13 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Shopify\ShopifyClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\Shopify\AbstractShopifyNode;
 use App\Nodes\Integrations\Shopify\AbstractShopifyTriggerNode;
 use App\Services\Workflows\NodeRegistry;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Shopify triggers through its webhooks.
@@ -62,7 +60,7 @@ class ShopifySource extends AbstractWatchedSource
     {
         $credential = $this->credentialOf($watch);
         $shop = $this->shopOf($credential);
-        $response = $this->shopify($credential)->get($this->base($shop)."/webhooks/{$watch->external_id}.json");
+        $response = $this->shopify($credential, $shop)->send('GET', "/webhooks/{$watch->external_id}.json");
 
         if ($response->status() === 404) {
             $this->register($watch, (string) ($watch->meta['topic'] ?? ''));
@@ -73,7 +71,7 @@ class ShopifySource extends AbstractWatchedSource
         $this->ok($response);
 
         if ($response->json('webhook.address') !== $this->callbackUrl()) {
-            $this->ok($this->shopify($credential)->put($this->base($shop)."/webhooks/{$watch->external_id}.json", ['webhook' => ['id' => (int) $watch->external_id, 'address' => $this->callbackUrl()]]));
+            $this->ok($this->shopify($credential, $shop)->send('PUT', "/webhooks/{$watch->external_id}.json", body: ['webhook' => ['id' => (int) $watch->external_id, 'address' => $this->callbackUrl()]]));
         }
 
         $watch->secret = $this->secretOf($credential);
@@ -83,7 +81,7 @@ class ShopifySource extends AbstractWatchedSource
     public function deleteWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->shopify($credential)->delete($this->base($this->shopOf($credential))."/webhooks/{$watch->external_id}.json");
+        $response = $this->shopify($credential, $this->shopOf($credential))->send('DELETE', "/webhooks/{$watch->external_id}.json");
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -127,11 +125,11 @@ class ShopifySource extends AbstractWatchedSource
             throw new WatchRefusedException('Add the app\'s API secret key to the Shopify connection to make this trigger instant. Until then it checks every few minutes.');
         }
 
-        $response = $this->shopify($credential)->post($this->base($shop).'/webhooks.json', ['webhook' => ['topic' => $topic, 'address' => $this->callbackUrl(), 'format' => 'json']]);
+        $response = $this->shopify($credential, $shop)->send('POST', '/webhooks.json', body: ['webhook' => ['topic' => $topic, 'address' => $this->callbackUrl(), 'format' => 'json']]);
 
         if ($response->status() === 422) {
             // The app already has this topic going to this address: use that one.
-            $existing = collect((array) $this->ok($this->shopify($credential)->get($this->base($shop).'/webhooks.json', ['topic' => $topic, 'address' => $this->callbackUrl()]))->json('webhooks'))->first();
+            $existing = collect((array) $this->ok($this->shopify($credential, $shop)->send('GET', '/webhooks.json', ['topic' => $topic, 'address' => $this->callbackUrl()]))->json('webhooks'))->first();
             $id = is_array($existing) ? ($existing['id'] ?? null) : null;
 
             if ($id === null) {
@@ -163,7 +161,7 @@ class ShopifySource extends AbstractWatchedSource
      */
     private function shopOf(ConnectorCredential $credential): string
     {
-        return AbstractShopifyNode::normalizeShop((string) ($credential->data['shop'] ?? ''))
+        return ShopifyClient::normalizeShop((string) ($credential->data['shop'] ?? ''))
             ?? throw new WatchRefusedException('The Shopify connection needs the store address, like your-store.myshopify.com.');
     }
 
@@ -174,16 +172,11 @@ class ShopifySource extends AbstractWatchedSource
         return $secret === '' ? null : $secret;
     }
 
-    private function base(string $shop): string
-    {
-        return "https://{$shop}/admin/api/".AbstractShopifyNode::API_VERSION;
-    }
-
     /**
      * Shopify takes the token in its own header and the body as JSON.
      */
-    private function shopify(ConnectorCredential $credential): PendingRequest
+    private function shopify(ConnectorCredential $credential, string $shop): ShopifyClient
     {
-        return Http::withHeaders(['X-Shopify-Access-Token' => $this->tokens->accessToken($credential)])->acceptJson()->asJson()->timeout(20);
+        return ShopifyClient::withToken($this->tokens->accessToken($credential), ['shop' => $shop])->withTimeout(20);
     }
 }

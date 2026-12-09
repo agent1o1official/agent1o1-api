@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Edit Message Caption', 'Changes the caption of a photo, video or file the bot sent.', ActionEffect::Write)]
 class TelegramEditMessageCaptionNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_edit_message_caption';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Edit Message Caption';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the caption of a photo, video or file the bot sent.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

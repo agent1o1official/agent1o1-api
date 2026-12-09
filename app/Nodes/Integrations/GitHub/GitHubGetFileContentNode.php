@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get File Content', 'Reads a text file from a repository.', ActionEffect::Read)]
 class GitHubGetFileContentNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_get_file_content';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Get File Content';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a text file from a repository.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'path'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
-                'path' => Field::text('File path', null, 'docs/README.md'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
+            'path' => Field::required(Field::text('File path', null, 'docs/README.md')),
         ];
     }
 

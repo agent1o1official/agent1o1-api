@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Task to Project', 'Puts a task in a project, and in a section of it if you pick one. A task can be in many projects.', ActionEffect::Write)]
 class AsanaAddTaskToProjectNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_add_task_to_project';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Add Task to Project';
-    }
-
-    public function description(): string
-    {
-        return 'Puts a task in a project, and in a section of it if you pick one. A task can be in many projects.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'project_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-                'workspace_id' => $this->workspaceField(),
-                'project_id' => $this->projectField(),
-                'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
+            'workspace_id' => $this->workspaceField(),
+            'project_id' => Field::required($this->projectField()),
+            'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
         ];
     }
 

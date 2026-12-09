@@ -259,7 +259,7 @@ class RazorpayGateway implements PaymentGatewayDriver
             number: null,
             status: 'draft',
             currency: (string) config('payments.currency'),
-            description: trim(($subscription->plan?->name ?? 'Subscription').' '.($subscription->interval?->label() ?? '')),
+            description: trim($subscription->plan->name.' '.$subscription->interval->label()),
             total: $amount,
             subtotal: $amount,
             tax: 0,
@@ -394,10 +394,10 @@ class RazorpayGateway implements PaymentGatewayDriver
             'description' => $description,
             'prefill' => array_filter([
                 'name' => $buyer?->name,
-                'email' => $buyer?->email ?? $workspace->owner?->email,
+                'email' => $buyer->email ?? $workspace->owner->email,
             ]),
             'theme' => array_filter(['color' => config('payments.gateways.razorpay.checkout.theme_color')]),
-        ], fn (mixed $value): bool => $value !== [] && $value !== null && $value !== '');
+        ], fn (mixed $value): bool => $value !== [] && $value !== '');
     }
 
     /**

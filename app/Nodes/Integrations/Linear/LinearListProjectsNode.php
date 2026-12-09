@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Projects', 'Lists projects, optionally of one team, with a name or a status.', ActionEffect::Read)]
 class LinearListProjectsNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_list_projects';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: List Projects';
-    }
-
-    public function description(): string
-    {
-        return 'Lists projects, optionally of one team, with a name or a status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'team' => Field::dynamic('Team', 'linear.teams', 'Only projects this team works on. Leave empty for every team.', 'Engineering'),
-                'query' => Field::text('Name contains', 'Only projects whose name has this text.'),
-                'status' => Field::text('Status', 'Only projects with this status, e.g. Planned, Started or Completed.', 'Started'),
-                'limit' => Field::integer('Max results', null, 25, 1, 250),
-            ],
+            'team' => Field::dynamic('Team', 'linear.teams', 'Only projects this team works on. Leave empty for every team.', 'Engineering'),
+            'query' => Field::text('Name contains', 'Only projects whose name has this text.'),
+            'status' => Field::text('Status', 'Only projects with this status, e.g. Planned, Started or Completed.', 'Started'),
+            'limit' => Field::integer('Max results', null, 25, 1, 250),
         ];
     }
 

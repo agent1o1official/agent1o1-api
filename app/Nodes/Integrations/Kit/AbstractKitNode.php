@@ -2,17 +2,22 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Kit\KitClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Kit
@@ -24,20 +29,26 @@ use stdClass;
  * as it is. Kit treats creating a subscriber that exists as an update, so
  * "add subscriber" is safe to run twice.
  */
-abstract class AbstractKitNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'kit', name: 'Kit')]
+abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.kit.com/v4';
 
     /**
      * The most Kit returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
 
-    public function category(): string
+    /**
+     * The Kit client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function kitClient(Run $run, array $config): KitClient
     {
-        return 'kit';
+        return KitClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -51,13 +62,7 @@ abstract class AbstractKitNode implements DeclaresEffect, NodeContract
      */
     protected function kit(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return $this->decode(Http::withHeaders(['X-Kit-Api-Key' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options));
+        return $this->decode($this->kitClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -65,19 +70,9 @@ abstract class AbstractKitNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        KitClient::check($response);
 
-        $errors = array_filter((array) $response->json('errors'), 'is_string');
-        $message = $errors !== [] ? implode('; ', $errors) : (string) ($response->json('message') ?? $response->json('error') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Kit: the API key was refused.',
-            $response->status() === 429 => ' Kit is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Kit error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -157,28 +152,6 @@ abstract class AbstractKitNode implements DeclaresEffect, NodeContract
         $value = $config[$key] ?? null;
 
         return is_numeric($value) && (int) $value > 0 ? (int) $value : throw new InvalidArgumentException("{$label} is required: pick one from the list.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -278,5 +251,15 @@ abstract class AbstractKitNode implements DeclaresEffect, NodeContract
     protected function tagField(string $title = 'Tag', ?string $description = null): array
     {
         return Field::dynamic($title, 'kit.tags', $description ?? 'Pick a tag.', 'customer', type: 'integer');
+    }
+
+    /**
+     * Reads the Kit account the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = KitClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account');
+
+        return $check->fromResponse($response, $response->json('account.name') ?? $response->json('user.email'));
     }
 }

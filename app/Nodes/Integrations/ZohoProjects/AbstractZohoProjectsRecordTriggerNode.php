@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
 /**
@@ -51,11 +50,6 @@ abstract class AbstractZohoProjectsRecordTriggerNode extends AbstractZohoProject
      * @return array<string, mixed>
      */
     abstract protected function shape(array $record): array;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

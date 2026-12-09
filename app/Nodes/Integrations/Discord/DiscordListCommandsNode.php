@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Slash Commands', 'Lists the bot\'s slash commands, everywhere or in one server.', ActionEffect::Read)]
 class DiscordListCommandsNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_commands';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Slash Commands';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the bot\'s slash commands, everywhere or in one server.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => Field::advanced($this->guildField('Only this server\'s commands. Leave empty for the global ones.')),
-            ],
+            'guild' => Field::advanced($this->guildField('Only this server\'s commands. Leave empty for the global ones.')),
         ];
     }
 

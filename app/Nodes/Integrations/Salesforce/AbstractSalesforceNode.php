@@ -2,17 +2,22 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Salesforce\SalesforceClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Salesforce
@@ -23,11 +28,14 @@ use stdClass;
  * `Invoice__c`), found by an 15 or 18 character id, or by SOQL, which pages with a
  * `nextRecordsUrl`.
  */
-abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'salesforce', name: 'Salesforce')]
+abstract class AbstractSalesforceNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    protected const string VERSION = 'v62.0';
+    protected const string VERSION = SalesforceClient::VERSION;
 
     /**
      * For each typed object: the fields read by default.
@@ -42,11 +50,6 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
         'Case' => ['Id', 'CaseNumber', 'Subject', 'Status', 'Priority', 'ContactId', 'AccountId', 'OwnerId', 'CreatedDate', 'SystemModstamp'],
         'Task' => ['Id', 'Subject', 'Status', 'Priority', 'ActivityDate', 'WhoId', 'WhatId', 'OwnerId', 'CreatedDate', 'SystemModstamp'],
     ];
-
-    public function category(): string
-    {
-        return 'salesforce';
-    }
 
     /**
      * Call Salesforce and return the decoded body (an empty array for "no content").
@@ -77,16 +80,19 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
      */
     protected function salesforceResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
+        return $this->salesforceClient($run, $config)->send($method, $path, $query, $body);
+    }
+
+    /**
+     * The client for the step's org, logged in with its stored client credentials.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function salesforceClient(Run $run, array $config): SalesforceClient
+    {
         $login = app(CrmAccessTokens::class)->salesforce($this->resolveCredentialData($run, $config));
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        $url = $login['instance'].(str_starts_with($path, '/services/') ? $path : '/services/data/'.self::VERSION.$path);
-
-        return Http::withToken($login['token'])->acceptJson()->timeout(30)->send(strtoupper($method), $url, $options);
+        return SalesforceClient::withToken($login['token'], ['instance' => $login['instance']]);
     }
 
     /**
@@ -94,20 +100,7 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $first = (array) ($response->json('0') ?? $response->json() ?? []);
-        $message = (string) ($first['message'] ?? $first['error_description'] ?? "HTTP {$response->status()}");
-        $code = $first['errorCode'] ?? $first['error'] ?? null;
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Salesforce: the session was refused.',
-            $response->status() === 403 => ' The run-as user of the connected app is not allowed to do that.',
-            default => '',
-        };
-
-        throw new RuntimeException('Salesforce error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        SalesforceClient::check($response);
     }
 
     /**
@@ -224,28 +217,6 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 2000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * @param  array<string, mixed>  $record
      * @return array<string, mixed>
      */
@@ -272,5 +243,36 @@ abstract class AbstractSalesforceNode implements DeclaresEffect, NodeContract
     protected function extraFieldsField(): array
     {
         return Field::advanced(Field::json('Other fields (JSON)', 'Any field by its API name, e.g. {"Industry": "Retail", "Region__c": "EMEA"}.'));
+    }
+
+    /**
+     * Logs in with the stored client credentials and reads the org's limits.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $check->apiKey();
+
+        try {
+            $login = app(CrmAccessTokens::class)->salesforce($check->data());
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return $check->failed($e->getMessage());
+        }
+
+        $response = SalesforceClient::withToken($login['token'], ['instance' => $login['instance']])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', '/limits');
+
+        return $check->fromResponse($response, parse_url($login['instance'], PHP_URL_HOST) ?: null);
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 2000;
     }
 }

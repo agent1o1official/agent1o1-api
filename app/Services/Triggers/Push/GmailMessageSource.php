@@ -4,6 +4,7 @@ namespace App\Services\Triggers\Push;
 
 use App\Contracts\Triggers\RefreshesWatchForTrigger;
 use App\Enums\Triggers\TriggerType;
+use App\Integrations\Gmail\GmailClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use Illuminate\Support\Carbon;
@@ -23,8 +24,6 @@ use Illuminate\Support\Carbon;
  */
 class GmailMessageSource extends AbstractWatchedSource implements RefreshesWatchForTrigger
 {
-    private const string API = 'https://gmail.googleapis.com/gmail/v1/users/me';
-
     public function provider(): string
     {
         return 'gmail';
@@ -63,7 +62,7 @@ class GmailMessageSource extends AbstractWatchedSource implements RefreshesWatch
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $this->ok($this->http($this->credentialOf($watch))->post(self::API.'/stop'));
+        $this->ok($this->gmail($watch)->send('POST', '/users/me/stop', body: []));
     }
 
     /**
@@ -119,13 +118,18 @@ class GmailMessageSource extends AbstractWatchedSource implements RefreshesWatch
         return $labels === [] ? ['INBOX'] : $labels;
     }
 
+    private function gmail(ProviderWatch $watch): GmailClient
+    {
+        return GmailClient::withToken($this->tokens->accessToken($this->credentialOf($watch)))->withTimeout(20);
+    }
+
     private function register(ProviderWatch $watch): void
     {
-        $http = $this->http($this->credentialOf($watch));
+        $gmail = $this->gmail($watch);
         $labels = $this->labelsWatched($watch);
 
-        $email = $this->ok($http->get(self::API.'/profile'))->json('emailAddress');
-        $body = $this->ok($http->post(self::API.'/watch', [
+        $email = $this->ok($gmail->send('GET', '/users/me/profile'))->json('emailAddress');
+        $body = $this->ok($gmail->send('POST', '/users/me/watch', body: [
             'topicName' => config('triggers.push.gmail.topic'),
             'labelIds' => $labels,
             'labelFilterBehavior' => 'INCLUDE',

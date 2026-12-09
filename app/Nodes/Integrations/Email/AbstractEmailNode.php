@@ -2,12 +2,18 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Web\LinkClient;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\SmtpMailer;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Symfony\Component\Mime\Address;
@@ -24,8 +30,10 @@ use Throwable;
  * address that isn't one, a header with a line break in it, or an attachment
  * that is too big fails the step with a sentence saying which.
  */
-abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'smtp', name: 'Email', typePrefix: 'email')]
+abstract class AbstractEmailNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
 
     /**
@@ -34,11 +42,6 @@ abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
     protected const int MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
     protected const int MAX_ATTACHMENTS = 10;
-
-    public function category(): string
-    {
-        return 'smtp';
-    }
 
     protected function mailer(): SmtpMailer
     {
@@ -162,7 +165,7 @@ abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
                 throw new InvalidArgumentException("Attachment \"{$url}\" must be a link starting with http:// or https://.");
             }
 
-            $response = Http::timeout(30)->get($url);
+            $response = LinkClient::withToken('')->send('GET', $url);
 
             if ($response->failed()) {
                 throw new InvalidArgumentException("Could not download the attachment {$url} (HTTP {$response->status()}).");
@@ -225,5 +228,19 @@ abstract class AbstractEmailNode implements DeclaresEffect, NodeContract
             'from_name' => Field::advanced(Field::text('From name', 'Shown as the sender. Defaults to the name on the connection.')),
             'attachments' => Field::advanced(Field::list('Attachments', 'Links to files to attach (up to '.self::MAX_ATTACHMENTS.', '.(self::MAX_ATTACHMENT_BYTES / 1024 / 1024).' MB in all).', 'https://example.com/invoice.pdf')),
         ];
+    }
+
+    /**
+     * Opens a connection to the mail server and logs in, without sending anything.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        try {
+            app(SmtpMailer::class)->verify($check->data());
+        } catch (Throwable $e) {
+            return $check->failed('The mail server did not accept these settings: '.Str::limit($e->getMessage(), 200));
+        }
+
+        return $check->passed("Connected to {$check->appName}.", $check->value('from_address') ?: null);
     }
 }

@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Responses', 'Lists a form\'s responses, newest first, each answer next to its question. As a trigger it starts the flow for each new submission, instantly when the form is named.', ActionEffect::Read)]
+#[Trigger('Typeform: New response', 'Starts the flow when someone submits a Typeform, with every answer next to its question.', itemsPath: 'responses', newestFirst: true)]
 class TypeformListResponsesNode extends AbstractTypeformNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -18,40 +22,15 @@ class TypeformListResponsesNode extends AbstractTypeformNode implements Supports
      */
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    public function type(): string
-    {
-        return 'typeform_list_responses';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: List Responses';
-    }
-
-    public function description(): string
-    {
-        return 'Lists a form\'s responses, newest first, each answer next to its question. As a trigger it starts the flow for each new submission, instantly when the form is named.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'status' => Field::select('Which', ['completed' => 'Submitted', 'partial' => 'Started but not submitted', 'all' => 'Both'], null, 'completed'),
-                'since' => Field::advanced(Field::datetime('Submitted after', 'Only responses at or after this time.')),
-                'until' => Field::advanced(Field::datetime('Submitted before', 'Only responses at or before this time.')),
-                'query' => Field::advanced(Field::text('Contains', 'Only responses with this text in an answer.')),
-                'limit' => Field::integer('Max results', null, 25, 1, 5000),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'status' => Field::select('Which', ['completed' => 'Submitted', 'partial' => 'Started but not submitted', 'all' => 'Both'], null, 'completed'),
+            'since' => Field::advanced(Field::datetime('Submitted after', 'Only responses at or after this time.')),
+            'until' => Field::advanced(Field::datetime('Submitted before', 'Only responses at or before this time.')),
+            'query' => Field::advanced(Field::text('Contains', 'Only responses with this text in an answer.')),
+            'limit' => Field::integer('Max results', null, 25, 1, 5000),
         ];
     }
 
@@ -73,11 +52,6 @@ class TypeformListResponsesNode extends AbstractTypeformNode implements Supports
         return ['responses' => array_map(fn (array $response): array => [...$this->shapeResponse($response, $questions), 'form_id' => $form], $responses), 'count' => count($responses), 'form_id' => $form];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'responses';
-    }
-
     /**
      * A response's token: it never changes and is unique to the response.
      */
@@ -86,34 +60,11 @@ class TypeformListResponsesNode extends AbstractTypeformNode implements Supports
         return (string) ($item['token'] ?? $item['response_id'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Typeform: New response';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone submits a Typeform, with every answer next to its question.';
-    }
-
     /**
      * Submitted responses of the last few hours, with a wide page.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'status' => $config['status'] ?? 'completed', 'since' => now()->subMinutes(self::TRIGGER_WINDOW_MINUTES)->toIso8601String(), 'limit' => 1000];
-    }
-
-    /**
-     * A safety net: a named form is also pushed.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

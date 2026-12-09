@@ -7,90 +7,6 @@ parameters:
 			path: app/Actions/Agents/DuplicateAgentAction.php
 
 		-
-			message: '#^Ternary operator condition is always true\.$#'
-			identifier: ternary.alwaysTrue
-			count: 1
-			path: app/Actions/Billing/BillOverageCreditsAction.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Builder/WorkflowBuilderTitleAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Builder/WorkflowExplanationAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Builder/WorkflowImprovementAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Builder/WorkflowNodeConfigAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Builder/WorkflowNodeSuggestionAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Drafting/AgentDraftAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Drafting/AgentInstructionsAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Drafting/PageDesignerAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Drafting/SkillDraftAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Judges/ActionReviewerAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Judges/EvalJudgeAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Judges/ReflectionReviewerAgent.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Ai\\Contracts\\Tool\:\:name\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Ai/Agents/Judges/SessionEvalJudgeAgent.php
-
-		-
 			message: '#^Method App\\Ai\\Observability\\AiActivityCard\:\:models\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, cache_hit_rate\: float\|null, failovers\: int, credit_delta\: int\}&stdClass\>\.$#'
 			identifier: return.type
 			count: 1
@@ -161,12 +77,6 @@ parameters:
 			identifier: return.unusedType
 			count: 1
 			path: app/Ai/Tools/Workspace/UpdateInstructionsTool.php
-
-		-
-			message: '#^Call to function is_numeric\(\) with \*NEVER\* will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Console/Commands/Referrals/Concerns/ManagesReferralsFromConsole.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
@@ -379,6 +289,18 @@ parameters:
 			path: app/Http/Resources/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceResource.php
 
 		-
+			message: '#^Method App\\Integrations\\Observability\\ProviderCallsCard\:\:providers\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, failures\: int, rate_limited\: int, unreachable\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Integrations/Observability/ProviderCallsCard.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Integrations/Observability/ProviderCallsCard.php
+
+		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Workflows\\BuilderMessageStatus\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -481,12 +403,6 @@ parameters:
 			path: app/Nodes/DataTransform/PureDataNode.php
 
 		-
-			message: '#^PHPDoc tag @var above a method has no effect\.$#'
-			identifier: varTag.misplaced
-			count: 1
-			path: app/Nodes/Integrations/Discord/AbstractDiscordNode.php
-
-		-
 			message: '#^Expression on left side of \?\? is always null\.$#'
 			identifier: nullCoalesce.expr
 			count: 1
@@ -557,18 +473,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Services/Agents/AgentRunner.php
-
-		-
-			message: '#^Method App\\Services\\Agents\\AgentTurnBroadcaster\:\:smallEnough\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: app/Services/Agents/AgentTurnBroadcaster.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between '''' and '''' will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Agents/AgentTurnBroadcaster.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
@@ -682,19 +586,7 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Agents/ToolRegistry.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Skills\\CreateSkillTool, 1\: App\\Ai\\Tools\\Skills\\ImportSkillsTool, 2\?\: App\\Ai\\Tools\\Skills\\UpdateSkillTool\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Agents/ToolRegistry.php
-
-		-
-			message: '#^Left side of && is always true\.$#'
-			identifier: booleanAnd.leftAlwaysTrue
-			count: 1
-			path: app/Services/Ai/ByokProviderRegistrar.php
+			path: app/Services/Agents/Tools/ConnectedTools.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Ai\\ModelRoute\:\:\$cost_tier\.$#'
@@ -763,12 +655,6 @@ parameters:
 			path: app/Services/Assistant/Runtime/TurnRunner.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between '''' and '''' will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Assistant/Runtime/TurnRunner.php
-
-		-
 			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Assistant\\SearchKnowledgeBaseTool, 1\: App\\Ai\\Tools\\Assistant\\ReadKnowledgeEntryTool, 2\?\: App\\Ai\\Tools\\Assistant\\SaveToKnowledgeTool\}\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -791,12 +677,6 @@ parameters:
 			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Services/Auth/Grants/SocialExchangeGrant.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Cashier\\CustomerBalanceTransaction\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Billing/StripeCustomerBalance.php
 
 		-
 			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentToolBinding\|App\\Models\\Workflows\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Agents\\AgentToolBinding\> given\.$#'
@@ -839,12 +719,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Intelligence/RiskScores.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Cashier\\PaymentMethod\:\:\$card\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Referrals/PaymentFingerprintChecker.php
 
 		-
 			message: '#^Method App\\Services\\Referrals\\PaymentFingerprintChecker\:\:fingerprints\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
@@ -1075,18 +949,6 @@ parameters:
 			path: app/Services/Triggers/Push/PostmarkSource.php
 
 		-
-			message: '#^Call to function array_is_list\(\) with array\<string, mixed\> will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Services/Triggers/Push/ZohoDeskIngress.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Triggers/Push/ZohoDeskIngress.php
-
-		-
 			message: '#^PHPDoc tag @var with type App\\Contracts\\SupportsTriggerMode is not subtype of native type App\\Contracts\\NodeContract\.$#'
 			identifier: varTag.nativeType
 			count: 1
@@ -1187,12 +1049,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Services/Workflows/TemplatePaths.php
-
-		-
-			message: '#^PHPDoc tag @var with type Laravel\\Ai\\Responses\\TextResponse is not subtype of native type Laravel\\Ai\\Responses\\AgentResponse\.$#'
-			identifier: varTag.nativeType
-			count: 1
-			path: app/Services/Workflows/WorkflowBuilderAssistant.php
 
 		-
 			message: '#^Offset ''config'' on array\{key\: string, type\: null, config\: array\{\}\}\|array\{key\: string, type\: string, config\: array\<string, mixed\>, pinned_data\?\: array\<string, mixed\>\|null\} on left side of \?\? always exists and is not nullable\.$#'

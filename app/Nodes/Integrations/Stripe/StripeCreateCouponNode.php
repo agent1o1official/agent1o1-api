@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Coupon', 'Creates a coupon for a percentage or a fixed amount off.', ActionEffect::Write)]
 class StripeCreateCouponNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_coupon';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Coupon';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a coupon for a percentage or a fixed amount off.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['duration'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'percent_off' => Field::text('Percent off', 'A number from 0.01 to 100. Use this or an amount.', '20'),
-                'amount_off' => Field::integer('Amount off', 'In the smallest unit of the currency. Needs a currency.', null, 1),
-                'currency' => Field::text('Currency', 'For an amount off.', 'usd'),
-                'duration' => Field::select('Lasts', ['once' => 'Once', 'repeating' => 'For some months', 'forever' => 'Forever'], null, 'once'),
-                'duration_in_months' => Field::integer('Months', 'For a coupon that lasts some months.', null, 1, 36),
-                'name' => Field::text('Name', 'Shown to the customer.'),
-                'max_redemptions' => Field::advanced(Field::integer('Most uses', null, null, 1)),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'percent_off' => Field::text('Percent off', 'A number from 0.01 to 100. Use this or an amount.', '20'),
+            'amount_off' => Field::integer('Amount off', 'In the smallest unit of the currency. Needs a currency.', null, 1),
+            'currency' => Field::text('Currency', 'For an amount off.', 'usd'),
+            'duration' => Field::required(Field::select('Lasts', ['once' => 'Once', 'repeating' => 'For some months', 'forever' => 'Forever'], null, 'once')),
+            'duration_in_months' => Field::integer('Months', 'For a coupon that lasts some months.', null, 1, 36),
+            'name' => Field::text('Name', 'Shown to the customer.'),
+            'max_redemptions' => Field::advanced(Field::integer('Most uses', null, null, 1)),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

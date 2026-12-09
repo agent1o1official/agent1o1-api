@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Comment', 'Comments on a task, optionally assigning the comment to someone.', ActionEffect::External)]
 class ClickUpAddCommentNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_add_comment';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Add Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Comments on a task, optionally assigning the comment to someone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123'),
-                'text' => Field::textarea('Comment'),
-                'assignee_id' => Field::advanced(Field::text('Assign the comment to', 'A user id.')),
-                'notify_all' => Field::advanced(Field::boolean('Notify everyone on the task', null, false)),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123')),
+            'text' => Field::required(Field::textarea('Comment')),
+            'assignee_id' => Field::advanced(Field::text('Assign the comment to', 'A user id.')),
+            'notify_all' => Field::advanced(Field::boolean('Notify everyone on the task', null, false)),
         ];
     }
 

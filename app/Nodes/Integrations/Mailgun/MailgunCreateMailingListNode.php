@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Mailing List', 'Creates a mailing list with its own address (mail sent to the address goes to every member).', ActionEffect::Write)]
 class MailgunCreateMailingListNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_create_mailing_list';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Create Mailing List';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a mailing list with its own address (mail sent to the address goes to every member).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['address'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'address' => Field::text('List address', null, 'news@mg.example.com'),
-                'name' => Field::text('Name'),
-                'description' => Field::textarea('Description'),
-                'access_level' => Field::advanced(Field::select('Who can post', ['readonly' => 'Only you', 'members' => 'Members', 'everyone' => 'Anyone'], null, 'readonly')),
-            ],
+            'address' => Field::required(Field::text('List address', null, 'news@mg.example.com')),
+            'name' => Field::text('Name'),
+            'description' => Field::textarea('Description'),
+            'access_level' => Field::advanced(Field::select('Who can post', ['readonly' => 'Only you', 'members' => 'Members', 'everyone' => 'Anyone'], null, 'readonly')),
         ];
     }
 

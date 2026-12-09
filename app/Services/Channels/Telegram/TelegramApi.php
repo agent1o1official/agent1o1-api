@@ -2,11 +2,13 @@
 
 namespace App\Services\Channels\Telegram;
 
+use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use App\Integrations\Telegram\TelegramClient;
+use App\Integrations\Web\LinkClient;
 use App\Services\Channels\ChannelApiException;
 use App\Services\Channels\ChannelText;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -142,10 +144,11 @@ class TelegramApi
             ->all();
 
         try {
-            $response = Http::timeout(60)
-                ->attach($asPhoto ? 'photo' : 'document', $contents, $filename)
-                ->post("https://api.telegram.org/bot{$token}/{$method}", $fields);
-        } catch (ConnectionException) {
+            $response = TelegramClient::withToken($token)->withTimeout(60)->withBodyFormat(BodyFormat::Multipart)->send('POST', '/'.$method, body: [
+                ...collect($fields)->map(fn (string $value, string $name): array => ['name' => $name, 'contents' => $value])->values()->all(),
+                ['name' => $asPhoto ? 'photo' : 'document', 'contents' => $contents, 'filename' => $filename],
+            ]);
+        } catch (ApiUnreachable) {
             throw new ChannelApiException('telegram', $method, ChannelApiException::CONNECTION_FAILED);
         }
 
@@ -176,8 +179,8 @@ class TelegramApi
         }
 
         try {
-            $response = Http::timeout(20)->get("https://api.telegram.org/file/bot{$token}/{$path}");
-        } catch (ConnectionException) {
+            $response = LinkClient::withToken('')->withTimeout(20)->send('GET', "https://api.telegram.org/file/bot{$token}/{$path}");
+        } catch (ApiUnreachable) {
             throw new ChannelApiException('telegram', 'file', ChannelApiException::CONNECTION_FAILED);
         }
 
@@ -198,8 +201,8 @@ class TelegramApi
     private function call(string $token, string $method, array $parameters = []): Response
     {
         try {
-            $response = Http::timeout(15)->asJson()->post("https://api.telegram.org/bot{$token}/{$method}", $parameters);
-        } catch (ConnectionException) {
+            $response = TelegramClient::withToken($token)->withTimeout(15)->send('POST', '/'.$method, body: $parameters);
+        } catch (ApiUnreachable) {
             throw new ChannelApiException('telegram', $method, ChannelApiException::CONNECTION_FAILED);
         }
 

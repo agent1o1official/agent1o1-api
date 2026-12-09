@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Audience', 'Deletes an audience and all its members. This can\'t be undone.', ActionEffect::Destructive)]
 class MailchimpDeleteAudienceNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_delete_audience';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Delete Audience';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes an audience and all its members. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-            ],
+            'list_id' => Field::required($this->audienceField()),
         ];
     }
 

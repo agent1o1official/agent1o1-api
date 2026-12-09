@@ -2,14 +2,17 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
  * One calculation per step: arithmetic on two numbers, rounding on one, or
  * sum, average, smallest and largest over a list. Returns `result`.
  */
+#[Node('Math', 'Calculates: add, subtract, multiply, divide, remainder, power, rounding, and sum, average, smallest or largest of a list.', ActionEffect::Read)]
 class MathNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -35,38 +38,19 @@ class MathNode extends PureDataNode
 
     private const int MAX_LIST = 100000;
 
-    public function type(): string
-    {
-        return 'math';
-    }
-
-    public function name(): string
-    {
-        return 'Math';
-    }
-
     public function icon(): string
     {
         return 'calculator';
     }
 
-    public function description(): string
-    {
-        return 'Calculates: add, subtract, multiply, divide, remainder, power, rounding, and sum, average, smallest or largest of a list.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, default: 'add'),
-                'a' => Field::text('A', 'The first number, usually {{ ... }} from an earlier step.', '10'),
-                'b' => Field::text('B', 'The second number, for add, subtract, multiply, divide, remainder and power.', '2'),
-                'values' => Field::list('Numbers', 'Sum, average, smallest and largest: the numbers to use.', '10'),
-                'decimals' => Field::integer('Decimal places', 'Round A: how many decimals to keep. 0 rounds to a whole number.', 0, 0, 10),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, default: 'add')),
+            'a' => Field::text('A', 'The first number, usually {{ ... }} from an earlier step.', '10'),
+            'b' => Field::text('B', 'The second number, for add, subtract, multiply, divide, remainder and power.', '2'),
+            'values' => Field::list('Numbers', 'Sum, average, smallest and largest: the numbers to use.', '10'),
+            'decimals' => Field::integer('Decimal places', 'Round A: how many decimals to keep. 0 rounds to a whole number.', 0, 0, 10),
         ];
     }
 

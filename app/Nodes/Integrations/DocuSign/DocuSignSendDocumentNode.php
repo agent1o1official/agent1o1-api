@@ -2,12 +2,14 @@
 
 namespace App\Nodes\Integrations\DocuSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 
+#[Node('Send Document for Signature', 'Sends a document, such as a PDF a previous step made, for signature, with a signature field at the marker you place.', ActionEffect::External)]
 class DocuSignSendDocumentNode extends AbstractDocuSignNode
 {
     private const array ALLOWED_TYPES = [
@@ -18,40 +20,16 @@ class DocuSignSendDocumentNode extends AbstractDocuSignNode
         'text/html' => 'html',
     ];
 
-    public function type(): string
-    {
-        return 'docusign_send_document';
-    }
-
-    public function name(): string
-    {
-        return 'DocuSign: Send Document for Signature';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a document, such as a PDF a previous step made, for signature, with a signature field at the marker you place.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['signers', 'subject'],
-            'properties' => [
-                ...$this->accountFields(),
-                ...FilePayload::inputFields('Document'),
-                'signers' => Field::json('Who signs', 'A list: [{"name": "Ada Lovelace", "email": "ada@example.com"}]. Add "order" to have people sign one after another.', 'array'),
-                'subject' => Field::text('Email subject', 'What the signers see.', 'Please sign: Service agreement'),
-                'message' => Field::textarea('Email message'),
-                'signature_marker' => Field::text('Signature marker', 'Text in the document that marks where a person signs. With one signer use the marker as written (e.g. /sign/). With several, number it for each signer in the document: /sign1/, /sign2/, and so on.', '/sign/'),
-                'send' => Field::boolean('Send now', 'Off saves it as a draft in DocuSign to review before sending.', true),
-            ],
+            ...$this->accountFields(),
+            ...FilePayload::inputFields('Document'),
+            'signers' => Field::required(Field::json('Who signs', 'A list: [{"name": "Ada Lovelace", "email": "ada@example.com"}]. Add "order" to have people sign one after another.', 'array')),
+            'subject' => Field::required(Field::text('Email subject', 'What the signers see.', 'Please sign: Service agreement')),
+            'message' => Field::textarea('Email message'),
+            'signature_marker' => Field::text('Signature marker', 'Text in the document that marks where a person signs. With one signer use the marker as written (e.g. /sign/). With several, number it for each signer in the document: /sign1/, /sign2/, and so on.', '/sign/'),
+            'send' => Field::boolean('Send now', 'Off saves it as a draft in DocuSign to review before sending.', true),
         ];
     }
 
@@ -73,7 +51,7 @@ class DocuSignSendDocumentNode extends AbstractDocuSignNode
 
         $marker = trim((string) ($config['signature_marker'] ?? '')) ?: '/sign/';
 
-        $envelope = $this->call($run, $config, 'POST', $this->root($run, $config).'/envelopes', array_filter([
+        $envelope = $this->docuSignClient($run, $config)->post($this->root($run, $config).'/envelopes', array_filter([
             'emailSubject' => mb_substr($subject, 0, 100),
             'emailBlurb' => filled($config['message'] ?? null) ? mb_substr(trim((string) $config['message']), 0, 10000) : null,
             'documents' => [[

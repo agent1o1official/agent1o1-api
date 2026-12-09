@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Contact', 'Deletes a contact and their history. This can\'t be undone.', ActionEffect::Destructive)]
 class BrevoDeleteContactNode extends AbstractBrevoNode
 {
-    public function type(): string
-    {
-        return 'brevo_delete_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: Delete Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a contact and their history. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact' => $this->contactField(),
-            ],
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

@@ -2,14 +2,21 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Pipedrive\PipedriveClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -21,15 +28,21 @@ use RuntimeException;
  * UUID. Custom fields are named by a long generated key, so they travel as a JSON
  * map of key and value.
  */
-abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'pipedrive', name: 'Pipedrive')]
+abstract class AbstractPipedriveNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.pipedrive.com/v1';
-
-    public function category(): string
+    /**
+     * The Pipedrive client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function pipedriveClient(Run $run, array $config): PipedriveClient
     {
-        return 'pipedrive';
+        return PipedriveClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -44,11 +57,7 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
      */
     protected function pipedrive(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
-        $response = $this->pipedriveResponse($run, $config, $method, $path, $query, $body);
-
-        $this->assertOk($response);
-
-        return (array) ($response->json() ?? []);
+        return $this->pipedriveClient($run, $config)->request($method, $path, $query, $body);
     }
 
     /**
@@ -60,34 +69,17 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
      */
     protected function pipedriveResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
-        $options = ['query' => array_map(fn (mixed $value): mixed => is_bool($value) ? (int) $value : $value, array_filter($query, fn (mixed $value): bool => $value !== null))];
-
-        if ($body !== null) {
-            $options['json'] = (object) array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return Http::withHeaders(['x-api-token' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        return $this->pipedriveClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
-     * @throws RuntimeException
+     * Throws Pipedrive's error for a failed response, worded by the client.
+     *
+     * @throws ApiRequestFailed
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful() && $response->json('success') !== false) {
-            return;
-        }
-
-        $message = (string) ($response->json('error') ?? "HTTP {$response->status()}");
-        $info = $response->json('error_info');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Pipedrive: the API token was refused.',
-            $response->status() === 403 => ' This Pipedrive user is not allowed to do that.',
-            $response->status() === 429 => ' Pipedrive is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Pipedrive error: '.mb_substr($message, 0, 300).(str_ends_with($message, '.') ? '' : '.').(is_string($info) && $info !== '' ? ' '.mb_substr($info, 0, 200) : '').$hint);
+        PipedriveClient::check($response);
     }
 
     /**
@@ -158,18 +150,6 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
     protected function optionalId(array $config, string $key, string $label): ?int
     {
         return filled($config[$key] ?? null) ? (int) $this->numericId($config, $key, $label) : null;
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**
@@ -273,16 +253,6 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
-    }
-
-    /**
      * A record as a flat map: its fields as Pipedrive names them, plus its id first and the names behind linked ids.
      *
      * @param  array<string, mixed>  $record
@@ -321,5 +291,15 @@ abstract class AbstractPipedriveNode implements DeclaresEffect, NodeContract
     protected function userField(string $title = 'Owner'): array
     {
         return Field::advanced(Field::dynamic($title, 'pipedrive.users', 'Empty uses the connected user.', 'Ada Lovelace'));
+    }
+
+    /**
+     * Asks Pipedrive who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = PipedriveClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/me');
+
+        return $check->fromResponse($response, $response->json('data.email') ?? $response->json('data.name'));
     }
 }

@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Fields', 'Lists the fields issues can have, including custom fields, with their ids.', ActionEffect::Read)]
 class JiraListFieldsNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_list_fields';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: List Fields';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the fields issues can have, including custom fields, with their ids.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'query' => Field::text('Name contains', 'Only fields whose name has this text.'),
-                'custom_only' => Field::boolean('Only custom fields'),
-            ],
+            ...$this->siteFields(),
+            'query' => Field::text('Name contains', 'Only fields whose name has this text.'),
+            'custom_only' => Field::boolean('Only custom fields'),
         ];
     }
 

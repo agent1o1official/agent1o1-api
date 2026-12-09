@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Users', 'Lists the people of the workspace, with their emails.', ActionEffect::Read)]
 class LinearListUsersNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people of the workspace, with their emails.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Name or email contains', 'Only people matching this text.'),
-                'include_inactive' => Field::boolean('Include people who left'),
-                'limit' => Field::integer('Max results', null, 50, 1, 250),
-            ],
+            'query' => Field::text('Name or email contains', 'Only people matching this text.'),
+            'include_inactive' => Field::boolean('Include people who left'),
+            'limit' => Field::integer('Max results', null, 50, 1, 250),
         ];
     }
 

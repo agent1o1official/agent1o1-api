@@ -2,8 +2,8 @@
 
 namespace App\Nodes\TriggersEvents;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Triggers\TriggerNodeType;
-use App\Nodes\Support\Field;
 
 /**
  * Starts a workflow on a cron schedule, or once at a set time, in the chosen timezone.

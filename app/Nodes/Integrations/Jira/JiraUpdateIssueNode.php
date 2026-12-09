@@ -2,60 +2,36 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Update Issue', 'Changes one issue, or every issue a JQL query or saved filter finds: summary, description, priority, labels, assignee, due date, a comment and custom fields. Only the fields you fill in change.', ActionEffect::Write)]
 class JiraUpdateIssueNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_update_issue';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Update Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Changes one issue, or every issue a JQL query or saved filter finds: summary, description, priority, labels, assignee, due date, a comment and custom fields. Only the fields you fill in change.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'filter_mode' => Field::select('Which issues', ['single' => 'One issue', 'jql' => 'Issues found by a JQL query', 'saved' => 'Issues in a saved filter'], 'Only one way of choosing issues is used at a time.', 'single'),
-                'issue' => Field::text('Issue', 'One issue: its key, e.g. APP-123.', 'APP-123'),
-                'jql' => Field::textarea('JQL', 'JQL query: the issues to change, e.g. project = APP AND priority = High.'),
-                'saved_filter' => Field::dynamic('Saved filter', 'jira.filters', 'Saved filter: the filter whose issues change.', '10042'),
-                'max_issues' => Field::advanced(Field::integer('Most issues to change', 'A guard for JQL and saved filters.', 25, 1, 100)),
-                'summary' => Field::text('Summary'),
-                'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
-                'priority' => Field::dynamic('Priority', 'jira.priorities', null, 'High'),
-                'labels' => Field::dynamic('Set labels', 'jira.labels', 'Replaces the labels. Use Add or Remove to keep the others.', 'frontend', multiple: true),
-                'add_labels' => Field::dynamic('Add labels', 'jira.labels', null, 'frontend', multiple: true),
-                'remove_labels' => Field::dynamic('Remove labels', 'jira.labels', null, 'triage', multiple: true),
-                'assignee' => Field::dynamic('Assignee', 'jira.users', 'Pick someone, give an email or name, or write "unassigned".', 'ada@acme.com'),
-                'comment' => Field::textarea('Add a comment', 'Markdown is supported.'),
-                'due_date' => Field::advanced(Field::datetime('Due date')),
-                'custom_fields' => Field::advanced(Field::keyValue('Custom fields', 'A field (by name or id) and its value as text. Several choices: comma-separated. Parent and child choice: Parent > Child.')),
-                'notify' => Field::advanced(Field::boolean('Notify watchers', null, true)),
-            ],
+            ...$this->siteFields(),
+            'filter_mode' => Field::select('Which issues', ['single' => 'One issue', 'jql' => 'Issues found by a JQL query', 'saved' => 'Issues in a saved filter'], 'Only one way of choosing issues is used at a time.', 'single'),
+            'issue' => Field::text('Issue', 'One issue: its key, e.g. APP-123.', 'APP-123'),
+            'jql' => Field::textarea('JQL', 'JQL query: the issues to change, e.g. project = APP AND priority = High.'),
+            'saved_filter' => Field::dynamic('Saved filter', 'jira.filters', 'Saved filter: the filter whose issues change.', '10042'),
+            'max_issues' => Field::advanced(Field::integer('Most issues to change', 'A guard for JQL and saved filters.', 25, 1, 100)),
+            'summary' => Field::text('Summary'),
+            'description' => Field::textarea('Description', 'Replaces the description. Markdown is supported.'),
+            'priority' => Field::dynamic('Priority', 'jira.priorities', null, 'High'),
+            'labels' => Field::dynamic('Set labels', 'jira.labels', 'Replaces the labels. Use Add or Remove to keep the others.', 'frontend', multiple: true),
+            'add_labels' => Field::dynamic('Add labels', 'jira.labels', null, 'frontend', multiple: true),
+            'remove_labels' => Field::dynamic('Remove labels', 'jira.labels', null, 'triage', multiple: true),
+            'assignee' => Field::dynamic('Assignee', 'jira.users', 'Pick someone, give an email or name, or write "unassigned".', 'ada@acme.com'),
+            'comment' => Field::textarea('Add a comment', 'Markdown is supported.'),
+            'due_date' => Field::advanced(Field::datetime('Due date')),
+            'custom_fields' => Field::advanced(Field::keyValue('Custom fields', 'A field (by name or id) and its value as text. Several choices: comma-separated. Parent and child choice: Parent > Child.')),
+            'notify' => Field::advanced(Field::boolean('Notify watchers', null, true)),
         ];
     }
 

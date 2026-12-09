@@ -2,6 +2,8 @@
 
 namespace App\Services\SuperAdmin\Models;
 
+use Agent1o1\ApiClient\Retries\RetryPolicy;
+use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\AiEndpoint;
 use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdmin;
@@ -9,7 +11,6 @@ use App\Services\Ai\EndpointUrlGuard;
 use App\Services\Ai\OperatorEndpoints;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Throwable;
@@ -124,13 +125,11 @@ class SuperAdminEndpointService
     private function ping(AiEndpoint $endpoint): array
     {
         try {
-            $request = Http::timeout(10)->withoutRedirecting()->acceptJson();
-
-            if (filled($endpoint->api_key)) {
-                $request = $request->withToken($endpoint->api_key);
-            }
-
-            $response = $request->get(rtrim($endpoint->base_url, '/').'/models');
+            $response = AiProviderClient::using('bearer', $endpoint->api_key, 'The endpoint')
+                ->withTimeout(10)
+                ->withoutRedirects()
+                ->withRetries(RetryPolicy::none())
+                ->send('GET', rtrim($endpoint->base_url, '/').'/models');
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => 'Could not connect: '.Str::limit($e->getMessage(), 200, '')];
         }

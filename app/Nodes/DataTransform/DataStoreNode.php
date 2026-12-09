@@ -2,6 +2,8 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,7 +12,7 @@ use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\WorkspaceDataEntry;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -26,8 +28,11 @@ use RuntimeException;
  * Values never leave the workspace, are limited in size and number, and can
  * expire. This is a convenience for workflow state, not a database.
  */
+#[Node('Data Store', 'Remembers values between runs: the last item seen, a running total, or what you have already handled.', category: NodeCategory::DataTransform)]
 class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     public const int MAX_ENTRIES = 10000;
 
     public const int MAX_VALUE_BYTES = 65536;
@@ -44,29 +49,9 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
         'list_keys' => 'List the saved names',
     ];
 
-    public function type(): string
-    {
-        return 'data_store';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Data Store';
-    }
-
     public function icon(): string
     {
         return 'database-01';
-    }
-
-    public function description(): string
-    {
-        return 'Remembers values between runs: the last item seen, a running total, or what you have already handled.';
     }
 
     public function effect(array $config): ActionEffect
@@ -78,21 +63,17 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
         };
     }
 
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, null, 'get'),
-                'key' => Field::text('Name', 'What to call it, e.g. last-order-id or processed:{{ nodes.hook.payload.id }}. Up to 255 characters.', 'last-order-id'),
-                // Untyped on purpose: text, a number, true/false, a list or an object are all fine.
-                'value' => array_diff_key(Field::textarea('Value', 'Save a value / Check if new / Add to a list: what to store. Text, a number, true or false, or JSON.'), ['type' => true]),
-                'amount' => Field::integer('Add', 'Add to a number: how much to add (negative to subtract).', 1),
-                'expires_in_days' => Field::integer('Forget after (days)', 'Optional. Remove it automatically after this long.', null, 1, 3650),
-                'prefix' => Field::text('Starting with', 'List the saved names: only those starting with this.'),
-                'store' => Field::advanced(Field::text('Store', 'Keep unrelated things apart by giving each its own store. Letters, numbers, - and _.', 'default')),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, null, 'get')),
+            'key' => Field::text('Name', 'What to call it, e.g. last-order-id or processed:{{ nodes.hook.payload.id }}. Up to 255 characters.', 'last-order-id'),
+            // Untyped on purpose: text, a number, true/false, a list or an object are all fine.
+            'value' => array_diff_key(Field::textarea('Value', 'Save a value / Check if new / Add to a list: what to store. Text, a number, true or false, or JSON.'), ['type' => true]),
+            'amount' => Field::integer('Add', 'Add to a number: how much to add (negative to subtract).', 1),
+            'expires_in_days' => Field::integer('Forget after (days)', 'Optional. Remove it automatically after this long.', null, 1, 3650),
+            'prefix' => Field::text('Starting with', 'List the saved names: only those starting with this.'),
+            'store' => Field::advanced(Field::text('Store', 'Keep unrelated things apart by giving each its own store. Letters, numbers, - and _.', 'default')),
         ];
     }
 

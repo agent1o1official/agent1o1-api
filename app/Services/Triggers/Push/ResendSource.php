@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Resend\ResendClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Resend triggers through its webhooks.
@@ -20,8 +19,6 @@ use Illuminate\Support\Facades\Http;
  */
 class ResendSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.resend.com';
-
     private const array EMAIL_EVENTS = ['sent', 'delivered', 'delivery_delayed', 'bounced', 'complained', 'opened', 'clicked', 'failed'];
 
     public function provider(): string
@@ -55,7 +52,7 @@ class ResendSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $response = $this->resendHttp($this->credentialOf($watch))->get(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->resendHttp($this->credentialOf($watch))->send('GET', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() === 404 || ($response->successful() && $response->json('status') === 'disabled')) {
             $this->register($watch);
@@ -70,7 +67,7 @@ class ResendSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->resendHttp($this->credentialOf($watch))->delete(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->resendHttp($this->credentialOf($watch))->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -86,7 +83,7 @@ class ResendSource extends AbstractTokenWatchedSource
         $events = $key === 'email.any' ? array_map(fn (string $event): string => 'email.'.$event, self::EMAIL_EVENTS) : [$key];
 
         $this->registerUrl($watch, function (string $url) use ($watch, $events): void {
-            $response = $this->ok($this->resendHttp($this->credentialOf($watch))->post(self::API.'/webhooks', ['endpoint' => $url, 'events' => $events]));
+            $response = $this->ok($this->resendHttp($this->credentialOf($watch))->send('POST', '/webhooks', body: ['endpoint' => $url, 'events' => $events]));
             $watch->external_id = (string) $response->json('id');
         });
 
@@ -94,8 +91,8 @@ class ResendSource extends AbstractTokenWatchedSource
         $watch->renew_at = now()->addDay();
     }
 
-    private function resendHttp(ConnectorCredential $credential): PendingRequest
+    private function resendHttp(ConnectorCredential $credential): ResendClient
     {
-        return Http::withToken($this->tokens->accessToken($credential))->acceptJson()->timeout(20);
+        return ResendClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }

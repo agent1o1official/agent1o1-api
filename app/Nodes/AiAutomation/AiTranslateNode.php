@@ -2,45 +2,29 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('AI Translate', 'Translates text into another language, keeping its meaning, tone, formatting, names and placeholders.', ActionEffect::Read)]
 class AiTranslateNode extends AbstractAiNode implements HasIcon
 {
-    public function type(): string
-    {
-        return 'ai_translate';
-    }
-
-    public function name(): string
-    {
-        return 'AI Translate';
-    }
-
     public function icon(): string
     {
         return 'shuffle';
     }
 
-    public function description(): string
-    {
-        return 'Translates text into another language, keeping its meaning, tone, formatting, names and placeholders.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text', 'target_language'],
-            'properties' => [
-                'text' => Field::textarea('Text to translate', 'Use {{templates}} to take it from an earlier step.'),
-                'target_language' => Field::text('Translate into', 'The language to translate to.', 'Spanish'),
-                'source_language' => Field::text('Translate from', 'Optional. Leave empty to detect the language.', 'English'),
-                'tone' => Field::select('Tone', ['neutral' => 'Match the original', 'formal' => 'Formal', 'friendly' => 'Friendly'], null, 'neutral'),
-                'glossary' => Field::advanced(Field::textarea('Keep these terms', 'Optional. Brand and product names, or terms with a fixed translation, one per line, e.g. “Dashboard → Panel”.')),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to translate', 'Use {{templates}} to take it from an earlier step.')),
+            'target_language' => Field::required(Field::text('Translate into', 'The language to translate to.', 'Spanish')),
+            'source_language' => Field::text('Translate from', 'Optional. Leave empty to detect the language.', 'English'),
+            'tone' => Field::select('Tone', ['neutral' => 'Match the original', 'formal' => 'Formal', 'friendly' => 'Friendly'], null, 'neutral'),
+            'glossary' => Field::advanced(Field::textarea('Keep these terms', 'Optional. Brand and product names, or terms with a fixed translation, one per line, e.g. “Dashboard → Panel”.')),
+            ...$this->modelFields(),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Categories', 'Adds categories to a message, removes some, or replaces them all.', ActionEffect::Write)]
 class OutlookSetCategoriesNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_set_categories';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Set Categories';
-    }
-
-    public function description(): string
-    {
-        return 'Adds categories to a message, removes some, or replaces them all.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id', 'categories'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-                'categories' => Field::list('Categories', 'One category name per row, e.g. Red category.', 'Blue category'),
-                'mode' => Field::select('What to do', ['add' => 'Add to the ones it has', 'remove' => 'Remove from the ones it has', 'replace' => 'Replace them all'], null, 'add'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
+            'categories' => Field::required(Field::list('Categories', 'One category name per row, e.g. Red category.', 'Blue category')),
+            'mode' => Field::select('What to do', ['add' => 'Add to the ones it has', 'remove' => 'Remove from the ones it has', 'replace' => 'Replace them all'], null, 'add'),
         ];
     }
 

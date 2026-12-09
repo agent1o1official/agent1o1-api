@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Subscriber', 'Adds a person to a mailing list.', ActionEffect::External)]
 class ZohoCampaignsAddSubscriberNode extends AbstractZohoCampaignsNode
 {
-    public function type(): string
-    {
-        return 'zoho_campaigns_add_subscriber';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Campaigns: Add Subscriber';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a person to a mailing list.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_key', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_key' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'extra' => Field::advanced(Field::json('More fields (JSON)', 'By field label, e.g. {"Company Name": "Acme"}.')),
-            ],
+            'list_key' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'extra' => Field::advanced(Field::json('More fields (JSON)', 'By field label, e.g. {"Company Name": "Acme"}.')),
         ];
     }
 

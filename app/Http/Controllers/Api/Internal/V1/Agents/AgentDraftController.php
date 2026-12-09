@@ -41,8 +41,7 @@ class AgentDraftController extends Controller
         [$provider] = $byok->apply($modelCatalog->providerChain($catalog->slug), null, $workspace->id, $request->user()->id);
 
         $draft = Arr::only(
-            $prompts->run($workspace, new AgentDraftAgent, $request->validated('prompt'), CreditTransactionType::AgentDraft, 'Agent draft', $provider)
-                ->submission(SubmitAgentDraftTool::NAME),
+            $prompts->submission($workspace, new AgentDraftAgent, SubmitAgentDraftTool::NAME, $request->validated('prompt'), CreditTransactionType::AgentDraft, 'Agent draft', $provider),
             ['name', 'description', 'instructions', 'icon', 'color'],
         );
 

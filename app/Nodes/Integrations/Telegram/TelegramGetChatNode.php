@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Chat', 'Gets a chat\'s title, kind, description, member count and pinned message.', ActionEffect::Read)]
 class TelegramGetChatNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_get_chat';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get Chat';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a chat\'s title, kind, description, member count and pinned message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

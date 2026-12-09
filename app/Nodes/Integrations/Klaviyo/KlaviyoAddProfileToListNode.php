@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Add Profile to List', 'Puts a profile on a list without changing their consent. To collect consent, use Subscribe.', ActionEffect::Write)]
 class KlaviyoAddProfileToListNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_add_profile_to_list';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Add Profile to List';
-    }
-
-    public function description(): string
-    {
-        return 'Puts a profile on a list without changing their consent. To collect consent, use Subscribe.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'profile'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'profile' => $this->profileField(),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'profile' => Field::required($this->profileField()),
         ];
     }
 

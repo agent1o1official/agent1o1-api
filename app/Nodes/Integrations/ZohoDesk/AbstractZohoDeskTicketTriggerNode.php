@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
 /**
@@ -26,11 +25,6 @@ abstract class AbstractZohoDeskTicketTriggerNode extends AbstractZohoDeskNode im
      * The ticket time this node is about: `createdTime`, `modifiedTime` or `customerResponseTime`.
      */
     abstract protected function stamp(): string;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

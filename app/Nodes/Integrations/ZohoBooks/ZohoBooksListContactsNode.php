@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Contacts', 'Lists customers and vendors, newest first, or finds one by email or name.', ActionEffect::Read)]
 class ZohoBooksListContactsNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_list_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: List Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists customers and vendors, newest first, or finds one by email or name.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'type' => Field::select('Type', ['customer' => 'Customers', 'vendor' => 'Vendors'], null, 'customer'),
-                'email' => Field::advanced(Field::text('Email')),
-                'search' => Field::advanced(Field::text('Name contains')),
-                'status' => Field::advanced(Field::select('Status', ['Status.Active' => 'Active', 'Status.Inactive' => 'Inactive', 'Status.All' => 'All'], null, 'Status.Active')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'type' => Field::select('Type', ['customer' => 'Customers', 'vendor' => 'Vendors'], null, 'customer'),
+            'email' => Field::advanced(Field::text('Email')),
+            'search' => Field::advanced(Field::text('Name contains')),
+            'status' => Field::advanced(Field::select('Status', ['Status.Active' => 'Active', 'Status.Inactive' => 'Inactive', 'Status.All' => 'All'], null, 'Status.Active')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

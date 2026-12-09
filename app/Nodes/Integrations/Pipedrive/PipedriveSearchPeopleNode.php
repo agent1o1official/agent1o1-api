@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Search People', 'Finds persons by words in their name, email or notes.', ActionEffect::Read, type: 'pipedrive_search_persons')]
 class PipedriveSearchPeopleNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_search_persons';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Search People';
-    }
-
-    public function description(): string
-    {
-        return 'Finds persons by words in their name, email or notes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['term'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'term' => Field::text('Search', 'At least 2 characters.', 'acme'),
-                'exact' => Field::advanced(Field::boolean('Exact match only', null, false)),
-                'limit' => Field::integer('Max results', null, 25, 1, 500),
-            ],
+            'term' => Field::required(Field::text('Search', 'At least 2 characters.', 'acme')),
+            'exact' => Field::advanced(Field::boolean('Exact match only', null, false)),
+            'limit' => Field::integer('Max results', null, 25, 1, 500),
         ];
     }
 

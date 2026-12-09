@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -28,7 +27,25 @@ class ZohoDeskOptions extends HttpOptionsSource
         return 'Zoho Desk';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
+    public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
+    {
+        if ($source === 'zoho_desk.agents') {
+            $agents = collect($this->callClient($this->client($query), '/agents', ['status' => 'ACTIVE', 'limit' => 100])['data'] ?? [])
+                ->filter(fn (mixed $agent): bool => is_array($agent) && isset($agent['id']) && $query->matches(trim(($agent['firstName'] ?? '').' '.($agent['lastName'] ?? '')), (string) ($agent['emailId'] ?? '')));
+
+            return new NodeOptionsPage($agents->map(fn (array $agent): NodeOption => new NodeOption((string) $agent['id'], trim(($agent['firstName'] ?? '').' '.($agent['lastName'] ?? '')) ?: (string) ($agent['name'] ?? $agent['id']), $agent['emailId'] ?? null)));
+        }
+
+        $departments = collect($this->callClient($this->client($query), '/departments', ['limit' => 100])['data'] ?? [])
+            ->filter(fn (mixed $department): bool => is_array($department) && isset($department['id']) && $query->matches((string) ($department['name'] ?? '')));
+
+        return new NodeOptionsPage($departments->map(fn (array $department): NodeOption => new NodeOption((string) $department['id'], (string) ($department['name'] ?? $department['id']))));
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query): ZohoDeskClient
     {
         $org = trim((string) ($query->credentialData['org_id'] ?? ''));
 
@@ -36,24 +53,9 @@ class ZohoDeskOptions extends HttpOptionsSource
             throw new ConnectorException('Add the Zoho Desk organization id to the connection.');
         }
 
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token'], 'orgId' => $org])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
+        $login = $this->login($query);
 
-    public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
-    {
-        $base = $this->login($query)['base'];
-
-        if ($source === 'zoho_desk.agents') {
-            $agents = collect($this->getJson($query, $base.'/agents', ['status' => 'ACTIVE', 'limit' => 100])['data'] ?? [])
-                ->filter(fn (mixed $agent): bool => is_array($agent) && isset($agent['id']) && $query->matches(trim(($agent['firstName'] ?? '').' '.($agent['lastName'] ?? '')), (string) ($agent['emailId'] ?? '')));
-
-            return new NodeOptionsPage($agents->map(fn (array $agent): NodeOption => new NodeOption((string) $agent['id'], trim(($agent['firstName'] ?? '').' '.($agent['lastName'] ?? '')) ?: (string) ($agent['name'] ?? $agent['id']), $agent['emailId'] ?? null)));
-        }
-
-        $departments = collect($this->getJson($query, $base.'/departments', ['limit' => 100])['data'] ?? [])
-            ->filter(fn (mixed $department): bool => is_array($department) && isset($department['id']) && $query->matches((string) ($department['name'] ?? '')));
-
-        return new NodeOptionsPage($departments->map(fn (array $department): NodeOption => new NodeOption((string) $department['id'], (string) ($department['name'] ?? $department['id']))));
+        return ZohoDeskClient::withToken($login['token'], ['base' => $login['base'], 'org_id' => $org]);
     }
 
     /**

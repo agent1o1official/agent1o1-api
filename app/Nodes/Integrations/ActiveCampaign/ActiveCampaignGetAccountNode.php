@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Current User', 'Gets the user the API key belongs to.', ActionEffect::Read)]
 class ActiveCampaignGetAccountNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'activecampaign_get_account';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Get Current User';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the user the API key belongs to.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

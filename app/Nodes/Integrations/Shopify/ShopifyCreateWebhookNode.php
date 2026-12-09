@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Webhook', 'Sets up a webhook that posts a topic such as orders/create to an https address.', ActionEffect::Write)]
 class ShopifyCreateWebhookNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_create_webhook';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Create Webhook';
-    }
-
-    public function description(): string
-    {
-        return 'Sets up a webhook that posts a topic such as orders/create to an https address.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['topic', 'address'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'topic' => Field::text('Topic', 'Such as orders/create or customers/update.', 'orders/create'),
-                'address' => Field::text('Address', 'Must be https.', 'https://example.com/shopify'),
-            ],
+            'topic' => Field::required(Field::text('Topic', 'Such as orders/create or customers/update.', 'orders/create')),
+            'address' => Field::required(Field::text('Address', 'Must be https.', 'https://example.com/shopify')),
         ];
     }
 

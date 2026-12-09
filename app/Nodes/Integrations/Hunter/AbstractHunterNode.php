@@ -2,11 +2,14 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Integrations\Hunter\HunterClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
@@ -15,30 +18,20 @@ use InvalidArgumentException;
  * Every call spends Hunter credits, so each is a Read that costs the account
  * something; it is the account's own key, never ours.
  */
+#[Integration(key: 'hunter', name: 'Hunter')]
 abstract class AbstractHunterNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.hunter.io/v2';
-
-    public function category(): string
+    /**
+     * The Hunter client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function hunterClient(Run $run, array $config): HunterClient
     {
-        return 'hunter';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Hunter';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'X-API-KEY' => $key], $query];
+        return HunterClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

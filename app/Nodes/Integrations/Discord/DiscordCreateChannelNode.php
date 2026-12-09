@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Channel', 'Creates a text, voice, announcement, forum or stage channel, or a category, in a server.', ActionEffect::Write)]
 class DiscordCreateChannelNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_create_channel';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Create Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a text, voice, announcement, forum or stage channel, or a category, in a server.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'name' => Field::text('Name', 'Lower case, no spaces: Discord adjusts it for text channels.', 'project-updates'),
-                'channel_type' => Field::select('Kind', ['text' => 'Text', 'voice' => 'Voice', 'category' => 'Category', 'announcement' => 'Announcement', 'forum' => 'Forum', 'stage' => 'Stage'], null, 'text'),
-                'topic' => Field::text('Topic', 'Up to 1024 characters.'),
-                'parent_id' => Field::advanced(Field::text('Category id', 'Put it under this category.')),
-                'nsfw' => Field::advanced(Field::boolean('Age-restricted')),
-                'slowmode_seconds' => Field::advanced(Field::integer('Slowmode (seconds)', 'Seconds a person must wait between messages, up to 21600.', null, 0, 21600)),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'name' => Field::required(Field::text('Name', 'Lower case, no spaces: Discord adjusts it for text channels.', 'project-updates')),
+            'channel_type' => Field::select('Kind', ['text' => 'Text', 'voice' => 'Voice', 'category' => 'Category', 'announcement' => 'Announcement', 'forum' => 'Forum', 'stage' => 'Stage'], null, 'text'),
+            'topic' => Field::text('Topic', 'Up to 1024 characters.'),
+            'parent_id' => Field::advanced(Field::text('Category id', 'Put it under this category.')),
+            'nsfw' => Field::advanced(Field::boolean('Age-restricted')),
+            'slowmode_seconds' => Field::advanced(Field::integer('Slowmode (seconds)', 'Seconds a person must wait between messages, up to 21600.', null, 0, 21600)),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

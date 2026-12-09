@@ -2,12 +2,18 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Telegram\TelegramClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
-use Illuminate\Support\Facades\Http;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -21,11 +27,12 @@ use RuntimeException;
  * `date` as ISO text) rather than Telegram's nested objects. A chat is
  * given as its numeric id or, for a public channel or group, `@username`.
  */
-abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'telegram', name: 'Telegram')]
+abstract class AbstractTelegramNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.telegram.org';
 
     /**
      * Text longer than this is refused by Telegram (captions: 1024).
@@ -33,11 +40,6 @@ abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
     protected const int MAX_TEXT = 4096;
 
     protected const int MAX_CAPTION = 1024;
-
-    public function category(): string
-    {
-        return 'telegram';
-    }
 
     /**
      * Call one Bot API method and return its `result`.
@@ -49,36 +51,10 @@ abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
      */
     protected function call(Run $run, array $config, string $method, array $params = []): mixed
     {
-        $params = array_filter($params, fn (mixed $value): bool => $value !== null);
-
-        $url = self::API_URL.'/bot'.$this->resolveAccessToken($run, $config).'/'.$method;
-        $request = Http::acceptJson()->asJson()->timeout(30);
-
-        // A method with nothing to say (getMe, getMyCommands) is asked for, not sent an empty body.
-        $response = $params === [] ? $request->get($url) : $request->post($url, $params);
-
-        if ($response->json('ok') !== true) {
-            $description = (string) ($response->json('description') ?? "HTTP {$response->status()}");
-            $wait = $response->json('parameters.retry_after');
-
-            throw new RuntimeException('Telegram error'.($response->json('error_code') ? ' '.$response->json('error_code') : '').": {$description}".($wait ? " (try again in {$wait}s)" : '').'.');
-        }
+        $client = TelegramClient::for($this->resolveApiCredentials($run, $config));
+        $response = $client->ensureSuccessful($client->method($method, array_filter($params, fn (mixed $value): bool => $value !== null)));
 
         return $response->json('result');
-    }
-
-    /**
-     * A required text setting.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**
@@ -349,5 +325,21 @@ abstract class AbstractTelegramNode implements DeclaresEffect, NodeContract
     protected function chatField(string $description = 'The chat\'s numeric id, or @username for a public channel or group. A person\'s id arrives with each message they send the bot.'): array
     {
         return ['chat_id' => Field::text('Chat', $description, '-1001234567890')];
+    }
+
+    /**
+     * Asks Telegram which bot the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = TelegramClient::withToken($check->value('api_key'))->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->method('getMe');
+
+        if ($response->status() === 401 || $response->status() === 404 || ($response->successful() && $response->json('ok') !== true)) {
+            return $check->rejected();
+        }
+
+        $username = $response->json('result.username');
+
+        return $check->fromResponse($response, is_string($username) ? '@'.$username : null);
     }
 }

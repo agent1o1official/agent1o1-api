@@ -2,12 +2,15 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Integrations\CalCom\CalComClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
 
 /**
@@ -16,12 +19,12 @@ use InvalidArgumentException;
  * `cal-api-version` header, so every node names the version it was written
  * against.
  */
+#[Integration(key: 'cal_com', name: 'Cal.com')]
 abstract class AbstractCalComNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
     use ParsesMeetingTimes;
-
-    protected const string API_URL = 'https://api.cal.com/v2';
+    use ResolvesConnectorCredential;
 
     protected const string BOOKINGS_VERSION = '2024-08-13';
 
@@ -29,24 +32,14 @@ abstract class AbstractCalComNode implements DeclaresEffect, DeclaresOutputSchem
 
     protected const string SLOTS_VERSION = '2024-09-04';
 
-    public function category(): string
+    /**
+     * The CalCom client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function calComClient(Run $run, array $config): CalComClient
     {
-        return 'cal_com';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Cal.com';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Bearer '.$key], $query];
+        return CalComClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

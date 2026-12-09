@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Subscriber Tags', 'Lists the tags a subscriber has.', ActionEffect::Read)]
 class KitListSubscriberTagsNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_list_subscriber_tags';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Subscriber Tags';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tags a subscriber has.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-            ],
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
         ];
     }
 

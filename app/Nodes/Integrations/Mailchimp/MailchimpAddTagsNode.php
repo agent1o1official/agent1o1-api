@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Tags to Member', 'Puts tags on a person (the tags are created if new).', ActionEffect::Write)]
 class MailchimpAddTagsNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_add_tags';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Add Tags to Member';
-    }
-
-    public function description(): string
-    {
-        return 'Puts tags on a person (the tags are created if new).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email', 'tags'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'tags' => Field::list('Tags', 'One or more tag names.', 'customer'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'tags' => Field::required(Field::list('Tags', 'One or more tag names.', 'customer')),
         ];
     }
 

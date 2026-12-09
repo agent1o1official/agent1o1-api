@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Check Availability', 'Returns the busy time slots of one or more calendars in a time window.', ActionEffect::Read)]
 class GoogleCalendarCheckAvailabilityNode extends AbstractGoogleCalendarNode
 {
-    public function type(): string
-    {
-        return 'google_calendar_check_availability';
-    }
-
-    public function name(): string
-    {
-        return 'Google Calendar: Check Availability';
-    }
-
-    public function description(): string
-    {
-        return 'Returns the busy time slots of one or more calendars in a time window.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['time_min', 'time_max'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'time_min' => Field::datetime('From'),
-                'time_max' => Field::datetime('Until'),
-                'calendar_ids' => Field::dynamic('Calendars', 'google_calendar.calendars', 'Defaults to your primary calendar. Other people\'s calendars work if they share free/busy with you.', 'primary', multiple: true, type: 'array'),
-            ],
+            'time_min' => Field::required(Field::datetime('From')),
+            'time_max' => Field::required(Field::datetime('Until')),
+            'calendar_ids' => Field::dynamic('Calendars', 'google_calendar.calendars', 'Defaults to your primary calendar. Other people\'s calendars work if they share free/busy with you.', 'primary', multiple: true, type: 'array'),
         ];
     }
 

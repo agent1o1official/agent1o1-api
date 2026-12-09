@@ -2,42 +2,20 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Comment', 'Adds a comment to a page, or replies in a discussion.', ActionEffect::External)]
 class NotionCreateCommentNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_create_comment';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Create Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a comment to a page, or replies in a discussion.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'page' => Field::dynamic('Page', 'notion.pages', 'The page to comment on. Pick one, or paste its link or id.'),
-                'discussion_id' => Field::advanced(Field::text('Discussion id', 'Reply in this discussion instead of starting a new comment on the page.')),
-                'text' => Field::textarea('Comment'),
-            ],
+            'page' => Field::dynamic('Page', 'notion.pages', 'The page to comment on. Pick one, or paste its link or id.'),
+            'discussion_id' => Field::advanced(Field::text('Discussion id', 'Reply in this discussion instead of starting a new comment on the page.')),
+            'text' => Field::textarea('Comment'),
         ];
     }
 

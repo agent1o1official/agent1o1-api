@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Email', 'Sends an email through the connected SMTP server, with optional Cc, Bcc, Reply-To, HTML and attachments.', ActionEffect::External, type: 'email_send')]
 class EmailSendEmailNode extends AbstractEmailNode
 {
-    public function type(): string
-    {
-        return 'email_send';
-    }
-
-    public function name(): string
-    {
-        return 'Email: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email through the connected SMTP server, with optional Cc, Bcc, Reply-To, HTML and attachments.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

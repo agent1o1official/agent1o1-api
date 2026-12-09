@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Attachments', 'Lists the files attached to a message.', ActionEffect::Read)]
 class OutlookListAttachmentsNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_list_attachments';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: List Attachments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the files attached to a message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
         ];
     }
 

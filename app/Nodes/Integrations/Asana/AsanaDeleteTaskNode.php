@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Task', 'Deletes a task. Asana keeps it in the deleted items for 30 days.', ActionEffect::Destructive)]
 class AsanaDeleteTaskNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_delete_task';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Delete Task';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a task. Asana keeps it in the deleted items for 30 days.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
         ];
     }
 

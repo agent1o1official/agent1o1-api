@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Cancel Scheduled Email', 'Cancels an email that is scheduled and has not been sent yet.', ActionEffect::Write)]
 class ResendCancelEmailNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_cancel_email';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Cancel Scheduled Email';
-    }
-
-    public function description(): string
-    {
-        return 'Cancels an email that is scheduled and has not been sent yet.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email_id' => Field::text('Email id'),
-            ],
+            'email_id' => Field::required(Field::text('Email id')),
         ];
     }
 

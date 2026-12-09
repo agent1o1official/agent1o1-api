@@ -9,6 +9,7 @@ use App\Models\Ai\ProviderModelSync;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     Http::preventStrayRequests();
@@ -38,6 +39,7 @@ it('reads every listable provider inline and prints what each held', function ()
 });
 
 it('fails when a provider could not be read, after reading the rest', function () {
+    Sleep::fake();
     Http::fake([
         'https://openrouter.ai/api/v1/models' => Http::response(discoveryFixture('openrouter')),
         'https://api.openai.com/v1/models' => Http::response([], 503),

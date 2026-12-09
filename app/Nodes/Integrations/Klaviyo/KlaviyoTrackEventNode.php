@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Track Event', 'Records an event for a person (Placed Order, Viewed Product, anything you name), creating the profile if needed. Events can start Klaviyo flows and build segments.', ActionEffect::External)]
 class KlaviyoTrackEventNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_track_event';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Track Event';
-    }
-
-    public function description(): string
-    {
-        return 'Records an event for a person (Placed Order, Viewed Product, anything you name), creating the profile if needed. Events can start Klaviyo flows and build segments.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['metric_name', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'metric_name' => Field::text('Event name', 'The metric, e.g. Placed Order. It is created if new.', 'Placed Order'),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'properties' => Field::json('Event properties (JSON)', 'Details of the event, e.g. {"order_id": "1001", "items": ["Shirt"]}.'),
-                'value' => Field::text('Value', 'A number, e.g. the order total.', '49.00'),
-                'currency' => Field::advanced(Field::text('Currency', 'Three-letter code.', 'USD')),
-                'time' => Field::advanced(Field::datetime('When it happened', 'Leave empty for now.')),
-                'unique_id' => Field::advanced(Field::text('Unique id', 'A repeat with the same id is not recorded twice, e.g. the order id.')),
-                'profile_properties' => Field::advanced(Field::json('Profile properties (JSON)', 'Set on the person too, e.g. {"first_name": "Ada"}.')),
-            ],
+            'metric_name' => Field::required(Field::text('Event name', 'The metric, e.g. Placed Order. It is created if new.', 'Placed Order')),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'properties' => Field::json('Event properties (JSON)', 'Details of the event, e.g. {"order_id": "1001", "items": ["Shirt"]}.'),
+            'value' => Field::text('Value', 'A number, e.g. the order total.', '49.00'),
+            'currency' => Field::advanced(Field::text('Currency', 'Three-letter code.', 'USD')),
+            'time' => Field::advanced(Field::datetime('When it happened', 'Leave empty for now.')),
+            'unique_id' => Field::advanced(Field::text('Unique id', 'A repeat with the same id is not recorded twice, e.g. the order id.')),
+            'profile_properties' => Field::advanced(Field::json('Profile properties (JSON)', 'Set on the person too, e.g. {"first_name": "Ada"}.')),
         ];
     }
 

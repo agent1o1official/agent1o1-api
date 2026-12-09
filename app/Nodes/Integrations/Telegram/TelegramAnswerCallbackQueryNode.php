@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Answer Button Press', 'Answers a button press so the button stops showing a spinner, optionally with a short notice or an alert.', ActionEffect::External)]
 class TelegramAnswerCallbackQueryNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_answer_callback_query';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Answer Button Press';
-    }
-
-    public function description(): string
-    {
-        return 'Answers a button press so the button stops showing a spinner, optionally with a short notice or an alert.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['callback_query_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'callback_query_id' => Field::text('Button press id', 'The callback_query_id from the "Button pressed" trigger.'),
-                'text' => Field::text('Notice', 'A short text shown to the person. Up to 200 characters.'),
-                'show_alert' => Field::boolean('Show as an alert', 'A pop-up they must dismiss, instead of a brief toast.'),
-                'url' => Field::advanced(Field::text('Open a link', 'A link to open, for a game or a t.me link to the bot.')),
-            ],
+            'callback_query_id' => Field::required(Field::text('Button press id', 'The callback_query_id from the "Button pressed" trigger.')),
+            'text' => Field::text('Notice', 'A short text shown to the person. Up to 200 characters.'),
+            'show_alert' => Field::boolean('Show as an alert', 'A pop-up they must dismiss, instead of a brief toast.'),
+            'url' => Field::advanced(Field::text('Open a link', 'A link to open, for a game or a t.me link to the bot.')),
         ];
     }
 

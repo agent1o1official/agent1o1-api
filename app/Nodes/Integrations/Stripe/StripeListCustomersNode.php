@@ -2,43 +2,21 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Customers', 'Lists customers, newest first, optionally only the ones with an email address.', ActionEffect::Read)]
 class StripeListCustomersNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_list_customers';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: List Customers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists customers, newest first, optionally only the ones with an email address.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', 'Only customers with exactly this email address.', 'ada@example.com'),
-                'since' => Field::advanced(Field::datetime('Created after', 'Only records created at or after this time.')),
-                'until' => Field::advanced(Field::datetime('Created before', 'Only records created at or before this time.')),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'email' => Field::text('Email', 'Only customers with exactly this email address.', 'ada@example.com'),
+            'since' => Field::advanced(Field::datetime('Created after', 'Only records created at or after this time.')),
+            'until' => Field::advanced(Field::datetime('Created before', 'Only records created at or before this time.')),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 

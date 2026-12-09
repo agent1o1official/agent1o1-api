@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete List', 'Deletes a marketing list, and optionally the contacts on it. This can\'t be undone.', ActionEffect::Destructive)]
 class SendGridDeleteListNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_delete_list';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Delete List';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a marketing list, and optionally the contacts on it. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'delete_contacts' => Field::advanced(Field::boolean('Delete the contacts too', 'Otherwise they stay in SendGrid, just off the list.', false)),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'delete_contacts' => Field::advanced(Field::boolean('Delete the contacts too', 'Otherwise they stay in SendGrid, just off the list.', false)),
         ];
     }
 

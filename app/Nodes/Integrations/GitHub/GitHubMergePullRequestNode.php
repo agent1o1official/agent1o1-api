@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Merge Pull Request', 'Merges a pull request.', ActionEffect::External)]
 class GitHubMergePullRequestNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_merge_pull_request';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Merge Pull Request';
-    }
-
-    public function description(): string
-    {
-        return 'Merges a pull request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'pull_number'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'pull_number' => Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1),
-                'merge_method' => Field::select('How to merge', ['merge' => 'Merge commit', 'squash' => 'Squash and merge', 'rebase' => 'Rebase and merge'], null, 'merge'),
-                'commit_title' => Field::advanced(Field::text('Commit title', 'Leave empty for GitHub\'s default.')),
-                'commit_message' => Field::advanced(Field::textarea('Commit message', 'Leave empty for GitHub\'s default.')),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'pull_number' => Field::required(Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1)),
+            'merge_method' => Field::select('How to merge', ['merge' => 'Merge commit', 'squash' => 'Squash and merge', 'rebase' => 'Rebase and merge'], null, 'merge'),
+            'commit_title' => Field::advanced(Field::text('Commit title', 'Leave empty for GitHub\'s default.')),
+            'commit_message' => Field::advanced(Field::textarea('Commit message', 'Leave empty for GitHub\'s default.')),
         ];
     }
 

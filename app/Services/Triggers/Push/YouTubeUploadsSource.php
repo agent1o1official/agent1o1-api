@@ -2,9 +2,9 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\YouTube\YouTubeHubClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Support\Facades\Http;
 
 /**
  * "New video" on a YouTube channel through YouTube's WebSub feed: the hub calls
@@ -107,7 +107,7 @@ class YouTubeUploadsSource extends AbstractWatchedSource
      */
     private function send(ProviderWatch $watch, string $mode): void
     {
-        Http::asForm()->timeout(20)->post((string) config('triggers.push.google_youtube.hub_url'), [
+        YouTubeHubClient::withToken('')->send('POST', '', body: [
             'hub.mode' => $mode,
             'hub.topic' => self::topicFor(substr($watch->resource_key, strlen('channel:'))),
             'hub.callback' => $this->callbackUrl(),

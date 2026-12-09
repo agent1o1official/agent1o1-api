@@ -2,10 +2,12 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * "New member". Discord pushes joins only over the gateway, so this reads the
@@ -14,6 +16,8 @@ use App\Nodes\Support\Field;
  * members; a larger server is not fully covered. Someone who leaves and joins
  * again doesn't start it twice.
  */
+#[Node('List New Members', 'Lists the members of a server by join date, oldest first. As a trigger it starts the flow for each person who joins (servers up to 5,000 members; needs the Server Members intent).')]
+#[Trigger('Discord: New member', 'Starts the flow when someone joins a Discord server. Checks every five minutes.', itemsPath: 'members')]
 class DiscordListNewMembersNode extends DiscordListMembersNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -23,31 +27,11 @@ class DiscordListNewMembersNode extends DiscordListMembersNode implements Suppor
      */
     private const int MAX_MEMBERS = 5000;
 
-    public function type(): string
-    {
-        return 'discord_list_new_members';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List New Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the members of a server by join date, oldest first. As a trigger it starts the flow for each person who joins (servers up to 5,000 members; needs the Server Members intent).';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'include_bots' => Field::boolean('Include bots', null, true),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'include_bots' => Field::boolean('Include bots', null, true),
         ];
     }
 
@@ -70,26 +54,11 @@ class DiscordListNewMembersNode extends DiscordListMembersNode implements Suppor
         return ['members' => array_map(fn (array $member): array => $this->shapeMember($member), $members), 'count' => count($members)];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'members';
-    }
-
     /**
      * The person's id: a member who leaves and rejoins is the same one.
      */
     public function triggerItemId(array $item): string
     {
         return (string) ($item['id'] ?? '');
-    }
-
-    public function triggerName(): string
-    {
-        return 'Discord: New member';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone joins a Discord server. Checks every five minutes.';
     }
 }

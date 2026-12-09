@@ -2,52 +2,28 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Deal', 'Changes a deal: its title, value, stage, owner or whether it is open, won or lost. Only what is filled in changes.', ActionEffect::Write)]
 class ActiveCampaignUpdateDealNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_update_deal';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Update Deal';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a deal: its title, value, stage, owner or whether it is open, won or lost. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['deal_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'deal_id' => Field::text('Deal id', null, '42'),
-                'contact' => Field::advanced($this->contactField()),
-                'status' => Field::select('Mark as', ['unchanged' => 'Leave as it is', 'open' => 'Open', 'won' => 'Won', 'lost' => 'Lost'], null, 'unchanged'),
-
-                'title' => Field::text('Title', null, 'Acme annual plan'),
-                'value' => Field::text('Value', 'The amount, e.g. 4900.00.', '4900.00'),
-                'currency' => Field::text('Currency', 'Three-letter code, in lower case or upper.', 'usd'),
-                'pipeline_id' => Field::advanced(Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer')),
-                'stage_id' => Field::dynamic('Stage', 'activecampaign.stages', 'Pick a stage of the pipeline.', 'Qualified', dependsOn: ['pipeline_id'], type: 'integer'),
-                'owner_id' => Field::advanced(Field::dynamic('Owner', 'activecampaign.users', null, 'Ada', type: 'integer')),
-                'description' => Field::advanced(Field::textarea('Description')),
-            ],
+            'deal_id' => Field::required(Field::text('Deal id', null, '42')),
+            'contact' => Field::advanced($this->contactField()),
+            'status' => Field::select('Mark as', ['unchanged' => 'Leave as it is', 'open' => 'Open', 'won' => 'Won', 'lost' => 'Lost'], null, 'unchanged'),
+            'title' => Field::text('Title', null, 'Acme annual plan'),
+            'value' => Field::text('Value', 'The amount, e.g. 4900.00.', '4900.00'),
+            'currency' => Field::text('Currency', 'Three-letter code, in lower case or upper.', 'usd'),
+            'pipeline_id' => Field::advanced(Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer')),
+            'stage_id' => Field::dynamic('Stage', 'activecampaign.stages', 'Pick a stage of the pipeline.', 'Qualified', dependsOn: ['pipeline_id'], type: 'integer'),
+            'owner_id' => Field::advanced(Field::dynamic('Owner', 'activecampaign.users', null, 'Ada', type: 'integer')),
+            'description' => Field::advanced(Field::textarea('Description')),
         ];
     }
 

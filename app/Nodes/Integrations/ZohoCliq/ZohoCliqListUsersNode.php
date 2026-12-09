@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoCliq;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Users', 'Lists the people in the organization.', ActionEffect::Read)]
 class ZohoCliqListUsersNode extends AbstractZohoCliqNode
 {
-    public function type(): string
-    {
-        return 'zoho_cliq_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Cliq: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people in the organization.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 200),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 200),
         ];
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -9,7 +11,7 @@ use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Web\HtmlDocument;
 use App\Services\Web\SelectorToXPath;
 use App\Services\Web\WebFetcher;
@@ -20,52 +22,26 @@ use InvalidArgumentException;
  * every product name, every link in a list, every headline. For the whole
  * page as clean text, use Page to Markdown.
  */
+#[Node('Web Scrape', 'Opens a public web page and returns the parts you pick with a CSS selector, such as every headline, product name or link.', ActionEffect::Read, category: NodeCategory::DataTransform)]
 class WebScrapeNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     private const int MAX_ITEMS = 500;
 
     public function __construct(private readonly WebFetcher $fetcher) {}
-
-    public function type(): string
-    {
-        return 'web_scrape';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Web Scrape';
-    }
 
     public function icon(): string
     {
         return 'globe';
     }
 
-    public function description(): string
-    {
-        return 'Opens a public web page and returns the parts you pick with a CSS selector, such as every headline, product name or link.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['url', 'selector'],
-            'properties' => [
-                'url' => [...Field::text('Page address', 'A public web page. Use {{templates}} to take it from an earlier step.', 'https://example.com/products'), 'format' => 'uri'],
-                'selector' => Field::text('What to pick', 'A CSS selector: tags, .classes, #ids and [attributes], with a space or > between them. e.g. h2.title, .product > a, a[href^="/blog"].', 'h2.title'),
-                'limit' => Field::integer('Most items', null, 100, 1, self::MAX_ITEMS),
-            ],
+            'url' => Field::required([...Field::text('Page address', 'A public web page. Use {{templates}} to take it from an earlier step.', 'https://example.com/products'), 'format' => 'uri']),
+            'selector' => Field::required(Field::text('What to pick', 'A CSS selector: tags, .classes, #ids and [attributes], with a space or > between them. e.g. h2.title, .product > a, a[href^="/blog"].', 'h2.title')),
+            'limit' => Field::integer('Most items', null, 100, 1, self::MAX_ITEMS),
         ];
     }
 

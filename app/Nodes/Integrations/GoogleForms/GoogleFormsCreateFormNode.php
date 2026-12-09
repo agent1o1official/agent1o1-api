@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Form', 'Creates a form with short-answer or paragraph questions.', ActionEffect::Write)]
 class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
 {
-    public function type(): string
-    {
-        return 'google_forms_create_form';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Create Form';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a form with short-answer or paragraph questions.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', 'Shown to people filling in the form.', 'Customer feedback'),
-                'description' => Field::textarea('Description'),
-                'questions' => Field::list('Questions', 'One question per row. Each becomes a short-answer question.', 'What did you like most?'),
-                'paragraph_questions' => Field::boolean('Use paragraph answers', 'Let people write longer answers.'),
-            ],
+            'title' => Field::required(Field::text('Title', 'Shown to people filling in the form.', 'Customer feedback')),
+            'description' => Field::textarea('Description'),
+            'questions' => Field::list('Questions', 'One question per row. Each becomes a short-answer question.', 'What did you like most?'),
+            'paragraph_questions' => Field::boolean('Use paragraph answers', 'Let people write longer answers.'),
         ];
     }
 
@@ -48,7 +25,7 @@ class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
         $title = (string) $config['title'];
 
         // A new form takes only its title; everything else goes in a second request.
-        $form = $this->post($run, '/forms', $config, ['info' => ['title' => $title, 'documentTitle' => $title]]);
+        $form = $this->googleFormsClient($run, $config)->post('/forms', ['info' => ['title' => $title, 'documentTitle' => $title]]);
         $formId = rawurlencode((string) $form['formId']);
 
         $requests = [];
@@ -71,7 +48,7 @@ class GoogleFormsCreateFormNode extends AbstractGoogleFormsNode
         }
 
         if ($requests !== []) {
-            $this->post($run, "/forms/{$formId}:batchUpdate", $config, ['requests' => $requests]);
+            $this->googleFormsClient($run, $config)->post("/forms/{$formId}:batchUpdate", ['requests' => $requests]);
         }
 
         return [

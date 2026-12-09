@@ -3,6 +3,9 @@
 use App\Broadcasting\SignalEvent;
 use App\Broadcasting\StateEvent;
 use App\Broadcasting\StreamEvent;
+use App\Events\Agents\AgentTurnDelta;
+use App\Events\Pages\PageActivity;
+use App\Events\Runs\RunStateChanged;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
@@ -23,9 +26,9 @@ function broadcastEventClasses(): array
 
 it('finds the broadcast events to check', function () {
     expect(broadcastEventClasses())->toContain(
-        App\Events\Runs\RunStateChanged::class,
-        App\Events\Agents\AgentTurnDelta::class,
-        App\Events\Pages\PageActivity::class,
+        RunStateChanged::class,
+        AgentTurnDelta::class,
+        PageActivity::class,
     );
 });
 

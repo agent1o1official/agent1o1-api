@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Meeting', 'Changes a meeting’s topic, time, length or agenda. Only what you fill in changes; the join link stays the same.', ActionEffect::Write)]
 class ZoomUpdateMeetingNode extends AbstractZoomNode
 {
-    public function type(): string
-    {
-        return 'zoom_update_meeting';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: Update Meeting';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a meeting’s topic, time, length or agenda. Only what you fill in changes; the join link stays the same.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', null, '85012345678'),
-                'topic' => Field::text('New topic'),
-                'start_at' => Field::datetime('New start time'),
-                'timezone' => Field::text('Timezone', 'How to read the new start time. Defaults to UTC.', 'Europe/London'),
-                'duration' => Field::integer('New length (minutes)', null, null, 1, 1440),
-                'agenda' => Field::textarea('New agenda'),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', null, '85012345678')),
+            'topic' => Field::text('New topic'),
+            'start_at' => Field::datetime('New start time'),
+            'timezone' => Field::text('Timezone', 'How to read the new start time. Defaults to UTC.', 'Europe/London'),
+            'duration' => Field::integer('New length (minutes)', null, null, 1, 1440),
+            'agenda' => Field::textarea('New agenda'),
         ];
     }
 
@@ -62,9 +39,9 @@ class ZoomUpdateMeetingNode extends AbstractZoomNode
             throw new InvalidArgumentException('Fill in at least one thing to change.');
         }
 
-        $this->call($run, $config, 'PATCH', self::API_URL."/meetings/{$id}", $changes);
+        $this->zoomClient($run, $config)->patch("/meetings/{$id}", $changes);
 
         // Zoom answers an update with no body, so read it back.
-        return $this->shapeMeeting($this->call($run, $config, 'GET', self::API_URL."/meetings/{$id}"));
+        return $this->shapeMeeting($this->zoomClient($run, $config)->get("/meetings/{$id}"));
     }
 }

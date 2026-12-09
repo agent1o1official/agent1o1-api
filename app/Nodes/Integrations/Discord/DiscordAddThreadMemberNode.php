@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Person to Thread', 'Adds a person to a thread.', ActionEffect::Write)]
 class DiscordAddThreadMemberNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_add_thread_member';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Add Person to Thread';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a person to a thread.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'user_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField('Thread', 'The thread\'s id.'),
-                'user_id' => Field::text('Person', 'Their id.', '123456789012345678'),
-            ],
+            'channel_id' => Field::required($this->channelField('Thread', 'The thread\'s id.')),
+            'user_id' => Field::required(Field::text('Person', 'Their id.', '123456789012345678')),
         ];
     }
 

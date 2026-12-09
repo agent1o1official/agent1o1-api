@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Database Item', 'Adds an item (a row) to a database.', ActionEffect::External)]
 class NotionCreateDatabaseItemNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_create_database_item';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Create Database Item';
-    }
-
-    public function description(): string
-    {
-        return 'Adds an item (a row) to a database.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['database'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'database' => Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.'),
-                'title' => Field::text('Title', 'The value of the database\'s title column.'),
-                'values' => Field::keyValue('Column values', 'The column name and the plain value to set. Choices by name, several separated by commas, dates as 2026-03-01.'),
-                'properties' => Field::json('Properties (JSON)', 'Notion property values, for column types the plain values above can\'t set (formulas excluded). Merged over the column values.'),
-                'content' => Field::textarea('Content', 'Plain text for the body of the item. Every line becomes a paragraph.'),
-            ],
+            'database' => Field::required(Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.')),
+            'title' => Field::text('Title', 'The value of the database\'s title column.'),
+            'values' => Field::keyValue('Column values', 'The column name and the plain value to set. Choices by name, several separated by commas, dates as 2026-03-01.'),
+            'properties' => Field::json('Properties (JSON)', 'Notion property values, for column types the plain values above can\'t set (formulas excluded). Merged over the column values.'),
+            'content' => Field::textarea('Content', 'Plain text for the body of the item. Every line becomes a paragraph.'),
         ];
     }
 

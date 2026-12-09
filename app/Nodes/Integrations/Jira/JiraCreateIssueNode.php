@@ -2,56 +2,32 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('Create Issue', 'Creates an issue (bug, task, story, epic, sub-task) with its details and custom fields.', ActionEffect::External)]
 class JiraCreateIssueNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_create_issue';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Create Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an issue (bug, task, story, epic, sub-task) with its details and custom fields.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project', 'issue_type', 'summary'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'project' => Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP'),
-                'issue_type' => Field::dynamic('Issue type', 'jira.issue_types', 'Bug, Task, Story, Epic, Sub-task... as the project offers them.', 'Task', uses: ['project']),
-                'summary' => Field::text('Summary', 'The title.'),
-                'description' => Field::textarea('Description', 'Markdown is supported.'),
-                'priority' => Field::dynamic('Priority', 'jira.priorities', null, 'High'),
-                'labels' => Field::dynamic('Labels', 'jira.labels', 'Labels to add.', 'frontend', multiple: true),
-                'assignee' => Field::dynamic('Assignee', 'jira.users', 'Pick someone, or give an email or name.', 'ada@acme.com'),
-                'reporter' => Field::dynamic('Reporter', 'jira.users', 'Defaults to the connected account.', 'ada@acme.com'),
-                'parent' => Field::advanced(Field::text('Parent', 'For a sub-task or an issue in an epic: the parent\'s key.', 'APP-100')),
-                'due_date' => Field::advanced(Field::datetime('Due date')),
-                'components' => Field::advanced(Field::text('Components', 'Comma-separated component names.', 'API, Web')),
-                'custom_fields' => Field::advanced(Field::keyValue('Custom fields', 'A field (by name or id, e.g. Story Points or customfield_10016) and its value as text. Several choices: comma-separated. Parent and child choice: Parent > Child.')),
-                'extra_fields' => Field::advanced(Field::json('Other fields (JSON)', 'Jira fields as JSON, merged in as they are, e.g. {"environment": "prod"}.')),
-            ],
+            ...$this->siteFields(),
+            'project' => Field::required(Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP')),
+            'issue_type' => Field::required(Field::dynamic('Issue type', 'jira.issue_types', 'Bug, Task, Story, Epic, Sub-task... as the project offers them.', 'Task', uses: ['project'])),
+            'summary' => Field::required(Field::text('Summary', 'The title.')),
+            'description' => Field::textarea('Description', 'Markdown is supported.'),
+            'priority' => Field::dynamic('Priority', 'jira.priorities', null, 'High'),
+            'labels' => Field::dynamic('Labels', 'jira.labels', 'Labels to add.', 'frontend', multiple: true),
+            'assignee' => Field::dynamic('Assignee', 'jira.users', 'Pick someone, or give an email or name.', 'ada@acme.com'),
+            'reporter' => Field::dynamic('Reporter', 'jira.users', 'Defaults to the connected account.', 'ada@acme.com'),
+            'parent' => Field::advanced(Field::text('Parent', 'For a sub-task or an issue in an epic: the parent\'s key.', 'APP-100')),
+            'due_date' => Field::advanced(Field::datetime('Due date')),
+            'components' => Field::advanced(Field::text('Components', 'Comma-separated component names.', 'API, Web')),
+            'custom_fields' => Field::advanced(Field::keyValue('Custom fields', 'A field (by name or id, e.g. Story Points or customfield_10016) and its value as text. Several choices: comma-separated. Parent and child choice: Parent > Child.')),
+            'extra_fields' => Field::advanced(Field::json('Other fields (JSON)', 'Jira fields as JSON, merged in as they are, e.g. {"environment": "prod"}.')),
         ];
     }
 

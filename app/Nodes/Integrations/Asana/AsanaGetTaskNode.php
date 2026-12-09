@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Task', 'Reads a task with its project, section, tags and assignee.', ActionEffect::Read)]
 class AsanaGetTaskNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_get_task';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Get Task';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a task with its project, section, tags and assignee.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
         ];
     }
 

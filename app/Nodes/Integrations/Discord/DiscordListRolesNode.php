@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Roles', 'Lists the roles of a server, highest first.', ActionEffect::Read)]
 class DiscordListRolesNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_roles';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Roles';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the roles of a server, highest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-            ],
+            'guild' => Field::required($this->guildField()),
         ];
     }
 

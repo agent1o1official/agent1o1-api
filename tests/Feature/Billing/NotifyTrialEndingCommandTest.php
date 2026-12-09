@@ -2,16 +2,22 @@
 
 use App\Models\Billing\Subscription;
 use App\Models\User;
+use App\Models\Workspaces\Workspace;
 use App\Notifications\Billing\TrialEndingNotification;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Notification;
 
+/**
+ * A workspace on a Stripe trial. Force-filled: `trial_ending_notified_at` is not mass assignable.
+ *
+ * @return array{0: Workspace, 1: Subscription}
+ */
 function trialingWorkspace(string $stripeId, $trialEndsAt, ?string $notifiedAt = null): array
 {
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
 
-    $subscription = Subscription::query()->create([
+    $subscription = (new Subscription)->forceFill([
         'workspace_id' => $workspace->id,
         'type' => 'default',
         'gateway' => 'stripe',
@@ -21,6 +27,7 @@ function trialingWorkspace(string $stripeId, $trialEndsAt, ?string $notifiedAt =
         'trial_ends_at' => $trialEndsAt,
         'trial_ending_notified_at' => $notifiedAt,
     ]);
+    $subscription->save();
 
     return [$workspace, $subscription];
 }

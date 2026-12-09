@@ -2,58 +2,12 @@
 
 namespace App\Services\Workflows\NodeOptions;
 
+use Agent1o1\NodeKit\Discovery\NodeManifest;
 use App\Exceptions\ConnectorException;
 use App\Models\Connectors\Connector;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Connectors\ConnectorCredentialResolver;
-use App\Services\Workflows\NodeOptions\Sources\ActiveCampaignOptions;
-use App\Services\Workflows\NodeOptions\Sources\AirtableOptions;
-use App\Services\Workflows\NodeOptions\Sources\AsanaOptions;
-use App\Services\Workflows\NodeOptions\Sources\BrevoOptions;
-use App\Services\Workflows\NodeOptions\Sources\ClickUpOptions;
-use App\Services\Workflows\NodeOptions\Sources\DiscordOptions;
-use App\Services\Workflows\NodeOptions\Sources\GitHubOptions;
-use App\Services\Workflows\NodeOptions\Sources\GmailOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleAnalyticsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleCalendarOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleDocsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleDriveOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleFormsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSearchConsoleOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSheetsOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleSlidesOptions;
-use App\Services\Workflows\NodeOptions\Sources\GoogleTasksOptions;
-use App\Services\Workflows\NodeOptions\Sources\HubSpotOptions;
-use App\Services\Workflows\NodeOptions\Sources\JiraOptions;
-use App\Services\Workflows\NodeOptions\Sources\KitOptions;
-use App\Services\Workflows\NodeOptions\Sources\KlaviyoOptions;
-use App\Services\Workflows\NodeOptions\Sources\LinearOptions;
-use App\Services\Workflows\NodeOptions\Sources\MailchimpOptions;
-use App\Services\Workflows\NodeOptions\Sources\MailgunOptions;
-use App\Services\Workflows\NodeOptions\Sources\MondayOptions;
-use App\Services\Workflows\NodeOptions\Sources\NotionOptions;
-use App\Services\Workflows\NodeOptions\Sources\OutlookOptions;
-use App\Services\Workflows\NodeOptions\Sources\PipedriveOptions;
-use App\Services\Workflows\NodeOptions\Sources\PostmarkOptions;
-use App\Services\Workflows\NodeOptions\Sources\ResendOptions;
-use App\Services\Workflows\NodeOptions\Sources\SalesforceOptions;
-use App\Services\Workflows\NodeOptions\Sources\SendGridOptions;
-use App\Services\Workflows\NodeOptions\Sources\ShopifyOptions;
-use App\Services\Workflows\NodeOptions\Sources\SlackOptions;
-use App\Services\Workflows\NodeOptions\Sources\StripeOptions;
-use App\Services\Workflows\NodeOptions\Sources\TrelloOptions;
-use App\Services\Workflows\NodeOptions\Sources\TwilioOptions;
-use App\Services\Workflows\NodeOptions\Sources\TypeformOptions;
-use App\Services\Workflows\NodeOptions\Sources\WorkspaceOptions;
-use App\Services\Workflows\NodeOptions\Sources\YouTubeOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoBooksOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoCampaignsOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoCliqOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoDeskOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoMailOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoOptions;
-use App\Services\Workflows\NodeOptions\Sources\ZohoProjectsOptions;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -64,7 +18,7 @@ use RuntimeException;
  * Fills a node field's dropdown in the workflow editor: the spreadsheets,
  * tabs, channels, repos, labels… the member would otherwise have to copy
  * IDs for. The field must declare `x-options` in its node's
- * `configSchema()` (see `App\Nodes\Support\Field::dynamic()`); the source
+ * `configSchema()` (see `Agent1o1\NodeKit\Schema\Field::dynamic()`); the source
  * is read from the schema, never from the request, so a caller can only
  * load lists some node actually offers.
  *
@@ -75,62 +29,6 @@ use RuntimeException;
  */
 class NodeOptionsService
 {
-    /**
-     * Every registered source class. `NodeConfigSchemaTest` checks that each
-     * `x-options.source` a node declares is answered by one of these.
-     *
-     * @var list<class-string<OptionsSource>>
-     */
-    public const array SOURCES = [
-        SlackOptions::class,
-        DiscordOptions::class,
-        TwilioOptions::class,
-        TypeformOptions::class,
-        StripeOptions::class,
-        ShopifyOptions::class,
-        MailchimpOptions::class,
-        KitOptions::class,
-        ActiveCampaignOptions::class,
-        KlaviyoOptions::class,
-        BrevoOptions::class,
-        SendGridOptions::class,
-        ResendOptions::class,
-        PostmarkOptions::class,
-        MailgunOptions::class,
-        TrelloOptions::class,
-        AsanaOptions::class,
-        ClickUpOptions::class,
-        AirtableOptions::class,
-        MondayOptions::class,
-        HubSpotOptions::class,
-        PipedriveOptions::class,
-        SalesforceOptions::class,
-        ZohoOptions::class,
-        ZohoDeskOptions::class,
-        ZohoBooksOptions::class,
-        ZohoProjectsOptions::class,
-        ZohoCampaignsOptions::class,
-        ZohoMailOptions::class,
-        ZohoCliqOptions::class,
-        GmailOptions::class,
-        GitHubOptions::class,
-        GoogleDriveOptions::class,
-        GoogleSheetsOptions::class,
-        GoogleDocsOptions::class,
-        GoogleCalendarOptions::class,
-        GoogleTasksOptions::class,
-        GoogleFormsOptions::class,
-        GoogleSlidesOptions::class,
-        GoogleAnalyticsOptions::class,
-        GoogleSearchConsoleOptions::class,
-        YouTubeOptions::class,
-        OutlookOptions::class,
-        NotionOptions::class,
-        LinearOptions::class,
-        JiraOptions::class,
-        WorkspaceOptions::class,
-    ];
-
     /**
      * Source prefixes that read the workspace or the app itself (timezones)
      * and need no connected account.
@@ -147,6 +45,7 @@ class NodeOptionsService
     public function __construct(
         private readonly NodeRegistry $registry,
         private readonly ConnectorCredentialResolver $credentials,
+        private readonly NodeManifest $manifest,
     ) {}
 
     /**
@@ -186,7 +85,7 @@ class NodeOptionsService
     }
 
     /**
-     * Every source key the registered classes answer.
+     * Every source key the discovered `OptionsSource` classes answer.
      *
      * @return list<string>
      */
@@ -293,7 +192,7 @@ class NodeOptionsService
 
         $map = [];
 
-        foreach (self::SOURCES as $class) {
+        foreach ($this->manifest->implementations(OptionsSource::class) as $class) {
             foreach (app($class)->sources() as $source) {
                 if (isset($map[$source])) {
                     throw new LogicException("Options source [{$source}] is registered by both [{$map[$source]}] and [{$class}].");

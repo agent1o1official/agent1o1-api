@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Objects', 'Lists the objects in the org you can create records of, standard and custom.', ActionEffect::Read)]
 class SalesforceListObjectsNode extends AbstractSalesforceNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'salesforce_list_objects';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: List Objects';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the objects in the org you can create records of, standard and custom.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,31 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('Customer Updated', 'Lists customers that changed lately. As a trigger it starts the flow each time a customer changes, instantly.', ActionEffect::Read)]
+#[Trigger('Shopify: Customer updated', 'Starts the flow each time a customer changes (details, tags, consent), with the customer as they are now.')]
 class ShopifyCustomerUpdatedNode extends ShopifyListCustomersNode
 {
-    public function type(): string
-    {
-        return 'shopify_customer_updated';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Customer Updated';
-    }
-
-    public function description(): string
-    {
-        return 'Lists customers that changed lately. As a trigger it starts the flow each time a customer changes, instantly.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->windowFields(),
-            ],
+            ...$this->windowFields(),
         ];
     }
 
@@ -38,15 +25,5 @@ class ShopifyCustomerUpdatedNode extends ShopifyListCustomersNode
     protected function stamp(): string
     {
         return 'updated_at';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Shopify: Customer updated';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow each time a customer changes (details, tags, consent), with the customer as they are now.';
     }
 }

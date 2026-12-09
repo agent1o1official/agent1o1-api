@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Web\HtmlDocument;
 use InvalidArgumentException;
 
@@ -11,38 +13,20 @@ use InvalidArgumentException;
  * Reads HTML you already have, such as an email body or a stored page, into
  * plain text or Markdown.
  */
+#[Node('HTML to Text', 'Turns HTML, such as an email body or a saved page, into clean text or Markdown, with its title and links.', ActionEffect::Read)]
 class HtmlToTextNode extends PureDataNode
 {
-    public function type(): string
-    {
-        return 'html_to_text';
-    }
-
-    public function name(): string
-    {
-        return 'HTML to Text';
-    }
-
     public function icon(): string
     {
         return 'html-5';
     }
 
-    public function description(): string
-    {
-        return 'Turns HTML, such as an email body or a saved page, into clean text or Markdown, with its title and links.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['html'],
-            'properties' => [
-                'html' => Field::textarea('HTML', 'Use {{templates}} to take it from an earlier step.'),
-                'base_url' => Field::advanced([...Field::text('Page address', 'Used to turn relative links into full ones.', 'https://example.com/blog/post'), 'format' => 'uri']),
-                'main_content_only' => Field::advanced(Field::boolean('Main content only', 'Leave out menus, headers, footers and sidebars.', true)),
-            ],
+            'html' => Field::required(Field::textarea('HTML', 'Use {{templates}} to take it from an earlier step.')),
+            'base_url' => Field::advanced([...Field::text('Page address', 'Used to turn relative links into full ones.', 'https://example.com/blog/post'), 'format' => 'uri']),
+            'main_content_only' => Field::advanced(Field::boolean('Main content only', 'Leave out menus, headers, footers and sidebars.', true)),
         ];
     }
 

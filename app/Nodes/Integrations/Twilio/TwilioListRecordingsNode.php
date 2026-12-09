@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Recordings', 'Lists call recordings, newest first, optionally of one call.', ActionEffect::Read)]
 class TwilioListRecordingsNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_list_recordings';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: List Recordings';
-    }
-
-    public function description(): string
-    {
-        return 'Lists call recordings, newest first, optionally of one call.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'call_sid' => Field::text('Call SID', 'Only recordings of this call.', 'CA...'),
-                'created_after' => Field::advanced(Field::datetime('Created after', 'Only recordings made at or after this time.')),
-                'limit' => Field::integer('Max results', null, 20, 1, 1000),
-            ],
+            'call_sid' => Field::text('Call SID', 'Only recordings of this call.', 'CA...'),
+            'created_after' => Field::advanced(Field::datetime('Created after', 'Only recordings made at or after this time.')),
+            'limit' => Field::integer('Max results', null, 20, 1, 1000),
         ];
     }
 

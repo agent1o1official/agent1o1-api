@@ -2,50 +2,33 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
  * Fetches a meeting's transcript, ready to hand to AI Summarize for meeting
  * notes. Zoom must have transcription turned on and the recording finished.
  */
+#[Node('Get Transcript', 'Gets a recorded meeting’s transcript as plain text with speaker names, ready to summarise.', ActionEffect::Read)]
 class ZoomGetTranscriptNode extends AbstractZoomNode
 {
     private const int MAX_TRANSCRIPT_BYTES = 2_000_000;
 
-    public function type(): string
-    {
-        return 'zoom_get_transcript';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: Get Transcript';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a recorded meeting’s transcript as plain text with speaker names, ready to summarise.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', 'From List Recordings, or the New recording trigger.', '85012345678'),
-                'timestamps' => Field::advanced(Field::boolean('Keep timestamps', 'Adds the time before each line.', false)),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', 'From List Recordings, or the New recording trigger.', '85012345678')),
+            'timestamps' => Field::advanced(Field::boolean('Keep timestamps', 'Adds the time before each line.', false)),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
-        $recording = $this->call($run, $config, 'GET', self::API_URL."/meetings/{$id}/recordings");
+        $recording = $this->zoomClient($run, $config)->get("/meetings/{$id}/recordings");
 
         $file = collect((array) ($recording['recording_files'] ?? []))->first(fn (mixed $candidate): bool => ($candidate['file_type'] ?? '') === 'TRANSCRIPT' && filled($candidate['download_url'] ?? null));
 
@@ -53,13 +36,13 @@ class ZoomGetTranscriptNode extends AbstractZoomNode
             throw new RuntimeException('This meeting has no transcript yet. Turn on cloud recording with audio transcript in Zoom, and wait for the recording to finish processing.');
         }
 
-        $download = $this->download($run, $config, (string) $file['download_url']);
+        $download = $this->zoomClient($run, $config)->document((string) $file['download_url']);
 
-        if (strlen($download['content']) > self::MAX_TRANSCRIPT_BYTES) {
+        if (strlen($download->content) > self::MAX_TRANSCRIPT_BYTES) {
             throw new RuntimeException('The transcript is too long to bring into a workflow.');
         }
 
-        $text = $this->readableText($download['content'], (bool) ($config['timestamps'] ?? false));
+        $text = $this->readableText($download->content, (bool) ($config['timestamps'] ?? false));
 
         return ['transcript' => $text, 'topic' => $recording['topic'] ?? null, 'meeting_id' => $id, 'started_at' => $recording['start_time'] ?? null, 'characters' => mb_strlen($text)];
     }

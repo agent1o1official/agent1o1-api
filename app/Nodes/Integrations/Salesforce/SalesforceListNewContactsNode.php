@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Contacts', 'Lists the contacts created lately, newest first. As a trigger it starts the flow for each one. Checks every few minutes.', ActionEffect::Read)]
+#[Trigger('Salesforce: New contact', 'Starts the flow when a contact is created in Salesforce. Checks every few minutes.')]
 class SalesforceListNewContactsNode extends AbstractSalesforceRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'salesforce_list_new_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: List New Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the contacts created lately, newest first. As a trigger it starts the flow for each one. Checks every few minutes.';
-    }
-
     protected function object(): string
     {
         return 'Contact';
@@ -27,15 +18,5 @@ class SalesforceListNewContactsNode extends AbstractSalesforceRecordTriggerNode
     protected function createdOnly(): bool
     {
         return true;
-    }
-
-    public function triggerName(): string
-    {
-        return 'Salesforce: New contact';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a contact is created in Salesforce. Checks every few minutes.';
     }
 }

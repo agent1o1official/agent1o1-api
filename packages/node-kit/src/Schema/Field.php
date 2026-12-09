@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Nodes\Support;
+namespace Agent1o1\NodeKit\Schema;
 
 use Illuminate\Support\Str;
 
@@ -32,6 +32,11 @@ use Illuminate\Support\Str;
  */
 final class Field
 {
+    /**
+     * The marker `required()` adds. Never part of a finished schema.
+     */
+    public const string REQUIRED = 'x-node-kit-required';
+
     /**
      * @return array<string, mixed>
      */
@@ -206,6 +211,18 @@ final class Field
     public static function hidden(?string $description = null, string $type = 'string'): array
     {
         return array_filter(['type' => $type, 'description' => $description, 'x-hidden' => true], fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Marks a field as required. `NodeSchema` lists it under the schema's
+     * `required` and removes the marker.
+     *
+     * @param  array<string, mixed>  $field
+     * @return array<string, mixed>
+     */
+    public static function required(array $field): array
+    {
+        return [...$field, self::REQUIRED => true];
     }
 
     /**

@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Integrations\MicrosoftTeams;
+
+use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\ApiClient\Authentication;
+use Agent1o1\ApiClient\BodyFormat;
+
+/**
+ * Microsoft's identity platform, where an app trades its own credentials,
+ * sent as a form, for a token.
+ */
+class MicrosoftLoginClient extends ApiClient
+{
+    public function name(): string
+    {
+        return 'Microsoft';
+    }
+
+    protected function baseUrl(): string
+    {
+        return 'https://login.microsoftonline.com';
+    }
+
+    protected function authentication(): Authentication
+    {
+        return Authentication::none();
+    }
+
+    protected function bodyFormat(): BodyFormat
+    {
+        return BodyFormat::Form;
+    }
+}

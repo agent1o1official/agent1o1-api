@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Phone Numbers', 'Lists the phone numbers of the account, with what each can do and where it sends messages.', ActionEffect::Read)]
 class TwilioListPhoneNumbersNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_list_phone_numbers';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: List Phone Numbers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the phone numbers of the account, with what each can do and where it sends messages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

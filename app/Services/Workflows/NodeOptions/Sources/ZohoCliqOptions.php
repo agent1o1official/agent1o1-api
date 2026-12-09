@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoCliq\ZohoCliqClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -28,17 +27,22 @@ class ZohoCliqOptions extends HttpOptionsSource
         return 'Zoho Cliq';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token']])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $channels = collect($this->getJson($query, $this->login($query)['base'].'/channels', ['limit' => 200])['channels'] ?? [])
+        $channels = collect($this->callClient($this->client($query), '/channels', ['limit' => 200])['channels'] ?? [])
             ->filter(fn (mixed $channel): bool => is_array($channel) && filled($channel['unique_name'] ?? null) && $query->matches((string) ($channel['name'] ?? ''), (string) $channel['unique_name']));
 
         return new NodeOptionsPage($channels->map(fn (array $channel): NodeOption => new NodeOption((string) $channel['unique_name'], (string) ($channel['name'] ?? $channel['unique_name']), $channel['description'] ?? null)));
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query): ZohoCliqClient
+    {
+        $login = $this->login($query);
+
+        return ZohoCliqClient::withToken($login['token'], ['base' => $login['base']]);
     }
 
     /**

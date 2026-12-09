@@ -2,40 +2,25 @@
 
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Meetings', 'Lists Teams meetings on your calendar over the coming days. As a trigger it starts the flow for each new one.', ActionEffect::Read)]
+#[Trigger('Microsoft Teams: New meeting', 'Starts the flow when a Teams meeting is added to your calendar, so you can prepare a brief or tell your team.', itemsPath: 'meetings')]
 class MicrosoftTeamsListMeetingsNode extends AbstractMicrosoftTeamsNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'microsoft_teams_list_meetings';
-    }
-
-    public function name(): string
-    {
-        return 'Microsoft Teams: List Meetings';
-    }
-
-    public function description(): string
-    {
-        return 'Lists Teams meetings on your calendar over the coming days. As a trigger it starts the flow for each new one.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'days' => Field::integer('Look ahead (days)', null, 7, 1, 60),
-                'limit' => Field::integer('Most meetings', null, 50, 1, 200),
-            ],
+            'days' => Field::integer('Look ahead (days)', null, 7, 1, 60),
+            'limit' => Field::integer('Most meetings', null, 50, 1, 200),
         ];
     }
 
@@ -43,7 +28,7 @@ class MicrosoftTeamsListMeetingsNode extends AbstractMicrosoftTeamsNode implemen
     {
         $now = now()->utc();
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/me/calendarView', query: [
+        $body = $this->microsoftTeamsClient($run, $config)->get('/me/calendarView', [
             'startDateTime' => $now->format('Y-m-d\TH:i:s\Z'),
             'endDateTime' => $now->copy()->addDays(max(1, min(60, (int) ($config['days'] ?? 7))))->format('Y-m-d\TH:i:s\Z'),
             '$top' => 200,
@@ -72,24 +57,9 @@ class MicrosoftTeamsListMeetingsNode extends AbstractMicrosoftTeamsNode implemen
         ];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'meetings';
-    }
-
     public function triggerItemId(array $item): string
     {
         return (string) ($item['meeting_id'] ?? '');
-    }
-
-    public function triggerName(): string
-    {
-        return 'Microsoft Teams: New meeting';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a Teams meeting is added to your calendar, so you can prepare a brief or tell your team.';
     }
 
     public function triggerReadConfig(array $config): array

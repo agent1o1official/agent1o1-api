@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Invoice', 'Creates a draft invoice for a customer from a list of lines.', ActionEffect::External)]
 class ZohoBooksCreateInvoiceNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_create_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Create Invoice';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a draft invoice for a customer from a list of lines.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id', 'line_items'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => $this->customerField(),
-                'line_items' => Field::json('Lines (JSON)', 'A list, e.g. [{"name": "Consulting", "rate": 120, "quantity": 2}]. Use item_id to bill a saved item.'),
-                'date' => Field::advanced(Field::datetime('Invoice date', 'Empty is today.')),
-                'due_date' => Field::advanced(Field::datetime('Due date')),
-                'reference' => Field::advanced(Field::text('Reference')),
-                'notes' => Field::advanced(Field::textarea('Notes shown on the invoice')),
-                'terms' => Field::advanced(Field::textarea('Terms')),
-                'send' => Field::advanced(Field::boolean('Email it to the customer right away', null, false)),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'A list of label/value pairs, e.g. [{"customfield_id": "460000000012345", "value": "Gold"}].')),
-            ],
+            'customer_id' => Field::required($this->customerField()),
+            'line_items' => Field::required(Field::json('Lines (JSON)', 'A list, e.g. [{"name": "Consulting", "rate": 120, "quantity": 2}]. Use item_id to bill a saved item.')),
+            'date' => Field::advanced(Field::datetime('Invoice date', 'Empty is today.')),
+            'due_date' => Field::advanced(Field::datetime('Due date')),
+            'reference' => Field::advanced(Field::text('Reference')),
+            'notes' => Field::advanced(Field::textarea('Notes shown on the invoice')),
+            'terms' => Field::advanced(Field::textarea('Terms')),
+            'send' => Field::advanced(Field::boolean('Email it to the customer right away', null, false)),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'A list of label/value pairs, e.g. [{"customfield_id": "460000000012345", "value": "Gold"}].')),
         ];
     }
 

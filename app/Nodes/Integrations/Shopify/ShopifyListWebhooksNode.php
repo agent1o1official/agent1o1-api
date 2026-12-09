@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Webhooks', 'Lists the webhooks this app has set up on the store.', ActionEffect::Read)]
 class ShopifyListWebhooksNode extends AbstractShopifyNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'shopify_list_webhooks';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: List Webhooks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the webhooks this app has set up on the store.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Message', 'Deletes a message. The bot can delete its own, and others where it may manage messages.', ActionEffect::Destructive)]
 class DiscordDeleteMessageNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_delete_message';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Delete Message';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a message. The bot can delete its own, and others where it may manage messages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', null, '123456789012345678'),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', null, '123456789012345678')),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

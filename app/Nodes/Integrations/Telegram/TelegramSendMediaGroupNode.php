@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Album', 'Sends two to ten photos, videos, documents or audio files as one album.', ActionEffect::External)]
 class TelegramSendMediaGroupNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_media_group';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Album';
-    }
-
-    public function description(): string
-    {
-        return 'Sends two to ten photos, videos, documents or audio files as one album.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

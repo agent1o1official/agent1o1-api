@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('End or Redirect Call', 'Hangs up a call, cancels one that hasn\'t been answered, or sends it to new TwiML while it is going.', ActionEffect::Write)]
 class TwilioUpdateCallNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_update_call';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: End or Redirect Call';
-    }
-
-    public function description(): string
-    {
-        return 'Hangs up a call, cancels one that hasn\'t been answered, or sends it to new TwiML while it is going.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['call_sid'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'call_sid' => Field::text('Call SID', 'It starts with CA.', 'CA...'),
-                'action' => Field::select('Action', ['hangup' => 'Hang up', 'cancel' => 'Cancel (not yet answered)', 'redirect' => 'Redirect to TwiML'], null, 'hangup'),
-                'twiml' => Field::textarea('TwiML', 'For "Redirect": starts with <Response>.'),
-                'twiml_url' => Field::text('TwiML URL', 'For "Redirect": a URL that returns TwiML (instead of TwiML above).'),
-            ],
+            'call_sid' => Field::required(Field::text('Call SID', 'It starts with CA.', 'CA...')),
+            'action' => Field::select('Action', ['hangup' => 'Hang up', 'cancel' => 'Cancel (not yet answered)', 'redirect' => 'Redirect to TwiML'], null, 'hangup'),
+            'twiml' => Field::textarea('TwiML', 'For "Redirect": starts with <Response>.'),
+            'twiml_url' => Field::text('TwiML URL', 'For "Redirect": a URL that returns TwiML (instead of TwiML above).'),
         ];
     }
 

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Fulfillment Orders', 'Lists what has to be shipped for an order, by location, with the items and their status.', ActionEffect::Read)]
 class ShopifyListFulfillmentOrdersNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_list_fulfillment_orders';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: List Fulfillment Orders';
-    }
-
-    public function description(): string
-    {
-        return 'Lists what has to be shipped for an order, by location, with the items and their status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'order_id' => Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469'),
-            ],
+            'order_id' => Field::required(Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469')),
         ];
     }
 

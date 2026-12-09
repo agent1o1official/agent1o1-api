@@ -4,6 +4,7 @@ namespace App\Services\Triggers\Push;
 
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Jira\JiraClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
@@ -25,8 +26,6 @@ use RuntimeException;
  */
 class JiraSource extends AbstractWatchedSource
 {
-    private const string GATEWAY = 'https://api.atlassian.com';
-
     /**
      * The webhook event each reader node is about.
      *
@@ -94,8 +93,7 @@ class JiraSource extends AbstractWatchedSource
             return;
         }
 
-        $response = $this->http($credential)->withBody(json_encode(['webhookIds' => [(int) $watch->external_id]], JSON_THROW_ON_ERROR), 'application/json')
-            ->put(self::GATEWAY."/ex/jira/{$cloud}/rest/api/3/webhook/refresh");
+        $response = $this->jira($credential)->sendBody('PUT', JiraClient::sitePath($cloud).'/webhook/refresh', json_encode(['webhookIds' => [(int) $watch->external_id]], JSON_THROW_ON_ERROR), JiraClient::JSON);
 
         if (in_array($response->status(), [400, 404, 410], true)) {
             $this->register($watch, $credential);
@@ -115,9 +113,8 @@ class JiraSource extends AbstractWatchedSource
         $cloud = $watch->meta['cloud_id'] ?? null;
 
         if ($watch->external_id !== null && is_string($cloud)) {
-            $this->http($this->credentialOf($watch))
-                ->withBody(json_encode(['webhookIds' => [(int) $watch->external_id]], JSON_THROW_ON_ERROR), 'application/json')
-                ->send('DELETE', self::GATEWAY."/ex/jira/{$cloud}/rest/api/3/webhook");
+            $this->jira($this->credentialOf($watch))
+                ->sendBody('DELETE', JiraClient::sitePath($cloud).'/webhook', json_encode(['webhookIds' => [(int) $watch->external_id]], JSON_THROW_ON_ERROR), JiraClient::JSON);
         }
     }
 
@@ -157,7 +154,7 @@ class JiraSource extends AbstractWatchedSource
         $cloud = $this->cloudId($credential, $site);
         $token = $this->newSecret();
 
-        $answer = $this->ok($this->http($credential)->post(self::GATEWAY."/ex/jira/{$cloud}/rest/api/3/webhook", [
+        $answer = $this->ok($this->jira($credential)->send('POST', JiraClient::sitePath($cloud).'/webhook', body: [
             'url' => $this->callbackUrl().'?token='.$token,
             'webhooks' => [array_filter([
                 'events' => [$event],
@@ -185,7 +182,7 @@ class JiraSource extends AbstractWatchedSource
      */
     private function cloudId(ConnectorCredential $credential, string $site): string
     {
-        $sites = (array) $this->ok($this->http($credential)->get(self::GATEWAY.'/oauth/token/accessible-resources'))->json();
+        $sites = (array) $this->ok($this->jira($credential)->send('GET', '/oauth/token/accessible-resources'))->json();
 
         foreach ($sites as $candidate) {
             $names = array_map('strtolower', array_filter([
@@ -201,5 +198,10 @@ class JiraSource extends AbstractWatchedSource
         }
 
         throw new RuntimeException($site === '-' ? 'This Atlassian account has no Jira site.' : "The connected account can't open the Jira site \"{$site}\".");
+    }
+
+    private function jira(ConnectorCredential $credential): JiraClient
+    {
+        return JiraClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }

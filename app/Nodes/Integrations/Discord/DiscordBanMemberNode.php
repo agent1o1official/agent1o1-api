@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Ban Member', 'Bans a person from a server, optionally deleting what they posted in the last days.', ActionEffect::Destructive)]
 class DiscordBanMemberNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_ban_member';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Ban Member';
-    }
-
-    public function description(): string
-    {
-        return 'Bans a person from a server, optionally deleting what they posted in the last days.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild', 'user_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'user_id' => Field::text('Person', 'Their id. They don\'t have to be in the server.', '123456789012345678'),
-                'delete_days' => Field::integer('Delete their messages of the last (days)', '0 to 7.', 0, 0, 7),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'user_id' => Field::required(Field::text('Person', 'Their id. They don\'t have to be in the server.', '123456789012345678')),
+            'delete_days' => Field::integer('Delete their messages of the last (days)', '0 to 7.', 0, 0, 7),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

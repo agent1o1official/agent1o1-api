@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Presentation', 'Creates a new presentation.', ActionEffect::Write)]
 class GoogleSlidesCreatePresentationNode extends AbstractGoogleSlidesNode
 {
-    public function type(): string
-    {
-        return 'google_slides_create_presentation';
-    }
-
-    public function name(): string
-    {
-        return 'Google Slides: Create Presentation';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a new presentation.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', null, 'Quarterly review'),
-            ],
+            'title' => Field::required(Field::text('Title', null, 'Quarterly review')),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $presentation = $this->post($run, '/presentations', $config, ['title' => $config['title']]);
+        $presentation = $this->googleSlidesClient($run, $config)->post('/presentations', ['title' => $config['title']]);
 
         return [
             'presentation_id' => $presentation['presentationId'] ?? null,

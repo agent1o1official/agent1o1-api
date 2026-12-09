@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Cards', 'Lists the cards in a list, or on a whole board.', ActionEffect::Read)]
 class TrelloListCardsNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_list_cards';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: List Cards';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the cards in a list, or on a whole board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-                'list_id' => $this->listField(),
-                'status' => Field::advanced(Field::select('Show', ['open' => 'Open cards', 'closed' => 'Archived cards', 'all' => 'All'], null, 'open')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'board_id' => $this->boardField(),
+            'list_id' => $this->listField(),
+            'status' => Field::advanced(Field::select('Show', ['open' => 'Open cards', 'closed' => 'Archived cards', 'all' => 'All'], null, 'open')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleDocs;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Replace Text', 'Replaces every occurrence of some text, such as {{name}} placeholders in a template.', ActionEffect::Write)]
 class GoogleDocsReplaceTextNode extends AbstractGoogleDocsNode
 {
-    public function type(): string
-    {
-        return 'google_docs_replace_text';
-    }
-
-    public function name(): string
-    {
-        return 'Google Docs: Replace Text';
-    }
-
-    public function description(): string
-    {
-        return 'Replaces every occurrence of some text, such as {{name}} placeholders in a template.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['document_id', 'replacements'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'document_id' => Field::dynamic('Document', 'google_docs.documents', 'Pick a document, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp'),
-                'replacements' => Field::keyValue('Replacements', 'Each row replaces the text on the left with the text on the right, e.g. {{name}} → Ada.'),
-                'match_case' => Field::boolean('Match upper and lower case', null, true),
-            ],
+            'document_id' => Field::required(Field::dynamic('Document', 'google_docs.documents', 'Pick a document, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp')),
+            'replacements' => Field::required(Field::keyValue('Replacements', 'Each row replaces the text on the left with the text on the right, e.g. {{name}} → Ada.')),
+            'match_case' => Field::boolean('Match upper and lower case', null, true),
         ];
     }
 

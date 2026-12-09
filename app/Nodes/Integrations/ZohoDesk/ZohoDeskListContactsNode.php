@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Contacts', 'Lists the customer contacts, newest first.', ActionEffect::Read)]
 class ZohoDeskListContactsNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_list_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: List Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the customer contacts, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

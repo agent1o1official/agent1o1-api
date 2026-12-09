@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Cases', 'Lists the cases created lately, newest first. As a trigger it starts the flow for each one. Checks every few minutes.', ActionEffect::Read)]
+#[Trigger('Salesforce: New case', 'Starts the flow when a case is created in Salesforce. Checks every few minutes.')]
 class SalesforceListNewCasesNode extends AbstractSalesforceRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'salesforce_list_new_cases';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: List New Cases';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the cases created lately, newest first. As a trigger it starts the flow for each one. Checks every few minutes.';
-    }
-
     protected function object(): string
     {
         return 'Case';
@@ -27,15 +18,5 @@ class SalesforceListNewCasesNode extends AbstractSalesforceRecordTriggerNode
     protected function createdOnly(): bool
     {
         return true;
-    }
-
-    public function triggerName(): string
-    {
-        return 'Salesforce: New case';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a case is created in Salesforce. Checks every few minutes.';
     }
 }

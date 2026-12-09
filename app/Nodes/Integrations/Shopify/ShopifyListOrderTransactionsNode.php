@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Order Transactions', 'Lists the payments, refunds and authorizations of an order.', ActionEffect::Read)]
 class ShopifyListOrderTransactionsNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_list_order_transactions';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: List Order Transactions';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the payments, refunds and authorizations of an order.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'order_id' => Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469'),
-            ],
+            'order_id' => Field::required(Field::text('Order ID', 'The number in the order\'s admin link, not the #1001 name.', '450789469')),
         ];
     }
 

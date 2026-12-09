@@ -2,6 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\GitHub\GitHubClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 
@@ -16,8 +17,6 @@ use App\Models\Triggers\Trigger;
  */
 class GitHubSource extends AbstractWatchedSource
 {
-    private const string API = 'https://api.github.com';
-
     /**
      * The hook event each reader node is about.
      *
@@ -66,14 +65,12 @@ class GitHubSource extends AbstractWatchedSource
         [$repo, $event] = explode(':', $watch->resource_key, 2);
         $secret = $this->newSecret();
 
-        $body = $this->ok($this->http($this->credentialOf($watch))
-            ->withHeaders(['Accept' => 'application/vnd.github+json'])
-            ->post(self::API."/repos/{$repo}/hooks", [
-                'name' => 'web',
-                'active' => true,
-                'events' => [$event],
-                'config' => ['url' => $this->callbackUrl(), 'content_type' => 'json', 'secret' => $secret, 'insecure_ssl' => '0'],
-            ]))->json();
+        $body = $this->ok($this->gitHub($watch)->send('POST', "/repos/{$repo}/hooks", body: [
+            'name' => 'web',
+            'active' => true,
+            'events' => [$event],
+            'config' => ['url' => $this->callbackUrl(), 'content_type' => 'json', 'secret' => $secret, 'insecure_ssl' => '0'],
+        ]))->json();
 
         $watch->external_id = (string) $body['id'];
         $watch->secret = $secret;
@@ -92,7 +89,7 @@ class GitHubSource extends AbstractWatchedSource
         $repo = $watch->meta['repo'] ?? null;
 
         if ($watch->external_id !== null && is_string($repo)) {
-            $this->http($this->credentialOf($watch))->delete(self::API."/repos/{$repo}/hooks/{$watch->external_id}");
+            $this->gitHub($watch)->send('DELETE', "/repos/{$repo}/hooks/{$watch->external_id}");
         }
     }
 
@@ -104,5 +101,10 @@ class GitHubSource extends AbstractWatchedSource
         $repo = $watch?->meta['repo'] ?? null;
 
         return is_string($repo) && $watch?->external_id !== null ? $repo.'#'.$watch->external_id : null;
+    }
+
+    private function gitHub(ProviderWatch $watch): GitHubClient
+    {
+        return GitHubClient::withToken($this->tokens->accessToken($this->credentialOf($watch)))->withTimeout(20);
     }
 }

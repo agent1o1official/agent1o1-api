@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Pull Request', 'Edits a pull request: its title, text, state or base branch. Fields you leave empty stay as they are.', ActionEffect::Write)]
 class GitHubUpdatePullRequestNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_update_pull_request';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Update Pull Request';
-    }
-
-    public function description(): string
-    {
-        return 'Edits a pull request: its title, text, state or base branch. Fields you leave empty stay as they are.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'pull_number'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'pull_number' => Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1),
-                'title' => Field::text('Title', 'Leave empty to keep it.'),
-                'body' => Field::textarea('Description', 'Markdown supported. Leave empty to keep it.'),
-                'state' => Field::select('State', ['open' => 'Open', 'closed' => 'Closed'], 'Leave empty to keep it.'),
-                'base' => Field::dynamic('Base branch', 'github.branches', 'Leave empty to keep it.', dependsOn: ['repo']),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'pull_number' => Field::required(Field::integer('Pull request number', 'The number after # in the pull request\'s link.', null, 1)),
+            'title' => Field::text('Title', 'Leave empty to keep it.'),
+            'body' => Field::textarea('Description', 'Markdown supported. Leave empty to keep it.'),
+            'state' => Field::select('State', ['open' => 'Open', 'closed' => 'Closed'], 'Leave empty to keep it.'),
+            'base' => Field::dynamic('Base branch', 'github.branches', 'Leave empty to keep it.', dependsOn: ['repo']),
         ];
     }
 

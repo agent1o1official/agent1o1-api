@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Webhook', 'Removes a webhook.', ActionEffect::Destructive)]
 class ShopifyDeleteWebhookNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_delete_webhook';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Delete Webhook';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a webhook.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['webhook_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'webhook_id' => Field::text('Webhook ID', null, '4759306'),
-            ],
+            'webhook_id' => Field::required(Field::text('Webhook ID', null, '4759306')),
         ];
     }
 

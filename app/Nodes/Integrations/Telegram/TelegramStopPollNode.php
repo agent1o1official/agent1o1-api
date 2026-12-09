@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Stop Poll', 'Closes a poll the bot sent and returns the final votes.', ActionEffect::Write)]
 class TelegramStopPollNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_stop_poll';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Stop Poll';
-    }
-
-    public function description(): string
-    {
-        return 'Closes a poll the bot sent and returns the final votes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

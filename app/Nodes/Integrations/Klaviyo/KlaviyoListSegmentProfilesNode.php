@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Segment Profiles', 'Lists the profiles currently in a segment.', ActionEffect::Read)]
 class KlaviyoListSegmentProfilesNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_list_segment_profiles';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: List Segment Profiles';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the profiles currently in a segment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['segment_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'segment_id' => Field::dynamic('Segment', 'klaviyo.segments', 'Pick a segment.', 'Big spenders'),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'segment_id' => Field::required(Field::dynamic('Segment', 'klaviyo.segments', 'Pick a segment.', 'Big spenders')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 

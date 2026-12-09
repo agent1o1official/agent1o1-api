@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Forward Message', 'Forwards a message, with its attachments, to other people with a note of your own.', ActionEffect::External)]
 class OutlookForwardMessageNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_forward_message';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Forward Message';
-    }
-
-    public function description(): string
-    {
-        return 'Forwards a message, with its attachments, to other people with a note of your own.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_id', 'to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_id' => Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.'),
-                'to' => Field::emails('Forward to'),
-                'comment' => Field::textarea('Your note', 'Written above the forwarded message.'),
-            ],
+            'message_id' => Field::required(Field::dynamic('Message', 'outlook.messages', 'Pick a recent email, or map a message ID from an earlier step.')),
+            'to' => Field::required(Field::emails('Forward to')),
+            'comment' => Field::textarea('Your note', 'Written above the forwarded message.'),
         ];
     }
 

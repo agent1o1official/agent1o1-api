@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Workspace', 'Creates a workspace to keep forms in.', ActionEffect::Write)]
 class TypeformCreateWorkspaceNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_create_workspace';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Create Workspace';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a workspace to keep forms in.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Marketing'),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Marketing')),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Contact from List', 'Takes a contact off a marketing list. They stay in SendGrid.', ActionEffect::Write)]
 class SendGridRemoveContactFromListNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_remove_contact_from_list';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Remove Contact from List';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a contact off a marketing list. They stay in SendGrid.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

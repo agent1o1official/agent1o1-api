@@ -2,47 +2,23 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Transition Issue', 'Moves an issue to another status (To Do, In Progress, Done...), with an optional comment.', ActionEffect::Write)]
 class JiraTransitionIssueNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_transition_issue';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Transition Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Moves an issue to another status (To Do, In Progress, Done...), with an optional comment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue', 'transition'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'issue' => Field::text('Issue', 'The issue key, e.g. APP-123.', 'APP-123'),
-                'transition' => Field::dynamic('Move to', 'jira.transitions', 'The transition or the status it leads to, e.g. In Progress or Done.', 'Done', uses: ['issue']),
-                'comment' => Field::textarea('Comment', 'Added with the move. Markdown is supported.'),
-                'resolution' => Field::advanced(Field::text('Resolution', 'For a move that closes the issue: e.g. Done or Won\'t Do.', 'Done')),
-            ],
+            ...$this->siteFields(),
+            'issue' => Field::required(Field::text('Issue', 'The issue key, e.g. APP-123.', 'APP-123')),
+            'transition' => Field::required(Field::dynamic('Move to', 'jira.transitions', 'The transition or the status it leads to, e.g. In Progress or Done.', 'Done', uses: ['issue'])),
+            'comment' => Field::textarea('Comment', 'Added with the move. Markdown is supported.'),
+            'resolution' => Field::advanced(Field::text('Resolution', 'For a move that closes the issue: e.g. Done or Won\'t Do.', 'Done')),
         ];
     }
 

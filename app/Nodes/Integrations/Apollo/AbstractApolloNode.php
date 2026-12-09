@@ -2,41 +2,34 @@
 
 namespace App\Nodes\Integrations\Apollo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Integrations\Apollo\ApolloClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared by the Apollo nodes: enrich a person or a company with what Apollo
  * knows. The key goes in the x-api-key header. Each enrichment spends Apollo
  * credits on the account that owns the key.
  */
+#[Integration(key: 'apollo', name: 'Apollo')]
 abstract class AbstractApolloNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.apollo.io/api/v1';
-
-    public function category(): string
+    /**
+     * The Apollo client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function apolloClient(Run $run, array $config): ApolloClient
     {
-        return 'apollo';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Apollo';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'x-api-key' => $key, 'Cache-Control' => 'no-cache'], $query];
+        return ApolloClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

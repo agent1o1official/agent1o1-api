@@ -12,7 +12,7 @@ class OllamaSource extends ConfiguredSource
 {
     public function fetch(): array
     {
-        $models = $this->request('bearer', $this->key())->get((string) $this->url())->throw()->json('models', []);
+        $models = $this->request('bearer', $this->key())->get((string) $this->url())['models'] ?? [];
         $found = [];
 
         foreach ((array) $models as $model) {

@@ -2,33 +2,36 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleForms\GoogleFormsClient;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared request handling and response shaping for the Google Forms node
  * family.
  */
-abstract class AbstractGoogleFormsNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_forms', name: 'Google Forms')]
+abstract class AbstractGoogleFormsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    public function category(): string
+    /**
+     * The GoogleForms client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleFormsClient(Run $run, array $config): GoogleFormsClient
     {
-        return 'google_forms';
-    }
-
-    protected function baseUrl(): string
-    {
-        return 'https://forms.googleapis.com/v1';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Forms';
+        return GoogleFormsClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -120,6 +123,6 @@ abstract class AbstractGoogleFormsNode implements DeclaresEffect, NodeContract
      */
     protected function fetchForm(Run $run, array $config): array
     {
-        return $this->get($run, $this->formPath($config), $config);
+        return $this->googleFormsClient($run, $config)->get($this->formPath($config));
     }
 }

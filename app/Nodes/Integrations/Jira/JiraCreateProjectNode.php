@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Project', 'Creates a project from a template, with a key, name and lead.', ActionEffect::External)]
 class JiraCreateProjectNode extends AbstractJiraNode
 {
     /**
@@ -31,41 +33,15 @@ class JiraCreateProjectNode extends AbstractJiraNode
         'it_service' => ['service_desk', 'com.atlassian.servicedesk:simplified-it-service-management'],
     ];
 
-    public function type(): string
-    {
-        return 'jira_create_project';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Create Project';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a project from a template, with a key, name and lead.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['key', 'name', 'template'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'key' => Field::text('Key', 'Short capital letters used in issue keys, e.g. APP (2 to 10 letters).', 'APP'),
-                'name' => Field::text('Name'),
-                'template' => Field::select('Template', self::TEMPLATES, 'What the project is set up like.', 'kanban'),
-                'lead' => Field::dynamic('Lead', 'jira.users', 'Who leads it. Pick someone, or give an email or name. Leave empty to lead it yourself.', 'ada@acme.com'),
-                'description' => Field::textarea('Description'),
-            ],
+            ...$this->siteFields(),
+            'key' => Field::required(Field::text('Key', 'Short capital letters used in issue keys, e.g. APP (2 to 10 letters).', 'APP')),
+            'name' => Field::required(Field::text('Name')),
+            'template' => Field::required(Field::select('Template', self::TEMPLATES, 'What the project is set up like.', 'kanban')),
+            'lead' => Field::dynamic('Lead', 'jira.users', 'Who leads it. Pick someone, or give an email or name. Leave empty to lead it yourself.', 'ada@acme.com'),
+            'description' => Field::textarea('Description'),
         ];
     }
 

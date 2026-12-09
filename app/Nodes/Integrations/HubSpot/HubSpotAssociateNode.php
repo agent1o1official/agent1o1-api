@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Link Records', 'Links two records, e.g. a contact to a company, or a deal to a contact (HubSpot\'s default link).', ActionEffect::Write)]
 class HubSpotAssociateNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_associate';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Link Records';
-    }
-
-    public function description(): string
-    {
-        return 'Links two records, e.g. a contact to a company, or a deal to a contact (HubSpot\'s default link).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['from_object', 'from_id', 'to_object', 'to_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'from_object' => Field::select('From', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts'),
-                'from_id' => Field::text('From id', 'A number.'),
-                'to_object' => Field::select('To', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'companies'),
-                'to_id' => Field::text('To id', 'A number.'),
-            ],
+            'from_object' => Field::required(Field::select('From', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'contacts')),
+            'from_id' => Field::required(Field::text('From id', 'A number.')),
+            'to_object' => Field::required(Field::select('To', ['contacts' => 'Contact', 'companies' => 'Company', 'deals' => 'Deal', 'tickets' => 'Ticket'], null, 'companies')),
+            'to_id' => Field::required(Field::text('To id', 'A number.')),
         ];
     }
 

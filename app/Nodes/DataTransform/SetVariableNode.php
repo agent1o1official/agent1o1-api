@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
@@ -11,36 +13,18 @@ use InvalidArgumentException;
  * `{{ nodes.<key>.<name> }}`. Values keep their type, so a variable set from
  * `{{ input.items }}` stays a list rather than turning into text.
  */
+#[Node('Set Variable', 'Names one or more values so later steps can use them, e.g. {{ nodes.vars.total }}. Values can be typed in or taken from earlier steps with {{ }}.', ActionEffect::Read)]
 class SetVariableNode extends PureDataNode
 {
-    public function type(): string
-    {
-        return 'set_variable';
-    }
-
-    public function name(): string
-    {
-        return 'Set Variable';
-    }
-
     public function icon(): string
     {
         return 'variable';
     }
 
-    public function description(): string
-    {
-        return 'Names one or more values so later steps can use them, e.g. {{ nodes.vars.total }}. Values can be typed in or taken from earlier steps with {{ }}.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['variables'],
-            'properties' => [
-                'variables' => Field::keyValue('Variables', 'Each name becomes a field later steps can read. Names use letters, numbers and underscores.'),
-            ],
+            'variables' => Field::required(Field::keyValue('Variables', 'Each name becomes a field later steps can read. Names use letters, numbers and underscores.')),
         ];
     }
 

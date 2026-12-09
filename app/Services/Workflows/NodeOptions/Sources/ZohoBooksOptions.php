@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ZohoBooks\ZohoBooksClient;
 use App\Services\Connectors\CrmAccessTokens;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -30,11 +29,6 @@ class ZohoBooksOptions extends HttpOptionsSource
         return 'Zoho Books';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$this->login($query)['token']])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $org = trim((string) ($query->credentialData['organization_id'] ?? ''));
@@ -44,7 +38,7 @@ class ZohoBooksOptions extends HttpOptionsSource
         }
 
         $page = max(1, (int) ($query->cursor ?? 1));
-        $body = $this->getJson($query, $this->login($query)['base'].'/contacts', array_filter([
+        $body = $this->callClient($this->client($query), '/contacts', array_filter([
             'organization_id' => $org,
             'contact_type' => $source === 'zoho_books.vendors' ? 'vendor' : 'customer',
             'contact_name_contains' => $query->search,
@@ -59,6 +53,16 @@ class ZohoBooksOptions extends HttpOptionsSource
             $contacts->map(fn (array $contact): NodeOption => new NodeOption((string) $contact['contact_id'], (string) ($contact['contact_name'] ?? $contact['contact_id']), $contact['email'] ?? null)),
             ($body['page_context']['has_more_page'] ?? false) ? (string) ($page + 1) : null,
         );
+    }
+
+    /**
+     * @throws ConnectorException
+     */
+    private function client(NodeOptionsQuery $query): ZohoBooksClient
+    {
+        $login = $this->login($query);
+
+        return ZohoBooksClient::withToken($login['token'], ['base' => $login['base']]);
     }
 
     /**

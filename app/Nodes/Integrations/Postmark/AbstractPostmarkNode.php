@@ -2,17 +2,23 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Postmark\PostmarkClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Postmark
@@ -21,15 +27,21 @@ use stdClass;
  * `X-Postmark-Account-Token`. Lists page with `count` and `offset` (Postmark
  * stops at 10 000 records in all), and every field is in PascalCase.
  */
-abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'postmark', name: 'Postmark')]
+abstract class AbstractPostmarkNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.postmarkapp.com';
-
-    public function category(): string
+    /**
+     * The Postmark client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function postmarkClient(Run $run, array $config): PostmarkClient
     {
-        return 'postmark';
+        return PostmarkClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -43,27 +55,14 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
      */
     protected function postmark(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = [], bool $account = false): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null && $value !== '')];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : (array_is_list($body) ? $body : array_filter($body, fn (mixed $value): bool => $value !== null));
-        }
-
-        $header = $account ? ['X-Postmark-Account-Token' => $this->accountToken($run, $config)] : ['X-Postmark-Server-Token' => $this->resolveAccessToken($run, $config)];
-        $response = $this->send($header, $method, $path, $options);
+        $client = $account
+            ? PostmarkClient::for(new ApiCredentials($this->accountToken($run, $config), ['scope' => 'account']))
+            : $this->postmarkClient($run, $config);
+        $response = $client->send($method, $path, $query, $body);
 
         $this->assertOk($response);
 
         return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-    }
-
-    /**
-     * @param  array<string, string>  $header
-     * @param  array<string, mixed>  $options
-     */
-    private function send(array $header, string $method, string $path, array $options): Response
-    {
-        return Http::withHeaders($header)->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
     }
 
     /**
@@ -83,19 +82,7 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('Message') ?? "HTTP {$response->status()}");
-        $code = $response->json('ErrorCode');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Postmark: the token was refused.',
-            $response->status() === 429 => ' Postmark is rate limiting the server; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Postmark error: {$message}".($code ? " (code {$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        PostmarkClient::check($response);
     }
 
     /**
@@ -168,18 +155,6 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * An id placed in a URL.
      *
      * @param  array<string, mixed>  $config
@@ -197,16 +172,6 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
     protected function oneLine(mixed $value): string
     {
         return trim((string) preg_replace('/\s+/', ' ', (string) $value));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -376,5 +341,15 @@ abstract class AbstractPostmarkNode implements DeclaresEffect, NodeContract
         $stream = trim((string) ($config['stream'] ?? ''));
 
         return $stream !== '' ? $stream : 'outbound';
+    }
+
+    /**
+     * Reads the Postmark server the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = PostmarkClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/server');
+
+        return $check->fromResponse($response, $response->json('Name'));
     }
 }

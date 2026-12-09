@@ -2,14 +2,20 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Twilio\TwilioClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -26,26 +32,24 @@ use Throwable;
  * types `(415) 555-0123` gets a sentence telling them what Twilio needs instead
  * of a charge for a message to the wrong number.
  */
-abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'twilio', name: 'Twilio')]
+abstract class AbstractTwilioNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
-     * Hosts of the Twilio services the nodes talk to.
+     * Hosts of the Twilio services the nodes talk to, besides the account API.
      *
      * @var array<string, string>
      */
-    private const array HOSTS = ['api' => 'https://api.twilio.com', 'lookups' => 'https://lookups.twilio.com', 'verify' => 'https://verify.twilio.com'];
+    private const array HOSTS = ['lookups' => 'https://lookups.twilio.com', 'verify' => 'https://verify.twilio.com'];
 
     /**
      * The most Twilio returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
-
-    public function category(): string
-    {
-        return 'twilio';
-    }
 
     /**
      * The connected account's SID and auth token.
@@ -85,13 +89,13 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
     {
         [$sid, $token] = $this->account($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);
-        $url = self::HOSTS[$service].($service === 'api' ? "/2010-04-01/Accounts/{$sid}{$path}" : $path);
-        $request = Http::withBasicAuth($sid, $token)->acceptJson()->timeout(30);
+        $client = TwilioClient::withToken($token, ['account_sid' => $sid]);
+        $url = $service === 'api' ? $client->accountPath($path) : self::HOSTS[$service].$path;
 
         $response = match (strtoupper($method)) {
-            'GET' => $params === [] ? $request->get($url) : $request->get($url, $params),
-            'DELETE' => $request->delete($url),
-            default => $request->withBody($this->formBody($params), 'application/x-www-form-urlencoded')->post($url),
+            'GET' => $client->send('GET', $url, $params),
+            'DELETE' => $client->send('DELETE', $url),
+            default => $client->sendBody('POST', $url, $this->formBody($params), TwilioClient::FORM),
         };
 
         return $this->decode($response);
@@ -120,19 +124,9 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        TwilioClient::check($response);
 
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Check the Account SID and Auth Token on the Twilio connection.',
-            $response->status() === 429 => ' Twilio is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Twilio error'.($code ? " {$code}" : '').": {$message}.{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -190,20 +184,6 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
         }
 
         return ($allowChannel ? $channel : '').$number;
-    }
-
-    /**
-     * A required text setting.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**
@@ -277,16 +257,6 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
         }
 
         return $urls;
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -384,5 +354,23 @@ abstract class AbstractTwilioNode implements DeclaresEffect, NodeContract
             'from' => Field::dynamic('From number', 'twilio.numbers', 'A Twilio number of the account. Leave empty if you use a Messaging Service.', '+14155550123'),
             'messaging_service_sid' => Field::advanced(Field::dynamic('Messaging Service', 'twilio.messaging_services', 'Send through a Messaging Service (it picks the number) instead of a From number.', 'MG...')),
         ];
+    }
+
+    /**
+     * Reads the Twilio account the SID and auth token open.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $sid = $check->value('account_sid');
+        $token = $check->value('api_key');
+
+        if ($sid === '' || $token === '') {
+            return $check->failed('Twilio needs both the account SID and the auth token.');
+        }
+
+        $client = TwilioClient::withToken($token, ['account_sid' => $sid]);
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', $client->accountPath('.json'));
+
+        return $check->fromResponse($response, $response->json('friendly_name'));
     }
 }

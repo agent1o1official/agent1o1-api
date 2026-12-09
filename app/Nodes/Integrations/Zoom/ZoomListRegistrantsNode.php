@@ -2,37 +2,20 @@
 
 namespace App\Nodes\Integrations\Zoom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Registrants', 'Lists who has registered for a meeting, by whether they are approved, pending or denied.', ActionEffect::Read)]
 class ZoomListRegistrantsNode extends AbstractZoomNode
 {
-    public function type(): string
-    {
-        return 'zoom_list_registrants';
-    }
-
-    public function name(): string
-    {
-        return 'Zoom: List Registrants';
-    }
-
-    public function description(): string
-    {
-        return 'Lists who has registered for a meeting, by whether they are approved, pending or denied.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['meeting_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'meeting_id' => Field::text('Meeting ID', null, '85012345678'),
-                'status' => Field::select('Status', ['approved' => 'Approved', 'pending' => 'Waiting for approval', 'denied' => 'Denied'], null, 'approved'),
-                'limit' => Field::integer('Most people', null, 100, 1, 300),
-            ],
+            'meeting_id' => Field::required(Field::text('Meeting ID', null, '85012345678')),
+            'status' => Field::select('Status', ['approved' => 'Approved', 'pending' => 'Waiting for approval', 'denied' => 'Denied'], null, 'approved'),
+            'limit' => Field::integer('Most people', null, 100, 1, 300),
         ];
     }
 
@@ -40,7 +23,7 @@ class ZoomListRegistrantsNode extends AbstractZoomNode
     {
         $status = in_array($config['status'] ?? 'approved', ['approved', 'pending', 'denied'], true) ? $config['status'] ?? 'approved' : 'approved';
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/meetings/'.$this->meetingId($config).'/registrants', query: ['status' => $status, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 100)))]);
+        $body = $this->zoomClient($run, $config)->get('/meetings/'.$this->meetingId($config).'/registrants', ['status' => $status, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 100)))]);
 
         $people = array_map(fn (mixed $person): array => [
             'registrant_id' => $person['id'] ?? null,

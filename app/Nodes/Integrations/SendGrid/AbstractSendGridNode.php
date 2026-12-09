@@ -2,16 +2,21 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\SendGrid\SendGridClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the SendGrid
@@ -21,15 +26,21 @@ use stdClass;
  *
  * A marketing contact is found by email, which SendGrid turns into an id.
  */
-abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'sendgrid', name: 'SendGrid')]
+abstract class AbstractSendGridNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.sendgrid.com/v3';
-
-    public function category(): string
+    /**
+     * The SendGrid client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function sendGridClient(Run $run, array $config): SendGridClient
     {
-        return 'sendgrid';
+        return SendGridClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -60,13 +71,7 @@ abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
      */
     protected function sendgridResponse(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $this->withoutNulls($body);
-        }
-
-        return Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        return $this->sendGridClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
@@ -74,21 +79,7 @@ abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $first = (array) ($response->json('errors.0') ?? []);
-        $message = (string) ($first['message'] ?? "HTTP {$response->status()}");
-        $field = $first['field'] ?? null;
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect SendGrid: the API key was refused.',
-            $response->status() === 403 => ' The API key does not have the access this needs; edit its permissions in SendGrid.',
-            $response->status() === 429 => ' SendGrid is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("SendGrid error: {$message}".($field ? " ({$field})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        SendGridClient::check($response);
     }
 
     /**
@@ -134,33 +125,11 @@ abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * Text that goes in a header-like place (a subject, a name): one line.
      */
     protected function oneLine(mixed $value): string
     {
         return trim((string) preg_replace('/\s+/', ' ', (string) $value));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 500): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -251,5 +220,29 @@ abstract class AbstractSendGridNode implements DeclaresEffect, NodeContract
     protected function listField(string $title = 'List'): array
     {
         return Field::dynamic($title, 'sendgrid.lists', 'Pick a marketing list.', 'Newsletter');
+    }
+
+    /**
+     * Reads the SendGrid account; a key without that scope still works for what it was made for.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = SendGridClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/user/account');
+
+        // Only a refusal of the key itself is a failure.
+        return $response->status() === 403
+            ? $check->passed("Connected to {$check->appName} (the key can't read the account name).")
+            : $check->fromResponse($response, $response->json('type'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 500;
     }
 }

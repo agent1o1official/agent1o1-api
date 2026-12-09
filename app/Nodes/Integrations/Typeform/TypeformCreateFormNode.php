@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Form', 'Creates a form from a title and a list of questions in Typeform\'s own JSON (type, title, properties).', ActionEffect::Write)]
 class TypeformCreateFormNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_create_form';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Create Form';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a form from a title and a list of questions in Typeform\'s own JSON (type, title, properties).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', null, 'Customer survey'),
-                'fields' => Field::json('Questions', 'A list such as [{"type": "short_text", "title": "Your name?"}, {"type": "email", "title": "Your email?"}].', 'array'),
-                'workspace_id' => Field::dynamic('Workspace', 'typeform.workspaces', 'Create it in this workspace. Leave empty for the default one.', 'My workspace'),
-                'hidden' => Field::advanced(Field::list('Hidden fields', 'Names of values to pass in the link, e.g. utm_source.', 'utm_source')),
-                'settings' => Field::advanced(Field::json('Settings (JSON)', 'Typeform settings, e.g. {"language": "en", "is_public": true}.')),
-                'definition' => Field::advanced(Field::json('Full definition (JSON)', 'Anything else the Create Form API takes (welcome_screens, thankyou_screens, logic, theme). Merged with the settings above.')),
-            ],
+            'title' => Field::required(Field::text('Title', null, 'Customer survey')),
+            'fields' => Field::json('Questions', 'A list such as [{"type": "short_text", "title": "Your name?"}, {"type": "email", "title": "Your email?"}].', 'array'),
+            'workspace_id' => Field::dynamic('Workspace', 'typeform.workspaces', 'Create it in this workspace. Leave empty for the default one.', 'My workspace'),
+            'hidden' => Field::advanced(Field::list('Hidden fields', 'Names of values to pass in the link, e.g. utm_source.', 'utm_source')),
+            'settings' => Field::advanced(Field::json('Settings (JSON)', 'Typeform settings, e.g. {"language": "en", "is_public": true}.')),
+            'definition' => Field::advanced(Field::json('Full definition (JSON)', 'Anything else the Create Form API takes (welcome_screens, thankyou_screens, logic, theme). Merged with the settings above.')),
         ];
     }
 

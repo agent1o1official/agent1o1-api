@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Thread', 'Reads a whole conversation: every message in it, oldest first.', ActionEffect::Read)]
 class GmailGetThreadNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_get_thread';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Get Thread';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a whole conversation: every message in it, oldest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['thread_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'thread_id' => Field::dynamic('Thread', 'gmail.threads', 'Pick a conversation, or map a thread ID from an earlier step.'),
-            ],
+            'thread_id' => Field::required(Field::dynamic('Thread', 'gmail.threads', 'Pick a conversation, or map a thread ID from an earlier step.')),
         ];
     }
 

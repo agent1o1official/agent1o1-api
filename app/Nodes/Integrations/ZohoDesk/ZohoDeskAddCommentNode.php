@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Comment', 'Adds a comment to a ticket: private for the team, or public so the customer sees it.', ActionEffect::External)]
 class ZohoDeskAddCommentNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_add_comment';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Add Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a comment to a ticket: private for the team, or public so the customer sees it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['ticket_id', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'ticket_id' => Field::text('Ticket id', 'An id from a previous step (a long number).'),
-                'content' => Field::textarea('Comment'),
-                'public' => Field::advanced(Field::boolean('Visible to the customer', null, false)),
-            ],
+            'ticket_id' => Field::required(Field::text('Ticket id', 'An id from a previous step (a long number).')),
+            'content' => Field::required(Field::textarea('Comment')),
+            'public' => Field::advanced(Field::boolean('Visible to the customer', null, false)),
         ];
     }
 

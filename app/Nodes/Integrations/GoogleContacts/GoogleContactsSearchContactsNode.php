@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\GoogleContacts;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Contacts', 'Finds contacts by name, email address or phone number.', ActionEffect::Read)]
 class GoogleContactsSearchContactsNode extends AbstractGoogleContactsNode
 {
-    public function type(): string
-    {
-        return 'google_contacts_search_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'Google Contacts: Search Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Finds contacts by name, email address or phone number.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search for', 'Part of a name, an email address or a phone number.', 'ada@example.com'),
-                'max_results' => Field::integer('Max results', null, 10, 1, 30),
-            ],
+            'query' => Field::required(Field::text('Search for', 'Part of a name, an email address or a phone number.', 'ada@example.com')),
+            'max_results' => Field::integer('Max results', null, 10, 1, 30),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/people:searchContacts', $config, [
+        $response = $this->googleContactsClient($run, $config)->get('/people:searchContacts', [
             'query' => $config['query'],
             'readMask' => self::PERSON_FIELDS,
             'pageSize' => $config['max_results'] ?? 10,

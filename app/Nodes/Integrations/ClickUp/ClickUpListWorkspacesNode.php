@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Workspaces', 'Lists the workspaces the user belongs to, with their members.', ActionEffect::Read)]
 class ClickUpListWorkspacesNode extends AbstractClickUpNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'clickup_list_workspaces';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: List Workspaces';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the workspaces the user belongs to, with their members.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

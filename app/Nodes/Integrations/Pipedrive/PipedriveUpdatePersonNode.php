@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Person', 'Changes a person. Only what is filled in changes.', ActionEffect::Write)]
 class PipedriveUpdatePersonNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_update_person';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Update Person';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a person. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Person id', 'The id from a previous step (a number).'),
-                'name' => Field::text('Name', null, 'Ada Lovelace'),
-                'emails' => Field::emails('Emails', 'The first is the main one.'),
-                'phones' => Field::advanced(Field::list('Phones', 'One number per row; the first is the main one.')),
-                'org_id' => Field::advanced(Field::text('Organization id', 'A number, from a previous step.')),
-                'owner_id' => $this->userField(),
-                'custom_fields' => $this->customFieldsField(),
-            ],
+            'record_id' => Field::required(Field::text('Person id', 'The id from a previous step (a number).')),
+            'name' => Field::text('Name', null, 'Ada Lovelace'),
+            'emails' => Field::emails('Emails', 'The first is the main one.'),
+            'phones' => Field::advanced(Field::list('Phones', 'One number per row; the first is the main one.')),
+            'org_id' => Field::advanced(Field::text('Organization id', 'A number, from a previous step.')),
+            'owner_id' => $this->userField(),
+            'custom_fields' => $this->customFieldsField(),
         ];
     }
 

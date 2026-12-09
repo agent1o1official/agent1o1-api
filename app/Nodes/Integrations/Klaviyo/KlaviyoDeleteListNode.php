@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete List', 'Deletes a list (its profiles stay in Klaviyo).', ActionEffect::Destructive)]
 class KlaviyoDeleteListNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_delete_list';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Delete List';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a list (its profiles stay in Klaviyo).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-            ],
+            'list_id' => Field::required($this->listField()),
         ];
     }
 

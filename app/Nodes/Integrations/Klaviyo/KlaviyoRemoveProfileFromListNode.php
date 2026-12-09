@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Remove Profile from List', 'Takes a profile off a list.', ActionEffect::Write)]
 class KlaviyoRemoveProfileFromListNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_remove_profile_from_list';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Remove Profile from List';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a profile off a list.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'profile'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'profile' => $this->profileField(),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'profile' => Field::required($this->profileField()),
         ];
     }
 

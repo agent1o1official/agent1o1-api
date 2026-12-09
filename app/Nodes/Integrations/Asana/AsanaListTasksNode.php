@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('List Tasks', 'Lists the tasks of a project or section, or the tasks assigned to someone, optionally only those changed lately.', ActionEffect::Read)]
 class AsanaListTasksNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Tasks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tasks of a project or section, or the tasks assigned to someone, optionally only those changed lately.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'project_id' => Field::advanced($this->projectField()),
-                'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
-                'assignee' => Field::advanced(Field::text('Assigned to', 'me, or a user id. Needs a workspace.')),
-                'status' => Field::advanced(Field::select('Show', ['any' => 'All tasks', 'open' => 'Not completed', 'done' => 'Completed'], null, 'any')),
-                'modified_after' => Field::advanced(Field::datetime('Changed after')),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'project_id' => Field::advanced($this->projectField()),
+            'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
+            'assignee' => Field::advanced(Field::text('Assigned to', 'me, or a user id. Needs a workspace.')),
+            'status' => Field::advanced(Field::select('Show', ['any' => 'All tasks', 'open' => 'Not completed', 'done' => 'Completed'], null, 'any')),
+            'modified_after' => Field::advanced(Field::datetime('Changed after')),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

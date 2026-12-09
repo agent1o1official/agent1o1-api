@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Update', 'Posts an update (a comment) on an item.', ActionEffect::External)]
 class MondayAddUpdateNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_add_update';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Add Update';
-    }
-
-    public function description(): string
-    {
-        return 'Posts an update (a comment) on an item.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['item_id', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'item_id' => Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890'),
-                'text' => Field::textarea('Update', 'Plain text or simple HTML.'),
-            ],
+            'item_id' => Field::required(Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890')),
+            'text' => Field::required(Field::textarea('Update', 'Plain text or simple HTML.')),
         ];
     }
 

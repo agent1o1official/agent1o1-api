@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Changed Accounts', 'Lists the accounts changed lately, most recent first (one changed twice appears as two events). As a trigger it starts the flow for each one. Instant, with a check every few minutes.', ActionEffect::Read)]
+#[Trigger('Zoho CRM: Account changed', 'Starts the flow when an account is changed in Zoho CRM, or created. Instant, with a check every few minutes.')]
 class ZohoListChangedAccountsNode extends AbstractZohoRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'zoho_list_changed_accounts';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: List Changed Accounts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the accounts changed lately, most recent first (one changed twice appears as two events). As a trigger it starts the flow for each one. Instant, with a check every few minutes.';
-    }
-
     protected function module(): string
     {
         return 'Accounts';
@@ -27,15 +18,5 @@ class ZohoListChangedAccountsNode extends AbstractZohoRecordTriggerNode
     protected function createdOnly(): bool
     {
         return false;
-    }
-
-    public function triggerName(): string
-    {
-        return 'Zoho CRM: Account changed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an account is changed in Zoho CRM, or created. Instant, with a check every few minutes.';
     }
 }

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Comments', 'Lists the comments on a task, oldest first. Activity entries (a task moved, completed) are left out.', ActionEffect::Read)]
 class AsanaListCommentsNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_comments';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Comments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the comments on a task, oldest first. Activity entries (a task moved, completed) are left out.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-                'limit' => Field::integer('Max results', null, 50, 1, 500),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
+            'limit' => Field::integer('Max results', null, 50, 1, 500),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Profile', 'Changes a profile. Only what is filled in changes.', ActionEffect::Write)]
 class KlaviyoUpdateProfileNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_update_profile';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Update Profile';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a profile. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['profile'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'profile' => $this->profileField(),
-                'email' => Field::text('New email'),
-                ...$this->profileFields(),
-            ],
+            'profile' => Field::required($this->profileField()),
+            'email' => Field::text('New email'),
+            ...$this->profileFields(),
         ];
     }
 

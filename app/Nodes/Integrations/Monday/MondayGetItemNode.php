@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Item', 'Reads one item with its column values, keyed by column title and by id.', ActionEffect::Read)]
 class MondayGetItemNode extends AbstractMondayNode
 {
-    public function type(): string
-    {
-        return 'monday_get_item';
-    }
-
-    public function name(): string
-    {
-        return 'monday.com: Get Item';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one item with its column values, keyed by column title and by id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['item_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'item_id' => Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890'),
-            ],
+            'item_id' => Field::required(Field::text('Item', 'The item id, from Create Item or List Items.', '1234567890')),
         ];
     }
 

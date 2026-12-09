@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Update Database', 'Renames a database, changes its description, or adds, renames and removes columns.', ActionEffect::Write)]
 class NotionUpdateDatabaseNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_update_database';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Update Database';
-    }
-
-    public function description(): string
-    {
-        return 'Renames a database, changes its description, or adds, renames and removes columns.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['database'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'database' => Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.'),
-                'title' => Field::text('Title', 'A new title. Leave empty to keep it.'),
-                'description' => Field::textarea('Description', 'A new description. Leave empty to keep it.'),
-                'properties' => Field::json('Columns (JSON)', 'Columns to add or change, e.g. {"Priority": {"select": {}}}; set a column to null to remove it, or give {"name": "New name"} to rename it.'),
-            ],
+            'database' => Field::required(Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.')),
+            'title' => Field::text('Title', 'A new title. Leave empty to keep it.'),
+            'description' => Field::textarea('Description', 'A new description. Leave empty to keep it.'),
+            'properties' => Field::json('Columns (JSON)', 'Columns to add or change, e.g. {"Priority": {"select": {}}}; set a column to null to remove it, or give {"name": "New name"} to rename it.'),
         ];
     }
 

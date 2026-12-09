@@ -2,14 +2,17 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleDrive\GoogleDriveClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * Shared request/error-handling for the Google Drive node family. Resolves
@@ -17,11 +20,12 @@ use RuntimeException;
  * workspace-scoped `ConnectorCredential` (`gmail` connector, whose OAuth
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
-abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_drive', name: 'Google Drive')]
+abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://www.googleapis.com/drive/v3';
 
     private const string UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files';
 
@@ -48,11 +52,6 @@ abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
      * The file fields node outputs share.
      */
     protected const string FILE_FIELDS = 'id,name,mimeType,parents,webViewLink,modifiedTime,size';
-
-    public function category(): string
-    {
-        return 'google_drive';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -99,15 +98,10 @@ abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
             .json_encode($metadata, JSON_THROW_ON_ERROR)
             ."\r\n--{$boundary}\r\nContent-Type: {$mimeType}\r\n\r\n{$content}\r\n--{$boundary}--";
 
-        $response = Http::withToken($this->resolveAccessToken($run, $config))
-            ->withBody($body, "multipart/related; boundary={$boundary}")
-            ->post(self::UPLOAD_URL.'?uploadType=multipart&supportsAllDrives=true&fields='.rawurlencode(self::FILE_FIELDS));
+        $client = $this->googleDriveClient($run, $config);
+        $response = $client->sendBody('POST', self::UPLOAD_URL.'?uploadType=multipart&supportsAllDrives=true&fields='.rawurlencode(self::FILE_FIELDS), $body, "multipart/related; boundary={$boundary}");
 
-        if ($response->failed()) {
-            throw new RuntimeException('Google Drive API error [upload]: '.($response->json('error.message') ?? $response->body()));
-        }
-
-        return $response->json() ?? [];
+        return $client->ensureSuccessful($response, 'upload')->json() ?? [];
     }
 
     /**
@@ -220,19 +214,21 @@ abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
      */
     protected function getText(Run $run, string $endpoint, array $config, array $params = []): string
     {
-        $response = Http::withToken($this->resolveAccessToken($run, $config))->get(self::BASE_URL.$endpoint, $params);
-
-        if ($response->failed()) {
-            throw new RuntimeException("Google Drive API error [{$endpoint}]: ".($response->json('error.message') ?? $response->body()));
-        }
-
-        return $response->body();
+        return $this->googleDriveClient($run, $config)->text($endpoint, $params);
     }
 
     /**
-     * Like Gmail, Drive signals failure via a normal HTTP status code, with
-     * the error detail under `error.message` in the JSON body. A successful
-     * delete returns an empty body, which `json()` decodes to `null`.
+     * The GoogleDrive client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleDriveClient(Run $run, array $config): GoogleDriveClient
+    {
+        return GoogleDriveClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * Failures are worded by the client, naming the endpoint.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -240,23 +236,14 @@ abstract class AbstractGoogleDriveNode implements DeclaresEffect, NodeContract
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->googleDriveClient($run, $config);
 
-        $request = Http::withToken($token);
-        $response = match ($method) {
-            'get' => $request->get(self::BASE_URL.$endpoint, $params),
-            'delete' => $request->delete(self::BASE_URL.$endpoint, $params),
-            // An empty body must be `{}`: `[]` is not a JSON object and Drive refuses it.
-            'patch' => $request->withBody($params === [] ? '{}' : json_encode($params), 'application/json')->patch(self::BASE_URL.$endpoint),
-            default => $request->withBody($params === [] ? '{}' : json_encode($params), 'application/json')->post(self::BASE_URL.$endpoint),
+        // A delete sends its options as a body, as it always has.
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'delete' => $client->delete($endpoint, body: $params === [] ? null : $params),
+            'patch' => $client->patch($endpoint, $params),
+            default => $client->post($endpoint, $params),
         };
-
-        if ($response->failed()) {
-            $message = $response->json('error.message') ?? $response->body();
-
-            throw new RuntimeException("Google Drive API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
     }
 }

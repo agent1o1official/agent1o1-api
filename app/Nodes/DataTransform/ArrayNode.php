@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
@@ -11,6 +13,7 @@ use InvalidArgumentException;
  * One list operation per step: count, first, last, join, unique, sort,
  * reverse, slice, pull one field out of every item, flatten. Returns `result`.
  */
+#[Node('List', 'Works on a list: count, first and last, join, remove duplicates, sort, reverse, take a part, pull one field from every item, flatten.', ActionEffect::Read)]
 class ArrayNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -28,40 +31,21 @@ class ArrayNode extends PureDataNode
 
     private const int MAX_ITEMS = 100000;
 
-    public function type(): string
-    {
-        return 'array';
-    }
-
-    public function name(): string
-    {
-        return 'List';
-    }
-
     public function icon(): string
     {
         return 'left-to-right-list-bullet';
     }
 
-    public function description(): string
-    {
-        return 'Works on a list: count, first and last, join, remove duplicates, sort, reverse, take a part, pull one field from every item, flatten.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation', 'items'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, default: 'length'),
-                'items' => Field::json('List', 'The list to work on, usually {{ ... }} from an earlier step. JSON text is read as a list.', 'array'),
-                'separator' => Field::text('Separator', 'Join: placed between items.', ', '),
-                'path' => Field::text('Field', 'Pull one field / sort by field: the field on each item, with dots for nesting, e.g. user.email. When sorting, leave empty to sort the items themselves.', 'email'),
-                'direction' => Field::select('Order', ['asc' => 'Smallest first', 'desc' => 'Largest first'], 'Sort: which way.', 'asc'),
-                'start' => Field::integer('Start at', 'Take part of the list: the first item to keep. 0 is the first; a negative number counts from the end.', 0),
-                'length' => Field::integer('How many', 'Take part of the list: how many items. Leave empty for the rest.', null, 0, self::MAX_ITEMS),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, default: 'length')),
+            'items' => Field::required(Field::json('List', 'The list to work on, usually {{ ... }} from an earlier step. JSON text is read as a list.', 'array')),
+            'separator' => Field::text('Separator', 'Join: placed between items.', ', '),
+            'path' => Field::text('Field', 'Pull one field / sort by field: the field on each item, with dots for nesting, e.g. user.email. When sorting, leave empty to sort the items themselves.', 'email'),
+            'direction' => Field::select('Order', ['asc' => 'Smallest first', 'desc' => 'Largest first'], 'Sort: which way.', 'asc'),
+            'start' => Field::integer('Start at', 'Take part of the list: the first item to keep. 0 is the first; a negative number counts from the end.', 0),
+            'length' => Field::integer('How many', 'Take part of the list: how many items. Leave empty for the rest.', null, 0, self::MAX_ITEMS),
         ];
     }
 

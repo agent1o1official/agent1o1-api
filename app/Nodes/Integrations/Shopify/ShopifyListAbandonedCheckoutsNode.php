@@ -2,34 +2,20 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('List Abandoned Checkouts', 'Lists checkouts customers started and did not finish, newest first, with their cart and email. As a trigger it starts the flow once for each abandoned checkout (Shopify has no webhook for it, so it checks every few minutes).', ActionEffect::Read)]
+#[Trigger('Shopify: Abandoned checkout', 'Starts the flow once for each checkout a customer left without paying, with the cart and the email to reach them.')]
 class ShopifyListAbandonedCheckoutsNode extends AbstractShopifyTriggerNode
 {
-    public function type(): string
-    {
-        return 'shopify_list_abandoned_checkouts';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: List Abandoned Checkouts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists checkouts customers started and did not finish, newest first, with their cart and email. As a trigger it starts the flow once for each abandoned checkout (Shopify has no webhook for it, so it checks every few minutes).';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('Status', ['open' => 'Still open', 'closed' => 'Completed'], null, 'open'),
-                ...$this->windowFields(),
-            ],
+            'status' => Field::select('Status', ['open' => 'Still open', 'closed' => 'Completed'], null, 'open'),
+            ...$this->windowFields(),
         ];
     }
 
@@ -53,15 +39,5 @@ class ShopifyListAbandonedCheckoutsNode extends AbstractShopifyTriggerNode
         return [
             'status' => $config['status'] ?? 'open',
         ];
-    }
-
-    public function triggerName(): string
-    {
-        return 'Shopify: Abandoned checkout';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow once for each checkout a customer left without paying, with the cart and the email to reach them.';
     }
 }

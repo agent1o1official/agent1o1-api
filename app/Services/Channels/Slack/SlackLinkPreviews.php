@@ -100,7 +100,7 @@ class SlackLinkPreviews
     }
 
     /**
-     * @param  array<string, string>  $match
+     * @param  array<int|string, string>  $match
      * @return list<array<string, mixed>>|null
      */
     private function forAgent(string $workspaceId, array $match, string $url): ?array
@@ -117,7 +117,7 @@ class SlackLinkPreviews
     }
 
     /**
-     * @param  array<string, string>  $match
+     * @param  array<int|string, string>  $match
      * @return list<array<string, mixed>>|null
      */
     private function forWorkflow(string $workspaceId, array $match, string $url): ?array
@@ -156,7 +156,7 @@ class SlackLinkPreviews
         $runnable = $run->runnable;
         $name = match (true) {
             $runnable instanceof Workflow => $runnable->name,
-            $runnable instanceof AgentSession => $runnable->agent?->name ?? 'Agent',
+            $runnable instanceof AgentSession => $runnable->agent->name ?? 'Agent',
             default => 'Run',
         };
 

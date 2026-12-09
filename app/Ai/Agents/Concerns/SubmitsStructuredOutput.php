@@ -5,6 +5,7 @@ namespace App\Ai\Agents\Concerns;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\ToolChoice;
+use Laravel\Ai\Tools\ToolNameResolver;
 
 /**
  * For a one-shot agent whose answer is a structured result described by a
@@ -41,7 +42,7 @@ trait SubmitsStructuredOutput
 
     public function toolChoice(): ?ToolChoice
     {
-        return $this->submitsNatively() ? null : ToolChoice::tool($this->submissionTool()->name());
+        return $this->submitsNatively() ? null : ToolChoice::tool(ToolNameResolver::resolve($this->submissionTool()));
     }
 
     public function submitsNatively(): bool

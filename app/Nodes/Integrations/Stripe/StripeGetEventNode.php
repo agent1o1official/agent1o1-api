@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Event', 'Reads one event (Stripe keeps them for 30 days), with the object it is about.', ActionEffect::Read)]
 class StripeGetEventNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_get_event';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Get Event';
-    }
-
-    public function description(): string
-    {
-        return 'Reads one event (Stripe keeps them for 30 days), with the object it is about.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event_id' => Field::text('Event ID', null, 'evt_...'),
-            ],
+            'event_id' => Field::required(Field::text('Event ID', null, 'evt_...')),
         ];
     }
 

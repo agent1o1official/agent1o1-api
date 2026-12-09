@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Person', 'Creates a person.', ActionEffect::External)]
 class PipedriveCreatePersonNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_create_person';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Create Person';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a person.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Ada Lovelace'),
-                'emails' => Field::emails('Emails', 'The first is the main one.'),
-                'phones' => Field::advanced(Field::list('Phones', 'One number per row; the first is the main one.')),
-                'org_id' => Field::advanced(Field::text('Organization id', 'A number, from a previous step.')),
-                'owner_id' => $this->userField(),
-                'custom_fields' => $this->customFieldsField(),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Ada Lovelace')),
+            'emails' => Field::emails('Emails', 'The first is the main one.'),
+            'phones' => Field::advanced(Field::list('Phones', 'One number per row; the first is the main one.')),
+            'org_id' => Field::advanced(Field::text('Organization id', 'A number, from a previous step.')),
+            'owner_id' => $this->userField(),
+            'custom_fields' => $this->customFieldsField(),
         ];
     }
 

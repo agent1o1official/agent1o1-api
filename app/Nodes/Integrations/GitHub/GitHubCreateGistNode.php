@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Gist', 'Creates a gist with one file.', ActionEffect::Write)]
 class GitHubCreateGistNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_create_gist';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Create Gist';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a gist with one file.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['filename', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'filename' => Field::text('File name', null, 'notes.md'),
-                'content' => Field::textarea('File content'),
-                'description' => Field::text('Description'),
-                'public' => Field::boolean('Public', 'Anyone can find a public gist. A secret one is reachable only by its link.'),
-            ],
+            'filename' => Field::required(Field::text('File name', null, 'notes.md')),
+            'content' => Field::required(Field::textarea('File content')),
+            'description' => Field::text('Description'),
+            'public' => Field::boolean('Public', 'Anyone can find a public gist. A secret one is reachable only by its link.'),
         ];
     }
 

@@ -2,12 +2,13 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsRemovalTrigger;
-use App\Nodes\Support\Field;
 use App\Services\Triggers\PresenceTracker;
 
 /**
@@ -20,41 +21,17 @@ use App\Services\Triggers\PresenceTracker;
  * event says which it can't tell; the item's id, title and when it was last
  * seen are in the payload.
  */
+#[Node('List Database Items', 'Lists the items of a database. As a trigger it fires when an item is deleted, moved out, or stops matching the filter.', ActionEffect::Read)]
 class NotionListDeletedDatabaseItemsNode extends AbstractNotionNode implements KeepsTriggerState, SupportsTriggerMode
 {
     use ActsAsRemovalTrigger;
 
-    public function type(): string
-    {
-        return 'notion_list_deleted_database_items';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: List Database Items';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the items of a database. As a trigger it fires when an item is deleted, moved out, or stops matching the filter.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['database'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'database' => Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.'),
-                'filter' => Field::advanced(Field::json('Only items matching (JSON)', 'A Notion filter, e.g. {"property": "Status", "status": {"equals": "Done"}}. As a trigger, an item that stops matching counts as removed. Leave empty for every item.')),
-                'limit' => Field::advanced(Field::integer('Limit', 'The most items to read (up to 100).', 25, 1, 100)),
-            ],
+            'database' => Field::required(Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.')),
+            'filter' => Field::advanced(Field::json('Only items matching (JSON)', 'A Notion filter, e.g. {"property": "Status", "status": {"equals": "Done"}}. As a trigger, an item that stops matching counts as removed. Leave empty for every item.')),
+            'limit' => Field::advanced(Field::integer('Limit', 'The most items to read (up to 100).', 25, 1, 100)),
         ];
     }
 

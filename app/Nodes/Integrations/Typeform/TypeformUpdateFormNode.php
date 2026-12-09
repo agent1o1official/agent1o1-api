@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Form', 'Changes a form\'s title, language, visibility or workspace, or applies your own JSON Patch operations. Only what is filled in changes.', ActionEffect::Write)]
 class TypeformUpdateFormNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_update_form';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Update Form';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a form\'s title, language, visibility or workspace, or applies your own JSON Patch operations. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'title' => Field::text('New title'),
-                'language' => Field::advanced(Field::text('Language', 'A language code such as en, fr, de.', 'en')),
-                'is_public' => Field::advanced(Field::select('Public', ['unchanged' => 'Leave as it is', 'yes' => 'Public', 'no' => 'Private'], null, 'unchanged')),
-                'workspace_id' => Field::advanced(Field::dynamic('Move to workspace', 'typeform.workspaces', null, 'My workspace')),
-                'patch' => Field::advanced(Field::json('JSON Patch operations', 'For anything else, e.g. [{"op": "replace", "path": "/settings/show_progress_bar", "value": true}].', 'array')),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'title' => Field::text('New title'),
+            'language' => Field::advanced(Field::text('Language', 'A language code such as en, fr, de.', 'en')),
+            'is_public' => Field::advanced(Field::select('Public', ['unchanged' => 'Leave as it is', 'yes' => 'Public', 'no' => 'Private'], null, 'unchanged')),
+            'workspace_id' => Field::advanced(Field::dynamic('Move to workspace', 'typeform.workspaces', null, 'My workspace')),
+            'patch' => Field::advanced(Field::json('JSON Patch operations', 'For anything else, e.g. [{"op": "replace", "path": "/settings/show_progress_bar", "value": true}].', 'array')),
         ];
     }
 

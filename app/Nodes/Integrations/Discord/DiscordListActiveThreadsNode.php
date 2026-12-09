@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Active Threads', 'Lists the threads of a server that are not archived, newest first, optionally of one channel.', ActionEffect::Read)]
 class DiscordListActiveThreadsNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_active_threads';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Active Threads';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the threads of a server that are not archived, newest first, optionally of one channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'channel_id' => Field::advanced($this->channelField('Only in channel', 'Only threads whose parent is this channel.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'channel_id' => Field::advanced($this->channelField('Only in channel', 'Only threads whose parent is this channel.')),
         ];
     }
 

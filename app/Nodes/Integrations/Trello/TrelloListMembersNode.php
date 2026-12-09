@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Board Members', 'Lists the people on a board.', ActionEffect::Read)]
 class TrelloListMembersNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_list_members';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: List Board Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people on a board.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['board_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'board_id' => $this->boardField(),
-            ],
+            'board_id' => Field::required($this->boardField()),
         ];
     }
 

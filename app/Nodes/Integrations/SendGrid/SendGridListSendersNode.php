@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Senders', 'Lists the verified senders you can send from.', ActionEffect::Read)]
 class SendGridListSendersNode extends AbstractSendGridNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'sendgrid_list_senders';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: List Senders';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the verified senders you can send from.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

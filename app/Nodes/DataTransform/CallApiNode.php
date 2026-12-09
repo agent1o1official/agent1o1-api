@@ -2,46 +2,31 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Http\GuardedHttp;
 use App\Services\Http\SsrfGuard;
 
 /**
  * Generic outbound HTTP request node ("Call API").
  */
+#[Node('Call API', 'Makes a generic outbound HTTP request and returns the status, headers, and body.', category: NodeCategory::DataTransform)]
 class CallApiNode implements DeclaresEffect, HasIcon, NodeContract
 {
+    use DescribedByAttributes;
+
     public function __construct(private readonly SsrfGuard $ssrfGuard = new SsrfGuard) {}
-
-    public function type(): string
-    {
-        return 'call_api';
-    }
-
-    public function category(): string
-    {
-        return NodeCategory::DataTransform->value;
-    }
-
-    public function name(): string
-    {
-        return 'Call API';
-    }
 
     public function icon(): string
     {
         return 'api';
-    }
-
-    public function description(): string
-    {
-        return 'Makes a generic outbound HTTP request and returns the status, headers, and body.';
     }
 
     /**
@@ -57,18 +42,14 @@ class CallApiNode implements DeclaresEffect, HasIcon, NodeContract
         };
     }
 
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['method', 'url'],
-            'properties' => [
-                'method' => Field::select('Method', ['GET' => 'GET', 'POST' => 'POST', 'PUT' => 'PUT', 'PATCH' => 'PATCH', 'DELETE' => 'DELETE'], default: 'GET'),
-                'url' => [...Field::text('URL', null, 'https://api.example.com/v1/items'), 'format' => 'uri'],
-                'headers' => Field::keyValue('Headers'),
-                'body' => Field::json('Body', 'JSON request body (ignored for GET).'),
-                'timeout_seconds' => Field::advanced(Field::integer('Timeout (seconds)', null, 30, 1, 120)),
-            ],
+            'method' => Field::required(Field::select('Method', ['GET' => 'GET', 'POST' => 'POST', 'PUT' => 'PUT', 'PATCH' => 'PATCH', 'DELETE' => 'DELETE'], default: 'GET')),
+            'url' => Field::required([...Field::text('URL', null, 'https://api.example.com/v1/items'), 'format' => 'uri']),
+            'headers' => Field::keyValue('Headers'),
+            'body' => Field::json('Body', 'JSON request body (ignored for GET).'),
+            'timeout_seconds' => Field::advanced(Field::integer('Timeout (seconds)', null, 30, 1, 120)),
         ];
     }
 

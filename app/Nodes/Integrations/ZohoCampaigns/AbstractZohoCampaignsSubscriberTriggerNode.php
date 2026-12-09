@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * The people who subscribed to, or unsubscribed from, a mailing list lately, as a
@@ -24,11 +23,6 @@ abstract class AbstractZohoCampaignsSubscriberTriggerNode extends AbstractZohoCa
      * The status the list is read by: `active` (subscribed) or `unsub`.
      */
     abstract protected function status(): string;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

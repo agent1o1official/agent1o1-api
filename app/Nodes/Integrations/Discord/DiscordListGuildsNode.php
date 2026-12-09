@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Servers', 'Lists the servers the bot is in, with their member counts.', ActionEffect::Read)]
 class DiscordListGuildsNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_list_guilds';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: List Servers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the servers the bot is in, with their member counts.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'limit' => Field::integer('Max results', null, 100, 1, 200),
-            ],
+            'limit' => Field::integer('Max results', null, 100, 1, 200),
         ];
     }
 

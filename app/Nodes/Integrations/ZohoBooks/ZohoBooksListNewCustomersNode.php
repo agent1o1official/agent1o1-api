@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New Customers', 'Lists the customers added lately, newest first. As a trigger it starts the flow for each one. Checked every few minutes.', ActionEffect::Read)]
+#[Trigger('Zoho Books: New customer', 'Starts the flow when a customer is added in Zoho Books. Checked every few minutes.')]
 class ZohoBooksListNewCustomersNode extends AbstractZohoBooksRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_list_new_customers';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: List New Customers';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the customers added lately, newest first. As a trigger it starts the flow for each one. Checked every few minutes.';
-    }
-
     protected function path(): string
     {
         return '/contacts';
@@ -37,15 +28,5 @@ class ZohoBooksListNewCustomersNode extends AbstractZohoBooksRecordTriggerNode
     protected function shape(array $record): array
     {
         return $this->shapeContact($record);
-    }
-
-    public function triggerName(): string
-    {
-        return 'Zoho Books: New customer';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a customer is added in Zoho Books. Checked every few minutes.';
     }
 }

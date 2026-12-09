@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Task Comment', 'Adds a comment to a task.', ActionEffect::External)]
 class ZohoProjectsAddTaskCommentNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_add_task_comment';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Add Task Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a comment to a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'task_id', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'task_id' => Field::text('Task id', 'An id from a previous step (a long number).'),
-                'content' => Field::textarea('Comment'),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'task_id' => Field::required(Field::text('Task id', 'An id from a previous step (a long number).')),
+            'content' => Field::required(Field::textarea('Comment')),
         ];
     }
 

@@ -2,10 +2,11 @@
 
 namespace App\Services\Channels\Teams;
 
+use App\Integrations\MicrosoftTeams\BotFrameworkClient;
+use App\Integrations\MicrosoftTeams\MicrosoftLoginClient;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The Bot Framework Connector API, as the platform's Teams bot: post and
@@ -63,10 +64,9 @@ class TeamsConnector
      */
     private function call(string $method, string $serviceUrl, string $path, array $body = []): Response
     {
-        $url = rtrim($serviceUrl, '/').'/'.$path;
-        $request = Http::withToken($this->token())->timeout(15)->asJson();
-
-        $response = $method === 'get' ? $request->get($url) : $request->{$method}($url, $body);
+        $response = BotFrameworkClient::withToken($this->token(), ['service_url' => $serviceUrl])
+            ->withTimeout(15)
+            ->send(strtoupper($method), '/'.$path, body: $method === 'get' ? null : $body);
 
         if ($response->status() === 429) {
             throw new ChannelApiException('teams', $path, 'ratelimited', max(1, (int) $response->header('Retry-After')));
@@ -87,7 +87,7 @@ class TeamsConnector
             return $cached;
         }
 
-        $response = Http::asForm()->timeout(15)->post('https://login.microsoftonline.com/'.config('channels.teams.token_tenant').'/oauth2/v2.0/token', [
+        $response = MicrosoftLoginClient::withToken('')->withTimeout(15)->send('POST', '/'.config('channels.teams.token_tenant').'/oauth2/v2.0/token', body: [
             'grant_type' => 'client_credentials',
             'client_id' => config('channels.teams.app_id'),
             'client_secret' => config('channels.teams.app_password'),

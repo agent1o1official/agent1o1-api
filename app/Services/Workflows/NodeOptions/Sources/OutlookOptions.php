@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Outlook\OutlookClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
 
 /**
  * Outlook mail folders, recent messages and upcoming events, via Microsoft
@@ -14,8 +14,6 @@ use Illuminate\Http\Client\PendingRequest;
  */
 class OutlookOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://graph.microsoft.com/v1.0';
-
     private const int FOLDERS_PAGE_SIZE = 100;
 
     private const int PAGE_SIZE = 25;
@@ -32,11 +30,6 @@ class OutlookOptions extends HttpOptionsSource
         return 'Outlook';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return parent::http($query)->withHeaders(['Prefer' => 'outlook.timezone="UTC"']);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         return match ($source) {
@@ -50,7 +43,7 @@ class OutlookOptions extends HttpOptionsSource
     private function folders(NodeOptionsQuery $query): NodeOptionsPage
     {
         $skip = $this->intCursor($query, 0);
-        $folders = $this->values($this->getJson($query, self::BASE_URL.'/me/mailFolders', [
+        $folders = $this->values($this->callClient($this->outlook($query), '/me/mailFolders', [
             '$top' => self::FOLDERS_PAGE_SIZE,
             '$skip' => $skip,
             '$select' => 'id,displayName,totalItemCount',
@@ -85,7 +78,7 @@ class OutlookOptions extends HttpOptionsSource
             $params['$skip'] = $skip;
         }
 
-        $messages = $this->values($this->getJson($query, self::BASE_URL.'/me/mailFolders/inbox/messages', $params));
+        $messages = $this->values($this->callClient($this->outlook($query), '/me/mailFolders/inbox/messages', $params));
 
         $options = collect($messages)->map(fn (array $message): NodeOption => new NodeOption(
             (string) $message['id'],
@@ -99,7 +92,7 @@ class OutlookOptions extends HttpOptionsSource
     private function calendars(NodeOptionsQuery $query): NodeOptionsPage
     {
         $skip = $this->intCursor($query, 0);
-        $calendars = $this->values($this->getJson($query, self::BASE_URL.'/me/calendars', [
+        $calendars = $this->values($this->callClient($this->outlook($query), '/me/calendars', [
             '$top' => self::FOLDERS_PAGE_SIZE,
             '$skip' => $skip,
             '$select' => 'id,name,isDefaultCalendar,owner',
@@ -119,7 +112,7 @@ class OutlookOptions extends HttpOptionsSource
     private function events(NodeOptionsQuery $query): NodeOptionsPage
     {
         $skip = $this->intCursor($query, 0);
-        $events = $this->values($this->getJson($query, self::BASE_URL.'/me/calendarView', [
+        $events = $this->values($this->callClient($this->outlook($query), '/me/calendarView', [
             'startDateTime' => now()->utc()->toIso8601String(),
             'endDateTime' => now()->utc()->addDays(self::EVENTS_WINDOW_DAYS)->toIso8601String(),
             '$orderby' => 'start/dateTime',
@@ -151,5 +144,13 @@ class OutlookOptions extends HttpOptionsSource
             is_array($body['value'] ?? null) ? $body['value'] : [],
             fn (mixed $item): bool => is_array($item) && isset($item['id']),
         ));
+    }
+
+    /**
+     * Times in UTC.
+     */
+    private function outlook(NodeOptionsQuery $query): OutlookClient
+    {
+        return OutlookClient::withToken((string) $query->token)->preferring('outlook.timezone="UTC"');
     }
 }

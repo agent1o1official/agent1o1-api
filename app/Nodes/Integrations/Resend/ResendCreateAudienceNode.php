@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Audience', 'Creates an audience.', ActionEffect::Write)]
 class ResendCreateAudienceNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_create_audience';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Create Audience';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an audience.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Newsletter'),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Newsletter')),
         ];
     }
 

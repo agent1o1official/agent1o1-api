@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Email Templates', 'Lists the account\'s email templates.', ActionEffect::Read)]
 class KitListEmailTemplatesNode extends AbstractKitNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'kit_list_email_templates';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Email Templates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s email templates.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

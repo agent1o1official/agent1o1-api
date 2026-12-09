@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Project Update', 'Posts a status update on a project, with its health.', ActionEffect::External)]
 class LinearCreateStatusUpdateNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_create_status_update';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Create Project Update';
-    }
-
-    public function description(): string
-    {
-        return 'Posts a status update on a project, with its health.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project' => Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch'),
-                'body' => Field::textarea('Update', 'What happened. Markdown is supported.'),
-                'health' => Field::select('Health', ['onTrack' => 'On track', 'atRisk' => 'At risk', 'offTrack' => 'Off track'], default: 'onTrack'),
-            ],
+            'project' => Field::required(Field::dynamic('Project', 'linear.projects', 'Pick a project, or give its name or id.', 'Website relaunch')),
+            'body' => Field::required(Field::textarea('Update', 'What happened. Markdown is supported.')),
+            'health' => Field::select('Health', ['onTrack' => 'On track', 'atRisk' => 'At risk', 'offTrack' => 'Off track'], default: 'onTrack'),
         ];
     }
 

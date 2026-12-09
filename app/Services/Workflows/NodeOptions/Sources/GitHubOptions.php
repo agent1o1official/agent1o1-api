@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GitHub\GitHubClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -15,8 +15,6 @@ use Illuminate\Validation\ValidationException;
  */
 class GitHubOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://api.github.com';
-
     private const int PER_PAGE = 100;
 
     /**
@@ -33,14 +31,6 @@ class GitHubOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'GitHub';
-    }
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return parent::http($query)->withHeaders([
-            'Accept' => 'application/vnd.github+json',
-            'X-GitHub-Api-Version' => '2022-11-28',
-        ]);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -77,7 +67,7 @@ class GitHubOptions extends HttpOptionsSource
      */
     private function owners(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $orgs = $this->getJson($query, self::BASE_URL.'/user/orgs', ['per_page' => self::PER_PAGE]);
+        $orgs = $this->callClient(GitHubClient::withToken((string) $query->token), '/user/orgs', ['per_page' => self::PER_PAGE]);
 
         $options = collect($orgs)
             ->filter(fn (mixed $org): bool => is_array($org) && isset($org['login']) && $query->matches((string) $org['login']))
@@ -94,7 +84,7 @@ class GitHubOptions extends HttpOptionsSource
     private function list(NodeOptionsQuery $query, string $path, array $params, string $valueKey, callable $toOption): NodeOptionsPage
     {
         $page = $this->intCursor($query);
-        $items = $this->getJson($query, self::BASE_URL.$path, [...$params, 'per_page' => self::PER_PAGE, 'page' => $page]);
+        $items = $this->callClient(GitHubClient::withToken((string) $query->token), $path, [...$params, 'per_page' => self::PER_PAGE, 'page' => $page]);
 
         $options = collect($items)
             ->filter(fn (mixed $item): bool => is_array($item) && isset($item[$valueKey]))

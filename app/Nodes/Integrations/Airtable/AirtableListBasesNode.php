@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Bases', 'Lists the bases the token can see.', ActionEffect::Read)]
 class AirtableListBasesNode extends AbstractAirtableNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'airtable_list_bases';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: List Bases';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the bases the token can see.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

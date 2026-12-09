@@ -67,7 +67,7 @@ it('bumps the version when instructions change but not for cosmetic edits', func
 
     Passport::actingAs($owner);
 
-    $this->patchJson("/api/v1/workspaces/{$workspace->id}/skills/{$skill->id}", ['color' => '#fff'])
+    $this->patchJson("/api/v1/workspaces/{$workspace->id}/skills/{$skill->id}", ['color' => '#ffffff'])
         ->assertOk();
     expect($skill->fresh()->version)->toBe(1);
 
@@ -113,7 +113,7 @@ it('does not bump the version when the instructions are re-sent unchanged', func
 
     Passport::actingAs($owner);
 
-    $this->patchJson("/api/v1/workspaces/{$workspace->id}/skills/{$skill->id}", ['instructions' => 'v1', 'color' => '#fff'])
+    $this->patchJson("/api/v1/workspaces/{$workspace->id}/skills/{$skill->id}", ['instructions' => 'v1', 'color' => '#ffffff'])
         ->assertOk();
 
     expect($skill->fresh()->version)->toBe(1);

@@ -6,6 +6,7 @@ use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Twilio\TwilioClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
@@ -13,7 +14,6 @@ use App\Services\Connectors\ConnectorTokens;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
@@ -35,8 +35,6 @@ use Throwable;
  */
 class TwilioSource extends AbstractWatchedSource implements ItemPushSource
 {
-    private const string API = 'https://api.twilio.com/2010-04-01/Accounts';
-
     /**
      * The URL a new Twilio number answers texts with until someone changes it.
      */
@@ -290,12 +288,13 @@ class TwilioSource extends AbstractWatchedSource implements ItemPushSource
      */
     private function api(string $sid, string $token, string $method, string $path, array $params = []): array
     {
-        $request = Http::withBasicAuth($sid, $token)->acceptJson()->timeout(20);
+        $client = TwilioClient::withToken($token, ['account_sid' => $sid])->withTimeout(20);
+        $url = '/2010-04-01/Accounts'.$path;
 
         try {
             $response = $method === 'GET'
-                ? ($params === [] ? $request->get(self::API.$path) : $request->get(self::API.$path, $params))
-                : $request->asForm()->post(self::API.$path, $params);
+                ? $client->send('GET', $url, $params)
+                : $client->send('POST', $url, body: $params);
         } catch (ConnectionException $exception) {
             throw new RuntimeException('Twilio could not be reached: '.$exception->getMessage());
         }

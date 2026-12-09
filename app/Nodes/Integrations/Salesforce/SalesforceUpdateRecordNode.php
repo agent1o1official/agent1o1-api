@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Record (any object)', 'Changes fields of a record of any object. The fields you leave out keep their values.', ActionEffect::Write)]
 class SalesforceUpdateRecordNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_update_record';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Update Record (any object)';
-    }
-
-    public function description(): string
-    {
-        return 'Changes fields of a record of any object. The fields you leave out keep their values.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object', 'record_id', 'fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::dynamic('Object', 'salesforce.objects', null, 'Invoice__c', allowCustom: true),
-                'record_id' => Field::text('Record id', 'An id from a previous step.'),
-                'fields' => Field::json('Fields (JSON)', 'By API name, e.g. {"Status__c": "Paid"}.'),
-            ],
+            'object' => Field::required(Field::dynamic('Object', 'salesforce.objects', null, 'Invoice__c', allowCustom: true)),
+            'record_id' => Field::required(Field::text('Record id', 'An id from a previous step.')),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'By API name, e.g. {"Status__c": "Paid"}.')),
         ];
     }
 

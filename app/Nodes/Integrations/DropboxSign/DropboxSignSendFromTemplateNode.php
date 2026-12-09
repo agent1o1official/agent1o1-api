@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Template for Signature', 'Sends one of your Dropbox Sign templates, with its signature fields already placed, to the people filling each role.', ActionEffect::External)]
 class DropboxSignSendFromTemplateNode extends AbstractDropboxSignNode
 {
-    public function type(): string
-    {
-        return 'dropbox_sign_send_from_template';
-    }
-
-    public function name(): string
-    {
-        return 'Dropbox Sign: Send Template for Signature';
-    }
-
-    public function description(): string
-    {
-        return 'Sends one of your Dropbox Sign templates, with its signature fields already placed, to the people filling each role.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['template_id', 'signers'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'template_id' => Field::text('Template ID', 'From List Templates, or Dropbox Sign > Templates.', 'c26b8a16784a872da37ea946b9ddec7c1e11dff6'),
-                'signers' => Field::json('Who signs', 'One entry per role in the template: [{"role": "Client", "name": "Ada Lovelace", "email": "ada@example.com"}]. The role must match the template’s role name.', 'array'),
-                'subject' => Field::text('Email subject', 'Leave empty to use the template’s.'),
-                'message' => Field::textarea('Email message', 'Leave empty to use the template’s.'),
-                'custom_fields' => Field::keyValue('Fill in fields', 'Optional. Values for the template’s merge fields: the field name on the left, what to put in it on the right.'),
-                ...$this->testModeField(),
-            ],
+            'template_id' => Field::required(Field::text('Template ID', 'From List Templates, or Dropbox Sign > Templates.', 'c26b8a16784a872da37ea946b9ddec7c1e11dff6')),
+            'signers' => Field::required(Field::json('Who signs', 'One entry per role in the template: [{"role": "Client", "name": "Ada Lovelace", "email": "ada@example.com"}]. The role must match the template’s role name.', 'array')),
+            'subject' => Field::text('Email subject', 'Leave empty to use the template’s.'),
+            'message' => Field::textarea('Email message', 'Leave empty to use the template’s.'),
+            'custom_fields' => Field::keyValue('Fill in fields', 'Optional. Values for the template’s merge fields: the field name on the left, what to put in it on the right.'),
+            ...$this->testModeField(),
         ];
     }
 
@@ -57,7 +34,7 @@ class DropboxSignSendFromTemplateNode extends AbstractDropboxSignNode
         $signers = $this->signers($config, needRole: true);
         $custom = is_array($config['custom_fields'] ?? null) ? $config['custom_fields'] : [];
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/signature_request/send_with_template', array_filter([
+        $body = $this->dropboxSignClient($run, $config)->post('/signature_request/send_with_template', array_filter([
             'template_ids' => [$templateId],
             'signers' => array_map(fn (array $signer): array => ['role' => $signer['role'], 'name' => $signer['name'], 'email_address' => $signer['email_address']], $signers),
             'subject' => filled($config['subject'] ?? null) ? mb_substr(trim((string) $config['subject']), 0, 255) : null,

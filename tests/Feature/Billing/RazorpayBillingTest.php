@@ -21,6 +21,7 @@ use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Laravel\Passport\Passport;
 
 /**
@@ -82,7 +83,7 @@ function razorpaySubscriptionEntity(string $id, Workspace $workspace, Plan $plan
  *
  * @param  array<string, mixed>  $payload
  */
-function postRazorpayWebhook(string $eventId, array $payload): \Illuminate\Testing\TestResponse
+function postRazorpayWebhook(string $eventId, array $payload): TestResponse
 {
     $body = json_encode($payload);
 

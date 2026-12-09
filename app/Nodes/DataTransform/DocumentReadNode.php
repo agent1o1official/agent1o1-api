@@ -2,6 +2,8 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Support\FilePayload;
 use App\Services\Web\HtmlDocument;
@@ -25,6 +27,7 @@ use ZipArchive;
  * unpacked size is checked before it is read (a zip bomb stops there), and
  * PDFs and scans are left to "AI Read File", which can see them.
  */
+#[Node('Read Document', 'Pulls the text out of a Word, OpenDocument, PowerPoint, HTML or text file, keeping headings, lists and tables, for later steps to use.', ActionEffect::Read)]
 class DocumentReadNode extends PureDataNode
 {
     /**
@@ -60,34 +63,15 @@ class DocumentReadNode extends PureDataNode
         'txt' => 'text', 'md' => 'text', 'markdown' => 'text', 'csv' => 'text', 'tsv' => 'text', 'json' => 'text', 'xml' => 'text', 'log' => 'text',
     ];
 
-    public function type(): string
-    {
-        return 'document_read';
-    }
-
-    public function name(): string
-    {
-        return 'Read Document';
-    }
-
     public function icon(): string
     {
         return 'txt-01';
     }
 
-    public function description(): string
-    {
-        return 'Pulls the text out of a Word, OpenDocument, PowerPoint, HTML or text file, keeping headings, lists and tables, for later steps to use.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...FilePayload::inputFields('Document'),
-            ],
+            ...FilePayload::inputFields('Document'),
         ];
     }
 

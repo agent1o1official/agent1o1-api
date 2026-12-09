@@ -2,47 +2,31 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
  * Picks which of the workspace's agents should handle a task, from what each
  * agent says it is for. It only chooses: hand `agent_id` to an Agent step.
  */
+#[Node('AI Route to Agent', 'Chooses the best of your agents for a task from what each one is described as being for. Pass its ID to an Agent step.', ActionEffect::Read)]
 class AiRouteToAgentNode extends AbstractAiNode
 {
-    public function type(): string
-    {
-        return 'ai_route_to_agent';
-    }
-
-    public function name(): string
-    {
-        return 'AI Route to Agent';
-    }
-
     public function icon(): string
     {
         return 'user-switch';
     }
 
-    public function description(): string
-    {
-        return 'Chooses the best of your agents for a task from what each one is described as being for. Pass its ID to an Agent step.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task'],
-            'properties' => [
-                'task' => Field::textarea('Task', 'The request to route. Use {{templates}} to take it from an earlier step.'),
-                'agent_ids' => Field::advanced(Field::list('Choose from', 'Optional. Limit the choice to these agent IDs. Leave empty to choose from every agent in the workspace.', 'agent ID')),
-                ...$this->modelFields(),
-            ],
+            'task' => Field::required(Field::textarea('Task', 'The request to route. Use {{templates}} to take it from an earlier step.')),
+            'agent_ids' => Field::advanced(Field::list('Choose from', 'Optional. Limit the choice to these agent IDs. Leave empty to choose from every agent in the workspace.', 'agent ID')),
+            ...$this->modelFields(),
         ];
     }
 

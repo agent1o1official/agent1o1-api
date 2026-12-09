@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Rename Channel', 'Changes a channel\'s name.', ActionEffect::Write)]
 class SlackRenameChannelNode extends AbstractSlackNode
 {
-    public function type(): string
-    {
-        return 'slack_rename_channel';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: Rename Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a channel\'s name.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'Pick a channel, or enter a channel ID.', 'C0123456789'),
-                'name' => Field::text('New name', 'Lowercase letters, numbers, hyphens and underscores, up to 80 characters.', 'project-launch'),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'Pick a channel, or enter a channel ID.', 'C0123456789')),
+            'name' => Field::required(Field::text('New name', 'Lowercase letters, numbers, hyphens and underscores, up to 80 characters.', 'project-launch')),
         ];
     }
 

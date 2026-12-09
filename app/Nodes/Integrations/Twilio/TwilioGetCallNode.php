@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Call', 'Gets a call by its SID: its status, length and price.', ActionEffect::Read)]
 class TwilioGetCallNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_get_call';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Get Call';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a call by its SID: its status, length and price.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['call_sid'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'call_sid' => Field::text('Call SID', 'It starts with CA.', 'CA...'),
-            ],
+            'call_sid' => Field::required(Field::text('Call SID', 'It starts with CA.', 'CA...')),
         ];
     }
 

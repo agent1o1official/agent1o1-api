@@ -2,41 +2,19 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Unsubscribe Contact from List', 'Unsubscribes a contact from one list (they stay in the account).', ActionEffect::Write)]
 class ActiveCampaignUnsubscribeFromListNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_unsubscribe_from_list';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Unsubscribe Contact from List';
-    }
-
-    public function description(): string
-    {
-        return 'Unsubscribes a contact from one list (they stay in the account).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'contact' => $this->contactField(),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

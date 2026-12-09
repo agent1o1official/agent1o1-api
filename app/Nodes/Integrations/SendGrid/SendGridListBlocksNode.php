@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Blocks', 'Lists the addresses whose mail was blocked by the receiving server, newest first. As a trigger it starts the flow for each new one. Checks every few minutes.', ActionEffect::Read)]
+#[Trigger('SendGrid: New block', 'Starts the flow when mail to an address is blocked. Checks every few minutes.')]
 class SendGridListBlocksNode extends AbstractSendGridSuppressionNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_list_blocks';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: List Blocks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the addresses whose mail was blocked by the receiving server, newest first. As a trigger it starts the flow for each new one. Checks every few minutes.';
-    }
-
     protected function group(): string
     {
         return 'blocks';
@@ -27,15 +18,5 @@ class SendGridListBlocksNode extends AbstractSendGridSuppressionNode
     protected function resultKey(): string
     {
         return 'blocks';
-    }
-
-    public function triggerName(): string
-    {
-        return 'SendGrid: New block';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when mail to an address is blocked. Checks every few minutes.';
     }
 }

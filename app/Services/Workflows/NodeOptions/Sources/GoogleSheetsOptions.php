@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GoogleSheets\GoogleSheetsClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -13,8 +14,6 @@ use App\Services\Workflows\NodeOptions\Sources\Concerns\ListsDriveFiles;
 class GoogleSheetsOptions extends HttpOptionsSource
 {
     use ListsDriveFiles;
-
-    private const string SPREADSHEETS_URL = 'https://sheets.googleapis.com/v4/spreadsheets';
 
     private const string SPREADSHEET_MIME_TYPE = 'application/vnd.google-apps.spreadsheet';
 
@@ -42,7 +41,7 @@ class GoogleSheetsOptions extends HttpOptionsSource
      */
     private function sheets(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::SPREADSHEETS_URL.'/'.rawurlencode((string) $query->configString('spreadsheet_id')), [
+        $body = $this->callClient(GoogleSheetsClient::withToken((string) $query->token), '/spreadsheets/'.rawurlencode((string) $query->configString('spreadsheet_id')), [
             'fields' => 'sheets.properties(sheetId,title,index,gridProperties(rowCount,columnCount))',
         ]);
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Ticket', 'Reads a ticket by id.', ActionEffect::Read)]
 class HubSpotGetTicketNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_get_ticket';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Get Ticket';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a ticket by id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Ticket', 'The id from a previous step (a number).'),
-                'read_properties' => Field::advanced(Field::list('More properties to read', 'One property name per row.')),
-            ],
+            'record_id' => Field::required(Field::text('Ticket', 'The id from a previous step (a number).')),
+            'read_properties' => Field::advanced(Field::list('More properties to read', 'One property name per row.')),
         ];
     }
 

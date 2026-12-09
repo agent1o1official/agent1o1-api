@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
 /**
@@ -16,43 +18,20 @@ use Illuminate\Support\Carbon;
  * existing people being edited should use the new-contact trigger's complement
  * and check `created_at`.
  */
+#[Node('List Updated Contacts', 'Lists the contacts changed lately, most recently created first. As a trigger it starts the flow whenever a contact is edited (or added).', ActionEffect::Read)]
+#[Trigger('ActiveCampaign: Contact updated', 'Starts the flow when a contact is edited in ActiveCampaign.', itemsPath: 'contacts', newestFirst: true)]
 class ActiveCampaignListUpdatedContactsNode extends AbstractActiveCampaignNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
     private const int TRIGGER_WINDOW_MINUTES = 360;
 
-    public function type(): string
-    {
-        return 'activecampaign_list_updated_contacts';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Updated Contacts';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the contacts changed lately, most recently created first. As a trigger it starts the flow whenever a contact is edited (or added).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => Field::advanced($this->listField('Only on list')),
-                'changed_within_minutes' => Field::advanced(Field::integer('Look back (minutes)', 'Only changes this recent.', 1440, 1, 43200)),
-                'limit' => Field::integer('Max results', null, 25, 1, 1000),
-            ],
+            'list_id' => Field::advanced($this->listField('Only on list')),
+            'changed_within_minutes' => Field::advanced(Field::integer('Look back (minutes)', 'Only changes this recent.', 1440, 1, 43200)),
+            'limit' => Field::integer('Max results', null, 25, 1, 1000),
         ];
     }
 
@@ -67,33 +46,13 @@ class ActiveCampaignListUpdatedContactsNode extends AbstractActiveCampaignNode i
         return ['contacts' => array_map(fn (array $contact): array => $this->shapeContact($contact), $contacts), 'count' => count($contacts)];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'contacts';
-    }
-
     public function triggerItemId(array $item): string
     {
         return ($item['id'] ?? '').':'.($item['updated_at'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'ActiveCampaign: Contact updated';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a contact is edited in ActiveCampaign.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'changed_within_minutes' => self::TRIGGER_WINDOW_MINUTES, 'limit' => 1000];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

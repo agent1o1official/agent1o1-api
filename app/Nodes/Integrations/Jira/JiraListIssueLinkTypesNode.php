@@ -2,40 +2,17 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Issue Link Types', 'Lists the ways issues can be linked (Blocks, Duplicate, Relates...).', ActionEffect::Read)]
 class JiraListIssueLinkTypesNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_list_issue_link_types';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: List Issue Link Types';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the ways issues can be linked (Blocks, Duplicate, Relates...).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-            ],
+            ...$this->siteFields(),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Segments', 'Lists an audience\'s segments and tags with their member counts.', ActionEffect::Read)]
 class MailchimpListSegmentsNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_segments';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Segments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists an audience\'s segments and tags with their member counts.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'type' => Field::select('Kind', ['any' => 'Any', 'static' => 'Tags and static segments', 'saved' => 'Saved segments', 'fuzzy' => 'Automatic'], null, 'any'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'type' => Field::select('Kind', ['any' => 'Any', 'static' => 'Tags and static segments', 'saved' => 'Saved segments', 'fuzzy' => 'Automatic'], null, 'any'),
         ];
     }
 

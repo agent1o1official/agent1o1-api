@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Event', 'Creates a calendar event and invites any attendees.', ActionEffect::External)]
 class OutlookCreateEventNode extends AbstractOutlookNode
 {
-    public function type(): string
-    {
-        return 'outlook_create_event';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: Create Event';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a calendar event and invites any attendees.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subject', 'start_at', 'end_at'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subject' => Field::text('Title', null, 'Team sync'),
-                'body' => Field::textarea('Description'),
-                'start_at' => Field::datetime('Starts at'),
-                'end_at' => Field::datetime('Ends at'),
-                'attendees' => Field::emails('Attendees'),
-            ],
+            'subject' => Field::required(Field::text('Title', null, 'Team sync')),
+            'body' => Field::textarea('Description'),
+            'start_at' => Field::required(Field::datetime('Starts at')),
+            'end_at' => Field::required(Field::datetime('Ends at')),
+            'attendees' => Field::emails('Attendees'),
         ];
     }
 

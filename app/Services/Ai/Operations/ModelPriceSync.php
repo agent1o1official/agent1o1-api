@@ -4,11 +4,11 @@ namespace App\Services\Ai\Operations;
 
 use App\Enums\Ai\ModelPriceSource;
 use App\Enums\Ai\ModelPriceStatus;
+use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelPrice;
 use App\Services\Ai\OpenRouterPrices;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Keeps the price book close to the providers' list prices without ever
@@ -108,7 +108,9 @@ class ModelPriceSync
      */
     public function feed(): array
     {
-        $models = Http::timeout(20)->acceptJson()->get(config('model_operations.price_sync.feed_url', self::FEED_URL))->throw()->json('data', []);
+        $models = AiProviderClient::using('none', null, 'OpenRouter')
+            ->withTimeout(20)
+            ->get((string) config('model_operations.price_sync.feed_url', self::FEED_URL))['data'] ?? [];
         $feed = [];
 
         foreach ((array) $models as $model) {

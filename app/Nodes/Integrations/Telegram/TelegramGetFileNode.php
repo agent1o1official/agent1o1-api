@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get File', 'Looks up a file a person sent the bot (from a trigger\'s file_id) and, if asked, gives a link to download it.', ActionEffect::Read)]
 class TelegramGetFileNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_get_file';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get File';
-    }
-
-    public function description(): string
-    {
-        return 'Looks up a file a person sent the bot (from a trigger\'s file_id) and, if asked, gives a link to download it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['file_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'file_id' => Field::text('File id', 'The file_id from a message trigger. Files over 20 MB can\'t be downloaded by bots.'),
-                'include_download_url' => Field::boolean('Include a download link', 'The link has the bot\'s token in it, so use it in a following step and don\'t share or store it.'),
-            ],
+            'file_id' => Field::required(Field::text('File id', 'The file_id from a message trigger. Files over 20 MB can\'t be downloaded by bots.')),
+            'include_download_url' => Field::boolean('Include a download link', 'The link has the bot\'s token in it, so use it in a following step and don\'t share or store it.'),
         ];
     }
 

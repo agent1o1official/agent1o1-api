@@ -3,6 +3,7 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Slack\SlackClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -13,8 +14,6 @@ use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
  */
 class SlackOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://slack.com/api/';
-
     private const int PAGE_SIZE = 200;
 
     public function sources(): array
@@ -85,7 +84,7 @@ class SlackOptions extends HttpOptionsSource
      */
     private function slack(NodeOptionsQuery $query, string $method, array $params): array
     {
-        $body = $this->getJson($query, self::BASE_URL.$method, $params);
+        $body = $this->callClient(SlackClient::withToken((string) $query->token), '/'.$method, $params);
 
         if (($body['ok'] ?? false) === true) {
             return $body;

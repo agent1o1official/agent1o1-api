@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Change Labels on Many Messages', 'Adds and removes labels on up to 1000 messages at once, e.g. mark a list read or archive it.', ActionEffect::Write)]
 class GmailBatchModifyMessagesNode extends AbstractGmailNode
 {
-    public function type(): string
-    {
-        return 'gmail_batch_modify_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Change Labels on Many Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Adds and removes labels on up to 1000 messages at once, e.g. mark a list read or archive it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_ids'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_ids' => Field::list('Messages', 'One message id per row, e.g. from List Messages.', '18c2f0a1b2c3d4e5'),
-                'add_label_ids' => Field::dynamic('Add labels', 'gmail.labels', multiple: true, type: 'array'),
-                'remove_label_ids' => Field::dynamic('Remove labels', 'gmail.labels', 'Remove UNREAD to mark as read, INBOX to archive.', multiple: true, type: 'array'),
-            ],
+            'message_ids' => Field::required(Field::list('Messages', 'One message id per row, e.g. from List Messages.', '18c2f0a1b2c3d4e5')),
+            'add_label_ids' => Field::dynamic('Add labels', 'gmail.labels', multiple: true, type: 'array'),
+            'remove_label_ids' => Field::dynamic('Remove labels', 'gmail.labels', 'Remove UNREAD to mark as read, INBOX to archive.', multiple: true, type: 'array'),
         ];
     }
 

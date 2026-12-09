@@ -10,6 +10,7 @@ use App\Authorization\WorkspaceContext;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
+use App\Integrations\Observability\ProviderCallsCard;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentMessage;
@@ -428,6 +429,7 @@ class AppServiceProvider extends ServiceProvider
     private function configurePulseCards(): void
     {
         Livewire::component('pulse.ai-activity', AiActivityCard::class);
+        Livewire::component('pulse.provider-calls', ProviderCallsCard::class);
     }
 
     private function configureObservers(): void

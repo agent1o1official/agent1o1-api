@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send SMS', 'Sends a text message (or an MMS with pictures, in the US and Canada) from a Twilio number or Messaging Service.', ActionEffect::External)]
 class TwilioSendSmsNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_send_sms';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Send SMS';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a text message (or an MMS with pictures, in the US and Canada) from a Twilio number or Messaging Service.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->senderFields(),
-                'to' => Field::text('To', 'The number to text, in international format.', '+14155550199'),
-                'body' => Field::textarea('Message', 'Up to 1600 characters. Needed unless you attach media.'),
-                'media_urls' => Field::advanced(Field::list('Media (MMS)', 'Links to pictures or files to send with it, up to 10.', 'https://example.com/photo.jpg')),
-            ],
+            ...$this->senderFields(),
+            'to' => Field::required(Field::text('To', 'The number to text, in international format.', '+14155550199')),
+            'body' => Field::textarea('Message', 'Up to 1600 characters. Needed unless you attach media.'),
+            'media_urls' => Field::advanced(Field::list('Media (MMS)', 'Links to pictures or files to send with it, up to 10.', 'https://example.com/photo.jpg')),
         ];
     }
 

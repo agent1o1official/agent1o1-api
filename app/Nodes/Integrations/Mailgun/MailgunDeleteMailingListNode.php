@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Mailing List', 'Deletes a mailing list and its members. This can\'t be undone.', ActionEffect::Destructive)]
 class MailgunDeleteMailingListNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_delete_mailing_list';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Delete Mailing List';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a mailing list and its members. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list' => $this->listField(),
-            ],
+            'list' => Field::required($this->listField()),
         ];
     }
 

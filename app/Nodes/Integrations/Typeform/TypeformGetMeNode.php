@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Account', 'Gets the account the token belongs to: its email, alias and language.', ActionEffect::Read)]
 class TypeformGetMeNode extends AbstractTypeformNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'typeform_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Get Account';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the account the token belongs to: its email, alias and language.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

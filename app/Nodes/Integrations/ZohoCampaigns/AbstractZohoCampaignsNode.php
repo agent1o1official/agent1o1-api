@@ -2,14 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ZohoCampaigns\ZohoCampaignsClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -21,14 +26,13 @@ use RuntimeException;
  * with `fromindex` (from 1) and `range`, and an error can arrive with a 200 status
  * and `"status": "error"`. Lists and campaigns are named by a key (a long hex string).
  */
-abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'zoho_campaigns', name: 'Zoho Campaigns')]
+abstract class AbstractZohoCampaignsNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_campaigns';
-    }
 
     /**
      * Call Zoho Campaigns and return the decoded body.
@@ -43,11 +47,11 @@ abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
     {
         $login = app(CrmAccessTokens::class)->zohoApp($this->resolveCredentialData($run, $config), 'campaigns');
         $params = array_filter([...$params, 'resfmt' => 'JSON'], fn (mixed $value): bool => $value !== null);
-        $request = Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30);
+        $client = ZohoCampaignsClient::withToken($login['token'], ['base' => $login['base']]);
 
         $response = strtoupper($method) === 'GET'
-            ? $request->get($login['base'].'/'.$path, $params)
-            : $request->asForm()->post($login['base'].'/'.$path, $params);
+            ? $client->send('GET', '/'.$path, $params)
+            : $client->send('POST', '/'.$path, body: $params);
 
         $this->assertOk($response);
 
@@ -59,20 +63,7 @@ abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful() && $response->json('status') !== 'error') {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho Campaigns: the token was refused or lacks the Campaigns scopes.',
-            $response->status() === 403 => ' The Zoho Campaigns user is not allowed to do that.',
-            $response->status() === 429 => ' Zoho Campaigns is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho Campaigns error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoCampaignsClient::check($response);
     }
 
     /**
@@ -125,16 +116,6 @@ abstract class AbstractZohoCampaignsNode implements DeclaresEffect, NodeContract
         $email = strtolower(trim((string) ($config[$key] ?? '')));
 
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : throw new InvalidArgumentException($email === '' ? 'The email address is required.' : "\"{$email}\" is not an email address.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**

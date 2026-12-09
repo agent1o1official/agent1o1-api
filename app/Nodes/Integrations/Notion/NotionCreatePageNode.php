@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Page', 'Creates a page inside another page, with a title and optional text.', ActionEffect::External)]
 class NotionCreatePageNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_create_page';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Create Page';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a page inside another page, with a title and optional text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['parent_page', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'parent_page' => Field::dynamic('Parent page', 'notion.pages', 'The page to create it in. Pick one, or paste its link or id.'),
-                'title' => Field::text('Title'),
-                'content' => Field::textarea('Content', 'Plain text. Every line becomes a paragraph.'),
-                'icon' => Field::advanced(Field::text('Icon', 'An emoji for the page icon.', '📝')),
-            ],
+            'parent_page' => Field::required(Field::dynamic('Parent page', 'notion.pages', 'The page to create it in. Pick one, or paste its link or id.')),
+            'title' => Field::required(Field::text('Title')),
+            'content' => Field::textarea('Content', 'Plain text. Every line becomes a paragraph.'),
+            'icon' => Field::advanced(Field::text('Icon', 'An emoji for the page icon.', '📝')),
         ];
     }
 

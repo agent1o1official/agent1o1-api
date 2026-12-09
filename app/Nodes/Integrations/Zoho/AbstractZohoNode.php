@@ -2,14 +2,20 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Zoho\ZohoCrmClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -22,8 +28,11 @@ use RuntimeException;
  * named by API name (`Last_Name`); a write takes `{"data": [...]}` and answers one
  * result for each record, and a lookup field is written as `{"id": "..."}`.
  */
-abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'zoho', name: 'Zoho CRM')]
+abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
@@ -38,11 +47,6 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
         'Deals' => ['id', 'Deal_Name', 'Amount', 'Stage', 'Closing_Date', 'Account_Name', 'Owner', 'Created_Time', 'Modified_Time'],
         'Tasks' => ['id', 'Subject', 'Status', 'Priority', 'Due_Date', 'Owner', 'Created_Time', 'Modified_Time'],
     ];
-
-    public function category(): string
-    {
-        return 'zoho';
-    }
 
     /**
      * Call Zoho CRM and return the decoded body (an empty array for "no content").
@@ -73,13 +77,8 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
     protected function zohoResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zoho($this->resolveCredentialData($run, $config));
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30)->send(strtoupper($method), $login['api'].'/crm/v7'.$path, $options);
+        return ZohoCrmClient::withToken($login['token'], ['base' => $login['api']])->send($method, $path, $query, $body);
     }
 
     /**
@@ -87,20 +86,7 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho: the token was refused.',
-            $response->status() === 403 => ' The Zoho user is not allowed to do that, or the refresh token lacks the scope.',
-            $response->status() === 429 => ' Zoho is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoCrmClient::check($response);
     }
 
     /**
@@ -252,28 +238,6 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 2000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * @param  array<string, mixed>  $record
      * @return array<string, mixed>
      */
@@ -306,5 +270,36 @@ abstract class AbstractZohoNode implements DeclaresEffect, NodeContract
     protected function extraFieldsField(): array
     {
         return Field::advanced(Field::json('Other fields (JSON)', 'Any field by its API name, e.g. {"Industry": "Retail", "Region": "EMEA"}.'));
+    }
+
+    /**
+     * Logs in with the stored client credentials and reads the current CRM user.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $check->apiKey();
+
+        try {
+            $login = app(CrmAccessTokens::class)->zoho($check->data());
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            return $check->failed($e->getMessage());
+        }
+
+        $response = ZohoCrmClient::withToken($login['token'], ['base' => $login['api']])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', '/users', ['type' => 'CurrentUser']);
+
+        return $check->fromResponse($response, $response->json('users.0.email'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 2000;
     }
 }

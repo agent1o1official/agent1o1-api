@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Draft Order Invoice', 'Emails the customer a link to pay a draft order.', ActionEffect::External)]
 class ShopifySendDraftOrderInvoiceNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_send_draft_order_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Send Draft Order Invoice';
-    }
-
-    public function description(): string
-    {
-        return 'Emails the customer a link to pay a draft order.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['draft_order_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'draft_order_id' => Field::text('Draft order ID', null, '994118539'),
-                'to' => Field::text('To', 'Leave empty to use the draft\'s email.'),
-                'subject' => Field::text('Subject'),
-                'custom_message' => Field::textarea('Message'),
-            ],
+            'draft_order_id' => Field::required(Field::text('Draft order ID', null, '994118539')),
+            'to' => Field::text('To', 'Leave empty to use the draft\'s email.'),
+            'subject' => Field::text('Subject'),
+            'custom_message' => Field::textarea('Message'),
         ];
     }
 

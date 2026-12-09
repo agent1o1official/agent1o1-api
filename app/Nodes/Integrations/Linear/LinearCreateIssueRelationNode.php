@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Issue Relation', 'Links two issues: one blocks the other, they are related, or one duplicates the other.', ActionEffect::Write)]
 class LinearCreateIssueRelationNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_create_issue_relation';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Create Issue Relation';
-    }
-
-    public function description(): string
-    {
-        return 'Links two issues: one blocks the other, they are related, or one duplicates the other.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['issue', 'related_issue', 'type'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'issue' => Field::text('Issue', 'The identifier, e.g. ENG-123.', 'ENG-123'),
-                'type' => Field::select('Relation', ['blocks' => 'Blocks', 'blocked_by' => 'Is blocked by', 'related' => 'Is related to', 'duplicate' => 'Is a duplicate of'], default: 'blocks'),
-                'related_issue' => Field::text('Other issue', 'The identifier of the issue it is linked to.', 'ENG-456'),
-            ],
+            'issue' => Field::required(Field::text('Issue', 'The identifier, e.g. ENG-123.', 'ENG-123')),
+            'type' => Field::required(Field::select('Relation', ['blocks' => 'Blocks', 'blocked_by' => 'Is blocked by', 'related' => 'Is related to', 'duplicate' => 'Is a duplicate of'], default: 'blocks')),
+            'related_issue' => Field::required(Field::text('Other issue', 'The identifier of the issue it is linked to.', 'ENG-456')),
         ];
     }
 

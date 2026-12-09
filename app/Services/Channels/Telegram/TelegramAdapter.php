@@ -212,7 +212,7 @@ class TelegramAdapter implements ChannelAdapter, DownloadsFiles, SendsFiles
 
     public function canSendFile(Artifact $artifact): bool
     {
-        return $artifact->size !== null && $artifact->size > 0 && $artifact->size <= TelegramApi::MAX_UPLOAD_BYTES;
+        return $artifact->size > 0 && $artifact->size <= TelegramApi::MAX_UPLOAD_BYTES;
     }
 
     /**

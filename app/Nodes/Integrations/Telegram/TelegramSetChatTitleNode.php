@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Chat Title', 'Renames a group or channel the bot is an admin of.', ActionEffect::Write)]
 class TelegramSetChatTitleNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_set_chat_title';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Set Chat Title';
-    }
-
-    public function description(): string
-    {
-        return 'Renames a group or channel the bot is an admin of.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

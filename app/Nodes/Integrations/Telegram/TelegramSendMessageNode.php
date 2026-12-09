@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Message', 'Sends a text message to a chat, group or channel as the bot, with optional formatting, buttons and a reply.', ActionEffect::External)]
 class TelegramSendMessageNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_message';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Message';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a text message to a chat, group or channel as the bot, with optional formatting, buttons and a reply.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

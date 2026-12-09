@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Checklist Item', 'Adds an item to a checklist.', ActionEffect::Write)]
 class ClickUpAddChecklistItemNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_add_checklist_item';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Add Checklist Item';
-    }
-
-    public function description(): string
-    {
-        return 'Adds an item to a checklist.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['checklist_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'checklist_id' => Field::text('Checklist id', 'From Add Checklist to Task or Get Task.'),
-                'name' => Field::text('Item'),
-            ],
+            'checklist_id' => Field::required(Field::text('Checklist id', 'From Add Checklist to Task or Get Task.')),
+            'name' => Field::required(Field::text('Item')),
         ];
     }
 

@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Edit Message Buttons', 'Replaces or removes the buttons under a message the bot sent, without touching its text.', ActionEffect::Write)]
 class TelegramEditMessageButtonsNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_edit_message_buttons';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Edit Message Buttons';
-    }
-
-    public function description(): string
-    {
-        return 'Replaces or removes the buttons under a message the bot sent, without touching its text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Verify Domain', 'Asks Resend to check a domain\'s DNS records again.', ActionEffect::Write)]
 class ResendVerifyDomainNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_verify_domain';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Verify Domain';
-    }
-
-    public function description(): string
-    {
-        return 'Asks Resend to check a domain\'s DNS records again.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['domain_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain_id' => Field::dynamic('Domain', 'resend.domains', null, 'example.com'),
-            ],
+            'domain_id' => Field::required(Field::dynamic('Domain', 'resend.domains', null, 'example.com')),
         ];
     }
 

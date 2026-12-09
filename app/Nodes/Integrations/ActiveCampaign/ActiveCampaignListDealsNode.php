@@ -2,47 +2,26 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Deals', 'Lists deals, newest first, optionally of a pipeline, stage or status. As a trigger it starts the flow for each new deal.', ActionEffect::Read)]
+#[Trigger('ActiveCampaign: New deal', 'Starts the flow when a deal is created in ActiveCampaign.', itemsPath: 'deals', newestFirst: true)]
 class ActiveCampaignListDealsNode extends AbstractActiveCampaignNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'activecampaign_list_deals';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Deals';
-    }
-
-    public function description(): string
-    {
-        return 'Lists deals, newest first, optionally of a pipeline, stage or status. As a trigger it starts the flow for each new deal.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'pipeline_id' => Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer'),
-                'status' => Field::select('Status', ['any' => 'Any', 'open' => 'Open', 'won' => 'Won', 'lost' => 'Lost'], null, 'any'),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'pipeline_id' => Field::dynamic('Pipeline', 'activecampaign.pipelines', 'Pick a pipeline.', 'Sales', type: 'integer'),
+            'status' => Field::select('Status', ['any' => 'Any', 'open' => 'Open', 'won' => 'Won', 'lost' => 'Lost'], null, 'any'),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 
@@ -58,28 +37,8 @@ class ActiveCampaignListDealsNode extends AbstractActiveCampaignNode implements 
         return ['deals' => array_map($this->shapeDeal(...), $deals), 'count' => count($deals)];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'deals';
-    }
-
-    public function triggerName(): string
-    {
-        return 'ActiveCampaign: New deal';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a deal is created in ActiveCampaign.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => 200];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

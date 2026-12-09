@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Campaign', 'Sends a campaign that is ready (a draft with its content and list set up in Zoho Campaigns).', ActionEffect::External)]
 class ZohoCampaignsSendCampaignNode extends AbstractZohoCampaignsNode
 {
-    public function type(): string
-    {
-        return 'zoho_campaigns_send_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Campaigns: Send Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a campaign that is ready (a draft with its content and list set up in Zoho Campaigns).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_key'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_key' => Field::text('Campaign key', 'From List Campaigns, or the campaign address.'),
-            ],
+            'campaign_key' => Field::required(Field::text('Campaign key', 'From List Campaigns, or the campaign address.')),
         ];
     }
 

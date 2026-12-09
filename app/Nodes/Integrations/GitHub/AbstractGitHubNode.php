@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GitHub\GitHubClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Support\Facades\Http;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Shared request/error-handling for the GitHub node family
@@ -17,16 +21,11 @@ use RuntimeException;
  * referenced by `config['credential_id']`, or a plain `access_token` config
  * field for nodes configured before `ConnectorCredential` existed.
  */
-abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'github', name: 'GitHub')]
+abstract class AbstractGitHubNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://api.github.com';
-
-    public function category(): string
-    {
-        return 'github';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -86,13 +85,8 @@ abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
      */
     protected function lastPage(Run $run, string $endpoint, array $config, int $perPage): int
     {
-        $response = Http::withToken($this->resolveAccessToken($run, $config))
-            ->withHeaders(['Accept' => 'application/vnd.github+json', 'X-GitHub-Api-Version' => '2022-11-28'])
-            ->get(self::BASE_URL.$endpoint, ['per_page' => $perPage, 'page' => 1]);
-
-        if ($response->failed()) {
-            throw new RuntimeException("GitHub API error [{$endpoint}]: ".($response->json('message') ?? $response->body()));
-        }
+        $client = $this->gitHubClient($run, $config);
+        $response = $client->ensureSuccessful($client->send('GET', $endpoint, ['per_page' => $perPage, 'page' => 1]), $endpoint);
 
         return preg_match('/[?&]page=(\d+)[^>]*>;\s*rel="last"/', (string) $response->header('Link'), $match) === 1 ? (int) $match[1] : 1;
     }
@@ -127,10 +121,19 @@ abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * GitHub signals failure via a normal HTTP status code, with the error
-     * detail under a top-level `message` in the JSON body. `null` params
-     * (an unset optional filter) are dropped rather than sent through, since
-     * an empty query string value is not the same as "omit this filter".
+     * The GitHub client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function gitHubClient(Run $run, array $config): GitHubClient
+    {
+        return GitHubClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * `null` params (an unset optional filter) are dropped rather than sent,
+     * since an empty value is not the same as "omit this filter". A delete
+     * without params still says its (empty) body is JSON, as it always has.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -138,29 +141,23 @@ abstract class AbstractGitHubNode implements DeclaresEffect, NodeContract
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->gitHubClient($run, $config);
+        $params = array_filter($params, fn (mixed $value): bool => $value !== null);
 
-        $request = Http::withToken($token)->withHeaders(['Accept' => 'application/vnd.github+json', 'X-GitHub-Api-Version' => '2022-11-28']);
-        $params = array_filter($params, fn ($value) => $value !== null);
-
-        // A body is `{}` when empty: `[]` is not a JSON object. A GET with no
-        // parameters passes none, so a query string already in the endpoint stays.
-        $body = fn (): string => json_encode($params === [] ? new \stdClass : $params, JSON_THROW_ON_ERROR);
-
-        $response = match ($method) {
-            'get' => $params === [] ? $request->get(self::BASE_URL.$endpoint) : $request->get(self::BASE_URL.$endpoint, $params),
-            'patch' => $request->withBody($body(), 'application/json')->patch(self::BASE_URL.$endpoint),
-            'put' => $request->withBody($body(), 'application/json')->put(self::BASE_URL.$endpoint),
-            'delete' => $request->withBody($params === [] ? '' : $body(), 'application/json')->delete(self::BASE_URL.$endpoint),
-            default => $request->withBody($body(), 'application/json')->post(self::BASE_URL.$endpoint),
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'delete' => $params === [] ? $client->request('DELETE', $endpoint, headers: ['Content-Type' => 'application/json']) : $client->delete($endpoint, body: $params),
+            default => $client->request($method, $endpoint, body: $params),
         };
+    }
 
-        if ($response->failed()) {
-            $message = $response->json('message') ?? $response->body();
+    /**
+     * Asks GitHub whose token it is.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = GitHubClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/user');
 
-            throw new RuntimeException("GitHub API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
+        return $check->fromResponse($response, $response->json('login'));
     }
 }

@@ -2,12 +2,11 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\NeedsPushDelivery;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * A slash command or button press that starts a flow. Discord *posts* an
@@ -29,11 +28,6 @@ abstract class AbstractDiscordInteractionTriggerNode extends AbstractDiscordNode
      * The item kind this trigger is for (`DiscordInteraction::item()`).
      */
     abstract public function kind(): string;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

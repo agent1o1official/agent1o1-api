@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update List Member', 'Changes a list member\'s name, data or subscription. Only what is filled in changes.', ActionEffect::Write)]
 class MailgunUpdateMemberNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_update_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Update List Member';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a list member\'s name, data or subscription. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'name' => Field::text('Name'),
-                'vars' => Field::advanced(Field::json('Custom data (JSON)')),
-                'subscribed' => Field::advanced(Field::select('Subscription', ['unchanged' => 'Leave as it is', 'yes' => 'Subscribed', 'no' => 'Unsubscribed'], null, 'unchanged')),
-            ],
+            'list' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'name' => Field::text('Name'),
+            'vars' => Field::advanced(Field::json('Custom data (JSON)')),
+            'subscribed' => Field::advanced(Field::select('Subscription', ['unchanged' => 'Leave as it is', 'yes' => 'Subscribed', 'no' => 'Unsubscribed'], null, 'unchanged')),
         ];
     }
 

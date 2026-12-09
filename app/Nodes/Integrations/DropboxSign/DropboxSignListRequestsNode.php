@@ -2,41 +2,26 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Signature Requests', 'Lists documents sent for signature, newest first. As a trigger it starts the flow for each document that is fully signed.', ActionEffect::Read)]
+#[Trigger('Dropbox Sign: Document signed', 'Starts the flow when a document sent through Dropbox Sign has been signed by everyone.', itemsPath: 'requests', newestFirst: true)]
 class DropboxSignListRequestsNode extends AbstractDropboxSignNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'dropbox_sign_list_requests';
-    }
-
-    public function name(): string
-    {
-        return 'Dropbox Sign: List Signature Requests';
-    }
-
-    public function description(): string
-    {
-        return 'Lists documents sent for signature, newest first. As a trigger it starts the flow for each document that is fully signed.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'which' => Field::select('Show', ['complete' => 'Fully signed', 'pending' => 'Waiting for signatures', 'all' => 'Everything'], null, 'complete'),
-                'search' => Field::advanced(Field::text('Search', 'Dropbox Sign search words, e.g. subject:contract or to:ada@example.com.')),
-                'limit' => Field::integer('Most requests', null, 25, 1, 100),
-            ],
+            'which' => Field::select('Show', ['complete' => 'Fully signed', 'pending' => 'Waiting for signatures', 'all' => 'Everything'], null, 'complete'),
+            'search' => Field::advanced(Field::text('Search', 'Dropbox Sign search words, e.g. subject:contract or to:ada@example.com.')),
+            'limit' => Field::integer('Most requests', null, 25, 1, 100),
         ];
     }
 
@@ -48,7 +33,7 @@ class DropboxSignListRequestsNode extends AbstractDropboxSignNode implements Sup
             default => '',
         }.' '.trim((string) ($config['search'] ?? '')));
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/signature_request/list', query: [
+        $body = $this->dropboxSignClient($run, $config)->get('/signature_request/list', [
             'page_size' => max(1, min(100, (int) ($config['limit'] ?? 25))),
             'query' => $query !== '' ? $query : null,
         ]);
@@ -69,33 +54,13 @@ class DropboxSignListRequestsNode extends AbstractDropboxSignNode implements Sup
         ];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'requests';
-    }
-
     public function triggerItemId(array $item): string
     {
         return (string) ($item['signature_request_id'] ?? '');
     }
 
-    public function triggerName(): string
-    {
-        return 'Dropbox Sign: Document signed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a document sent through Dropbox Sign has been signed by everyone.';
-    }
-
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => 100];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

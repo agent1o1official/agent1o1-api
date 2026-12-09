@@ -2,12 +2,14 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Integrations\Calendly\CalendlyClient;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
 
@@ -17,30 +19,20 @@ use InvalidArgumentException;
  * (`users/me` says what it is), which is looked up once and kept for a few
  * minutes.
  */
+#[Integration(key: 'calendly', name: 'Calendly')]
 abstract class AbstractCalendlyNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.calendly.com';
-
-    public function category(): string
+    /**
+     * The Calendly client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function calendlyClient(Run $run, array $config): CalendlyClient
     {
-        return 'calendly';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Calendly';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Bearer '.$key], $query];
+        return CalendlyClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -52,7 +44,7 @@ abstract class AbstractCalendlyNode implements DeclaresEffect, DeclaresOutputSch
     protected function me(Run $run, array $config): array
     {
         return Cache::remember('calendly:me:'.sha1($this->resolveAccessToken($run, $config)), 300, function () use ($run, $config): array {
-            $user = (array) ($this->call($run, $config, 'GET', self::API_URL.'/users/me')['resource'] ?? []);
+            $user = (array) ($this->calendlyClient($run, $config)->get('/users/me')['resource'] ?? []);
 
             return [
                 'uri' => (string) ($user['uri'] ?? ''),

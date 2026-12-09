@@ -2,47 +2,26 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List New Database Items', 'Lists the newest items of a database, newest first.', ActionEffect::Read)]
+#[Trigger('Notion: New database item', 'Starts the flow when an item is added to a Notion database.', itemsPath: 'items', newestFirst: true)]
 class NotionListNewDatabaseItemsNode extends AbstractNotionNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'notion_list_new_database_items';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: List New Database Items';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the newest items of a database, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['database'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'database' => Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.'),
-                'filter' => Field::advanced(Field::json('Only items matching (JSON)', 'A Notion filter, e.g. {"property": "Status", "status": {"equals": "Done"}}. Leave empty for every item.')),
-                'limit' => Field::advanced(Field::integer('Limit', 'The most items to read (up to 100).', 25, 1, 100)),
-            ],
+            'database' => Field::required(Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.')),
+            'filter' => Field::advanced(Field::json('Only items matching (JSON)', 'A Notion filter, e.g. {"property": "Status", "status": {"equals": "Done"}}. Leave empty for every item.')),
+            'limit' => Field::advanced(Field::integer('Limit', 'The most items to read (up to 100).', 25, 1, 100)),
         ];
     }
 
@@ -61,50 +40,10 @@ class NotionListNewDatabaseItemsNode extends AbstractNotionNode implements Suppo
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
-    }
-
-    /**
      * Read the widest page, so a burst between two polls isn't cut off.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => 100];
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Notion: New database item';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an item is added to a Notion database.';
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
-    }
-
-    /**
-     * Newest first, so a poll sees the latest items.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

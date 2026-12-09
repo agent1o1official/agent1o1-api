@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Find Database Items', 'Finds the items of a database whose column has a value.', ActionEffect::Read)]
 class NotionFindDatabaseItemsNode extends AbstractNotionNode
 {
-    public function type(): string
-    {
-        return 'notion_find_database_items';
-    }
-
-    public function name(): string
-    {
-        return 'Notion: Find Database Items';
-    }
-
-    public function description(): string
-    {
-        return 'Finds the items of a database whose column has a value.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['database', 'column', 'value'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'database' => Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.'),
-                'column' => Field::dynamic('Column', 'notion.properties', 'The column to look in.', dependsOn: ['database']),
-                'value' => Field::text('Value', 'Text, a number, a choice name, a date, or true/false for a checkbox.'),
-                'match' => Field::select('Match', ['equals' => 'Equals', 'contains' => 'Contains'], 'Contains works for text and for choices in a multi-select.', 'equals'),
-                'limit' => Field::integer('Limit', 'The most items to return (up to 100).', 25, 1, 100),
-            ],
+            'database' => Field::required(Field::dynamic('Database', 'notion.databases', 'Pick a database, or paste its link or id.')),
+            'column' => Field::required(Field::dynamic('Column', 'notion.properties', 'The column to look in.', dependsOn: ['database'])),
+            'value' => Field::required(Field::text('Value', 'Text, a number, a choice name, a date, or true/false for a checkbox.')),
+            'match' => Field::select('Match', ['equals' => 'Equals', 'contains' => 'Contains'], 'Contains works for text and for choices in a multi-select.', 'equals'),
+            'limit' => Field::integer('Limit', 'The most items to return (up to 100).', 25, 1, 100),
         ];
     }
 

@@ -2,8 +2,10 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use Laravel\Ai\Transcription;
 
@@ -11,38 +13,20 @@ use Laravel\Ai\Transcription;
  * Turns a recording (a call, a voice note, a meeting) into text with the
  * workspace's transcription provider.
  */
+#[Node('AI Transcribe Audio', 'Turns an audio recording, such as a call, a voice note or a meeting, into text, with timestamped segments.', ActionEffect::Read)]
 class AiTranscribeNode extends AbstractAiNode
 {
-    public function type(): string
-    {
-        return 'ai_transcribe';
-    }
-
-    public function name(): string
-    {
-        return 'AI Transcribe Audio';
-    }
-
     public function icon(): string
     {
         return 'speech-to-text';
     }
 
-    public function description(): string
-    {
-        return 'Turns an audio recording, such as a call, a voice note or a meeting, into text, with timestamped segments.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...FilePayload::inputFields('Recording'),
-                'language' => Field::text('Language', 'Optional. The spoken language as a code or name, e.g. en. Leave empty to detect it.', 'en'),
-                'speakers' => Field::advanced(Field::boolean('Tell speakers apart', 'Label who is speaking when the provider supports it.')),
-            ],
+            ...FilePayload::inputFields('Recording'),
+            'language' => Field::text('Language', 'Optional. The spoken language as a code or name, e.g. en. Leave empty to detect it.', 'en'),
+            'speakers' => Field::advanced(Field::boolean('Tell speakers apart', 'Label who is speaking when the provider supports it.')),
         ];
     }
 

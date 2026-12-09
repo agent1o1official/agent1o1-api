@@ -2,47 +2,26 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use App\Nodes\Integrations\Outlook\Concerns\ReadsOutlookEvents;
-use App\Nodes\Support\Field;
 
+#[Node('List New Events', 'Lists the newest events added to a calendar, newest first.', ActionEffect::Read)]
+#[Trigger('Outlook: New event', 'Starts the flow when an event is added to the calendar.', itemsPath: 'events', newestFirst: true)]
 class OutlookListNewEventsNode extends AbstractOutlookNode implements SupportsTriggerMode
 {
     use ActsAsTrigger, ReadsOutlookEvents;
 
-    public function type(): string
-    {
-        return 'outlook_list_new_events';
-    }
-
-    public function name(): string
-    {
-        return 'Outlook: List New Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the newest events added to a calendar, newest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'calendar_id' => $this->calendarField(),
-                'max_results' => Field::advanced(Field::integer('Max results', null, 50, 1, 100)),
-            ],
+            'calendar_id' => $this->calendarField(),
+            'max_results' => Field::advanced(Field::integer('Max results', null, 50, 1, 100)),
         ];
     }
 
@@ -54,50 +33,10 @@ class OutlookListNewEventsNode extends AbstractOutlookNode implements SupportsTr
     }
 
     /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'events';
-    }
-
-    /**
      * Read the widest page, so a burst between two polls isn't cut off.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'max_results' => 100];
-    }
-
-    /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Outlook: New event';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when an event is added to the calendar.';
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 5;
-    }
-
-    /**
-     * Newest first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

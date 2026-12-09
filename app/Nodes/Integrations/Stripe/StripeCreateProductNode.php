@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Product', 'Creates a product to put prices on.', ActionEffect::Write)]
 class StripeCreateProductNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_product';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Product';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a product to put prices on.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Pro plan'),
-                'description' => Field::text('Description'),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Pro plan')),
+            'description' => Field::text('Description'),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

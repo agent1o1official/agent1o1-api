@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Project', 'Creates a project.', ActionEffect::External)]
 class ZohoProjectsCreateProjectNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_create_project';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Create Project';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Website relaunch'),
-                'description' => Field::textarea('Description'),
-                'owner_id' => Field::advanced($this->userField('Owner')),
-                'start_date' => Field::advanced(Field::datetime('Start')),
-                'end_date' => Field::advanced(Field::datetime('End')),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Website relaunch')),
+            'description' => Field::textarea('Description'),
+            'owner_id' => Field::advanced($this->userField('Owner')),
+            'start_date' => Field::advanced(Field::datetime('Start')),
+            'end_date' => Field::advanced(Field::datetime('End')),
         ];
     }
 

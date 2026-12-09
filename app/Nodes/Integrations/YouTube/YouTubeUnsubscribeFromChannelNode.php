@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Unsubscribe from Channel', 'Unsubscribes the connected account from a channel.', ActionEffect::Destructive)]
 class YouTubeUnsubscribeFromChannelNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_unsubscribe_from_channel';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Unsubscribe from Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Unsubscribes the connected account from a channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::text('Channel ID or @handle', null, '@YouTubeCreators'),
-            ],
+            'channel' => Field::required(Field::text('Channel ID or @handle', null, '@YouTubeCreators')),
         ];
     }
 
@@ -45,13 +22,13 @@ class YouTubeUnsubscribeFromChannelNode extends AbstractYouTubeNode
     {
         $channelId = $this->resolveChannelId($run, $config, (string) $config['channel']);
 
-        $subscription = $this->get($run, '/subscriptions', $config, ['part' => 'id', 'mine' => 'true', 'forChannelId' => $channelId])['items'][0] ?? null;
+        $subscription = $this->youTubeClient($run, $config)->get('/subscriptions', ['part' => 'id', 'mine' => 'true', 'forChannelId' => $channelId])['items'][0] ?? null;
 
         if (! is_array($subscription)) {
             throw new RuntimeException("YouTube: the connected account is not subscribed to the channel \"{$channelId}\".");
         }
 
-        $this->delete($run, '/subscriptions?'.http_build_query(['id' => $subscription['id']]), $config);
+        $this->youTubeClient($run, $config)->delete('/subscriptions?'.http_build_query(['id' => $subscription['id']]));
 
         return ['unsubscribed' => true, 'channel_id' => $channelId];
     }

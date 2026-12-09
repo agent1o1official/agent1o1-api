@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create or Update Contact', 'Updates the contact with this email address, or creates one. Safe to run twice.', ActionEffect::External)]
 class HubSpotUpsertContactNode extends AbstractHubSpotNode
 {
-    public function type(): string
-    {
-        return 'hubspot_upsert_contact';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: Create or Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Updates the contact with this email address, or creates one. Safe to run twice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'company' => Field::advanced(Field::text('Company name')),
-                'job_title' => Field::advanced(Field::text('Job title')),
-                'lifecycle_stage' => Field::advanced(Field::select('Lifecycle stage', ['subscriber' => 'Subscriber', 'lead' => 'Lead', 'marketingqualifiedlead' => 'Marketing qualified lead', 'salesqualifiedlead' => 'Sales qualified lead', 'opportunity' => 'Opportunity', 'customer' => 'Customer', 'evangelist' => 'Evangelist', 'other' => 'Other'])),
-                'owner_id' => $this->ownerField(),
-                'properties' => $this->extraPropertiesField(),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'company' => Field::advanced(Field::text('Company name')),
+            'job_title' => Field::advanced(Field::text('Job title')),
+            'lifecycle_stage' => Field::advanced(Field::select('Lifecycle stage', ['subscriber' => 'Subscriber', 'lead' => 'Lead', 'marketingqualifiedlead' => 'Marketing qualified lead', 'salesqualifiedlead' => 'Sales qualified lead', 'opportunity' => 'Opportunity', 'customer' => 'Customer', 'evangelist' => 'Evangelist', 'other' => 'Other'])),
+            'owner_id' => $this->ownerField(),
+            'properties' => $this->extraPropertiesField(),
         ];
     }
 

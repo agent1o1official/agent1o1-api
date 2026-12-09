@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Close Ticket', 'Sets a ticket\'s status to Closed.', ActionEffect::Write)]
 class ZohoDeskCloseTicketNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_close_ticket';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Close Ticket';
-    }
-
-    public function description(): string
-    {
-        return 'Sets a ticket\'s status to Closed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['ticket_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'ticket_id' => Field::text('Ticket id', 'An id from a previous step (a long number).'),
-            ],
+            'ticket_id' => Field::required(Field::text('Ticket id', 'An id from a previous step (a long number).')),
         ];
     }
 

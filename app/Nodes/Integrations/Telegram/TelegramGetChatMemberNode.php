@@ -2,33 +2,15 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('Get Chat Member', 'Gets one person\'s status in a chat: member, admin, creator, restricted, left or banned.', ActionEffect::Read)]
 class TelegramGetChatMemberNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_get_chat_member';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get Chat Member';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one person\'s status in a chat: member, admin, creator, restricted, left or banned.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
     public function configSchema(): array
     {
         return [

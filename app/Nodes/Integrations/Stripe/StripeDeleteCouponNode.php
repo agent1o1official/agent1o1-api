@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Delete Coupon', 'Deletes a coupon so it can\'t be used again. Customers who already have it keep it.', ActionEffect::Destructive)]
 class StripeDeleteCouponNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_delete_coupon';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Delete Coupon';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a coupon so it can\'t be used again. Customers who already have it keep it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['coupon_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'coupon_id' => Field::dynamic('Coupon', 'stripe.coupons', null, 'SUMMER20'),
-            ],
+            'coupon_id' => Field::required(Field::dynamic('Coupon', 'stripe.coupons', null, 'SUMMER20')),
         ];
     }
 

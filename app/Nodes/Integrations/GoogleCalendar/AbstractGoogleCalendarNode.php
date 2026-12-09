@@ -2,13 +2,16 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleCalendar\GoogleCalendarClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * Shared request/error-handling for the Google Calendar node family.
@@ -16,16 +19,12 @@ use RuntimeException;
  * workspace-scoped `ConnectorCredential` (`gmail` connector, whose OAuth
  * scopes cover every Google product node) used by `AbstractGmailNode`.
  */
-abstract class AbstractGoogleCalendarNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_calendar', name: 'Google Calendar')]
+abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://www.googleapis.com/calendar/v3';
-
-    public function category(): string
-    {
-        return 'google_calendar';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -205,10 +204,17 @@ abstract class AbstractGoogleCalendarNode implements DeclaresEffect, NodeContrac
     }
 
     /**
-     * Calendar signals failure via a normal HTTP status code, with the error
-     * detail under `error.message` in the JSON body, same as Gmail/Drive. A
-     * successful delete returns an empty body, which `json()` decodes to
-     * `null`.
+     * The GoogleCalendar client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleCalendarClient(Run $run, array $config): GoogleCalendarClient
+    {
+        return GoogleCalendarClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * Failures are worded by the client, naming the endpoint.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -216,24 +222,13 @@ abstract class AbstractGoogleCalendarNode implements DeclaresEffect, NodeContrac
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->googleCalendarClient($run, $config);
 
-        $request = Http::withToken($token);
-        $response = match ($method) {
-            'get' => $request->get(self::BASE_URL.$endpoint, $params),
-            // A delete takes its options in the URL: Laravel would send them as a body.
-            'delete' => $request->delete(self::BASE_URL.$endpoint.($params === [] ? '' : '?'.http_build_query($params))),
-            // An empty body must be `{}`: `[]` is not a JSON object.
-            'patch' => $request->withBody(json_encode($params === [] ? new \stdClass : $params), 'application/json')->patch(self::BASE_URL.$endpoint),
-            default => $request->withBody(json_encode($params === [] ? new \stdClass : $params), 'application/json')->post(self::BASE_URL.$endpoint),
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'delete' => $client->delete($endpoint, $params),
+            'patch' => $client->patch($endpoint, $params),
+            default => $client->post($endpoint, $params),
         };
-
-        if ($response->failed()) {
-            $message = $response->json('error.message') ?? $response->body();
-
-            throw new RuntimeException("Google Calendar API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
     }
 }

@@ -2,31 +2,13 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Unpin All Messages', 'Unpins every pinned message in a chat.', ActionEffect::Write)]
 class TelegramUnpinAllChatMessagesNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_unpin_all_chat_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Unpin All Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Unpins every pinned message in a chat.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

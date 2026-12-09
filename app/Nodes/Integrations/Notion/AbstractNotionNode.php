@@ -2,13 +2,17 @@
 
 namespace App\Nodes\Integrations\Notion;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Notion\NotionClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Http\Client\PendingRequest;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -22,13 +26,11 @@ use RuntimeException;
  * same properties flattened to plain values (`Status: "Done"`), which is what a
  * following step usually wants.
  */
-abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'notion', name: 'Notion')]
+abstract class AbstractNotionNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://api.notion.com/v1';
-
-    private const string API_VERSION = '2022-06-28';
 
     /**
      * The most characters Notion takes in one piece of rich text.
@@ -39,11 +41,6 @@ abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
      * The most children Notion takes in one append call.
      */
     protected const int APPEND_LIMIT = 100;
-
-    public function category(): string
-    {
-        return 'notion';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -631,8 +628,17 @@ abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * Notion signals failure with a normal HTTP status and a JSON body of
-     * `code` and `message`. `null` params are dropped; an empty body is `{}`.
+     * The Notion client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function notionClient(Run $run, array $config): NotionClient
+    {
+        return NotionClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * `null` params are dropped; an empty body is `{}`.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -640,29 +646,24 @@ abstract class AbstractNotionNode implements DeclaresEffect, NodeContract
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $request = $this->request($this->resolveAccessToken($run, $config));
+        $client = $this->notionClient($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);
 
-        $body = fn (): string => json_encode($params === [] ? new \stdClass : $params, JSON_THROW_ON_ERROR);
-
-        $response = match ($method) {
-            'get' => $params === [] ? $request->get(self::BASE_URL.$endpoint) : $request->get(self::BASE_URL.$endpoint, $params),
-            'patch' => $request->withBody($body(), 'application/json')->patch(self::BASE_URL.$endpoint),
-            'delete' => $request->delete(self::BASE_URL.$endpoint),
-            default => $request->withBody($body(), 'application/json')->post(self::BASE_URL.$endpoint),
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'delete' => $client->delete($endpoint),
+            default => $client->request($method, $endpoint, body: $params),
         };
-
-        if ($response->failed()) {
-            $message = $response->json('message') ?? $response->body();
-
-            throw new RuntimeException("Notion API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
     }
 
-    private function request(string $token): PendingRequest
+    /**
+     * Asks Notion which workspace the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        return Http::withToken($token)->withHeaders(['Notion-Version' => self::API_VERSION])->acceptJson()->timeout(30);
+        $response = NotionClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/me');
+        $account = $response->json('bot.workspace_name') ?? $response->json('name');
+
+        return $check->fromResponse($response, is_string($account) ? $account : null);
     }
 }

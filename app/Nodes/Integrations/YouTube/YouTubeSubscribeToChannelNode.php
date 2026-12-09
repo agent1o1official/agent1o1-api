@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Subscribe to Channel', 'Subscribes the connected account to a channel.', ActionEffect::Write)]
 class YouTubeSubscribeToChannelNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_subscribe_to_channel';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Subscribe to Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Subscribes the connected account to a channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::text('Channel ID or @handle', null, '@YouTubeCreators'),
-            ],
+            'channel' => Field::required(Field::text('Channel ID or @handle', null, '@YouTubeCreators')),
         ];
     }
 
@@ -44,7 +21,7 @@ class YouTubeSubscribeToChannelNode extends AbstractYouTubeNode
     {
         $channelId = $this->resolveChannelId($run, $config, (string) $config['channel']);
 
-        $response = $this->post($run, '/subscriptions?part=snippet', $config, [
+        $response = $this->youTubeClient($run, $config)->post('/subscriptions?part=snippet', [
             'snippet' => ['resourceId' => ['kind' => 'youtube#channel', 'channelId' => $channelId]],
         ]);
 

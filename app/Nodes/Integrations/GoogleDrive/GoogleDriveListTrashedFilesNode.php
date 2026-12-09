@@ -2,11 +2,12 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
 /**
@@ -19,6 +20,7 @@ use RuntimeException;
  * files that are now trashed or gone. A changed file is reported once per
  * change, so trashing, restoring and trashing again fires twice.
  */
+#[Node('List Trashed Files', 'Lists the files in the trash. As a trigger it fires when a file is trashed or permanently deleted.', ActionEffect::Read)]
 class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements KeepsTriggerState, SupportsTriggerMode
 {
     /**
@@ -32,37 +34,12 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
      */
     private const int MAX_PAGES = 5;
 
-    public function type(): string
-    {
-        return 'google_drive_list_trashed_files';
-    }
-
-    public function name(): string
-    {
-        return 'Google Drive: List Trashed Files';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the files in the trash. As a trigger it fires when a file is trashed or permanently deleted.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'folder_id' => Field::dynamic('In folder', 'google_drive.folders', 'Only files that were directly inside this folder. Leave empty for all of Drive.', '1AbCdEfGhIjKlMnOp'),
-                'file_type' => Field::select('File type', self::FILE_TYPES, 'Leave empty for every type.'),
-                'page_size' => Field::integer('Max results', 'The files to list. As a trigger every trashed file is reported.', 25, 1, 1000),
-            ],
+            'folder_id' => Field::dynamic('In folder', 'google_drive.folders', 'Only files that were directly inside this folder. Leave empty for all of Drive.', '1AbCdEfGhIjKlMnOp'),
+            'file_type' => Field::select('File type', self::FILE_TYPES, 'Leave empty for every type.'),
+            'page_size' => Field::integer('Max results', 'The files to list. As a trigger every trashed file is reported.', 25, 1, 1000),
         ];
     }
 

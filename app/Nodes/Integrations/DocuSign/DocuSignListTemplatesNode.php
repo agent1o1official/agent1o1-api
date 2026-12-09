@@ -2,42 +2,26 @@
 
 namespace App\Nodes\Integrations\DocuSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Templates', 'Lists your DocuSign templates with their IDs, to pick the one to send.', ActionEffect::Read)]
 class DocuSignListTemplatesNode extends AbstractDocuSignNode
 {
-    public function type(): string
-    {
-        return 'docusign_list_templates';
-    }
-
-    public function name(): string
-    {
-        return 'DocuSign: List Templates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists your DocuSign templates with their IDs, to pick the one to send.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->accountFields(),
-                'search' => Field::text('Search', 'Words in the template’s name.'),
-                'limit' => Field::integer('Most templates', null, 25, 1, 100),
-            ],
+            ...$this->accountFields(),
+            'search' => Field::text('Search', 'Words in the template’s name.'),
+            'limit' => Field::integer('Most templates', null, 25, 1, 100),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', $this->root($run, $config).'/templates', query: [
+        $body = $this->docuSignClient($run, $config)->get($this->root($run, $config).'/templates', [
             'search_text' => filled($config['search'] ?? null) ? trim((string) $config['search']) : null,
             'count' => max(1, min(100, (int) ($config['limit'] ?? 25))),
             'include' => 'recipients',

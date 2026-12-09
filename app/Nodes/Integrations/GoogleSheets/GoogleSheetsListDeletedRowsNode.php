@@ -2,13 +2,14 @@
 
 namespace App\Nodes\Integrations\GoogleSheets;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsRemovalTrigger;
 use App\Nodes\Integrations\GoogleSheets\Concerns\ReadsRowsAsTriggerItems;
-use App\Nodes\Support\Field;
 use App\Services\Triggers\PresenceTracker;
 use InvalidArgumentException;
 
@@ -23,42 +24,18 @@ use InvalidArgumentException;
  * is edited therefore counts as deleted (and appears as a new row to the
  * "added or updated" trigger).
  */
+#[Node('List Rows by Id', 'Reads the rows of a range as records keyed by the header row. As a trigger it fires when a row is deleted, found by the row\'s id column.', ActionEffect::Read)]
 class GoogleSheetsListDeletedRowsNode extends AbstractGoogleSheetsNode implements KeepsTriggerState, SupportsTriggerMode
 {
     use ActsAsRemovalTrigger;
     use ReadsRowsAsTriggerItems;
 
-    public function type(): string
-    {
-        return 'google_sheets_list_deleted_rows';
-    }
-
-    public function name(): string
-    {
-        return 'Google Sheets: List Rows by Id';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the rows of a range as records keyed by the header row. As a trigger it fires when a row is deleted, found by the row\'s id column.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['spreadsheet_id', 'range', 'id_column'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'spreadsheet_id' => Field::dynamic('Spreadsheet', 'google_sheets.spreadsheets', 'Pick a spreadsheet, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp'),
-                'range' => Field::dynamic('Sheet / range', 'google_sheets.sheets', 'Pick a sheet tab to use the whole sheet, or type an A1 range such as Sheet1!A1:D10. The first row must hold the column names.', 'Sheet1', dependsOn: ['spreadsheet_id']),
-                'id_column' => Field::text('Id column', 'The column name (from the first row) whose value is different on every row, such as "Order ID". A row counts as deleted when its value is gone from the sheet.', 'Order ID'),
-            ],
+            'spreadsheet_id' => Field::required(Field::dynamic('Spreadsheet', 'google_sheets.spreadsheets', 'Pick a spreadsheet, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp')),
+            'range' => Field::required(Field::dynamic('Sheet / range', 'google_sheets.sheets', 'Pick a sheet tab to use the whole sheet, or type an A1 range such as Sheet1!A1:D10. The first row must hold the column names.', 'Sheet1', dependsOn: ['spreadsheet_id'])),
+            'id_column' => Field::required(Field::text('Id column', 'The column name (from the first row) whose value is different on every row, such as "Order ID". A row counts as deleted when its value is gone from the sheet.', 'Order ID')),
         ];
     }
 

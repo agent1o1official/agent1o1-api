@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Locations', 'Lists the places the store keeps stock.', ActionEffect::Read)]
 class ShopifyListLocationsNode extends AbstractShopifyNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'shopify_list_locations';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: List Locations';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the places the store keeps stock.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,16 +2,21 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Mailchimp\MailchimpClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the
@@ -23,19 +28,17 @@ use stdClass;
  * "subscriber hash"): the nodes take the email and work the hash out, so
  * "Alice@Example.com" and "alice@example.com" are the same person.
  */
-abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'mailchimp', name: 'Mailchimp')]
+abstract class AbstractMailchimpNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
      * The most records Mailchimp returns in one page.
      */
     protected const int PAGE_SIZE = 1000;
-
-    public function category(): string
-    {
-        return 'mailchimp';
-    }
 
     /**
      * The API host for a key, from the data center it ends with.
@@ -44,11 +47,7 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
      */
     public static function baseUrl(string $apiKey): string
     {
-        $datacenter = str_contains($apiKey, '-') ? substr(strrchr($apiKey, '-'), 1) : '';
-
-        return preg_match('/^[a-z]{2,4}\d{1,3}$/', $datacenter) === 1
-            ? "https://{$datacenter}.api.mailchimp.com/3.0"
-            : throw new InvalidArgumentException('A Mailchimp API key ends with its data center, like -us21. Copy the whole key.');
+        return MailchimpClient::hostFor($apiKey);
     }
 
     /**
@@ -62,14 +61,15 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
      */
     protected function mailchimp(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $key = $this->resolveAccessToken($run, $config);
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
+        return $this->decode($this->mailchimpClient($run, $config)->send($method, $path, $query, $body));
+    }
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return $this->decode(Http::withBasicAuth('flows', $key)->acceptJson()->timeout(60)->send(strtoupper($method), self::baseUrl($key).$path, $options));
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function mailchimpClient(Run $run, array $config): MailchimpClient
+    {
+        return MailchimpClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -77,19 +77,9 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        MailchimpClient::check($response);
 
-        $detail = collect((array) $response->json('errors'))->map(fn (mixed $item): string => is_array($item) ? trim(($item['field'] ?? '').' '.($item['message'] ?? '')) : '')->filter()->implode('; ');
-        $message = (string) ($response->json('detail') ?? $response->json('title') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Mailchimp: the API key was refused.',
-            $response->status() === 429 => ' Mailchimp is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Mailchimp error: {$message}".($detail !== '' ? " ({$detail})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -141,18 +131,6 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * A campaign id.
      *
      * @param  array<string, mixed>  $config
@@ -164,16 +142,6 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
         $value = trim((string) ($config[$key] ?? ''));
 
         return preg_match('/^[0-9a-f]{8,12}$/i', $value) === 1 ? $value : throw new InvalidArgumentException('Pick a campaign, or give its id (about ten letters and digits).');
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -353,5 +321,22 @@ abstract class AbstractMailchimpNode implements DeclaresEffect, NodeContract
     protected function campaignField(string $description = 'Pick a campaign, or give its id.'): array
     {
         return Field::dynamic('Campaign', 'mailchimp.campaigns', $description, 'March newsletter');
+    }
+
+    /**
+     * Reads the Mailchimp account in the data center the key names.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        try {
+            $client = MailchimpClient::withToken($check->apiKey());
+            $client->url('/');
+        } catch (InvalidArgumentException $exception) {
+            return $check->failed($exception->getMessage());
+        }
+
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/');
+
+        return $check->fromResponse($response, $response->json('account_name'));
     }
 }

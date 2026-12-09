@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Contact', 'Reads a customer or vendor. Says whether it exists.', ActionEffect::Read)]
 class ZohoBooksGetContactNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_get_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Get Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a customer or vendor. Says whether it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact_id' => Field::text('Contact id', 'An id from a previous step (a long number).'),
-            ],
+            'contact_id' => Field::required(Field::text('Contact id', 'An id from a previous step (a long number).')),
         ];
     }
 

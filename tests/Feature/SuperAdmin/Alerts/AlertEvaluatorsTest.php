@@ -98,7 +98,7 @@ it('flags a burst of payment failures', function () {
     $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
 
     foreach (range(1, 3) as $i) {
-        Subscription::query()->create(['workspace_id' => app(WorkspaceService::class)->create(User::factory()->create(), ['name' => "W{$i}"])->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => "sub_{$i}", 'status' => 'past_due', 'gateway_price' => 'price_x', 'dunning_started_at' => now()->subHour()]);
+        (new Subscription)->forceFill(['workspace_id' => app(WorkspaceService::class)->create(User::factory()->create(), ['name' => "W{$i}"])->id, 'type' => 'default', 'gateway' => 'stripe', 'gateway_id' => "sub_{$i}", 'status' => 'past_due', 'gateway_price' => 'price_x', 'dunning_started_at' => now()->subHour()])->save();
     }
 
     expect(dryRun('payment_failures')['would_fire'])->toBe(1);

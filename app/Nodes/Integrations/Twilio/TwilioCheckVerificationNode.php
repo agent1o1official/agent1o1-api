@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 use RuntimeException;
 
+#[Node('Check Verification Code', 'Checks the code a person typed. `valid` is true only when it is right (and not expired).', ActionEffect::External)]
 class TwilioCheckVerificationNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_check_verification';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Check Verification Code';
-    }
-
-    public function description(): string
-    {
-        return 'Checks the code a person typed. `valid` is true only when it is right (and not expired).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['service_sid', 'to', 'code'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'service_sid' => Field::dynamic('Verify service', 'twilio.verify_services', 'The Verify service to use. Create one in the Twilio Console under Verify > Services.', 'VA...'),
-                'to' => Field::text('To', 'The same number or address the code was sent to.', '+14155550199'),
-                'code' => Field::text('Code', 'What the person typed (4 to 10 digits).', '123456'),
-            ],
+            'service_sid' => Field::required(Field::dynamic('Verify service', 'twilio.verify_services', 'The Verify service to use. Create one in the Twilio Console under Verify > Services.', 'VA...')),
+            'to' => Field::required(Field::text('To', 'The same number or address the code was sent to.', '+14155550199')),
+            'code' => Field::required(Field::text('Code', 'What the person typed (4 to 10 digits).', '123456')),
         ];
     }
 

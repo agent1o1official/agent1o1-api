@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Unschedule Campaign', 'Takes a scheduled campaign back to a draft.', ActionEffect::Write)]
 class MailchimpUnscheduleCampaignNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_unschedule_campaign';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Unschedule Campaign';
-    }
-
-    public function description(): string
-    {
-        return 'Takes a scheduled campaign back to a draft.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['campaign_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'campaign_id' => $this->campaignField(),
-            ],
+            'campaign_id' => Field::required($this->campaignField()),
         ];
     }
 

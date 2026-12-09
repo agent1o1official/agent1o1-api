@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Channel', 'Gets a channel or thread: its name, kind, topic and settings.', ActionEffect::Read)]
 class DiscordGetChannelNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_get_channel';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Get Channel';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a channel or thread: its name, kind, topic and settings.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-            ],
+            'channel_id' => Field::required($this->channelField()),
         ];
     }
 

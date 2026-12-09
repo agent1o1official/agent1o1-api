@@ -2,40 +2,23 @@
 
 namespace App\Nodes\Integrations\Tavily;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Agents\UntrustedContent;
 use InvalidArgumentException;
 
+#[Node('Extract Pages', 'Reads the full text of up to ten web pages, including ones a plain fetch cannot, and returns each as clean text.', ActionEffect::Read)]
 class TavilyExtractNode extends AbstractTavilyNode
 {
     private const int MAX_URLS = 10;
 
-    public function type(): string
-    {
-        return 'tavily_extract';
-    }
-
-    public function name(): string
-    {
-        return 'Tavily: Extract Pages';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the full text of up to ten web pages, including ones a plain fetch cannot, and returns each as clean text.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['urls'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'urls' => Field::list('Pages', 'The web addresses to read (up to '.self::MAX_URLS.'). Use {{templates}} to take them from an earlier step.', 'https://example.com/article'),
-                'depth' => Field::advanced(Field::select('Depth', ['basic' => 'Basic', 'advanced' => 'Advanced (tables and embedded content, costs more)'], null, 'basic')),
-            ],
+            'urls' => Field::required(Field::list('Pages', 'The web addresses to read (up to '.self::MAX_URLS.'). Use {{templates}} to take them from an earlier step.', 'https://example.com/article')),
+            'depth' => Field::advanced(Field::select('Depth', ['basic' => 'Basic', 'advanced' => 'Advanced (tables and embedded content, costs more)'], null, 'basic')),
         ];
     }
 
@@ -64,7 +47,7 @@ class TavilyExtractNode extends AbstractTavilyNode
             throw new InvalidArgumentException('Read at most '.self::MAX_URLS.' pages at a time.');
         }
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/extract', [
+        $body = $this->tavilyClient($run, $config)->post('/extract', [
             'urls' => $urls,
             'extract_depth' => ($config['depth'] ?? 'basic') === 'advanced' ? 'advanced' : 'basic',
         ]);

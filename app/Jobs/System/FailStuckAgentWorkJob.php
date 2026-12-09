@@ -7,7 +7,6 @@ use App\Enums\RunStatus;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentSessionEvaluation;
 use App\Models\Agents\ReflectionRun;
-use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,7 +53,7 @@ class FailStuckAgentWorkJob implements ShouldQueue
 
                 // The record fails with its in-flight runs; a run whose record
                 // is gone is failed on its own.
-                $record !== null && in_array(HasLifecycle::class, class_uses_recursive($record), true)
+                $record !== null && method_exists($record, 'closeOutFailed')
                     ? $record->closeOutFailed($stopped)
                     : $run->markFailed($stopped);
             });

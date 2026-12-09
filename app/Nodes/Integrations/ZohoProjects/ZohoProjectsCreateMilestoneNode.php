@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Milestone', 'Adds a milestone to a project.', ActionEffect::External)]
 class ZohoProjectsCreateMilestoneNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_create_milestone';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Create Milestone';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a milestone to a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'name', 'end_date'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'name' => Field::text('Name', null, 'Beta release'),
-                'start_date' => Field::datetime('Start', 'Empty is the end date.'),
-                'end_date' => Field::datetime('End'),
-                'owner_id' => Field::advanced($this->userField('Owner')),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'name' => Field::required(Field::text('Name', null, 'Beta release')),
+            'start_date' => Field::datetime('Start', 'Empty is the end date.'),
+            'end_date' => Field::required(Field::datetime('End')),
+            'owner_id' => Field::advanced($this->userField('Owner')),
         ];
     }
 

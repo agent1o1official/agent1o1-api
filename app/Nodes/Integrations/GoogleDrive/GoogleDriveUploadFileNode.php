@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Upload File', 'Creates a text file (a note, CSV, JSON or HTML page) in Drive.', ActionEffect::Write)]
 class GoogleDriveUploadFileNode extends AbstractGoogleDriveNode
 {
-    public function type(): string
-    {
-        return 'google_drive_upload_file';
-    }
-
-    public function name(): string
-    {
-        return 'Google Drive: Upload File';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a text file (a note, CSV, JSON or HTML page) in Drive.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('File name', 'Include the extension.', 'report.csv'),
-                'content' => Field::textarea('File content', 'The text the file holds.'),
-                'mime_type' => Field::select('File type', [
-                    'text/plain' => 'Plain text',
-                    'text/csv' => 'CSV',
-                    'application/json' => 'JSON',
-                    'text/html' => 'HTML',
-                    'text/markdown' => 'Markdown',
-                ], null, 'text/plain'),
-                'parent_id' => Field::dynamic('Folder', 'google_drive.folders', 'Leave empty to save it in My Drive.', '1AbCdEfGhIjKlMnOp'),
-            ],
+            'name' => Field::required(Field::text('File name', 'Include the extension.', 'report.csv')),
+            'content' => Field::required(Field::textarea('File content', 'The text the file holds.')),
+            'mime_type' => Field::select('File type', [
+                'text/plain' => 'Plain text',
+                'text/csv' => 'CSV',
+                'application/json' => 'JSON',
+                'text/html' => 'HTML',
+                'text/markdown' => 'Markdown',
+            ], null, 'text/plain'),
+            'parent_id' => Field::dynamic('Folder', 'google_drive.folders', 'Leave empty to save it in My Drive.', '1AbCdEfGhIjKlMnOp'),
         ];
     }
 

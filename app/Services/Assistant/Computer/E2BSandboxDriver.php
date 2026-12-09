@@ -2,9 +2,9 @@
 
 namespace App\Services\Assistant\Computer;
 
-use Illuminate\Http\Client\PendingRequest;
+use App\Integrations\E2B\E2BClient;
+use App\Integrations\E2B\E2BSandboxClient;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
@@ -20,7 +20,7 @@ class E2BSandboxDriver implements SandboxDriver
 
     public function create(int $idleSeconds): array
     {
-        $response = $this->api()->post('/sandboxes', [
+        $response = $this->api()->send('POST', '/sandboxes', body: [
             'templateID' => config('assistant.sandbox.template'),
             'timeout' => $idleSeconds,
         ]);
@@ -38,8 +38,8 @@ class E2BSandboxDriver implements SandboxDriver
         $started = microtime(true);
 
         $response = $this->sandbox($accessToken)
-            ->timeout($timeoutSeconds + 10)
-            ->post($this->host($id, self::CODE_PORT).'/execute', ['code' => $code, 'language' => $language]);
+            ->withTimeout($timeoutSeconds + 10)
+            ->send('POST', $this->host($id, self::CODE_PORT).'/execute', body: ['code' => $code, 'language' => $language]);
 
         $this->ensureAlive($response);
         $this->ensureOk($response, 'run code');
@@ -69,7 +69,7 @@ class E2BSandboxDriver implements SandboxDriver
 
     public function readFile(string $id, ?string $accessToken, string $path, int $maxBytes): string
     {
-        $response = $this->sandbox($accessToken)->timeout(60)->get($this->host($id, self::FILES_PORT).'/files', ['path' => $path]);
+        $response = $this->sandbox($accessToken)->withTimeout(60)->send('GET', $this->host($id, self::FILES_PORT).'/files', ['path' => $path]);
 
         $this->ensureAlive($response);
 
@@ -88,22 +88,19 @@ class E2BSandboxDriver implements SandboxDriver
 
     public function keepAlive(string $id, int $idleSeconds): void
     {
-        $response = $this->api()->post("/sandboxes/{$id}/timeout", ['timeout' => $idleSeconds]);
+        $response = $this->api()->send('POST', "/sandboxes/{$id}/timeout", body: ['timeout' => $idleSeconds]);
 
         $this->ensureAlive($response);
     }
 
-    private function api(): PendingRequest
+    private function api(): E2BClient
     {
-        return Http::baseUrl((string) config('assistant.sandbox.api_url'))
-            ->withHeaders(['X-API-Key' => (string) config('assistant.sandbox.api_key')])
-            ->acceptJson()
-            ->timeout(30);
+        return E2BClient::withToken((string) config('assistant.sandbox.api_key'));
     }
 
-    private function sandbox(?string $accessToken): PendingRequest
+    private function sandbox(?string $accessToken): E2BSandboxClient
     {
-        return Http::withHeaders(array_filter(['X-Access-Token' => $accessToken]));
+        return E2BSandboxClient::withToken((string) $accessToken);
     }
 
     private function host(string $id, int $port): string

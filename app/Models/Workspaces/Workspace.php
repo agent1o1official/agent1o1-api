@@ -520,7 +520,7 @@ class Workspace extends Model
      */
     public function billingGateway(): ?PaymentGateway
     {
-        return $this->subscription()?->gateway
+        return $this->subscription()->gateway
             ?? $this->billingCustomers()->latest()->first()?->gateway;
     }
 

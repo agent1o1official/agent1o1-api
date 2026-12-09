@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Fork Repository', 'Forks a repository to the connected account or an organization.', ActionEffect::Write)]
 class GitHubForkRepositoryNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_fork_repository';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Fork Repository';
-    }
-
-    public function description(): string
-    {
-        return 'Forks a repository to the connected account or an organization.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'organization' => Field::text('Organization', 'Leave empty to fork to your own account.', 'acme'),
-                'name' => Field::text('Name of the fork', 'Defaults to the original name.'),
-                'default_branch_only' => Field::boolean('Copy only the default branch'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'organization' => Field::text('Organization', 'Leave empty to fork to your own account.', 'acme'),
+            'name' => Field::text('Name of the fork', 'Defaults to the original name.'),
+            'default_branch_only' => Field::boolean('Copy only the default branch'),
         ];
     }
 

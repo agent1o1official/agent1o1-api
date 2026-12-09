@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Projects', 'Lists the projects of a workspace.', ActionEffect::Read)]
 class AsanaListProjectsNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_projects';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Projects';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the projects of a workspace.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'include_archived' => Field::advanced(Field::boolean('Include archived projects', null, false)),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'include_archived' => Field::advanced(Field::boolean('Include archived projects', null, false)),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

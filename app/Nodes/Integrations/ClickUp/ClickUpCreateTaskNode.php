@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Task', 'Creates a task in a list, with a status, priority, assignees and dates.', ActionEffect::Write)]
 class ClickUpCreateTaskNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_create_task';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Create Task';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a task in a list, with a status, priority, assignees and dates.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

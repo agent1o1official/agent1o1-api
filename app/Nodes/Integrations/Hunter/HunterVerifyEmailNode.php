@@ -2,36 +2,19 @@
 
 namespace App\Nodes\Integrations\Hunter;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Verify Email', 'Checks whether an email address is real and deliverable before you send to it, and flags disposable and catch-all addresses.', ActionEffect::Read)]
 class HunterVerifyEmailNode extends AbstractHunterNode
 {
-    public function type(): string
-    {
-        return 'hunter_verify_email';
-    }
-
-    public function name(): string
-    {
-        return 'Hunter: Verify Email';
-    }
-
-    public function description(): string
-    {
-        return 'Checks whether an email address is real and deliverable before you send to it, and flags disposable and catch-all addresses.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email address', 'Use {{templates}} to take it from an earlier step.', 'ada@example.com'),
-            ],
+            'email' => Field::required(Field::text('Email address', 'Use {{templates}} to take it from an earlier step.', 'ada@example.com')),
         ];
     }
 
@@ -59,7 +42,7 @@ class HunterVerifyEmailNode extends AbstractHunterNode
             throw new InvalidArgumentException('“'.$email.'” is not an email address.');
         }
 
-        $data = $this->data($this->call($run, $config, 'GET', self::API_URL.'/email-verifier', query: ['email' => $email]));
+        $data = $this->data($this->hunterClient($run, $config)->get('/email-verifier', ['email' => $email]));
         $result = (string) ($data['result'] ?? '');
         $result = in_array($result, ['deliverable', 'undeliverable', 'risky'], true) ? $result : 'risky';
 

@@ -42,8 +42,7 @@ class SkillDraftController extends Controller
 
         [$provider] = $byok->apply($modelCatalog->providerChain($catalog->slug), null, $workspace->id, $request->user()->id);
 
-        $submission = $prompts->run($workspace, new SkillDraftAgent, $request->validated('prompt'), CreditTransactionType::SkillDraft, 'Skill draft', $provider)
-            ->submission(SubmitSkillDraftTool::NAME);
+        $submission = $prompts->submission($workspace, new SkillDraftAgent, SubmitSkillDraftTool::NAME, $request->validated('prompt'), CreditTransactionType::SkillDraft, 'Skill draft', $provider);
 
         return ApiResponse::success(['draft' => $this->normalize($submission)]);
     }

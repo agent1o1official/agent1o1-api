@@ -2,47 +2,25 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Customer', 'Creates a customer. Needs an email address or a phone number.', ActionEffect::Write)]
 class ShopifyCreateCustomerNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_create_customer';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Create Customer';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a customer. Needs an email address or a phone number.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone', 'With the country code, like +14155550123.')),
-                'tags' => Field::advanced(Field::list('Tags')),
-                'note' => Field::advanced(Field::text('Note')),
-                'accepts_marketing' => Field::advanced(Field::select('Email marketing', ['' => 'Leave as it is', 'true' => 'Subscribed', 'false' => 'Not subscribed'])),
-            ],
+            'email' => Field::text('Email', null, 'ada@example.com'),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone', 'With the country code, like +14155550123.')),
+            'tags' => Field::advanced(Field::list('Tags')),
+            'note' => Field::advanced(Field::text('Note')),
+            'accepts_marketing' => Field::advanced(Field::select('Email marketing', ['' => 'Leave as it is', 'true' => 'Subscribed', 'false' => 'Not subscribed'])),
         ];
     }
 

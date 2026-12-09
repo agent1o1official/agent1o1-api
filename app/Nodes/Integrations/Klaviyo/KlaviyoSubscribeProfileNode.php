@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Klaviyo;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Subscribe Profile', 'Subscribes a person to marketing email (and optionally text) on a list, creating the profile if needed. Only use it for people who agreed to hear from you. Klaviyo processes it in the background.', ActionEffect::External)]
 class KlaviyoSubscribeProfileNode extends AbstractKlaviyoNode
 {
-    public function type(): string
-    {
-        return 'klaviyo_subscribe_profile';
-    }
-
-    public function name(): string
-    {
-        return 'Klaviyo: Subscribe Profile';
-    }
-
-    public function description(): string
-    {
-        return 'Subscribes a person to marketing email (and optionally text) on a list, creating the profile if needed. Only use it for people who agreed to hear from you. Klaviyo processes it in the background.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'phone' => Field::advanced(Field::text('Phone', 'International format. Needed to subscribe them to text messages.')),
-                'sms' => Field::advanced(Field::boolean('Also subscribe to text messages', 'Only if they agreed to texts.')),
-                'source' => Field::advanced(Field::text('Where they signed up', 'Recorded as the consent source.', 'Flows')),
-            ],
+            'list_id' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
+            'phone' => Field::advanced(Field::text('Phone', 'International format. Needed to subscribe them to text messages.')),
+            'sms' => Field::advanced(Field::boolean('Also subscribe to text messages', 'Only if they agreed to texts.')),
+            'source' => Field::advanced(Field::text('Where they signed up', 'Recorded as the consent source.', 'Flows')),
         ];
     }
 

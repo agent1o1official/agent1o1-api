@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Conversation', 'Lists the messages of a ticket (customer mails, agent replies, forwards), oldest first.', ActionEffect::Read)]
 class ZohoDeskListThreadsNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_list_threads';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: List Conversation';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the messages of a ticket (customer mails, agent replies, forwards), oldest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['ticket_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'ticket_id' => Field::text('Ticket id', 'An id from a previous step (a long number).'),
-                'limit' => Field::integer('Max results', null, 50, 1, 200),
-            ],
+            'ticket_id' => Field::required(Field::text('Ticket id', 'An id from a previous step (a long number).')),
+            'limit' => Field::integer('Max results', null, 50, 1, 200),
         ];
     }
 

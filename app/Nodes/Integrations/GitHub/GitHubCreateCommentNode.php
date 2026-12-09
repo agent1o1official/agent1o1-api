@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Comment', 'Adds a comment to an issue or pull request.', ActionEffect::External)]
 class GitHubCreateCommentNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_create_comment';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Create Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a comment to an issue or pull request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'issue_number', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'issue_number' => Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer'),
-                'body' => Field::textarea('Comment', 'Markdown supported.'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'issue_number' => Field::required(Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer')),
+            'body' => Field::required(Field::textarea('Comment', 'Markdown supported.')),
         ];
     }
 

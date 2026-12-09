@@ -2,9 +2,10 @@
 
 namespace App\Nodes\Integrations\GoogleDrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -13,6 +14,7 @@ use RuntimeException;
  * text files as they are. Binary files (PDFs, images, Office files) can't
  * be read as text and are refused.
  */
+#[Node('Read File Text', 'Reads a file\'s text: Google Docs and Slides as plain text, Sheets as CSV, text files as they are.', ActionEffect::Read)]
 class GoogleDriveExportFileNode extends AbstractGoogleDriveNode
 {
     private const array EXPORTS = [
@@ -25,35 +27,10 @@ class GoogleDriveExportFileNode extends AbstractGoogleDriveNode
 
     private const int MAX_CHARS = 200000;
 
-    public function type(): string
-    {
-        return 'google_drive_export_file';
-    }
-
-    public function name(): string
-    {
-        return 'Google Drive: Read File Text';
-    }
-
-    public function description(): string
-    {
-        return "Reads a file's text: Google Docs and Slides as plain text, Sheets as CSV, text files as they are.";
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['file_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'file_id' => Field::dynamic('File', 'google_drive.files', 'Pick a file, or enter a Drive file ID.', '1AbCdEfGhIjKlMnOp'),
-            ],
+            'file_id' => Field::required(Field::dynamic('File', 'google_drive.files', 'Pick a file, or enter a Drive file ID.', '1AbCdEfGhIjKlMnOp')),
         ];
     }
 

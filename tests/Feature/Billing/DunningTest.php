@@ -133,7 +133,7 @@ it('escalates the notification wording on a repeat failure', function () {
     );
 });
 
-it('tells the customer when stripe will retry', function () {
+it('tells the customer when the payment will be retried', function () {
     Notification::fake();
     subscribedWorkspace();
 
@@ -145,7 +145,7 @@ it('tells the customer when stripe will retry', function () {
     Notification::assertSentTo(
         User::first(),
         PaymentFailedNotification::class,
-        fn (PaymentFailedNotification $n): bool => str_contains((string) $n->body, 'Stripe will try again on'),
+        fn (PaymentFailedNotification $n): bool => str_contains((string) $n->body, 'We will try again on'),
     );
 });
 

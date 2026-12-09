@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Search Leads', 'Finds leads by words in any field, or by one field\'s value.', ActionEffect::Read)]
 class ZohoSearchLeadsNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_search_leads';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Search Leads';
-    }
-
-    public function description(): string
-    {
-        return 'Finds leads by words in any field, or by one field\'s value.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'word' => Field::text('Words', 'Looked for in the usual fields. Leave empty to search by a field instead.', 'acme'),
-                'field' => Field::advanced(Field::text('Field', 'An API name, e.g. Email.')),
-                'operator' => Field::advanced(Field::select('Is', ['equals' => 'Equal to', 'not_equal' => 'Not equal to', 'starts_with' => 'Starts with', 'contains' => 'Contains', 'greater_than' => 'Greater than', 'less_than' => 'Less than'], null, 'equals')),
-                'value' => Field::advanced(Field::text('Value')),
-                'read_fields' => Field::advanced(Field::list('More fields to read', 'API names, one per row.')),
-                'limit' => Field::integer('Max results', null, 25, 1, 200),
-            ],
+            'word' => Field::text('Words', 'Looked for in the usual fields. Leave empty to search by a field instead.', 'acme'),
+            'field' => Field::advanced(Field::text('Field', 'An API name, e.g. Email.')),
+            'operator' => Field::advanced(Field::select('Is', ['equals' => 'Equal to', 'not_equal' => 'Not equal to', 'starts_with' => 'Starts with', 'contains' => 'Contains', 'greater_than' => 'Greater than', 'less_than' => 'Less than'], null, 'equals')),
+            'value' => Field::advanced(Field::text('Value')),
+            'read_fields' => Field::advanced(Field::list('More fields to read', 'API names, one per row.')),
+            'limit' => Field::integer('Max results', null, 25, 1, 200),
         ];
     }
 

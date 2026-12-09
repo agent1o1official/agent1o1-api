@@ -14,11 +14,16 @@ USER www-data
 WORKDIR /var/www/html
 
 COPY --chown=www-data:www-data composer.json composer.lock ./
+# Local packages installed through Composer's path repository.
+COPY --chown=www-data:www-data packages/ packages/
 RUN composer install --no-dev --no-interaction \
     --prefer-dist --no-scripts --no-autoloader
 
 COPY --chown=www-data:www-data . .
 RUN composer dump-autoload --optimize --no-dev
+
+# Node Kit's node manifest, so workers don't scan app/Nodes on boot.
+RUN php artisan nodes:cache
 
 # No CMD: image default boots nginx + fpm.
 # Image's built-in Docker HEALTHCHECK now curls /up (Laravel), not just nginx.

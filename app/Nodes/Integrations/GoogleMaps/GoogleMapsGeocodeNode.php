@@ -2,39 +2,23 @@
 
 namespace App\Nodes\Integrations\GoogleMaps;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
+use App\Integrations\GoogleMaps\GoogleMapsClient;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Geocode Address', 'Turns an address into coordinates, or coordinates into an address, and tidies it into street, city, region and country.', ActionEffect::Read)]
 class GoogleMapsGeocodeNode extends AbstractGoogleMapsNode
 {
-    public function type(): string
-    {
-        return 'google_maps_geocode';
-    }
-
-    public function name(): string
-    {
-        return 'Google Maps: Geocode Address';
-    }
-
-    public function description(): string
-    {
-        return 'Turns an address into coordinates, or coordinates into an address, and tidies it into street, city, region and country.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'address' => Field::text('Address', 'An address to find the coordinates of. Leave empty to look up coordinates instead.', '1600 Amphitheatre Parkway, Mountain View'),
-                'latitude' => Field::text('Latitude', 'Reverse lookup: with the longitude, finds the address.', '37.4220'),
-                'longitude' => Field::text('Longitude', null, '-122.0841'),
-                'region' => Field::advanced(Field::text('Favour this country', 'A two-letter country code to prefer when an address is ambiguous.', 'GB')),
-            ],
+            'address' => Field::text('Address', 'An address to find the coordinates of. Leave empty to look up coordinates instead.', '1600 Amphitheatre Parkway, Mountain View'),
+            'latitude' => Field::text('Latitude', 'Reverse lookup: with the longitude, finds the address.', '37.4220'),
+            'longitude' => Field::text('Longitude', null, '-122.0841'),
+            'region' => Field::advanced(Field::text('Favour this country', 'A two-letter country code to prefer when an address is ambiguous.', 'GB')),
         ];
     }
 
@@ -74,7 +58,7 @@ class GoogleMapsGeocodeNode extends AbstractGoogleMapsNode
             throw new InvalidArgumentException('The latitude must be between -90 and 90 and the longitude between -180 and 180.');
         }
 
-        $body = $this->call($run, $config, 'GET', self::GEOCODE_URL, query: [
+        $body = $this->googleMapsClient($run, $config)->get(GoogleMapsClient::GEOCODE_URL, [
             ...($address !== '' ? ['address' => $address] : ['latlng' => "{$latitude},{$longitude}"]),
             'region' => filled($config['region'] ?? null) ? strtolower(trim((string) $config['region'])) : null,
             // The key travels in the query for Geocoding, which does not read the header.

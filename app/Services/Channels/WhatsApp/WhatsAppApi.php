@@ -2,10 +2,11 @@
 
 namespace App\Services\Channels\WhatsApp;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use App\Integrations\WhatsApp\WhatsAppClient;
 use App\Models\Channels\WhatsAppNumber;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -17,8 +18,6 @@ use Illuminate\Support\Str;
  */
 class WhatsAppApi
 {
-    public const string BASE = 'https://graph.facebook.com/v21.0/';
-
     public const int MAX_TEXT = 4096;
 
     /**
@@ -92,13 +91,15 @@ class WhatsAppApi
             throw new ChannelApiException('whatsapp', 'media', 'too_large');
         }
 
-        $response = $url === '' ? null : Http::withToken((string) $number->access_token)->timeout(20)->get($url);
-
-        if ($response === null || ! $response->successful()) {
-            throw new ChannelApiException('whatsapp', 'media', 'http_'.($response?->status() ?? 0));
+        if ($url === '') {
+            throw new ChannelApiException('whatsapp', 'media', 'http_0');
         }
 
-        return $response->body();
+        try {
+            return WhatsAppClient::withToken((string) $number->access_token)->withTimeout(20)->download($url)->content;
+        } catch (ApiRequestFailed $e) {
+            throw new ChannelApiException('whatsapp', 'media', "http_{$e->status()}");
+        }
     }
 
     /**
@@ -121,8 +122,7 @@ class WhatsAppApi
 
     private function call(string $accessToken, string $method, string $path, array $body = []): Response
     {
-        $request = Http::withToken($accessToken)->timeout(15)->asJson();
-        $response = $method === 'get' ? $request->get(self::BASE.$path) : $request->post(self::BASE.$path, $body);
+        $response = WhatsAppClient::withToken($accessToken)->withTimeout(15)->send(strtoupper($method), '/'.$path, body: $method === 'get' ? null : $body);
 
         $code = (int) $response->json('error.code');
 

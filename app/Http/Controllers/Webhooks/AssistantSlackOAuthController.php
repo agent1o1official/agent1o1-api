@@ -2,13 +2,14 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use Agent1o1\ApiClient\BodyFormat;
 use App\Http\Controllers\Controller;
+use App\Integrations\Slack\SlackClient;
 use App\Models\Assistant\AssistantSlackInstall;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
@@ -37,7 +38,7 @@ class AssistantSlackOAuthController extends Controller
             return redirect()->away($this->withOutcome($back, 'cancelled'));
         }
 
-        $response = Http::asForm()->post('https://slack.com/api/oauth.v2.access', [
+        $response = SlackClient::withToken('')->withBodyFormat(BodyFormat::Form)->send('POST', '/oauth.v2.access', body: [
             'client_id' => config('assistant.channels.slack.client_id'),
             'client_secret' => config('assistant.channels.slack.client_secret'),
             'code' => $request->query('code'),

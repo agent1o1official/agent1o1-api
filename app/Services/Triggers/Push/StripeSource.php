@@ -3,6 +3,8 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Stripe\StripeClient;
+use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Nodes\Integrations\Stripe\StripeListEventsNode;
@@ -25,8 +27,6 @@ use Illuminate\Http\Client\RequestException;
  */
 class StripeSource extends AbstractWatchedSource
 {
-    private const string API = 'https://api.stripe.com/v1';
-
     public function provider(): string
     {
         return 'stripe';
@@ -69,12 +69,12 @@ class StripeSource extends AbstractWatchedSource
     public function renewWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->http($credential)->get(self::API.'/webhook_endpoints/'.rawurlencode((string) $watch->external_id));
+        $response = $this->stripe($credential)->send('GET', '/webhook_endpoints/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() === 404) {
             $this->register($watch, (array) ($watch->meta['events'] ?? ['*']));
         } elseif ($response->successful() && $response->json('status') === 'disabled') {
-            $this->ok($this->http($credential)->asForm()->post(self::API.'/webhook_endpoints/'.rawurlencode((string) $watch->external_id), ['disabled' => 'false']));
+            $this->ok($this->stripe($credential)->send('POST', '/webhook_endpoints/'.rawurlencode((string) $watch->external_id), body: ['disabled' => 'false']));
         } else {
             $this->ok($response);
         }
@@ -84,7 +84,7 @@ class StripeSource extends AbstractWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->http($this->credentialOf($watch))->asForm()->delete(self::API.'/webhook_endpoints/'.rawurlencode((string) $watch->external_id));
+        $response = $this->stripe($this->credentialOf($watch))->send('DELETE', '/webhook_endpoints/'.rawurlencode((string) $watch->external_id), body: []);
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -109,7 +109,7 @@ class StripeSource extends AbstractWatchedSource
      */
     private function register(ProviderWatch $watch, array $events): void
     {
-        $response = $this->ok($this->http($this->credentialOf($watch))->asForm()->post(self::API.'/webhook_endpoints', [
+        $response = $this->ok($this->stripe($this->credentialOf($watch))->send('POST', '/webhook_endpoints', body: [
             'url' => $this->callbackUrl(),
             'enabled_events' => $events,
             'description' => 'Flows triggers',
@@ -138,5 +138,10 @@ class StripeSource extends AbstractWatchedSource
         $node = app(NodeRegistry::class)->resolve((string) $trigger->config['node_type']);
 
         return ($node instanceof StripeListEventsNode ? $node : new StripeListEventsNode)->eventTypes($this->nodeConfig($trigger));
+    }
+
+    private function stripe(ConnectorCredential $credential): StripeClient
+    {
+        return StripeClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }

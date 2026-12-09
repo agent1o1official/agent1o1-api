@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Tag Subscriber', 'Puts a tag on a subscriber, adding them to Kit first if the email is new.', ActionEffect::Write)]
 class KitTagSubscriberNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_tag_subscriber';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Tag Subscriber';
-    }
-
-    public function description(): string
-    {
-        return 'Puts a tag on a subscriber, adding them to Kit first if the email is new.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['tag_id', 'subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'tag_id' => $this->tagField(),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-            ],
+            'tag_id' => Field::required($this->tagField()),
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
         ];
     }
 

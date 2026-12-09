@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Groups', 'Lists the user groups of the Jira site.', ActionEffect::Read)]
 class JiraListGroupsNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_list_groups';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: List Groups';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the user groups of the Jira site.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'query' => Field::text('Name contains', 'Only groups whose name has this text.'),
-                'limit' => Field::integer('Max results', null, 50, 1, 500),
-            ],
+            ...$this->siteFields(),
+            'query' => Field::text('Name contains', 'Only groups whose name has this text.'),
+            'limit' => Field::integer('Max results', null, 50, 1, 500),
         ];
     }
 

@@ -2,12 +2,14 @@
 
 namespace App\Nodes\Integrations\GoogleCalendar;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -19,6 +21,8 @@ use Carbon\CarbonInterface;
  * so a calendar with a meeting at 15:00 and a 10 minute lead is looked at once
  * around 14:50 and not 600 times before it.
  */
+#[Node('List Upcoming Events', 'Lists the events starting in the next day, soonest first.', ActionEffect::Read)]
+#[Trigger('Google Calendar: Event starting soon', 'Starts the flow a set number of minutes before an event begins.', itemsPath: 'items', pollMinutes: 15)]
 class GoogleCalendarListUpcomingEventsNode extends AbstractGoogleCalendarNode implements SchedulesTriggerPolls, SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -34,39 +38,14 @@ class GoogleCalendarListUpcomingEventsNode extends AbstractGoogleCalendarNode im
      */
     private const int LATE_GRACE_SECONDS = 120;
 
-    public function type(): string
-    {
-        return 'google_calendar_list_upcoming_events';
-    }
-
-    public function name(): string
-    {
-        return 'Google Calendar: List Upcoming Events';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the events starting in the next day, soonest first.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
-                'minutes_before' => Field::integer('Minutes before the start', 'How long before an event begins the flow starts.', 15, 1, 1440),
-                'skip_all_day' => Field::boolean('Skip all-day events', 'They have no start time to count down to.', true),
-                'skip_declined' => Field::boolean('Skip events you declined', null, true),
-                'max_results' => Field::integer('Max results', null, 50, 1, 250),
-            ],
+            'calendar_id' => Field::dynamic('Calendar', 'google_calendar.calendars', 'Defaults to your primary calendar.', 'primary'),
+            'minutes_before' => Field::integer('Minutes before the start', 'How long before an event begins the flow starts.', 15, 1, 1440),
+            'skip_all_day' => Field::boolean('Skip all-day events', 'They have no start time to count down to.', true),
+            'skip_declined' => Field::boolean('Skip events you declined', null, true),
+            'max_results' => Field::integer('Max results', null, 50, 1, 250),
         ];
     }
 
@@ -83,14 +62,6 @@ class GoogleCalendarListUpcomingEventsNode extends AbstractGoogleCalendarNode im
         ]);
 
         return ['items' => $this->wanted((array) ($response['items'] ?? []), $config)];
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'items';
     }
 
     /**
@@ -158,36 +129,11 @@ class GoogleCalendarListUpcomingEventsNode extends AbstractGoogleCalendarNode im
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Google Calendar: Event starting soon';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow a set number of minutes before an event begins.';
-    }
-
-    /**
      * Read as many events as the node can.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'max_results' => 250];
-    }
-
-    /**
-     * How often to look for events added since: a new meeting can appear at
-     * any time, and a push event from Google brings this forward.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 15;
     }
 
     /**

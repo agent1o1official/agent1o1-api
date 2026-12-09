@@ -3,11 +3,10 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Mailgun\MailgunClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
@@ -145,9 +144,9 @@ class MailgunSource extends AbstractTokenWatchedSource
      *
      * @return list<string>
      */
-    private function urls(PendingRequest $http, ProviderWatch $watch, string $event): array
+    private function urls(MailgunClient $http, ProviderWatch $watch, string $event): array
     {
-        $response = $http->get($this->base($watch)."/v3/domains/{$this->domain($watch)}/webhooks/{$event}");
+        $response = $http->send('GET', "/v3/domains/{$this->domain($watch)}/webhooks/{$event}");
 
         if ($response->status() === 404) {
             return [];
@@ -165,24 +164,24 @@ class MailgunSource extends AbstractTokenWatchedSource
      * @param  list<string>  $urls
      * @param  bool  $exists  whether the event already has a webhook
      */
-    private function setUrls(PendingRequest $http, ProviderWatch $watch, string $event, array $urls, bool $exists): void
+    private function setUrls(MailgunClient $http, ProviderWatch $watch, string $event, array $urls, bool $exists): void
     {
         $body = implode('&', array_map(fn (string $url): string => 'url='.rawurlencode($url), $urls));
-        $base = $this->base($watch)."/v3/domains/{$this->domain($watch)}/webhooks";
+        $base = "/v3/domains/{$this->domain($watch)}/webhooks";
 
         if ($exists) {
-            $this->ok($http->withBody($body, 'application/x-www-form-urlencoded')->put("{$base}/{$event}"));
+            $this->ok($http->sendBody('PUT', "{$base}/{$event}", $body, MailgunClient::FORM));
 
             return;
         }
 
-        $this->ok($http->withBody('id='.rawurlencode($event).'&'.$body, 'application/x-www-form-urlencoded')->post($base));
+        $this->ok($http->sendBody('POST', $base, 'id='.rawurlencode($event).'&'.$body, MailgunClient::FORM));
     }
 
     /**
      * Take our URL off an event, and the event's webhook with it when ours was the only one.
      */
-    private function removeUrl(PendingRequest $http, ProviderWatch $watch, string $event, ?string $url = null): void
+    private function removeUrl(MailgunClient $http, ProviderWatch $watch, string $event, ?string $url = null): void
     {
         $target = $url ?? $this->urlOf($watch);
         $urls = $this->urls($http, $watch, $event);
@@ -193,7 +192,7 @@ class MailgunSource extends AbstractTokenWatchedSource
         }
 
         if ($others === []) {
-            $response = $http->delete($this->base($watch)."/v3/domains/{$this->domain($watch)}/webhooks/{$event}");
+            $response = $http->send('DELETE', "/v3/domains/{$this->domain($watch)}/webhooks/{$event}");
 
             if ($response->status() !== 404) {
                 $this->ok($response);
@@ -218,11 +217,6 @@ class MailgunSource extends AbstractTokenWatchedSource
         return (string) ($watch->meta['domain'] ?? explode('@', $watch->resource_key, 2)[1] ?? '');
     }
 
-    private function base(ProviderWatch $watch): string
-    {
-        return 'https://'.($watch->meta['host'] ?? 'api.mailgun.net');
-    }
-
     /**
      * The URL the watch gave Mailgun, or null before it has a token.
      */
@@ -242,14 +236,14 @@ class MailgunSource extends AbstractTokenWatchedSource
         return preg_match('/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/', $domain) === 1 ? $domain : null;
     }
 
-    private function mailgunHttp(ConnectorCredential $credential, ProviderWatch $watch): PendingRequest
+    private function mailgunHttp(ConnectorCredential $credential, ProviderWatch $watch): MailgunClient
     {
         $watch->meta = [
             ...(array) $watch->meta,
-            'host' => strtolower((string) ($credential->data['region'] ?? '')) === 'eu' ? 'api.eu.mailgun.net' : 'api.mailgun.net',
+            'host' => MailgunClient::hostFor((string) ($credential->data['region'] ?? '')),
             'domain' => explode('@', $watch->resource_key, 2)[1] ?? '',
         ];
 
-        return Http::withBasicAuth('api', $this->tokens->accessToken($credential))->acceptJson()->timeout(20);
+        return MailgunClient::withToken($this->tokens->accessToken($credential), ['region' => (string) ($credential->data['region'] ?? '')])->withTimeout(20);
     }
 }

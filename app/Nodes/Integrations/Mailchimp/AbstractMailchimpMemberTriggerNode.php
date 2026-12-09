@@ -2,11 +2,10 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
-use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
 /**
  * A change to the people on an audience that starts a flow: someone subscribed,
@@ -36,11 +35,6 @@ abstract class AbstractMailchimpMemberTriggerNode extends AbstractMailchimpNode 
      * they subscribed) or `last_changed`.
      */
     abstract protected function changedField(): string;
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
 
     public function configSchema(): array
     {

@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Download Attachment', 'Downloads a file attached to an issue as base64 (and as text when it is a text file).', ActionEffect::Read)]
 class JiraDownloadAttachmentNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_download_attachment';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Download Attachment';
-    }
-
-    public function description(): string
-    {
-        return 'Downloads a file attached to an issue as base64 (and as text when it is a text file).';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['attachment_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'attachment_id' => Field::text('Attachment id', 'The "id" of an attachment from Get Issue.'),
-            ],
+            ...$this->siteFields(),
+            'attachment_id' => Field::required(Field::text('Attachment id', 'The "id" of an attachment from Get Issue.')),
         ];
     }
 
@@ -52,7 +28,7 @@ class JiraDownloadAttachmentNode extends AbstractJiraNode
             throw new RuntimeException('The attachment is larger than 10 MB.');
         }
 
-        $response = $this->http($this->resolveAccessToken($run, $config))->accept('*/*')->get($this->url($run, $config, '/attachment/content/'.rawurlencode($id)));
+        $response = $this->jiraClient($run, $config)->send('GET', $this->sitePath($run, $config, '/attachment/content/'.rawurlencode($id)), headers: ['Accept' => '*/*']);
         $this->assertOk($response, 'attachment content');
 
         $bytes = $response->body();

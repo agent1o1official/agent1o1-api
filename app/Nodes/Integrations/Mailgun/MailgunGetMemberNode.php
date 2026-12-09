@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get List Member', 'Reads a person on a mailing list. Says whether they are on it.', ActionEffect::Read)]
 class MailgunGetMemberNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_get_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Get List Member';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a person on a mailing list. Says whether they are on it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list' => $this->listField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list' => Field::required($this->listField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

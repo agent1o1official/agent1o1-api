@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Str;
 
+#[Node('Add Slide', 'Adds a slide at the end, with a title and body text.', ActionEffect::Write)]
 class GoogleSlidesAddSlideNode extends AbstractGoogleSlidesNode
 {
     /**
@@ -20,38 +22,13 @@ class GoogleSlidesAddSlideNode extends AbstractGoogleSlidesNode
         'BLANK' => 'Blank',
     ];
 
-    public function type(): string
-    {
-        return 'google_slides_add_slide';
-    }
-
-    public function name(): string
-    {
-        return 'Google Slides: Add Slide';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a slide at the end, with a title and body text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['presentation_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'presentation_id' => $this->presentationField(),
-                'layout' => Field::select('Layout', self::LAYOUTS, null, 'TITLE_AND_BODY'),
-                'title' => Field::text('Title', 'Ignored by the blank layout.'),
-                'body' => Field::textarea('Body', 'Used by the "Title and body" layout.'),
-            ],
+            'presentation_id' => Field::required($this->presentationField()),
+            'layout' => Field::select('Layout', self::LAYOUTS, null, 'TITLE_AND_BODY'),
+            'title' => Field::text('Title', 'Ignored by the blank layout.'),
+            'body' => Field::textarea('Body', 'Used by the "Title and body" layout.'),
         ];
     }
 
@@ -92,7 +69,7 @@ class GoogleSlidesAddSlideNode extends AbstractGoogleSlidesNode
             unset($requests[0]['createSlide']['placeholderIdMappings']);
         }
 
-        $this->post($run, $this->presentationPath($config).':batchUpdate', $config, ['requests' => $requests]);
+        $this->googleSlidesClient($run, $config)->post($this->presentationPath($config).':batchUpdate', ['requests' => $requests]);
 
         return ['presentation_id' => $config['presentation_id'], 'slide_id' => $slideId];
     }

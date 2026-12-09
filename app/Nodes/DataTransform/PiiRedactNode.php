@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
@@ -12,6 +14,7 @@ use InvalidArgumentException;
  * the text anywhere. It catches formats, not meaning, so a name or an address
  * in free text is not found; pair it with AI Moderate for that.
  */
+#[Node('Redact Personal Data', 'Masks emails, phone numbers, card numbers, IDs, IP addresses and API keys in text before it goes anywhere.', ActionEffect::Read)]
 class PiiRedactNode extends PureDataNode
 {
     /**
@@ -27,36 +30,17 @@ class PiiRedactNode extends PureDataNode
         'api_key' => 'API keys and tokens',
     ];
 
-    public function type(): string
-    {
-        return 'pii_redact';
-    }
-
-    public function name(): string
-    {
-        return 'Redact Personal Data';
-    }
-
     public function icon(): string
     {
         return 'shield-01';
     }
 
-    public function description(): string
-    {
-        return 'Masks emails, phone numbers, card numbers, IDs, IP addresses and API keys in text before it goes anywhere.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text'],
-            'properties' => [
-                'text' => Field::textarea('Text', 'Use {{templates}} to take it from an earlier step.'),
-                'types' => Field::list('What to mask', 'Any of: '.implode(', ', array_keys(self::TYPES)).'. Leave empty to mask all of them.', 'email'),
-                'style' => Field::select('Replace with', ['label' => 'A label, e.g. [EMAIL]', 'mask' => 'Asterisks'], null, 'label'),
-            ],
+            'text' => Field::required(Field::textarea('Text', 'Use {{templates}} to take it from an earlier step.')),
+            'types' => Field::list('What to mask', 'Any of: '.implode(', ', array_keys(self::TYPES)).'. Leave empty to mask all of them.', 'email'),
+            'style' => Field::select('Replace with', ['label' => 'A label, e.g. [EMAIL]', 'mask' => 'Asterisks'], null, 'label'),
         ];
     }
 

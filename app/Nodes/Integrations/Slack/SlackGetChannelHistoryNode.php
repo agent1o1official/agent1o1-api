@@ -2,12 +2,16 @@
 
 namespace App\Nodes\Integrations\Slack;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('Get Channel History', 'Fetches recent messages from a Slack channel.', ActionEffect::Read)]
+#[Trigger('Slack: New message', 'Starts the flow when a new message is posted in the channel.', itemsPath: 'messages', pollMinutes: 1, newestFirst: true)]
 class SlackGetChannelHistoryNode extends AbstractSlackNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
@@ -27,40 +31,15 @@ class SlackGetChannelHistoryNode extends AbstractSlackNode implements SupportsTr
         'message_changed', 'message_deleted', 'message_replied',
     ];
 
-    public function type(): string
-    {
-        return 'slack_get_channel_history';
-    }
-
-    public function name(): string
-    {
-        return 'Slack: Get Channel History';
-    }
-
-    public function description(): string
-    {
-        return 'Fetches recent messages from a Slack channel.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel' => Field::dynamic('Channel', 'slack.channels', 'The channel to use. Pick one, or enter a channel ID.', 'C0123456789'),
-                'limit' => Field::integer('Limit', 'Maximum messages to return.', 100, 1, 1000),
-                'oldest' => Field::advanced(Field::text('Oldest', 'Only messages after this Unix timestamp.', '1700000000')),
-                'latest' => Field::advanced(Field::text('Latest', 'Only messages before this Unix timestamp.', '1700000000')),
-                'ignore_bot_messages' => Field::boolean('Ignore bot messages', 'When used as a trigger, skip messages from bots and integrations. Turn this on if the workflow posts back to the same channel, or it can trigger itself.', true),
-                'ignore_replies' => Field::boolean('Ignore replies', 'When used as a trigger, skip replies inside threads and only start on new top-level messages.'),
-            ],
+            'channel' => Field::required(Field::dynamic('Channel', 'slack.channels', 'The channel to use. Pick one, or enter a channel ID.', 'C0123456789')),
+            'limit' => Field::integer('Limit', 'Maximum messages to return.', 100, 1, 1000),
+            'oldest' => Field::advanced(Field::text('Oldest', 'Only messages after this Unix timestamp.', '1700000000')),
+            'latest' => Field::advanced(Field::text('Latest', 'Only messages before this Unix timestamp.', '1700000000')),
+            'ignore_bot_messages' => Field::boolean('Ignore bot messages', 'When used as a trigger, skip messages from bots and integrations. Turn this on if the workflow posts back to the same channel, or it can trigger itself.', true),
+            'ignore_replies' => Field::boolean('Ignore replies', 'When used as a trigger, skip replies inside threads and only start on new top-level messages.'),
         ];
     }
 
@@ -72,14 +51,6 @@ class SlackGetChannelHistoryNode extends AbstractSlackNode implements SupportsTr
             'oldest' => $config['oldest'] ?? null,
             'latest' => $config['latest'] ?? null,
         ], fn ($value) => $value !== null));
-    }
-
-    /**
-     * Where the item list sits in execute()'s output.
-     */
-    protected function triggerItemsPath(): ?string
-    {
-        return 'messages';
     }
 
     /**
@@ -102,44 +73,12 @@ class SlackGetChannelHistoryNode extends AbstractSlackNode implements SupportsTr
     }
 
     /**
-     * The name shown in Triggers & Events.
-     */
-    public function triggerName(): string
-    {
-        return 'Slack: New message';
-    }
-
-    /**
-     * The description shown in Triggers & Events.
-     */
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a new message is posted in the channel.';
-    }
-
-    /**
      * Read a wider page than the node's default, so a burst between two polls
      * isn't cut off.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'limit' => max((int) ($config['limit'] ?? 0), 200)];
-    }
-
-    /**
-     * Newest first.
-     */
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
-    }
-
-    /**
-     * The default minutes between polls when used as a trigger.
-     */
-    public function triggerPollMinutes(): int
-    {
-        return 1;
     }
 
     /**

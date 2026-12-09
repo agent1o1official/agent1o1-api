@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Verify Domain', 'Asks Mailgun to check the domain\'s DNS records again.', ActionEffect::Write)]
 class MailgunVerifyDomainNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_verify_domain';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Verify Domain';
-    }
-
-    public function description(): string
-    {
-        return 'Asks Mailgun to check the domain\'s DNS records again.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
-            ],
+            'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
         ];
     }
 

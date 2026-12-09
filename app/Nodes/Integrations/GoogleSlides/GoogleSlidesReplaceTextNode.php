@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Replace Text', 'Replaces every occurrence of some text, such as {{name}} placeholders in a template.', ActionEffect::Write)]
 class GoogleSlidesReplaceTextNode extends AbstractGoogleSlidesNode
 {
-    public function type(): string
-    {
-        return 'google_slides_replace_text';
-    }
-
-    public function name(): string
-    {
-        return 'Google Slides: Replace Text';
-    }
-
-    public function description(): string
-    {
-        return 'Replaces every occurrence of some text, such as {{name}} placeholders in a template.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['presentation_id', 'replacements'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'presentation_id' => $this->presentationField(),
-                'replacements' => Field::keyValue('Replacements', 'Each row replaces the text on the left with the text on the right, e.g. {{name}} → Ada.'),
-                'match_case' => Field::boolean('Match upper and lower case', null, true),
-            ],
+            'presentation_id' => Field::required($this->presentationField()),
+            'replacements' => Field::required(Field::keyValue('Replacements', 'Each row replaces the text on the left with the text on the right, e.g. {{name}} → Ada.')),
+            'match_case' => Field::boolean('Match upper and lower case', null, true),
         ];
     }
 
@@ -62,7 +39,7 @@ class GoogleSlidesReplaceTextNode extends AbstractGoogleSlidesNode
             throw new InvalidArgumentException('Google Slides: add at least one text to replace.');
         }
 
-        $response = $this->post($run, $this->presentationPath($config).':batchUpdate', $config, ['requests' => $requests]);
+        $response = $this->googleSlidesClient($run, $config)->post($this->presentationPath($config).':batchUpdate', ['requests' => $requests]);
 
         return [
             'presentation_id' => $response['presentationId'] ?? $config['presentation_id'],

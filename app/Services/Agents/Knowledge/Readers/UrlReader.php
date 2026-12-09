@@ -4,12 +4,12 @@ namespace App\Services\Agents\Knowledge\Readers;
 
 use App\Enums\Agents\KnowledgeSourceType;
 use App\Exceptions\Http\BlockedUrlException;
+use App\Integrations\Web\LinkClient;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\Knowledge\KnowledgeBatch;
 use App\Services\Agents\Knowledge\KnowledgeDocumentData;
 use App\Services\Http\SsrfGuard;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -59,7 +59,7 @@ class UrlReader implements KnowledgeReader
     {
         $this->guard->assertUrlIsAllowed($url);
 
-        $response = Http::timeout(20)->withOptions(['allow_redirects' => false])->get($url);
+        $response = LinkClient::withToken('')->withTimeout(20)->withoutRedirects()->send('GET', $url);
         $location = (string) $response->header('Location');
 
         if (! $response->redirect() || $location === '') {

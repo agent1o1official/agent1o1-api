@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoCliq;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Send Direct Message', 'Sends a private message to a person by their email address.', ActionEffect::External)]
 class ZohoCliqSendDirectMessageNode extends AbstractZohoCliqNode
 {
-    public function type(): string
-    {
-        return 'zoho_cliq_send_direct_message';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Cliq: Send Direct Message';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a private message to a person by their email address.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email', 'text'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@acme.com'),
-                'text' => Field::textarea('Message'),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@acme.com')),
+            'text' => Field::required(Field::textarea('Message')),
         ];
     }
 

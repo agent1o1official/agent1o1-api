@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Set Custom Field', 'Sets a custom field on a task. Text and numbers go in as they are; for a dropdown give the option\'s id.', ActionEffect::Write)]
 class ClickUpSetCustomFieldNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_set_custom_field';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Set Custom Field';
-    }
-
-    public function description(): string
-    {
-        return 'Sets a custom field on a task. Text and numbers go in as they are; for a dropdown give the option\'s id.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'field_id', 'value'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123'),
-                'field_id' => Field::text('Field id', 'From List Custom Fields.'),
-                'value' => Field::text('Value'),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123')),
+            'field_id' => Field::required(Field::text('Field id', 'From List Custom Fields.')),
+            'value' => Field::required(Field::text('Value')),
         ];
     }
 

@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Sequences', 'Lists the account\'s email sequences.', ActionEffect::Read)]
 class KitListSequencesNode extends AbstractKitNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'kit_list_sequences';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Sequences';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s email sequences.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

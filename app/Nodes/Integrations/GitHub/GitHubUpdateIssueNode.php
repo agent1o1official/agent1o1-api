@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Issue', 'Edits an issue: its title, text, state, labels or assignees. Fields you leave empty stay as they are.', ActionEffect::Write)]
 class GitHubUpdateIssueNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_update_issue';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Update Issue';
-    }
-
-    public function description(): string
-    {
-        return 'Edits an issue: its title, text, state, labels or assignees. Fields you leave empty stay as they are.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'issue_number'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'issue_number' => Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer'),
-                'title' => Field::text('Title', 'Leave empty to keep it.'),
-                'body' => Field::textarea('Description', 'Markdown supported. Leave empty to keep it.'),
-                'state' => Field::select('State', ['open' => 'Open', 'closed' => 'Closed'], 'Leave empty to keep it.'),
-                'state_reason' => Field::advanced(Field::select('Reason for closing', ['completed' => 'Completed', 'not_planned' => 'Not planned', 'reopened' => 'Reopened'])),
-                'labels' => Field::dynamic('Labels', 'github.labels', 'Replaces the issue\'s labels. Leave empty to keep them.', dependsOn: ['repo'], multiple: true, type: 'array'),
-                'assignees' => Field::dynamic('Assignees', 'github.assignees', 'Replaces the assignees. Leave empty to keep them.', dependsOn: ['repo'], multiple: true, type: 'array'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'issue_number' => Field::required(Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer')),
+            'title' => Field::text('Title', 'Leave empty to keep it.'),
+            'body' => Field::textarea('Description', 'Markdown supported. Leave empty to keep it.'),
+            'state' => Field::select('State', ['open' => 'Open', 'closed' => 'Closed'], 'Leave empty to keep it.'),
+            'state_reason' => Field::advanced(Field::select('Reason for closing', ['completed' => 'Completed', 'not_planned' => 'Not planned', 'reopened' => 'Reopened'])),
+            'labels' => Field::dynamic('Labels', 'github.labels', 'Replaces the issue\'s labels. Leave empty to keep them.', dependsOn: ['repo'], multiple: true, type: 'array'),
+            'assignees' => Field::dynamic('Assignees', 'github.assignees', 'Replaces the assignees. Leave empty to keep them.', dependsOn: ['repo'], multiple: true, type: 'array'),
         ];
     }
 

@@ -2,38 +2,18 @@
 
 namespace App\Nodes\Integrations\Discord;
 
-use App\Nodes\Support\Field;
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 
+#[Node('Slash Command Used', 'Starts a flow when someone uses one of the bot\'s slash commands. Add a command with "Register Slash Command". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.', ActionEffect::Read)]
+#[Trigger('Discord: Slash command used', 'Starts the flow when someone uses one of the bot\'s slash commands, with what they filled in.')]
 class DiscordNewSlashCommandNode extends AbstractDiscordInteractionTriggerNode
 {
-    public function type(): string
-    {
-        return 'discord_new_slash_command';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Slash Command Used';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a flow when someone uses one of the bot\'s slash commands. Add a command with "Register Slash Command". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.';
-    }
-
     public function kind(): string
     {
         return 'slash_command';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Discord: Slash command used';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when someone uses one of the bot\'s slash commands, with what they filled in.';
     }
 
     protected function filterFields(): array

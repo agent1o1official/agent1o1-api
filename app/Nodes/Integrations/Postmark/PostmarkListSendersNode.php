@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Sender Signatures', 'Lists the confirmed sender signatures. Needs the Account API token on the connection.', ActionEffect::Read)]
 class PostmarkListSendersNode extends AbstractPostmarkNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'postmark_list_senders';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: List Sender Signatures';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the confirmed sender signatures. Needs the Account API token on the connection.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\ZohoMail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Send Email', 'Sends an email from the connected account.', ActionEffect::External)]
 class ZohoMailSendEmailNode extends AbstractZohoMailNode
 {
-    public function type(): string
-    {
-        return 'zoho_mail_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Mail: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email from the connected account.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'subject', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'to' => Field::emails('To'),
-                'subject' => Field::text('Subject'),
-                'content' => Field::textarea('Message'),
-                'html' => Field::advanced(Field::boolean('The message is HTML', null, false)),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'from' => Field::advanced(Field::text('From', 'An address of the account. Empty uses the main address.')),
-            ],
+            'to' => Field::required(Field::emails('To')),
+            'subject' => Field::required(Field::text('Subject')),
+            'content' => Field::required(Field::textarea('Message')),
+            'html' => Field::advanced(Field::boolean('The message is HTML', null, false)),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'from' => Field::advanced(Field::text('From', 'An address of the account. Empty uses the main address.')),
         ];
     }
 

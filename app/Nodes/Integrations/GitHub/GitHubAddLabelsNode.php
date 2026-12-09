@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Labels', 'Adds labels to an issue or pull request.', ActionEffect::Write)]
 class GitHubAddLabelsNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_add_labels';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Add Labels';
-    }
-
-    public function description(): string
-    {
-        return 'Adds labels to an issue or pull request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'issue_number', 'labels'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'issue_number' => Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer'),
-                'labels' => Field::dynamic('Labels', 'github.labels', dependsOn: ['repo'], multiple: true, type: 'array'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'issue_number' => Field::required(Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer')),
+            'labels' => Field::required(Field::dynamic('Labels', 'github.labels', dependsOn: ['repo'], multiple: true, type: 'array')),
         ];
     }
 

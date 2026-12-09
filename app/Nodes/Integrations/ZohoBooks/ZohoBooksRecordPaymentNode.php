@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Record Payment', 'Records a payment from a customer, optionally against an invoice.', ActionEffect::External)]
 class ZohoBooksRecordPaymentNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_record_payment';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Record Payment';
-    }
-
-    public function description(): string
-    {
-        return 'Records a payment from a customer, optionally against an invoice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id', 'amount'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => $this->customerField(),
-                'amount' => Field::text('Amount', null, '120.00'),
-                'invoice_id' => Field::advanced(Field::text('Apply to invoice', 'An invoice id. Empty keeps the payment unapplied.')),
-                'mode' => Field::advanced(Field::select('Payment mode', ['cash' => 'Cash', 'check' => 'Check', 'creditcard' => 'Credit card', 'banktransfer' => 'Bank transfer', 'bankremittance' => 'Bank remittance', 'autotransaction' => 'Auto transaction', 'others' => 'Others'], null, 'banktransfer')),
-                'date' => Field::advanced(Field::datetime('Payment date', 'Empty is today.')),
-                'reference' => Field::advanced(Field::text('Reference')),
-                'description' => Field::advanced(Field::textarea('Notes')),
-            ],
+            'customer_id' => Field::required($this->customerField()),
+            'amount' => Field::required(Field::text('Amount', null, '120.00')),
+            'invoice_id' => Field::advanced(Field::text('Apply to invoice', 'An invoice id. Empty keeps the payment unapplied.')),
+            'mode' => Field::advanced(Field::select('Payment mode', ['cash' => 'Cash', 'check' => 'Check', 'creditcard' => 'Credit card', 'banktransfer' => 'Bank transfer', 'bankremittance' => 'Bank remittance', 'autotransaction' => 'Auto transaction', 'others' => 'Others'], null, 'banktransfer')),
+            'date' => Field::advanced(Field::datetime('Payment date', 'Empty is today.')),
+            'reference' => Field::advanced(Field::text('Reference')),
+            'description' => Field::advanced(Field::textarea('Notes')),
         ];
     }
 

@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Account', 'Gets the account\'s name, plan and totals.', ActionEffect::Read)]
 class MailchimpGetAccountNode extends AbstractMailchimpNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'mailchimp_get_account';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Get Account';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the account\'s name, plan and totals.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

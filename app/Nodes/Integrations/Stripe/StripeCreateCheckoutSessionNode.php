@@ -2,49 +2,26 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Checkout Session', 'Makes a Stripe Checkout page for a payment or subscription and returns its link.', ActionEffect::Write)]
 class StripeCreateCheckoutSessionNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_create_checkout_session';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Create Checkout Session';
-    }
-
-    public function description(): string
-    {
-        return 'Makes a Stripe Checkout page for a payment or subscription and returns its link.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['line_items', 'success_url'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'mode' => Field::select('Mode', ['payment' => 'One-time payment', 'subscription' => 'Subscription'], null, 'payment'),
-                'line_items' => Field::json('Line items', 'A list of {"price": "price_...", "quantity": 1}.', 'array'),
-                'success_url' => Field::text('Success link', 'Where the customer goes after paying.', 'https://example.com/thanks'),
-                'cancel_url' => Field::text('Cancel link', null, 'https://example.com/cart'),
-                'customer_id' => Field::dynamic('Customer', 'stripe.customers', null, 'cus_...'),
-                'customer_email' => Field::text('Customer email', 'Fills in the email when there is no customer.'),
-                'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
-                'idempotency_key' => $this->idempotencyField(),
-            ],
+            'mode' => Field::select('Mode', ['payment' => 'One-time payment', 'subscription' => 'Subscription'], null, 'payment'),
+            'line_items' => Field::required(Field::json('Line items', 'A list of {"price": "price_...", "quantity": 1}.', 'array')),
+            'success_url' => Field::required(Field::text('Success link', 'Where the customer goes after paying.', 'https://example.com/thanks')),
+            'cancel_url' => Field::text('Cancel link', null, 'https://example.com/cart'),
+            'customer_id' => Field::dynamic('Customer', 'stripe.customers', null, 'cus_...'),
+            'customer_email' => Field::text('Customer email', 'Fills in the email when there is no customer.'),
+            'metadata' => Field::advanced(Field::keyValue('Metadata', 'Your own notes on the record, such as an order id.')),
+            'idempotency_key' => $this->idempotencyField(),
         ];
     }
 

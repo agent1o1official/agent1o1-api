@@ -2,31 +2,18 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('Product Updated', 'Lists products that changed lately. As a trigger it starts the flow each time a product changes, instantly.', ActionEffect::Read)]
+#[Trigger('Shopify: Product updated', 'Starts the flow each time a product changes (price, stock, description), with the product as it is now.')]
 class ShopifyProductUpdatedNode extends ShopifyListProductsNode
 {
-    public function type(): string
-    {
-        return 'shopify_product_updated';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Product Updated';
-    }
-
-    public function description(): string
-    {
-        return 'Lists products that changed lately. As a trigger it starts the flow each time a product changes, instantly.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->windowFields(),
-            ],
+            ...$this->windowFields(),
         ];
     }
 
@@ -38,15 +25,5 @@ class ShopifyProductUpdatedNode extends ShopifyListProductsNode
     protected function stamp(): string
     {
         return 'updated_at';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Shopify: Product updated';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow each time a product changes (price, stock, description), with the product as it is now.';
     }
 }

@@ -2,47 +2,31 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
 /**
  * Maps a value to another through a small table you write down: a country
  * code to a region, a plan to a price, a status to an owner.
  */
+#[Node('Lookup', 'Maps a value to another through a table you write, such as a country to a region, with a fallback.', ActionEffect::Read)]
 class LookupNode extends PureDataNode
 {
-    public function type(): string
-    {
-        return 'lookup';
-    }
-
-    public function name(): string
-    {
-        return 'Lookup';
-    }
-
     public function icon(): string
     {
         return 'sorting-01';
     }
 
-    public function description(): string
-    {
-        return 'Maps a value to another through a table you write, such as a country to a region, with a fallback.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['value', 'table'],
-            'properties' => [
-                'value' => Field::text('Value to look up', 'Usually {{ ... }} from an earlier step.'),
-                'table' => Field::keyValue('Table', 'The value on the left and what it maps to on the right, e.g. US → North America.'),
-                'fallback' => Field::text('If not listed', 'What to return when the value is not in the table. Leave empty to return nothing.'),
-                'ignore_case' => Field::advanced(Field::boolean('Ignore capital letters', null, true)),
-            ],
+            'value' => Field::required(Field::text('Value to look up', 'Usually {{ ... }} from an earlier step.')),
+            'table' => Field::required(Field::keyValue('Table', 'The value on the left and what it maps to on the right, e.g. US → North America.')),
+            'fallback' => Field::text('If not listed', 'What to return when the value is not in the table. Leave empty to return nothing.'),
+            'ignore_case' => Field::advanced(Field::boolean('Ignore capital letters', null, true)),
         ];
     }
 

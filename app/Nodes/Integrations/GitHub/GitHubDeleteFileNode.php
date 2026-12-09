@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Delete File', 'Deletes a file from a repository with a commit.', ActionEffect::Destructive)]
 class GitHubDeleteFileNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_delete_file';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Delete File';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a file from a repository with a commit.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'path', 'message'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
-                'path' => Field::text('File path', null, 'docs/old.md'),
-                'message' => Field::text('Commit message', null, 'Remove old doc'),
-                'sha' => Field::advanced(Field::text('File SHA', 'Found automatically. Set only to delete a specific version.')),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'branch' => Field::dynamic('Branch', 'github.branches', 'Defaults to the default branch.', dependsOn: ['repo']),
+            'path' => Field::required(Field::text('File path', null, 'docs/old.md')),
+            'message' => Field::required(Field::text('Commit message', null, 'Remove old doc')),
+            'sha' => Field::advanced(Field::text('File SHA', 'Found automatically. Set only to delete a specific version.')),
         ];
     }
 

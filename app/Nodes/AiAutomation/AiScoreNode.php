@@ -2,50 +2,34 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
 /**
  * Rates something against criteria, for lead scoring, resume screening and
  * quality checks. The verdict comes from the number, by fixed thresholds in
  * code, so it never disagrees with the score.
  */
+#[Node('AI Score', 'Rates text against your criteria, such as a lead or a resume, with a score, a verdict and the reasons.', ActionEffect::Read)]
 class AiScoreNode extends AbstractAiNode implements HasIcon
 {
-    public function type(): string
-    {
-        return 'ai_score';
-    }
-
-    public function name(): string
-    {
-        return 'AI Score';
-    }
-
     public function icon(): string
     {
         return 'calculator';
     }
 
-    public function description(): string
-    {
-        return 'Rates text against your criteria, such as a lead or a resume, with a score, a verdict and the reasons.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text', 'criteria'],
-            'properties' => [
-                'text' => Field::textarea('What to score', 'The lead, resume, ticket, draft or answer. Use {{templates}} to take it from an earlier step.'),
-                'criteria' => Field::textarea('Criteria', 'What good looks like. List what matters, e.g. company size above 50, a decision-maker role, a stated budget.'),
-                'max_score' => Field::advanced(Field::integer('Top score', 'The scale runs from 0 to this number.', 10, 2, 100)),
-                'strong_from' => Field::advanced(Field::integer('Strong from (percent)', 'A score at or above this share of the top score is “strong”.', 70, 1, 100)),
-                'weak_below' => Field::advanced(Field::integer('Weak below (percent)', 'A score below this share of the top score is “weak”. In between is “moderate”.', 40, 0, 99)),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('What to score', 'The lead, resume, ticket, draft or answer. Use {{templates}} to take it from an earlier step.')),
+            'criteria' => Field::required(Field::textarea('Criteria', 'What good looks like. List what matters, e.g. company size above 50, a decision-maker role, a stated budget.')),
+            'max_score' => Field::advanced(Field::integer('Top score', 'The scale runs from 0 to this number.', 10, 2, 100)),
+            'strong_from' => Field::advanced(Field::integer('Strong from (percent)', 'A score at or above this share of the top score is “strong”.', 70, 1, 100)),
+            'weak_below' => Field::advanced(Field::integer('Weak below (percent)', 'A score below this share of the top score is “weak”. In between is “moderate”.', 40, 0, 99)),
+            ...$this->modelFields(),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Inventory Levels', 'Reads how many of an item are in stock, at one location or all of them.', ActionEffect::Read)]
 class ShopifyGetInventoryLevelsNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_get_inventory_levels';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Get Inventory Levels';
-    }
-
-    public function description(): string
-    {
-        return 'Reads how many of an item are in stock, at one location or all of them.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['inventory_item_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'inventory_item_id' => Field::text('Inventory item ID', 'The variant\'s inventory_item_id.', '808950810'),
-                'location_id' => Field::dynamic('Location', 'shopify.locations', null, '905684977'),
-            ],
+            'inventory_item_id' => Field::required(Field::text('Inventory item ID', 'The variant\'s inventory_item_id.', '808950810')),
+            'location_id' => Field::dynamic('Location', 'shopify.locations', null, '905684977'),
         ];
     }
 

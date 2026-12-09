@@ -2,51 +2,27 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Broadcast', 'Writes an email to a whole audience. Send it with Send Broadcast, or tick "Send now". Use {{{FIRST_NAME}}} and {{{RESEND_UNSUBSCRIBE_URL}}} in the message.', ActionEffect::External)]
 class ResendCreateBroadcastNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_create_broadcast';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Create Broadcast';
-    }
-
-    public function description(): string
-    {
-        return 'Writes an email to a whole audience. Send it with Send Broadcast, or tick "Send now". Use {{{FIRST_NAME}}} and {{{RESEND_UNSUBSCRIBE_URL}}} in the message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['audience_id', 'sender_email', 'subject'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'audience_id' => $this->audienceField(),
-                'sender_email' => Field::text('From address', 'On a domain you verified in Resend.', 'hello@acme.com'),
-                'sender_name' => Field::advanced(Field::text('From name')),
-
-                'subject' => Field::text('Subject'),
-                'html' => Field::textarea('Message (HTML)'),
-                'text' => Field::textarea('Message (plain text)'),
-                'name' => Field::advanced(Field::text('Internal name')),
-                'reply_to' => Field::advanced(Field::text('Reply-to address')),
-                'send_now' => Field::advanced(Field::boolean('Send now', 'Send it as soon as it is created.', false)),
-            ],
+            'audience_id' => Field::required($this->audienceField()),
+            'sender_email' => Field::required(Field::text('From address', 'On a domain you verified in Resend.', 'hello@acme.com')),
+            'sender_name' => Field::advanced(Field::text('From name')),
+            'subject' => Field::required(Field::text('Subject')),
+            'html' => Field::textarea('Message (HTML)'),
+            'text' => Field::textarea('Message (plain text)'),
+            'name' => Field::advanced(Field::text('Internal name')),
+            'reply_to' => Field::advanced(Field::text('Reply-to address')),
+            'send_now' => Field::advanced(Field::boolean('Send now', 'Send it as soon as it is created.', false)),
         ];
     }
 

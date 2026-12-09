@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Register Slash Command', 'Adds (or updates) a slash command for the bot, in one server (instantly) or everywhere (up to an hour). Choosing it then starts a "Slash command" trigger.', ActionEffect::Write)]
 class DiscordRegisterCommandNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_register_command';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Register Slash Command';
-    }
-
-    public function description(): string
-    {
-        return 'Adds (or updates) a slash command for the bot, in one server (instantly) or everywhere (up to an hour). Choosing it then starts a "Slash command" trigger.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'description'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Command name', '1 to 32 lower-case letters, digits, - or _.', 'ticket'),
-                'description' => Field::text('Description', 'Up to 100 characters. Shown when people type /.', 'Open a support ticket'),
-                'guild' => Field::advanced($this->guildField('Only in this server. Leave empty to add it everywhere the bot is (can take up to an hour to show).')),
-                'options' => Field::advanced(Field::json('Options', 'The things people fill in, e.g. [{"name": "topic", "description": "What it is about", "type": "string", "required": true}]. Types: string, integer, number, boolean, user, channel, role, mentionable.', 'array')),
-            ],
+            'name' => Field::required(Field::text('Command name', '1 to 32 lower-case letters, digits, - or _.', 'ticket')),
+            'description' => Field::required(Field::text('Description', 'Up to 100 characters. Shown when people type /.', 'Open a support ticket')),
+            'guild' => Field::advanced($this->guildField('Only in this server. Leave empty to add it everywhere the bot is (can take up to an hour to show).')),
+            'options' => Field::advanced(Field::json('Options', 'The things people fill in, e.g. [{"name": "topic", "description": "What it is about", "type": "string", "required": true}]. Types: string, integer, number, boolean, user, channel, role, mentionable.', 'array')),
         ];
     }
 

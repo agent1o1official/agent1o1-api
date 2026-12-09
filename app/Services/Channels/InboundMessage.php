@@ -19,6 +19,7 @@ final readonly class InboundMessage
     /**
      * @param  array<string, mixed>  $context
      * @param  list<ChannelFile>  $files  sent with the message
+     * @param  string|null  $typedText  the text as sent, when routing has since rewritten `text`
      */
     public function __construct(
         public Channel $channel,
@@ -33,13 +34,26 @@ final readonly class InboundMessage
         public bool $isDirect,
         public bool $startsThread,
         public array $files = [],
+        public ?string $typedText = null,
     ) {}
 
+    /**
+     * The same message with `$text` for the agent; what was typed is kept.
+     */
     public function withText(string $text): self
     {
         return new self(
             $this->channel, $this->connection, $this->eventId, $this->externalUserId, $this->place,
             $this->threadKey, $this->messageRef, $text, $this->context, $this->isDirect, $this->startsThread, $this->files,
+            $this->typed(),
         );
+    }
+
+    /**
+     * The text as the person sent it, before routing took an agent's name off it.
+     */
+    public function typed(): string
+    {
+        return $this->typedText ?? $this->text;
     }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -16,42 +18,24 @@ use InvalidArgumentException;
  * remote files, reads no local ones and runs no script, so a document built
  * from outside text cannot reach anything.
  */
+#[Node('Create PDF', 'Makes a PDF from Markdown or HTML, such as an invoice, a report or a letter, ready to attach to an email.', ActionEffect::Read)]
 class PdfCreateNode extends PureDataNode
 {
     private const int MAX_CHARACTERS = 1000000;
-
-    public function type(): string
-    {
-        return 'pdf_create';
-    }
-
-    public function name(): string
-    {
-        return 'Create PDF';
-    }
 
     public function icon(): string
     {
         return 'pdf-01';
     }
 
-    public function description(): string
-    {
-        return 'Makes a PDF from Markdown or HTML, such as an invoice, a report or a letter, ready to attach to an email.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['content'],
-            'properties' => [
-                'content' => Field::textarea('Content', 'Markdown or HTML. Use {{templates}} to build it from earlier steps.'),
-                'format' => Field::select('Written as', ['markdown' => 'Markdown', 'html' => 'HTML'], null, 'markdown'),
-                'title' => Field::text('Title', 'Shown as the document title and used for the file name.', 'Monthly report'),
-                'paper' => Field::advanced(Field::select('Paper', ['a4' => 'A4', 'letter' => 'US Letter'], null, 'a4')),
-                'orientation' => Field::advanced(Field::select('Orientation', ['portrait' => 'Portrait', 'landscape' => 'Landscape'], null, 'portrait')),
-            ],
+            'content' => Field::required(Field::textarea('Content', 'Markdown or HTML. Use {{templates}} to build it from earlier steps.')),
+            'format' => Field::select('Written as', ['markdown' => 'Markdown', 'html' => 'HTML'], null, 'markdown'),
+            'title' => Field::text('Title', 'Shown as the document title and used for the file name.', 'Monthly report'),
+            'paper' => Field::advanced(Field::select('Paper', ['a4' => 'A4', 'letter' => 'US Letter'], null, 'a4')),
+            'orientation' => Field::advanced(Field::select('Orientation', ['portrait' => 'Portrait', 'landscape' => 'Landscape'], null, 'portrait')),
         ];
     }
 

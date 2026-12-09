@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Issue Relation', 'Removes a relation between two issues.', ActionEffect::Destructive)]
 class LinearDeleteIssueRelationNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_delete_issue_relation';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Delete Issue Relation';
-    }
-
-    public function description(): string
-    {
-        return 'Removes a relation between two issues.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['relation_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'relation_id' => Field::text('Relation id', 'The "id" of a relation from List Issue Relations.'),
-            ],
+            'relation_id' => Field::required(Field::text('Relation id', 'The "id" of a relation from List Issue Relations.')),
         ];
     }
 

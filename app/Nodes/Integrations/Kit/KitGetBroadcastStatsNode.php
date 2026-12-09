@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Broadcast Stats', 'Gets how a sent broadcast did: recipients, opens, clicks and unsubscribes.', ActionEffect::Read)]
 class KitGetBroadcastStatsNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_get_broadcast_stats';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Get Broadcast Stats';
-    }
-
-    public function description(): string
-    {
-        return 'Gets how a sent broadcast did: recipients, opens, clicks and unsubscribes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['broadcast_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'broadcast_id' => Field::text('Broadcast id', null, '123'),
-            ],
+            'broadcast_id' => Field::required(Field::text('Broadcast id', null, '123')),
         ];
     }
 

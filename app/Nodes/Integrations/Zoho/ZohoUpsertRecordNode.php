@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create or Update Record', 'Updates the record that matches on the chosen fields (an email, a name), or creates it. Safe to run twice.', ActionEffect::Write)]
 class ZohoUpsertRecordNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_upsert_record';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Create or Update Record';
-    }
-
-    public function description(): string
-    {
-        return 'Updates the record that matches on the chosen fields (an email, a name), or creates it. Safe to run twice.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['module', 'duplicate_fields', 'fields'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'module' => Field::dynamic('Module', 'zoho.modules', null, 'Contacts', allowCustom: true),
-                'duplicate_fields' => Field::list('Match on', 'API names, one per row, e.g. Email. They must be in Fields.', 'Email'),
-                'fields' => Field::json('Fields (JSON)', 'By API name, e.g. {"Last_Name": "Lovelace", "Email": "ada@example.com"}.'),
-            ],
+            'module' => Field::required(Field::dynamic('Module', 'zoho.modules', null, 'Contacts', allowCustom: true)),
+            'duplicate_fields' => Field::required(Field::list('Match on', 'API names, one per row, e.g. Email. They must be in Fields.', 'Email')),
+            'fields' => Field::required(Field::json('Fields (JSON)', 'By API name, e.g. {"Last_Name": "Lovelace", "Email": "ada@example.com"}.')),
         ];
     }
 

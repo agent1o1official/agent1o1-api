@@ -2,57 +2,33 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Send Email', 'Sends an email to up to 50 people. Can be scheduled, tagged and carry attachments from links.', ActionEffect::External)]
 class ResendSendEmailNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email to up to 50 people. Can be scheduled, tagged and carry attachments from links.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['sender_email', 'to', 'subject'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'sender_email' => Field::text('From address', 'On a domain you verified in Resend.', 'hello@acme.com'),
-                'sender_name' => Field::advanced(Field::text('From name')),
-
-                'to' => Field::emails('To'),
-                'cc' => Field::advanced(Field::emails('Cc')),
-                'bcc' => Field::advanced(Field::emails('Bcc')),
-                'reply_to' => Field::advanced(Field::emails('Reply-to')),
-                'subject' => Field::text('Subject'),
-                'html' => Field::textarea('Message (HTML)'),
-                'text' => Field::textarea('Message (plain text)', 'The plain version; sent along with the HTML, or alone.'),
-                'attachments' => Field::advanced(Field::list('Attachments (links)', 'One link per row; each file is fetched by Resend.', 'https://example.com/invoice.pdf')),
-                'tags' => Field::advanced(Field::json('Tags (JSON)', 'Name and value pairs for filtering, e.g. {"campaign": "welcome"}.')),
-                'headers' => Field::advanced(Field::json('Headers (JSON)', 'Extra headers, e.g. {"X-Entity-Ref-ID": "123"}.')),
-                'scheduled_at' => Field::advanced(Field::datetime('Send at', 'Up to 30 days ahead. Leave empty to send now.')),
-                'idempotency_key' => Field::advanced(Field::text('Idempotency key', 'Sending twice with the same key sends once. Use an order id to make a retry safe.')),
-            ],
+            'sender_email' => Field::required(Field::text('From address', 'On a domain you verified in Resend.', 'hello@acme.com')),
+            'sender_name' => Field::advanced(Field::text('From name')),
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::advanced(Field::emails('Cc')),
+            'bcc' => Field::advanced(Field::emails('Bcc')),
+            'reply_to' => Field::advanced(Field::emails('Reply-to')),
+            'subject' => Field::required(Field::text('Subject')),
+            'html' => Field::textarea('Message (HTML)'),
+            'text' => Field::textarea('Message (plain text)', 'The plain version; sent along with the HTML, or alone.'),
+            'attachments' => Field::advanced(Field::list('Attachments (links)', 'One link per row; each file is fetched by Resend.', 'https://example.com/invoice.pdf')),
+            'tags' => Field::advanced(Field::json('Tags (JSON)', 'Name and value pairs for filtering, e.g. {"campaign": "welcome"}.')),
+            'headers' => Field::advanced(Field::json('Headers (JSON)', 'Extra headers, e.g. {"X-Entity-Ref-ID": "123"}.')),
+            'scheduled_at' => Field::advanced(Field::datetime('Send at', 'Up to 30 days ahead. Leave empty to send now.')),
+            'idempotency_key' => Field::advanced(Field::text('Idempotency key', 'Sending twice with the same key sends once. Use an order id to make a retry safe.')),
         ];
     }
 

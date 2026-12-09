@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Mute or Unmute Member', 'Stops a person writing in a supergroup for a while (or for good), or gives them back the right to.', ActionEffect::Write)]
 class TelegramRestrictChatMemberNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_restrict_chat_member';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Mute or Unmute Member';
-    }
-
-    public function description(): string
-    {
-        return 'Stops a person writing in a supergroup for a while (or for good), or gives them back the right to.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

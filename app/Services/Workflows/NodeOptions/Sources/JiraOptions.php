@@ -3,6 +3,7 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Jira\JiraClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -18,8 +19,6 @@ use Illuminate\Validation\ValidationException;
  */
 class JiraOptions extends HttpOptionsSource
 {
-    private const string GATEWAY = 'https://api.atlassian.com';
-
     private const int PAGE_SIZE = 50;
 
     public function sources(): array
@@ -69,9 +68,9 @@ class JiraOptions extends HttpOptionsSource
         $project = $query->configString('project');
 
         if ($project === null || str_contains($project, '{{')) {
-            $types = $this->getJson($query, $this->base($query).'/issuetype');
+            $types = $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/issuetype');
         } else {
-            $types = (array) ($this->getJson($query, $this->base($query).'/issue/createmeta/'.rawurlencode($project).'/issuetypes', ['maxResults' => 100])['issueTypes'] ?? []);
+            $types = (array) ($this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/issue/createmeta/'.rawurlencode($project).'/issuetypes', ['maxResults' => 100])['issueTypes'] ?? []);
         }
 
         $options = collect($types)
@@ -91,8 +90,8 @@ class JiraOptions extends HttpOptionsSource
         $project = $query->configString('project');
 
         $statuses = $project === null || str_contains($project, '{{')
-            ? $this->getJson($query, $this->base($query).'/status')
-            : collect((array) $this->getJson($query, $this->base($query).'/project/'.rawurlencode($project).'/statuses'))->flatMap(fn (mixed $type): array => (array) ($type['statuses'] ?? []))->all();
+            ? $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/status')
+            : collect((array) $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/project/'.rawurlencode($project).'/statuses'))->flatMap(fn (mixed $type): array => (array) ($type['statuses'] ?? []))->all();
 
         $options = collect($statuses)
             ->filter(fn (mixed $status): bool => is_array($status) && isset($status['name']) && $query->matches((string) $status['name']))
@@ -106,8 +105,8 @@ class JiraOptions extends HttpOptionsSource
     private function users(NodeOptionsQuery $query): NodeOptionsPage
     {
         $users = $query->search !== null
-            ? $this->getJson($query, $this->base($query).'/user/search', ['query' => $query->search, 'maxResults' => self::PAGE_SIZE])
-            : $this->getJson($query, $this->base($query).'/users/search', ['maxResults' => self::PAGE_SIZE, 'startAt' => $this->intCursor($query, 0)]);
+            ? $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/user/search', ['query' => $query->search, 'maxResults' => self::PAGE_SIZE])
+            : $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/users/search', ['maxResults' => self::PAGE_SIZE, 'startAt' => $this->intCursor($query, 0)]);
 
         $options = collect($users)
             ->filter(fn (mixed $user): bool => is_array($user) && isset($user['accountId']) && ($user['accountType'] ?? 'atlassian') === 'atlassian' && ($user['active'] ?? true) === true)
@@ -122,7 +121,7 @@ class JiraOptions extends HttpOptionsSource
     private function labels(NodeOptionsQuery $query): NodeOptionsPage
     {
         $start = $this->intCursor($query, 0);
-        $body = $this->getJson($query, $this->base($query).'/label', ['startAt' => $start, 'maxResults' => self::PAGE_SIZE]);
+        $body = $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/label', ['startAt' => $start, 'maxResults' => self::PAGE_SIZE]);
 
         $options = collect((array) ($body['values'] ?? []))
             ->filter(fn (mixed $label): bool => is_string($label) && $query->matches($label))
@@ -134,7 +133,7 @@ class JiraOptions extends HttpOptionsSource
 
     private function linkTypes(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $options = collect((array) ($this->getJson($query, $this->base($query).'/issueLinkType')['issueLinkTypes'] ?? []))
+        $options = collect((array) ($this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/issueLinkType')['issueLinkTypes'] ?? []))
             ->filter(fn (mixed $type): bool => is_array($type) && isset($type['name']) && $query->matches((string) $type['name']))
             ->map(fn (array $type): NodeOption => new NodeOption((string) $type['name'], (string) $type['name'], trim(($type['outward'] ?? '').' / '.($type['inward'] ?? ''), ' /')))
             ->values();
@@ -155,7 +154,7 @@ class JiraOptions extends HttpOptionsSource
             throw ValidationException::withMessages(['config.issue' => 'Enter the issue key first, e.g. APP-123.']);
         }
 
-        $options = collect((array) ($this->getJson($query, $this->base($query).'/issue/'.rawurlencode($issue).'/transitions')['transitions'] ?? []))
+        $options = collect((array) ($this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).'/issue/'.rawurlencode($issue).'/transitions')['transitions'] ?? []))
             ->filter(fn (mixed $transition): bool => is_array($transition) && isset($transition['name']) && $query->matches((string) $transition['name'], (string) ($transition['to']['name'] ?? '')))
             ->map(fn (array $transition): NodeOption => new NodeOption((string) $transition['name'], (string) $transition['name'], isset($transition['to']['name']) ? 'To '.$transition['to']['name'] : null))
             ->values();
@@ -166,7 +165,7 @@ class JiraOptions extends HttpOptionsSource
     private function serviceDesks(NodeOptionsQuery $query): NodeOptionsPage
     {
         $start = $this->intCursor($query, 0);
-        $body = $this->getJson($query, $this->desk($query).'/servicedesk', ['start' => $start, 'limit' => self::PAGE_SIZE]);
+        $body = $this->callClient(JiraClient::withToken((string) $query->token), $this->desk($query).'/servicedesk', ['start' => $start, 'limit' => self::PAGE_SIZE]);
 
         $options = collect((array) ($body['values'] ?? []))
             ->filter(fn (mixed $desk): bool => is_array($desk) && isset($desk['id']) && $query->matches((string) ($desk['projectName'] ?? '')))
@@ -188,7 +187,7 @@ class JiraOptions extends HttpOptionsSource
         }
 
         $start = $this->intCursor($query, 0);
-        $body = $this->getJson($query, $this->desk($query)."/servicedesk/{$desk}/requesttype", ['start' => $start, 'limit' => self::PAGE_SIZE]);
+        $body = $this->callClient(JiraClient::withToken((string) $query->token), $this->desk($query)."/servicedesk/{$desk}/requesttype", ['start' => $start, 'limit' => self::PAGE_SIZE]);
 
         $options = collect((array) ($body['values'] ?? []))
             ->filter(fn (mixed $type): bool => is_array($type) && isset($type['id']) && $query->matches((string) ($type['name'] ?? '')))
@@ -207,7 +206,7 @@ class JiraOptions extends HttpOptionsSource
     private function paged(NodeOptionsQuery $query, string $path, array $params, string $key, callable $option): NodeOptionsPage
     {
         $start = $this->intCursor($query, 0);
-        $body = $this->getJson($query, $this->base($query).$path, [...$params, 'startAt' => $start, 'maxResults' => self::PAGE_SIZE]);
+        $body = $this->callClient(JiraClient::withToken((string) $query->token), $this->base($query).$path, [...$params, 'startAt' => $start, 'maxResults' => self::PAGE_SIZE]);
 
         $options = collect((array) ($body[$key] ?? []))
             ->filter(fn (mixed $record): bool => is_array($record))
@@ -224,7 +223,7 @@ class JiraOptions extends HttpOptionsSource
      */
     private function base(NodeOptionsQuery $query): string
     {
-        return self::GATEWAY."/ex/jira/{$this->site($query)['id']}/rest/api/3";
+        return JiraClient::sitePath($this->site($query)['id']);
     }
 
     /**
@@ -234,7 +233,7 @@ class JiraOptions extends HttpOptionsSource
      */
     private function desk(NodeOptionsQuery $query): string
     {
-        return self::GATEWAY."/ex/jira/{$this->site($query)['id']}/rest/servicedeskapi";
+        return JiraClient::sitePath($this->site($query)['id'], 'servicedesk');
     }
 
     /**
@@ -278,7 +277,7 @@ class JiraOptions extends HttpOptionsSource
     private function sitesOf(NodeOptionsQuery $query): array
     {
         return Cache::remember('jira:sites:'.sha1((string) $query->token), 300, function () use ($query): array {
-            $resources = $this->getJson($query, self::GATEWAY.'/oauth/token/accessible-resources');
+            $resources = $this->callClient(JiraClient::withToken((string) $query->token), '/oauth/token/accessible-resources');
 
             return array_values(array_filter(
                 array_map(fn (mixed $site): array => ['id' => (string) ($site['id'] ?? ''), 'url' => rtrim((string) ($site['url'] ?? ''), '/'), 'name' => (string) ($site['name'] ?? '')], $resources),

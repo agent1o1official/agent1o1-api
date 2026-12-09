@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unsubscribe Member', 'Unsubscribes a person from an audience. They stay on it as unsubscribed, so they can\'t be emailed.', ActionEffect::Write)]
 class MailchimpUnsubscribeMemberNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_unsubscribe_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Unsubscribe Member';
-    }
-
-    public function description(): string
-    {
-        return 'Unsubscribes a person from an audience. They stay on it as unsubscribed, so they can\'t be emailed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

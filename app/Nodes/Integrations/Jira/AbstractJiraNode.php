@@ -2,15 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Jira\JiraClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
-use Illuminate\Http\Client\PendingRequest;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -27,13 +32,12 @@ use RuntimeException;
  * Rich text is ADF on the wire and Markdown or plain text in a flow (JiraAdf).
  * A field that names a person takes an account id, an email or a display name.
  */
-abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'jira', name: 'Jira')]
+abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string GATEWAY = 'https://api.atlassian.com';
-
-    private const string SITES_URL = 'https://api.atlassian.com/oauth/token/accessible-resources';
 
     /**
      * The most records Jira returns in one page of most lists.
@@ -49,11 +53,6 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
      * The most bytes of a file the attachment nodes move.
      */
     protected const int MAX_FILE_BYTES = 10_485_760;
-
-    public function category(): string
-    {
-        return 'jira';
-    }
 
     /**
      * The site setting every node starts with, after the account picker.
@@ -80,28 +79,29 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
      */
     protected function request(Run $run, array $config, string $method, string $path, array $query = [], mixed $body = null, string $api = 'api'): array
     {
+        $relativePath = $path;
         $site = $this->site($run, $config);
-        $root = $api === 'servicedesk' ? 'rest/servicedeskapi' : 'rest/api/3';
-        $url = self::GATEWAY."/ex/jira/{$site['id']}/{$root}{$path}";
+        $path = JiraClient::sitePath($site['id'], $api).$path;
         $query = array_filter($query, fn (mixed $value): bool => $value !== null && $value !== '');
-
-        $request = $this->http($this->resolveAccessToken($run, $config));
+        $client = $this->jiraClient($run, $config);
 
         $response = match (strtoupper($method)) {
-            'GET' => $request->get($url, $query),
-            'DELETE' => $request->delete($url.($query === [] ? '' : '?'.http_build_query($query))),
-            default => $request->withBody(json_encode($body ?? new \stdClass, JSON_THROW_ON_ERROR), 'application/json')
-                ->send(strtoupper($method), $url.($query === [] ? '' : '?'.http_build_query($query))),
+            'GET' => $client->send('GET', $path, $query),
+            'DELETE' => $client->send('DELETE', $path.($query === [] ? '' : '?'.http_build_query($query))),
+            default => $client->sendBody(strtoupper($method), $path.($query === [] ? '' : '?'.http_build_query($query)), json_encode($body ?? new \stdClass, JSON_THROW_ON_ERROR), JiraClient::JSON),
         };
 
-        $this->assertOk($response, $path);
+        $this->assertOk($response, $relativePath);
 
         return (array) ($response->json() ?? []);
     }
 
-    protected function http(string $token): PendingRequest
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function jiraClient(Run $run, array $config): JiraClient
     {
-        return Http::withToken($token)->acceptJson()->timeout(30);
+        return JiraClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -111,22 +111,7 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response, string $path): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $messages = array_merge(
-            array_map('strval', (array) $response->json('errorMessages', [])),
-            array_map(fn (mixed $message, string|int $field): string => "{$field}: {$message}", (array) $response->json('errors', []), array_keys((array) $response->json('errors', []))),
-        );
-
-        if ($messages === [] && is_string($response->json('message'))) {
-            $messages[] = $response->json('message');
-        }
-
-        $detail = $messages === [] ? "HTTP {$response->status()}" : implode('; ', $messages);
-
-        throw new RuntimeException("Jira API error [{$path}]: {$detail}");
+        JiraClient::check($response, $path);
     }
 
     /**
@@ -211,7 +196,7 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
         $token = $this->resolveAccessToken($run, $config);
 
         $sites = Cache::remember('jira:sites:'.sha1($token), 300, function () use ($token): array {
-            $response = $this->http($token)->get(self::SITES_URL);
+            $response = JiraClient::withToken($token)->send('GET', '/oauth/token/accessible-resources');
             $this->assertOk($response, 'accessible-resources');
 
             return array_values(array_filter(
@@ -240,14 +225,14 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * The gateway address of a path on the node's site, for the few calls that
+     * The gateway path of a path on the node's site, for the few calls that
      * are not plain JSON (file uploads and downloads).
      *
      * @param  array<string, mixed>  $config
      */
-    protected function url(Run $run, array $config, string $path): string
+    protected function sitePath(Run $run, array $config, string $path): string
     {
-        return self::GATEWAY."/ex/jira/{$this->site($run, $config)['id']}/rest/api/3{$path}";
+        return JiraClient::sitePath($this->site($run, $config)['id']).$path;
     }
 
     /**
@@ -366,20 +351,6 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * A non-empty string from a config field.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * An issue key (APP-123) or numeric id, safe to put in a request path.
      *
      * @param  array<string, mixed>  $config
@@ -421,16 +392,6 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
         $parts = is_array($value) ? $value : explode(',', (string) $value);
 
         return array_values(array_filter(array_map(fn (mixed $part): string => trim((string) $part), $parts), fn (string $part): bool => $part !== ''));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 100): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -801,5 +762,31 @@ abstract class AbstractJiraNode implements DeclaresEffect, NodeContract
             'lead_id' => data_get($project, 'lead.accountId'),
             'url' => $project['url'] ?? null,
         ];
+    }
+
+    /**
+     * Lists the Jira sites the account can open; an account with none is no use.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = JiraClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/oauth/token/accessible-resources');
+        $sites = collect((array) $response->json())->pluck('name')->filter()->implode(', ');
+
+        if ($response->successful() && $sites === '') {
+            return $check->failed('This Atlassian account has no Jira site. Connect one that can open a site.');
+        }
+
+        return $check->fromResponse($response, $sites !== '' ? $sites : null);
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 100;
     }
 }

@@ -2,13 +2,16 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\NodeKit\Discovery\NodeManifest;
 use App\Contracts\Triggers\ProviderIngress;
 use App\Contracts\Triggers\PushTriggerSource;
 use App\Models\Triggers\Trigger;
+use Illuminate\Contracts\Container\Container;
 
 /**
  * The providers that can push events to triggers: one source and one ingress
- * each. A new provider is added here and nowhere else in the pipeline.
+ * each. Both are discovered in this folder (see `config/node-kit.php`), so a
+ * new provider only needs its two classes.
  */
 class PushSources
 {
@@ -22,81 +25,15 @@ class PushSources
      */
     private array $ingresses = [];
 
-    public function __construct(
-        SlackMessageSource $slackSource,
-        SlackIngress $slackIngress,
-        GmailMessageSource $gmailSource,
-        OutlookMessageSource $outlookSource,
-        GoogleDriveSource $driveSource,
-        GoogleCalendarSource $calendarSource,
-        GitHubSource $githubSource,
-        GoogleSheetsSource $sheetsSource,
-        GoogleDocsSource $docsSource,
-        GoogleFormsSource $formsSource,
-        YouTubeUploadsSource $youtubeSource,
-        NotionSource $notionSource,
-        LinearSource $linearSource,
-        JiraSource $jiraSource,
-        TelegramSource $telegramSource,
-        DiscordSource $discordSource,
-        TwilioSource $twilioSource,
-        TypeformSource $typeformSource,
-        MailchimpSource $mailchimpSource,
-        KitSource $kitSource,
-        ActiveCampaignSource $activeCampaignSource,
-        ResendSource $resendSource,
-        PostmarkSource $postmarkSource,
-        MailgunSource $mailgunSource,
-        TrelloSource $trelloSource,
-        AsanaSource $asanaSource,
-        ClickUpSource $clickUpSource,
-        AirtableSource $airtableSource,
-        MondaySource $mondaySource,
-        PipedriveSource $pipedriveSource,
-        ZohoSource $zohoSource,
-        ZohoDeskSource $zohoDeskSource,
-        StripeSource $stripeSource,
-        ShopifySource $shopifySource,
-    ) {
-        foreach ([$slackSource, $gmailSource, $outlookSource, $driveSource, $calendarSource, $githubSource, $sheetsSource, $docsSource, $formsSource, $youtubeSource, $notionSource, $linearSource, $jiraSource, $telegramSource, $discordSource, $twilioSource, $typeformSource, $mailchimpSource, $kitSource, $activeCampaignSource, $resendSource, $postmarkSource, $mailgunSource, $trelloSource, $asanaSource, $clickUpSource, $airtableSource, $mondaySource, $pipedriveSource, $zohoSource, $zohoDeskSource, $stripeSource, $shopifySource] as $source) {
+    public function __construct(Container $container, NodeManifest $manifest)
+    {
+        foreach ($manifest->implementations(PushTriggerSource::class) as $class) {
+            $source = $container->make($class);
             $this->sources[$source->provider()] = $source;
         }
 
-        foreach ([
-            $slackIngress,
-            new GmailIngress,
-            new OutlookIngress,
-            new GoogleChannelIngress('google_drive'),
-            new GoogleChannelIngress('google_calendar'),
-            new GitHubIngress,
-            new GoogleChannelIngress('google_sheets'),
-            new GoogleChannelIngress('google_docs'),
-            new GoogleFormsIngress,
-            new YouTubeUploadsIngress,
-            new NotionIngress,
-            new LinearIngress,
-            new JiraIngress,
-            new TelegramIngress,
-            new DiscordIngress,
-            new TwilioIngress,
-            new TypeformIngress,
-            new MailchimpIngress,
-            new KitIngress,
-            new ActiveCampaignIngress,
-            new ResendIngress,
-            new PostmarkIngress,
-            new MailgunIngress,
-            new TrelloIngress,
-            new AsanaIngress,
-            new ClickUpIngress,
-            new AirtableIngress,
-            new MondayIngress,
-            new PipedriveIngress,
-            new ZohoIngress,
-            new ZohoDeskIngress,
-            new StripeIngress,
-            new ShopifyIngress,
-        ] as $ingress) {
+        foreach ($manifest->implementations(ProviderIngress::class) as $class) {
+            $ingress = $container->make($class);
             $this->ingresses[$ingress->provider()] = $ingress;
         }
     }

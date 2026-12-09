@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Invoice', 'Deletes an invoice that has no payments. Voiding keeps the record.', ActionEffect::Destructive)]
 class ZohoBooksDeleteInvoiceNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_delete_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Delete Invoice';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes an invoice that has no payments. Voiding keeps the record.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['invoice_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'invoice_id' => Field::text('Invoice id', 'An id from a previous step (a long number).'),
-            ],
+            'invoice_id' => Field::required(Field::text('Invoice id', 'An id from a previous step (a long number).')),
         ];
     }
 

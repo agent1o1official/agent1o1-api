@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Updated Members', 'Lists the people whose details changed lately (profile, status, tags), newest change first. As a trigger it starts the flow for each change.', ActionEffect::Read)]
+#[Trigger('Mailchimp: Member updated', 'Starts the flow when a person on a Mailchimp audience is added or changes (profile, status or tags).')]
 class MailchimpListUpdatedMembersNode extends AbstractMailchimpMemberTriggerNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_updated_members';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Updated Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people whose details changed lately (profile, status, tags), newest change first. As a trigger it starts the flow for each change.';
-    }
-
     protected function status(): ?string
     {
         return null;
@@ -27,15 +18,5 @@ class MailchimpListUpdatedMembersNode extends AbstractMailchimpMemberTriggerNode
     protected function changedField(): string
     {
         return 'last_changed';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Mailchimp: Member updated';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a person on a Mailchimp audience is added or changes (profile, status or tags).';
     }
 }

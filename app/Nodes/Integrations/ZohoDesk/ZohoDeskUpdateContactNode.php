@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Contact', 'Changes a contact. Only what is filled in changes.', ActionEffect::Write)]
 class ZohoDeskUpdateContactNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_update_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Update Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a contact. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact_id' => Field::text('Contact id', 'A long number, from a previous step.'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'email' => Field::text('Email'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
-            ],
+            'contact_id' => Field::required(Field::text('Contact id', 'A long number, from a previous step.')),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'email' => Field::text('Email'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'custom_fields' => Field::advanced(Field::json('Custom fields (JSON)', 'By API name, e.g. {"cf_plan": "Gold"}.')),
         ];
     }
 

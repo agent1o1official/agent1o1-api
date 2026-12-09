@@ -2,13 +2,19 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Linear\LinearClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -27,11 +33,12 @@ use Throwable;
  * its id (what the editor's dropdown fills in) or its name, so a value mapped
  * from an earlier step ("Engineering", "ada@acme.com") works as it is.
  */
-abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'linear', name: 'Linear')]
+abstract class AbstractLinearNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.linear.app/graphql';
 
     private const string UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
@@ -65,11 +72,6 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
      */
     private const array PRIORITIES = ['none' => 0, 'no priority' => 0, 'urgent' => 1, 'high' => 2, 'medium' => 3, 'normal' => 3, 'low' => 4];
 
-    public function category(): string
-    {
-        return 'linear';
-    }
-
     /**
      * Run one query or mutation and return its `data`.
      *
@@ -81,26 +83,8 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
      */
     protected function graphql(Run $run, array $config, string $query, array $variables = []): array
     {
-        $variables = array_filter($variables, fn (mixed $value): bool => $value !== null);
-
-        $response = Http::withToken($this->resolveAccessToken($run, $config))
-            ->acceptJson()
-            ->timeout(30)
-            ->post(self::API_URL, ['query' => $query, 'variables' => $variables === [] ? new \stdClass : $variables]);
-
-        $errors = (array) ($response->json('errors') ?? []);
-
-        if ($errors !== []) {
-            $messages = collect($errors)->map(fn (mixed $error): string => (string) ($error['extensions']['userPresentableMessage'] ?? $error['message'] ?? 'Unknown error'))->unique()->implode('; ');
-
-            throw new RuntimeException("Linear API error: {$messages}");
-        }
-
-        if ($response->failed()) {
-            throw new RuntimeException("Linear API error: HTTP {$response->status()}.");
-        }
-
-        return (array) ($response->json('data') ?? []);
+        return LinearClient::for($this->resolveApiCredentials($run, $config))
+            ->graphql($query, array_filter($variables, fn (mixed $value): bool => $value !== null));
     }
 
     /**
@@ -144,20 +128,6 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
         if (data_get($data, "{$mutation}.success") !== true) {
             throw new RuntimeException("Linear did not {$what}.");
         }
-    }
-
-    /**
-     * An id from a config field.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**
@@ -273,16 +243,6 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
         $id = data_get($this->graphql($run, $config, 'query($id: String!) { issue(id: $id) { id } }', ['id' => $issue]), 'issue.id');
 
         return is_string($id) ? $id : throw new InvalidArgumentException("{$label} \"{$issue}\" was not found in Linear.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 250): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -529,5 +489,31 @@ abstract class AbstractLinearNode implements DeclaresEffect, NodeContract
             'admin' => $user['admin'] ?? null,
             'url' => $user['url'] ?? null,
         ];
+    }
+
+    /**
+     * Asks Linear who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = LinearClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('POST', '', body: ['query' => '{ viewer { name email } }']);
+
+        // Linear answers a rejected token with 200 and `errors` as often as with 401.
+        if ($response->successful() && ! empty($response->json('errors'))) {
+            return $check->rejected();
+        }
+
+        return $check->fromResponse($response, $response->json('data.viewer.email') ?? $response->json('data.viewer.name'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 250;
     }
 }

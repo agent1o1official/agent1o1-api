@@ -2,8 +2,10 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use InvalidArgumentException;
 use Laravel\Ai\Files\Base64Document;
@@ -18,6 +20,7 @@ use Laravel\Ai\Files\Base64Image;
  * or résumé into fixed fields. Fields the builder lists themselves are added
  * to a preset's, and a task they write replaces its instructions.
  */
+#[Node('AI Read File', 'Reads a PDF or an image, such as an invoice or screenshot, and answers about it or pulls out the fields you name.', ActionEffect::Read)]
 class AiReadFileNode extends AbstractAiNode
 {
     private const array IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
@@ -108,38 +111,19 @@ class AiReadFileNode extends AbstractAiNode
         ],
     ];
 
-    public function type(): string
-    {
-        return 'ai_read_file';
-    }
-
-    public function name(): string
-    {
-        return 'AI Read File';
-    }
-
     public function icon(): string
     {
         return 'file-search';
     }
 
-    public function description(): string
-    {
-        return 'Reads a PDF or an image, such as an invoice or screenshot, and answers about it or pulls out the fields you name.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...FilePayload::inputFields(),
-                'preset' => Field::select('Read as', self::PRESETS, 'A ready-made job. Transcribe returns the text; the others return fixed fields such as total or due_date.', 'custom'),
-                'task' => Field::textarea('What to do', 'What you want from the file, e.g. “Summarize this contract” or “What is the total?”. Not needed when you list fields or pick a preset.'),
-                'fields' => Field::keyValue('Fields to extract', 'Optional. Field name on the left (letters, numbers and underscores) and what it is on the right. Each field is returned on its own, alongside a preset’s.'),
-                ...$this->modelFields(),
-            ],
+            ...FilePayload::inputFields(),
+            'preset' => Field::select('Read as', self::PRESETS, 'A ready-made job. Transcribe returns the text; the others return fixed fields such as total or due_date.', 'custom'),
+            'task' => Field::textarea('What to do', 'What you want from the file, e.g. “Summarize this contract” or “What is the total?”. Not needed when you list fields or pick a preset.'),
+            'fields' => Field::keyValue('Fields to extract', 'Optional. Field name on the left (letters, numbers and underscores) and what it is on the right. Each field is returned on its own, alongside a preset’s.'),
+            ...$this->modelFields(),
         ];
     }
 

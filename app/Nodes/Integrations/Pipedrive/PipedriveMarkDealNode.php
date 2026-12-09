@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Mark Deal Won or Lost', 'Closes a deal as won or lost (with a reason), or opens it again.', ActionEffect::Write)]
 class PipedriveMarkDealNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_mark_deal';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Mark Deal Won or Lost';
-    }
-
-    public function description(): string
-    {
-        return 'Closes a deal as won or lost (with a reason), or opens it again.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id', 'status'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Deal id', 'The id from a previous step (a number).'),
-                'status' => Field::select('Mark as', ['won' => 'Won', 'lost' => 'Lost', 'open' => 'Open again'], null, 'won'),
-                'lost_reason' => Field::advanced(Field::text('Reason lost')),
-            ],
+            'record_id' => Field::required(Field::text('Deal id', 'The id from a previous step (a number).')),
+            'status' => Field::required(Field::select('Mark as', ['won' => 'Won', 'lost' => 'Lost', 'open' => 'Open again'], null, 'won')),
+            'lost_reason' => Field::advanced(Field::text('Reason lost')),
         ];
     }
 

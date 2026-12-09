@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Asana\AsanaClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's workspaces, and the projects, tags and users of a workspace and
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class AsanaOptions extends HttpOptionsSource
 {
-    private const string API = 'https://app.asana.com/api/1.0';
-
     private const int PAGE_SIZE = 100;
 
     public function sources(): array
@@ -27,11 +24,6 @@ class AsanaOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'Asana';
-    }
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withToken((string) $query->token)->acceptJson()->timeout(self::TIMEOUT_SECONDS);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -62,7 +54,7 @@ class AsanaOptions extends HttpOptionsSource
             $params['archived'] = 'false';
         }
 
-        $body = $this->getJson($query, self::API.$path, $params);
+        $body = $this->callClient(AsanaClient::withToken((string) $query->token), $path, $params);
         $items = collect($body['data'] ?? [])->filter(fn (mixed $item): bool => is_array($item) && isset($item['gid']) && $query->matches((string) ($item['name'] ?? '')));
 
         return new NodeOptionsPage(
@@ -83,7 +75,7 @@ class AsanaOptions extends HttpOptionsSource
 
     private function firstWorkspace(NodeOptionsQuery $query): ?string
     {
-        $gid = data_get($this->getJson($query, self::API.'/workspaces', ['limit' => 1]), 'data.0.gid');
+        $gid = data_get($this->callClient(AsanaClient::withToken((string) $query->token), '/workspaces', ['limit' => 1]), 'data.0.gid');
 
         return $gid === null ? null : (string) $gid;
     }

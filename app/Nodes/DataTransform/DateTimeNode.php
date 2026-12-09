@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Timezones\Timezones;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
@@ -16,6 +18,7 @@ use Throwable;
  * Dates come out as ISO 8601 in `result` (with `timestamp` in seconds); a
  * reformat returns the text in `result`; a gap returns the number.
  */
+#[Node('Date & Time', 'Gets the current time, reformats a date or moves it to another timezone, adds or subtracts time, or measures the time between two dates.', ActionEffect::Read)]
 class DateTimeNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -46,40 +49,21 @@ class DateTimeNode extends PureDataNode
 
     private const int MAX_AMOUNT = 100000;
 
-    public function type(): string
-    {
-        return 'date_time';
-    }
-
-    public function name(): string
-    {
-        return 'Date & Time';
-    }
-
     public function icon(): string
     {
         return 'calendar-02';
     }
 
-    public function description(): string
-    {
-        return 'Gets the current time, reformats a date or moves it to another timezone, adds or subtracts time, or measures the time between two dates.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, default: 'now'),
-                'value' => Field::text('Date', 'The date to use: 2026-03-01, 2026-03-01 14:30 or an ISO 8601 time, usually {{ ... }} from an earlier step. Leave empty to use the current time.', '2026-03-01T14:30:00Z'),
-                'timezone' => Field::dynamic('Timezone', 'system.timezones', 'A date with no timezone of its own is read in this one, and results are shown in it. Leave empty for UTC.', 'UTC', allowCustom: false),
-                'format' => Field::text('Format', 'Change the format: a PHP date format, e.g. Y-m-d, d/m/Y H:i or l, j F Y. Leave empty for ISO 8601.', 'Y-m-d'),
-                'amount' => Field::integer('Amount', 'Add or subtract time: how many units.', 1, 0, self::MAX_AMOUNT),
-                'unit' => Field::select('Unit', self::UNITS, 'Add, subtract and time between: the unit.', 'days'),
-                'other' => Field::text('Other date', 'Time between two dates: the second date. The result is positive when it is later than the first.', '2026-03-15'),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, default: 'now')),
+            'value' => Field::text('Date', 'The date to use: 2026-03-01, 2026-03-01 14:30 or an ISO 8601 time, usually {{ ... }} from an earlier step. Leave empty to use the current time.', '2026-03-01T14:30:00Z'),
+            'timezone' => Field::dynamic('Timezone', 'system.timezones', 'A date with no timezone of its own is read in this one, and results are shown in it. Leave empty for UTC.', 'UTC', allowCustom: false),
+            'format' => Field::text('Format', 'Change the format: a PHP date format, e.g. Y-m-d, d/m/Y H:i or l, j F Y. Leave empty for ISO 8601.', 'Y-m-d'),
+            'amount' => Field::integer('Amount', 'Add or subtract time: how many units.', 1, 0, self::MAX_AMOUNT),
+            'unit' => Field::select('Unit', self::UNITS, 'Add, subtract and time between: the unit.', 'days'),
+            'other' => Field::text('Other date', 'Time between two dates: the second date. The result is positive when it is later than the first.', '2026-03-15'),
         ];
     }
 

@@ -2,14 +2,19 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Metadata\NodeMetadata;
 use App\Models\Runs\Run;
+use LogicException;
 
 /**
- * Defaults for SupportsTriggerMode.
+ * Defaults for SupportsTriggerMode, read from the node's #[Trigger]
+ * attribute: its name and description in Triggers & Events, where its items
+ * sit in the output, how often it is polled and whether the list comes newest
+ * first.
  *
- * Items are read from triggerItemsPath(), identified by their `id`, passed on
- * as they are, and polled every five minutes. A node overrides whichever of
- * these doesn't fit.
+ * Items are identified by their `id` and passed on as they are. A node
+ * overrides whichever of these doesn't fit.
  */
 trait ActsAsTrigger
 {
@@ -17,7 +22,26 @@ trait ActsAsTrigger
      * Where the item list sits in execute()'s output, or null when the output
      * is the list itself.
      */
-    abstract protected function triggerItemsPath(): ?string;
+    protected function triggerItemsPath(): ?string
+    {
+        return $this->triggerAttribute()->itemsPath;
+    }
+
+    /**
+     * The name shown in Triggers & Events.
+     */
+    public function triggerName(): string
+    {
+        return $this->triggerAttribute()->name;
+    }
+
+    /**
+     * The description shown in Triggers & Events.
+     */
+    public function triggerDescription(): string
+    {
+        return $this->triggerAttribute()->description;
+    }
 
     /**
      * The items under triggerItemsPath(), ignoring anything that isn't an
@@ -47,11 +71,11 @@ trait ActsAsTrigger
     }
 
     /**
-     * Every five minutes.
+     * Every five minutes, unless #[Trigger] says otherwise.
      */
     public function triggerPollMinutes(): int
     {
-        return 5;
+        return $this->triggerAttribute(required: false)->pollMinutes ?? 5;
     }
 
     /**
@@ -63,10 +87,24 @@ trait ActsAsTrigger
     }
 
     /**
-     * Oldest first.
+     * Oldest first, unless #[Trigger] says otherwise.
      */
     public function triggerListsNewestFirst(): bool
     {
-        return false;
+        return $this->triggerAttribute(required: false)->newestFirst ?? false;
+    }
+
+    /**
+     * @return ($required is true ? Trigger : Trigger|null)
+     */
+    private function triggerAttribute(bool $required = true): ?Trigger
+    {
+        $trigger = NodeMetadata::describes(static::class) ? NodeMetadata::for(static::class)->trigger : null;
+
+        if ($trigger === null && $required) {
+            throw new LogicException('['.static::class.'] acts as a trigger but has no #[Trigger] attribute.');
+        }
+
+        return $trigger;
     }
 }

@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Project', 'Deletes a project and its issues. With "Keep in the trash" it can be restored for a while.', ActionEffect::Destructive)]
 class JiraDeleteProjectNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_delete_project';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Delete Project';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a project and its issues. With "Keep in the trash" it can be restored for a while.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project'],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'project' => Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP'),
-                'enable_undo' => Field::boolean('Keep in the trash', 'Lets the project be restored from Jira\'s trash. Turn off to delete it for good.', true),
-            ],
+            ...$this->siteFields(),
+            'project' => Field::required(Field::dynamic('Project', 'jira.projects', 'Pick a project, or give its key, e.g. APP.', 'APP')),
+            'enable_undo' => Field::boolean('Keep in the trash', 'Lets the project be restored from Jira\'s trash. Turn off to delete it for good.', true),
         ];
     }
 

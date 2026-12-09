@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Get Response', 'Gets one response by its token, each answer next to its question.', ActionEffect::Read)]
 class TypeformGetResponseNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_get_response';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: Get Response';
-    }
-
-    public function description(): string
-    {
-        return 'Gets one response by its token, each answer next to its question.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'response_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'response_id' => Field::text('Response token', 'The token or response_id of a response.', 'a1b2c3d4e5f6'),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'response_id' => Field::required(Field::text('Response token', 'The token or response_id of a response.', 'a1b2c3d4e5f6')),
         ];
     }
 

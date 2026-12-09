@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\HubSpot;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Owners', 'Lists the HubSpot users who can own records, with their ids.', ActionEffect::Read)]
 class HubSpotListOwnersNode extends AbstractHubSpotNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'hubspot_list_owners';
-    }
-
-    public function name(): string
-    {
-        return 'HubSpot: List Owners';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the HubSpot users who can own records, with their ids.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

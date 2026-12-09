@@ -2,31 +2,35 @@
 
 namespace App\Nodes\Integrations\GoogleSlides;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
+use App\Integrations\GoogleSlides\GoogleSlidesClient;
+use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared request handling for the Google Slides node family.
  */
-abstract class AbstractGoogleSlidesNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_slides', name: 'Google Slides')]
+abstract class AbstractGoogleSlidesNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    public function category(): string
+    /**
+     * The GoogleSlides client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleSlidesClient(Run $run, array $config): GoogleSlidesClient
     {
-        return 'google_slides';
-    }
-
-    protected function baseUrl(): string
-    {
-        return 'https://slides.googleapis.com/v1';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Slides';
+        return GoogleSlidesClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

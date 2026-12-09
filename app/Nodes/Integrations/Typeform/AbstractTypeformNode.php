@@ -2,16 +2,22 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Typeform\TypeformClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Typeform
@@ -23,8 +29,11 @@ use stdClass;
  * question's title: `answers` as a list, `answers_map` keyed by title and
  * `answers_by_ref` keyed by the ref, which stays the same when a question is renamed.
  */
-abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'typeform', name: 'Typeform')]
+abstract class AbstractTypeformNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
@@ -32,9 +41,22 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
      */
     protected const int RESPONSE_PAGE = 1000;
 
-    public function category(): string
+    /**
+     * The Typeform client, logged in as the step's account, on its region's
+     * host. A raw token has no connection to read a region from, so it gets
+     * the US host.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function typeformClient(Run $run, array $config): TypeformClient
     {
-        return 'typeform';
+        try {
+            $data = $this->resolveCredentialData($run, $config);
+        } catch (RuntimeException) {
+            $data = [];
+        }
+
+        return TypeformClient::for(new ApiCredentials($this->resolveAccessToken($run, $config), ['region' => strtolower(trim((string) ($data['region'] ?? '')))]));
     }
 
     /**
@@ -66,15 +88,7 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
      */
     protected function typeform(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $request = Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30);
-        $query = array_filter($query, fn (mixed $value): bool => $value !== null);
-        $options = ['query' => $query];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return $this->decode($request->send(strtoupper($method), $this->host($run, $config).$path, $options));
+        return $this->decode($this->typeformClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -82,20 +96,9 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        TypeformClient::check($response);
 
-        $detail = collect((array) $response->json('details'))->map(fn (mixed $item): string => is_array($item) ? trim(($item['field'] ?? '').' '.($item['description'] ?? '')) : '')->filter()->implode('; ');
-        $message = (string) ($response->json('description') ?? $response->json('message') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Typeform: the token was refused.',
-            $response->status() === 403 => ' The token needs more scopes (forms, responses, webhooks, workspaces).',
-            $response->status() === 429 => ' Typeform is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Typeform error: {$message}".($detail !== '' ? " ({$detail})" : '').".{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -120,28 +123,6 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
         return preg_match('/^[A-Za-z0-9]{4,20}$/', $value) === 1
             ? $value
             : throw new InvalidArgumentException("\"{$value}\" is not a Typeform form id. It is the code in the form's link, e.g. AbC123 in typeform.com/to/AbC123.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -317,5 +298,16 @@ abstract class AbstractTypeformNode implements DeclaresEffect, NodeContract
     protected function formField(string $description = 'Pick a form, or give its id or link.'): array
     {
         return Field::dynamic('Form', 'typeform.forms', $description, 'Customer survey');
+    }
+
+    /**
+     * Asks Typeform whose token it is, in the account's region.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $client = TypeformClient::for(new ApiCredentials($check->apiKey(), ['region' => strtolower($check->value('region'))]));
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/me');
+
+        return $check->fromResponse($response, $response->json('email') ?? $response->json('alias'));
     }
 }

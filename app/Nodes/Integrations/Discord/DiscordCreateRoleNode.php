@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Role', 'Creates a role with a name, colour and options.', ActionEffect::Write)]
 class DiscordCreateRoleNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_create_role';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Create Role';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a role with a name, colour and options.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['guild', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'guild' => $this->guildField(),
-                'name' => Field::text('Name', null, 'Moderator'),
-                'color' => Field::text('Colour', 'A hex code like #5865F2 or a name: blurple, green, yellow, red.'),
-                'hoist' => Field::boolean('Show members separately', 'List its members apart from online members.'),
-                'mentionable' => Field::boolean('Anyone can mention it'),
-                'permissions' => Field::advanced(Field::text('Permissions', 'Discord\'s permission number. Leave empty for the default role\'s.')),
-                'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
-            ],
+            'guild' => Field::required($this->guildField()),
+            'name' => Field::required(Field::text('Name', null, 'Moderator')),
+            'color' => Field::text('Colour', 'A hex code like #5865F2 or a name: blurple, green, yellow, red.'),
+            'hoist' => Field::boolean('Show members separately', 'List its members apart from online members.'),
+            'mentionable' => Field::boolean('Anyone can mention it'),
+            'permissions' => Field::advanced(Field::text('Permissions', 'Discord\'s permission number. Leave empty for the default role\'s.')),
+            'reason' => Field::advanced(Field::text('Reason', 'Shown in the server\'s audit log.')),
         ];
     }
 

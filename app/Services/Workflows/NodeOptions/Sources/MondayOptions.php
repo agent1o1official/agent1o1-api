@@ -2,13 +2,12 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
+use App\Integrations\Monday\MondayClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's boards, and the groups and columns of the chosen board.
@@ -17,8 +16,6 @@ use Illuminate\Support\Facades\Http;
  */
 class MondayOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.monday.com/v2';
-
     private const int PAGE_SIZE = 100;
 
     public function sources(): array
@@ -29,11 +26,6 @@ class MondayOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'monday.com';
-    }
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => (string) $query->token, 'API-Version' => '2024-10'])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -65,13 +57,15 @@ class MondayOptions extends HttpOptionsSource
      */
     private function run(NodeOptionsQuery $query, string $graphql, array $variables): array
     {
+        $client = MondayClient::withToken((string) $query->token)->withTimeout(self::TIMEOUT_SECONDS);
+
         try {
-            $response = $this->http($query)->post(self::API, ['query' => $graphql, 'variables' => (object) $variables]);
-        } catch (ConnectionException) {
+            $response = $client->send('POST', '', body: ['query' => $graphql, 'variables' => (object) $variables]);
+        } catch (ApiUnreachable) {
             throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
         }
 
-        $this->ensureSuccessful($response, self::API);
+        $this->ensureSuccessful($response, $client->url(''));
 
         // monday.com answers a refusal (a bad token, a deleted board) with HTTP 200 and `errors`.
         if ($response->json('errors') !== null || $response->json('error_message') !== null) {

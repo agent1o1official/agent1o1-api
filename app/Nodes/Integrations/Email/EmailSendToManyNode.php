@@ -2,38 +2,20 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 use Throwable;
 
+#[Node('Send to Many', 'Sends the same email separately to each address in a list, so recipients never see each other. Reports who it reached and who it could not.', ActionEffect::External)]
 class EmailSendToManyNode extends AbstractEmailNode
 {
     /**
      * More than this in one step is a campaign, not a flow step.
      */
     private const int MAX_RECIPIENTS = 100;
-
-    public function type(): string
-    {
-        return 'email_send_to_many';
-    }
-
-    public function name(): string
-    {
-        return 'Email: Send to Many';
-    }
-
-    public function description(): string
-    {
-        return 'Sends the same email separately to each address in a list, so recipients never see each other. Reports who it reached and who it could not.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
 
     public function configSchema(): array
     {

@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Remove Label', 'Removes one label from an issue or pull request.', ActionEffect::Write)]
 class GitHubRemoveLabelNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_remove_label';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Remove Label';
-    }
-
-    public function description(): string
-    {
-        return 'Removes one label from an issue or pull request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'issue_number', 'label'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'issue_number' => Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer'),
-                'label' => Field::dynamic('Label', 'github.labels', dependsOn: ['repo']),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'issue_number' => Field::required(Field::dynamic('Issue or pull request', 'github.issues', dependsOn: ['repo'], type: 'integer')),
+            'label' => Field::required(Field::dynamic('Label', 'github.labels', dependsOn: ['repo'])),
         ];
     }
 

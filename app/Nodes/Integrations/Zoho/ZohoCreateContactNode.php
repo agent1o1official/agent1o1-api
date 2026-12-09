@@ -2,52 +2,29 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Contact', 'Creates a contact.', ActionEffect::External)]
 class ZohoCreateContactNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_create_contact';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Create Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['last_name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'phone' => Field::advanced(Field::text('Phone')),
-                'mobile' => Field::advanced(Field::text('Mobile')),
-                'title' => Field::advanced(Field::text('Job title')),
-                'department' => Field::advanced(Field::text('Department')),
-                'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
-                'source' => Field::advanced(Field::text('Lead source')),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'owner_id' => $this->ownerField(),
-                'fields' => $this->extraFieldsField(),
-            ],
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::required(Field::text('Last name')),
+            'email' => Field::text('Email', null, 'ada@example.com'),
+            'phone' => Field::advanced(Field::text('Phone')),
+            'mobile' => Field::advanced(Field::text('Mobile')),
+            'title' => Field::advanced(Field::text('Job title')),
+            'department' => Field::advanced(Field::text('Department')),
+            'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
+            'source' => Field::advanced(Field::text('Lead source')),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'owner_id' => $this->ownerField(),
+            'fields' => $this->extraFieldsField(),
         ];
     }
 

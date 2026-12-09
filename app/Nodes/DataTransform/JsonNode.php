@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
@@ -11,6 +13,7 @@ use InvalidArgumentException;
  * Turns JSON text into data and back, or reads one value out of data by path.
  * Returns `result`.
  */
+#[Node('JSON', 'Reads JSON text into data, turns data into JSON text, or gets one value from data by path such as user.emails.0.', ActionEffect::Read)]
 class JsonNode extends PureDataNode
 {
     private const array OPERATIONS = [
@@ -21,40 +24,21 @@ class JsonNode extends PureDataNode
 
     private const int MAX_JSON_BYTES = 5_000_000;
 
-    public function type(): string
-    {
-        return 'json';
-    }
-
-    public function name(): string
-    {
-        return 'JSON';
-    }
-
     public function icon(): string
     {
         return 'source-code';
     }
 
-    public function description(): string
-    {
-        return 'Reads JSON text into data, turns data into JSON text, or gets one value from data by path such as user.emails.0.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['operation', 'value'],
-            'properties' => [
-                'operation' => Field::select('Operation', self::OPERATIONS, default: 'parse'),
-                // No `type`: it takes JSON text or data as it is, and a typed field would
-                // turn a list from an earlier step into text before the node saw it.
-                'value' => ['title' => 'Value', 'description' => 'The JSON text to read, or the data to use, usually {{ ... }} from an earlier step.', 'x-widget' => 'textarea'],
-                'path' => Field::text('Path', 'Get a value: where it is, using dots, e.g. user.emails.0.', 'user.email'),
-                'default' => Field::advanced(Field::text('Default', 'Get a value: returned when the path is not there. Leave empty for nothing.')),
-                'pretty' => Field::advanced(Field::boolean('Pretty print', 'Turn data into JSON text: add line breaks and indents.')),
-            ],
+            'operation' => Field::required(Field::select('Operation', self::OPERATIONS, default: 'parse')),
+            // No `type`: it takes JSON text or data as it is, and a typed field would
+            // turn a list from an earlier step into text before the node saw it.
+            'value' => Field::required(['title' => 'Value', 'description' => 'The JSON text to read, or the data to use, usually {{ ... }} from an earlier step.', 'x-widget' => 'textarea']),
+            'path' => Field::text('Path', 'Get a value: where it is, using dots, e.g. user.emails.0.', 'user.email'),
+            'default' => Field::advanced(Field::text('Default', 'Get a value: returned when the path is not there. Leave empty for nothing.')),
+            'pretty' => Field::advanced(Field::boolean('Pretty print', 'Turn data into JSON text: add line breaks and indents.')),
         ];
     }
 

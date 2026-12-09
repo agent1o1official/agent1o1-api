@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Modules', 'Lists the modules (Leads, Deals, your own) you can create records in.', ActionEffect::Read)]
 class ZohoListModulesNode extends AbstractZohoNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'zoho_list_modules';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: List Modules';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the modules (Leads, Deals, your own) you can create records in.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

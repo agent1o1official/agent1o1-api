@@ -2,16 +2,17 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
+use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
-use App\Enums\Agents\ActionEffect;
+use App\Integrations\DropboxSign\DropboxSignClient;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use App\Nodes\Support\Field;
-use Illuminate\Http\Client\ConnectionException;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -24,30 +25,20 @@ use RuntimeException;
  * not legally binding, which is what a workflow under construction wants and
  * what a free plan requires.
  */
+#[Integration(key: 'dropbox_sign', name: 'Dropbox Sign')]
 abstract class AbstractDropboxSignNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.hellosign.com/v3';
-
-    public function category(): string
+    /**
+     * The DropboxSign client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function dropboxSignClient(Run $run, array $config): DropboxSignClient
     {
-        return 'dropbox_sign';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    protected function serviceName(): string
-    {
-        return 'Dropbox Sign';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Basic '.base64_encode($key.':')], $query];
+        return DropboxSignClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -73,23 +64,13 @@ abstract class AbstractDropboxSignNode implements DeclaresEffect, DeclaresOutput
      */
     protected function sendWithFiles(Run $run, array $config, string $path, array $fields, array $files): array
     {
-        [$headers] = $this->authenticate($this->resolveAccessToken($run, $config), [], []);
-
-        $request = Http::withHeaders($headers)->acceptJson()->timeout(90)->asMultipart();
+        $parts = $this->flatten($fields);
 
         foreach ($files as $index => $file) {
-            $request = $request->attach("files[{$index}]", $file['content'], $file['filename'], ['Content-Type' => $file['mime_type']]);
+            $parts[] = ['name' => "files[{$index}]", 'contents' => $file['content'], 'filename' => $file['filename'], 'headers' => ['Content-Type' => $file['mime_type']]];
         }
 
-        try {
-            $response = $request->post(self::API_URL.$path, $this->flatten($fields));
-        } catch (ConnectionException) {
-            throw new RuntimeException('Dropbox Sign could not be reached. Try again in a moment.');
-        }
-
-        $this->assertSuccessful($response);
-
-        return (array) ($response->json() ?? []);
+        return $this->dropboxSignClient($run, $config)->withTimeout(90)->withBodyFormat(BodyFormat::Multipart)->post($path, $parts);
     }
 
     /**

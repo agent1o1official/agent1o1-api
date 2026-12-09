@@ -2,11 +2,11 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use App\Integrations\Trello\TrelloClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Trello board activity through a webhook on the board.
@@ -19,8 +19,6 @@ use Illuminate\Support\Facades\Http;
  */
 class TrelloSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.trello.com/1';
-
     public function provider(): string
     {
         return 'trello';
@@ -56,7 +54,7 @@ class TrelloSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $response = $this->trelloHttp($this->credentialOf($watch))->get(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->trelloHttp($this->credentialOf($watch))->send('GET', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() === 404 || ($response->successful() && $response->json('active') === false)) {
             $this->register($watch);
@@ -71,7 +69,7 @@ class TrelloSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->trelloHttp($this->credentialOf($watch))->delete(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->trelloHttp($this->credentialOf($watch))->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -87,13 +85,13 @@ class TrelloSource extends AbstractTokenWatchedSource
         $old = $watch->external_id;
 
         $this->registerUrl($watch, function (string $url) use ($watch, $http): void {
-            $response = $this->ok($http->post(self::API.'/webhooks', ['callbackURL' => $url, 'idModel' => $watch->resource_key, 'description' => 'Flows']));
+            $response = $this->ok($http->send('POST', '/webhooks', body: ['callbackURL' => $url, 'idModel' => $watch->resource_key, 'description' => 'Flows']));
             $watch->external_id = (string) $response->json('id');
         });
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete(self::API.'/webhooks/'.rawurlencode((string) $old));
+            $http->send('DELETE', '/webhooks/'.rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
@@ -103,8 +101,8 @@ class TrelloSource extends AbstractTokenWatchedSource
     /**
      * Trello takes the key and token in the query of every call.
      */
-    private function trelloHttp(ConnectorCredential $credential): PendingRequest
+    private function trelloHttp(ConnectorCredential $credential): TrelloClient
     {
-        return Http::withQueryParameters(['key' => (string) ($credential->data['app_key'] ?? ''), 'token' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(20);
+        return TrelloClient::for(new ApiCredentials($this->tokens->accessToken($credential), ['app_key' => (string) ($credential->data['app_key'] ?? '')]))->withTimeout(20);
     }
 }

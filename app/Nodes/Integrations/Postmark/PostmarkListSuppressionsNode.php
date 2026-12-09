@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Suppressions', 'Lists the addresses Postmark will not send to in a stream, and why.', ActionEffect::Read)]
 class PostmarkListSuppressionsNode extends AbstractPostmarkNode
 {
-    public function type(): string
-    {
-        return 'postmark_list_suppressions';
-    }
-
-    public function name(): string
-    {
-        return 'Postmark: List Suppressions';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the addresses Postmark will not send to in a stream, and why.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'stream' => $this->streamField(),
-                'reason' => Field::advanced(Field::select('Reason', ['any' => 'Any', 'HardBounce' => 'Hard bounce', 'SpamComplaint' => 'Spam complaint', 'ManualSuppression' => 'Added by hand'], null, 'any')),
-                'email' => Field::advanced(Field::text('Email address')),
-            ],
+            'stream' => $this->streamField(),
+            'reason' => Field::advanced(Field::select('Reason', ['any' => 'Any', 'HardBounce' => 'Hard bounce', 'SpamComplaint' => 'Spam complaint', 'ManualSuppression' => 'Added by hand'], null, 'any')),
+            'email' => Field::advanced(Field::text('Email address')),
         ];
     }
 

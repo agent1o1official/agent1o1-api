@@ -2,12 +2,18 @@
 
 namespace App\Nodes\Integrations\Monday;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Monday\MondayClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
-use Illuminate\Support\Facades\Http;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -20,23 +26,17 @@ use RuntimeException;
  * numbers (as text); groups and columns are short ids such as `topics` and
  * `status`; a column's value is written as JSON.
  */
-abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'monday', name: 'monday.com')]
+abstract class AbstractMondayNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.monday.com/v2';
-
-    private const string API_VERSION = '2024-10';
 
     /**
      * The fields every item node asks for.
      */
     protected const string ITEM_FIELDS = 'id name state created_at updated_at url group { id title } board { id } column_values { id text type column { title } }';
-
-    public function category(): string
-    {
-        return 'monday';
-    }
 
     /**
      * Run a GraphQL query and return its `data`.
@@ -49,26 +49,7 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
      */
     protected function monday(Run $run, array $config, string $query, array $variables = []): array
     {
-        $response = Http::withHeaders(['Authorization' => $this->resolveAccessToken($run, $config), 'API-Version' => self::API_VERSION])
-            ->acceptJson()->timeout(30)
-            ->post(self::API_URL, ['query' => $query, 'variables' => (object) $variables]);
-
-        $errors = $response->json('errors');
-        $message = $response->json('error_message') ?? (is_array($errors) ? ($errors[0]['message'] ?? null) : null);
-
-        if ($response->failed() || $message !== null) {
-            $code = $response->json('error_code') ?? (is_array($errors) ? ($errors[0]['extensions']['code'] ?? null) : null);
-            $hint = match (true) {
-                $response->status() === 401 || $code === 'UserUnauthorizedException' => ' Reconnect monday.com: the token was refused.',
-                $response->status() === 429 || in_array($code, ['ComplexityException', 'RateLimitExceeded'], true) => ' monday.com is limiting the account; try again in a moment.',
-                default => '',
-            };
-            $text = (string) ($message ?? "HTTP {$response->status()}");
-
-            throw new RuntimeException("monday.com error: {$text}".($code ? " ({$code})" : '').(str_ends_with($text, '.') ? '' : '.').$hint);
-        }
-
-        return (array) ($response->json('data') ?? []);
+        return MondayClient::for($this->resolveApiCredentials($run, $config))->query($query, $variables);
     }
 
     /**
@@ -108,18 +89,6 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * Column values to write, from a JSON object that may arrive as text, as the text monday.com wants.
      *
      * @param  array<string, mixed>  $config
@@ -140,16 +109,6 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
         }
 
         return (string) json_encode($values);
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -226,5 +185,20 @@ abstract class AbstractMondayNode implements DeclaresEffect, NodeContract
     protected function groupField(string $title = 'Group'): array
     {
         return Field::dynamic($title, 'monday.groups', 'Pick a group on the board.', 'This week', dependsOn: ['board_id']);
+    }
+
+    /**
+     * Asks monday.com who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = MondayClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('POST', '', body: ['query' => '{ me { name email } }']);
+
+        // monday answers a bad token with 200 and an errors list.
+        if ($response->successful() && $response->json('errors') !== null) {
+            return $check->failed((string) ($response->json('errors.0.message') ?? 'monday.com refused the token.'));
+        }
+
+        return $check->fromResponse($response, $response->json('data.me.email'));
     }
 }

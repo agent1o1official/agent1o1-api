@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List New People', 'Lists the persons added lately, newest first. As a trigger it starts the flow for each one. Instant, with a check every few minutes.', ActionEffect::Read, type: 'pipedrive_list_new_persons')]
+#[Trigger('Pipedrive: New person', 'Starts the flow when a person is added in Pipedrive. Instant, with a check every few minutes.')]
 class PipedriveListNewPeopleNode extends AbstractPipedriveRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_list_new_persons';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: List New People';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the persons added lately, newest first. As a trigger it starts the flow for each one. Instant, with a check every few minutes.';
-    }
-
     protected function collection(): string
     {
         return 'persons';
@@ -27,15 +18,5 @@ class PipedriveListNewPeopleNode extends AbstractPipedriveRecordTriggerNode
     protected function createdOnly(): bool
     {
         return true;
-    }
-
-    public function triggerName(): string
-    {
-        return 'Pipedrive: New person';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a person is added in Pipedrive. Instant, with a check every few minutes.';
     }
 }

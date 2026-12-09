@@ -14,6 +14,7 @@ use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -79,13 +80,17 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
     {
         $install = $this->install($message->connection);
 
-        if ($message->isDirect && $this->panelThreads->showThinking($install, $message->context['channel'], $message->context['thread_ts'], $message->text)) {
+        if ($message->isDirect && $this->panelThreads->showThinking($install, $message->context['channel'], $message->context['thread_ts'], $message->typed())) {
             return;
         }
 
         $this->slack->addReaction($install, $message->context['channel'], $message->messageRef, self::ACKNOWLEDGE_REACTION);
     }
 
+    /**
+     * The thread's earlier messages, for context. Only context: when Slack
+     * refuses or can't be reached, the agent answers without them.
+     */
     public function threadHistory(InboundMessage $message): array
     {
         if ($message->startsThread) {
@@ -96,7 +101,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
 
         try {
             $messages = $this->slack->threadMessages($install, $message->context['channel'], $message->context['thread_ts'], $message->messageRef);
-        } catch (SlackApiException $e) {
+        } catch (SlackApiException|ConnectionException $e) {
             report($e);
 
             return [];
@@ -216,7 +221,7 @@ class SlackAdapter implements ChannelAdapter, DownloadsFiles
     {
         $title = trim((string) $conversation->session?->title);
 
-        return $title !== '' ? $title : 'Answer from '.($conversation->deployment?->agent?->name ?? 'your agent');
+        return $title !== '' ? $title : 'Answer from '.($conversation->deployment?->agent->name ?? 'your agent');
     }
 
     public function permalink(ChannelConversation $conversation): ?string

@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use RuntimeException;
 
+#[Node('Update Video', 'Changes a video\'s title, description, tags or visibility. Anything left empty stays as it is.', ActionEffect::Write)]
 class YouTubeUpdateVideoNode extends AbstractYouTubeNode
 {
-    public function type(): string
-    {
-        return 'google_youtube_update_video';
-    }
-
-    public function name(): string
-    {
-        return 'YouTube: Update Video';
-    }
-
-    public function description(): string
-    {
-        return "Changes a video's title, description, tags or visibility. Anything left empty stays as it is.";
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['video_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'video_id' => Field::text('Video ID or link', 'A video on the connected account\'s channel.', 'dQw4w9WgXcQ'),
-                'title' => Field::text('New title'),
-                'description' => Field::textarea('New description'),
-                'tags' => Field::list('Tags', 'Replaces the video\'s tags. Leave empty to keep them.', 'tutorial'),
-                'privacy' => $this->privacyField(null, 'Leave empty to keep the current visibility.'),
-            ],
+            'video_id' => Field::required(Field::text('Video ID or link', 'A video on the connected account\'s channel.', 'dQw4w9WgXcQ')),
+            'title' => Field::text('New title'),
+            'description' => Field::textarea('New description'),
+            'tags' => Field::list('Tags', 'Replaces the video\'s tags. Leave empty to keep them.', 'tutorial'),
+            'privacy' => $this->privacyField(null, 'Leave empty to keep the current visibility.'),
         ];
     }
 
@@ -49,7 +26,7 @@ class YouTubeUpdateVideoNode extends AbstractYouTubeNode
     {
         $id = $this->videoIdFromLink((string) $config['video_id']);
 
-        $existing = $this->get($run, '/videos', $config, ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
+        $existing = $this->youTubeClient($run, $config)->get('/videos', ['part' => 'snippet,status', 'id' => $id])['items'][0] ?? null;
 
         if (! is_array($existing)) {
             throw new RuntimeException("YouTube: no video found with the ID \"{$id}\".");
@@ -81,6 +58,6 @@ class YouTubeUpdateVideoNode extends AbstractYouTubeNode
             $status['privacyStatus'] = $privacy;
         }
 
-        return $this->video($this->put($run, '/videos?part=snippet,status', $config, ['id' => $id, 'snippet' => $snippet, 'status' => $status]));
+        return $this->video($this->youTubeClient($run, $config)->put('/videos?part=snippet,status', ['id' => $id, 'snippet' => $snippet, 'status' => $status]));
     }
 }

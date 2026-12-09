@@ -2,47 +2,26 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use App\Nodes\Support\Field;
 
+#[Node('List Campaigns', 'Lists campaigns, newest first, optionally by status or audience. As a trigger it starts the flow for each campaign that gets sent.', ActionEffect::Read)]
+#[Trigger('Mailchimp: Campaign sent', 'Starts the flow when a Mailchimp campaign has been sent.', itemsPath: 'campaigns', newestFirst: true)]
 class MailchimpListCampaignsNode extends AbstractMailchimpNode implements SupportsTriggerMode
 {
     use ActsAsTrigger;
 
-    public function type(): string
-    {
-        return 'mailchimp_list_campaigns';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Campaigns';
-    }
-
-    public function description(): string
-    {
-        return 'Lists campaigns, newest first, optionally by status or audience. As a trigger it starts the flow for each campaign that gets sent.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'status' => Field::select('Status', ['sent' => 'Sent', 'any' => 'Any', 'save' => 'Draft', 'paused' => 'Paused', 'schedule' => 'Scheduled', 'sending' => 'Sending'], null, 'sent'),
-                'list_id' => Field::advanced($this->audienceField('Only campaigns to this audience.')),
-                'limit' => Field::integer('Max results', null, 20, 1, 1000),
-            ],
+            'status' => Field::select('Status', ['sent' => 'Sent', 'any' => 'Any', 'save' => 'Draft', 'paused' => 'Paused', 'schedule' => 'Scheduled', 'sending' => 'Sending'], null, 'sent'),
+            'list_id' => Field::advanced($this->audienceField('Only campaigns to this audience.')),
+            'limit' => Field::integer('Max results', null, 20, 1, 1000),
         ];
     }
 
@@ -60,31 +39,11 @@ class MailchimpListCampaignsNode extends AbstractMailchimpNode implements Suppor
         return ['campaigns' => array_map($this->shapeCampaign(...), $campaigns), 'count' => count($campaigns)];
     }
 
-    protected function triggerItemsPath(): ?string
-    {
-        return 'campaigns';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Mailchimp: Campaign sent';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a Mailchimp campaign has been sent.';
-    }
-
     /**
      * Only campaigns that went out.
      */
     public function triggerReadConfig(array $config): array
     {
         return [...$config, 'status' => 'sent', 'limit' => 50];
-    }
-
-    public function triggerListsNewestFirst(): bool
-    {
-        return true;
     }
 }

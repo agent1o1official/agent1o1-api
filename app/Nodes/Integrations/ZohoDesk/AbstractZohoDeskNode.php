@@ -2,17 +2,21 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Zoho Desk
@@ -22,14 +26,13 @@ use stdClass;
  * `from` and `limit` (at most 100) and answers `{"data": [...]}`, or nothing
  * (204) when there is nothing to list.
  */
-abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'zoho_desk', name: 'Zoho Desk')]
+abstract class AbstractZohoDeskNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_desk';
-    }
 
     /**
      * Call Zoho Desk and return the decoded body (an empty array for "no content").
@@ -67,13 +70,8 @@ abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
         }
 
         $login = app(CrmAccessTokens::class)->zohoApp($data, 'desk');
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token'], 'orgId' => $org])->acceptJson()->timeout(30)->send(strtoupper($method), $login['base'].$path, $options);
+        return ZohoDeskClient::withToken($login['token'], ['base' => $login['base'], 'org_id' => $org])->send($method, $path, $query, $body);
     }
 
     /**
@@ -81,20 +79,7 @@ abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('errorCode');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho Desk: the token was refused or lacks the Desk scopes.',
-            $response->status() === 403 => ' The Zoho Desk user is not allowed to do that.',
-            $response->status() === 429 => ' Zoho Desk is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho Desk error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoDeskClient::check($response);
     }
 
     /**
@@ -154,18 +139,6 @@ abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * A checked email address.
      *
      * @param  array<string, mixed>  $config
@@ -197,16 +170,6 @@ abstract class AbstractZohoDeskNode implements DeclaresEffect, NodeContract
         }
 
         return $fields;
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**

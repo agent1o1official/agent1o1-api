@@ -2,14 +2,21 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Asana\AsanaClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
-use Illuminate\Http\Client\Response;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -20,20 +27,26 @@ use RuntimeException;
  * text), only returns the fields asked for (`opt_fields`), and pages with
  * `next_page.offset`.
  */
-abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'asana', name: 'Asana')]
+abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://app.asana.com/api/1.0';
 
     /**
      * The task fields every task node asks for.
      */
     protected const string TASK_FIELDS = 'name,notes,completed,completed_at,created_at,modified_at,due_on,due_at,start_on,permalink_url,assignee.name,assignee.email,parent.name,projects.name,memberships.section.name,tags.name,num_subtasks';
 
-    public function category(): string
+    /**
+     * The Asana client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function asanaClient(Run $run, array $config): AsanaClient
     {
-        return 'asana';
+        return AsanaClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -41,56 +54,15 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $query  null values are dropped; booleans are sent as true and false
-     * @param  array<string, mixed>|null  $data  the request body, wrapped in `data` here; null values are dropped
+     * @param  array<string, mixed>|null  $data  the request body, wrapped in `data`; null values are dropped
      * @return array<string, mixed>
      *
-     * @throws RuntimeException
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
      */
     protected function asana(Run $run, array $config, string $method, string $path, array $query = [], ?array $data = null): array
     {
-        $response = $this->asanaResponse($run, $config, $method, $path, $query, $data);
-
-        $this->assertOk($response);
-
-        return (array) ($response->json() ?? []);
-    }
-
-    /**
-     * Call Asana and return the response as it is.
-     *
-     * @param  array<string, mixed>  $config
-     * @param  array<string, mixed>  $query
-     * @param  array<string, mixed>|null  $data
-     */
-    protected function asanaResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $data = null): Response
-    {
-        $options = ['query' => array_map(fn (mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value, array_filter($query, fn (mixed $value): bool => $value !== null))];
-
-        if ($data !== null) {
-            $options['json'] = ['data' => (object) array_filter($data, fn (mixed $value): bool => $value !== null)];
-        }
-
-        return Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
-    }
-
-    /**
-     * @throws RuntimeException
-     */
-    protected function assertOk(Response $response): void
-    {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('errors.0.message') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Asana: the token was refused.',
-            $response->status() === 402 => ' This needs a paid Asana plan.',
-            $response->status() === 429 => ' Asana is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Asana error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $this->asanaClient($run, $config)->request($method, $path, $query, $data);
     }
 
     /**
@@ -99,19 +71,13 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
+     *
+     * @throws ApiRequestFailed
+     * @throws ApiUnreachable
      */
     protected function listAll(Run $run, array $config, string $path, array $query, int $limit): array
     {
-        $records = [];
-        $offset = null;
-
-        do {
-            $page = $this->asana($run, $config, 'GET', $path, [...$query, 'limit' => min(100, $limit - count($records)), 'offset' => $offset]);
-            array_push($records, ...array_values(array_filter((array) ($page['data'] ?? []), 'is_array')));
-            $offset = data_get($page, 'next_page.offset');
-        } while ($offset !== null && count($records) < $limit);
-
-        return array_slice($records, 0, $limit);
+        return $this->asanaClient($run, $config)->paginate($path, $query, $limit);
     }
 
     /**
@@ -148,28 +114,6 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
         $gid = data_get($this->asana($run, $config, 'GET', '/users/me', ['opt_fields' => 'workspaces.gid']), 'data.workspaces.0.gid');
 
         return $gid !== null ? (string) $gid : throw new RuntimeException('This Asana account has no workspace.');
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -241,5 +185,15 @@ abstract class AbstractAsanaNode implements DeclaresEffect, NodeContract
     protected function projectField(string $title = 'Project'): array
     {
         return Field::dynamic($title, 'asana.projects', 'Pick a project.', 'Website launch', dependsOn: ['workspace_id']);
+    }
+
+    /**
+     * Asks Asana who the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = AsanaClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/me');
+
+        return $check->fromResponse($response, $response->json('data.email') ?? $response->json('data.name'));
     }
 }

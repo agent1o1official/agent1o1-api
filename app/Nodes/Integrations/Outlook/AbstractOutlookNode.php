@@ -2,30 +2,28 @@
 
 namespace App\Nodes\Integrations\Outlook;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Outlook\OutlookClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
  * Shared request/error handling for the Outlook node family: mail and
  * calendar through Microsoft Graph, with the account's token resolved by
  * `ResolvesConnectorCredential` like every other integration.
  */
-abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'outlook', name: 'Outlook')]
+abstract class AbstractOutlookNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    public const string BASE_URL = 'https://graph.microsoft.com/v1.0';
-
-    public function category(): string
-    {
-        return 'outlook';
-    }
 
     /**
      * @param  array<string, mixed>  $config
@@ -104,20 +102,16 @@ abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $request = $this->request($this->resolveAccessToken($run, $config));
+        $client = $this->outlookClient($run, $config);
 
         $response = match ($method) {
-            'get' => $request->get(self::BASE_URL.$endpoint, $params),
-            'delete' => $request->delete(self::BASE_URL.$endpoint),
-            'patch' => $request->asJson()->patch(self::BASE_URL.$endpoint, $params),
-            default => $request->asJson()->post(self::BASE_URL.$endpoint, $params),
+            'get' => $client->send('GET', $endpoint, $params),
+            'delete' => $client->send('DELETE', $endpoint),
+            'patch' => $client->send('PATCH', $endpoint, body: $params),
+            default => $client->send('POST', $endpoint, body: $params),
         };
 
-        if ($response->failed()) {
-            $message = $response->json('error.message') ?? $response->body();
-
-            throw new RuntimeException("Outlook API error [{$endpoint}]: {$message}");
-        }
+        $client->ensureSuccessful($response, $endpoint);
 
         return $response->json() ?? ['ok' => true];
     }
@@ -125,12 +119,14 @@ abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
     /**
      * Plain-text bodies and UTC times, so results read the same as Gmail's
      * and Google Calendar's.
+     *
+     * @param  array<string, mixed>  $config
      */
-    private function request(string $token): PendingRequest
+    protected function outlookClient(Run $run, array $config): OutlookClient
     {
-        return Http::withToken($token)
-            ->withHeaders(['Prefer' => 'outlook.body-content-type="text", outlook.timezone="UTC"'])
-            ->timeout(30);
+        return OutlookClient::for($this->resolveApiCredentials($run, $config))
+            ->withoutAcceptHeader()
+            ->preferring('outlook.body-content-type="text", outlook.timezone="UTC"');
     }
 
     /**
@@ -146,5 +142,15 @@ abstract class AbstractOutlookNode implements DeclaresEffect, NodeContract
             ->map(fn (string $address): array => ['emailAddress' => ['address' => $address]])
             ->values()
             ->all();
+    }
+
+    /**
+     * Asks Microsoft Graph whose mailbox the token opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = OutlookClient::withToken($check->accessToken())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/me');
+
+        return $check->fromResponse($response, $response->json('mail') ?? $response->json('userPrincipalName'));
     }
 }

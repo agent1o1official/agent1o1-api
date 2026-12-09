@@ -3,12 +3,10 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\ActiveCampaign\ActiveCampaignClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Nodes\Integrations\ActiveCampaign\AbstractActiveCampaignNode;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 /**
@@ -61,7 +59,7 @@ class ActiveCampaignSource extends AbstractTokenWatchedSource
     public function renewWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->activeCampaign($credential)->get($this->root($credential).'/webhooks/'.$watch->external_id);
+        $response = $this->activeCampaign($credential)->send('GET', '/webhooks/'.$watch->external_id);
 
         if ($response->status() === 404) {
             $this->register($watch);
@@ -76,7 +74,7 @@ class ActiveCampaignSource extends AbstractTokenWatchedSource
     public function deleteWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->activeCampaign($credential)->delete($this->root($credential).'/webhooks/'.$watch->external_id);
+        $response = $this->activeCampaign($credential)->send('DELETE', '/webhooks/'.$watch->external_id);
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -92,7 +90,7 @@ class ActiveCampaignSource extends AbstractTokenWatchedSource
 
         $this->registerUrl($watch, function (string $url) use ($watch, $events): void {
             $credential = $this->credentialOf($watch);
-            $response = $this->ok($this->activeCampaign($credential)->post($this->root($credential).'/webhooks', ['webhook' => [
+            $response = $this->ok($this->activeCampaign($credential)->send('POST', '/webhooks', body: ['webhook' => [
                 'name' => 'Flows',
                 'url' => $url,
                 'events' => $events,
@@ -107,24 +105,21 @@ class ActiveCampaignSource extends AbstractTokenWatchedSource
     }
 
     /**
-     * The API root of the connected account, checked against ActiveCampaign's domains.
+     * ActiveCampaign takes the key in a header, on the connected account's
+     * own address, checked against ActiveCampaign's domains.
      *
      * @throws ConnectorException when the connection's address is wrong
      */
-    private function root(ConnectorCredential $credential): string
+    private function activeCampaign(ConnectorCredential $credential): ActiveCampaignClient
     {
+        $client = ActiveCampaignClient::withToken($this->tokens->accessToken($credential), ['api_url' => (string) ($credential->data['api_url'] ?? '')])->withTimeout(20);
+
         try {
-            return AbstractActiveCampaignNode::apiRoot((string) ($credential->data['api_url'] ?? ''));
+            $client->url('/');
         } catch (InvalidArgumentException $exception) {
             throw new ConnectorException($exception->getMessage());
         }
-    }
 
-    /**
-     * ActiveCampaign takes the key in a header.
-     */
-    private function activeCampaign(ConnectorCredential $credential): PendingRequest
-    {
-        return Http::withHeaders(['Api-Token' => $this->tokens->accessToken($credential)])->acceptJson()->timeout(20);
+        return $client;
     }
 }

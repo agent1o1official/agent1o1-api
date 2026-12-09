@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Asana\AsanaClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Asana triggers through a webhook on the project.
@@ -19,8 +18,6 @@ use Illuminate\Support\Facades\Http;
  */
 class AsanaSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://app.asana.com/api/1.0';
-
     public function provider(): string
     {
         return 'asana';
@@ -56,7 +53,7 @@ class AsanaSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $response = $this->asanaHttp($this->credentialOf($watch))->get(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id), ['opt_fields' => 'active']);
+        $response = $this->asana($this->credentialOf($watch))->send('GET', '/webhooks/'.rawurlencode((string) $watch->external_id), ['opt_fields' => 'active']);
 
         if ($response->status() === 404 || ($response->successful() && $response->json('data.active') === false)) {
             $this->register($watch);
@@ -71,7 +68,7 @@ class AsanaSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->asanaHttp($this->credentialOf($watch))->delete(self::API.'/webhooks/'.rawurlencode((string) $watch->external_id));
+        $response = $this->asana($this->credentialOf($watch))->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -83,25 +80,25 @@ class AsanaSource extends AbstractTokenWatchedSource
      */
     private function register(ProviderWatch $watch): void
     {
-        $http = $this->asanaHttp($this->credentialOf($watch));
+        $asana = $this->asana($this->credentialOf($watch));
         $old = $watch->external_id;
 
-        $this->registerUrl($watch, function (string $url) use ($watch, $http): void {
-            $response = $this->ok($http->post(self::API.'/webhooks', ['data' => ['resource' => $watch->resource_key, 'target' => $url]]));
+        $this->registerUrl($watch, function (string $url) use ($watch, $asana): void {
+            $response = $this->ok($asana->send('POST', '/webhooks', body: ['resource' => $watch->resource_key, 'target' => $url]));
             $watch->external_id = (string) $response->json('data.gid');
         });
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete(self::API.'/webhooks/'.rawurlencode((string) $old));
+            $asana->send('DELETE', '/webhooks/'.rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
         $watch->renew_at = now()->addDay();
     }
 
-    private function asanaHttp(ConnectorCredential $credential): PendingRequest
+    private function asana(ConnectorCredential $credential): AsanaClient
     {
-        return Http::withToken($this->tokens->accessToken($credential))->acceptJson()->timeout(30);
+        return AsanaClient::withToken($this->tokens->accessToken($credential));
     }
 }

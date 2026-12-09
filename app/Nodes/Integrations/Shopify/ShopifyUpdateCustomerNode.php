@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Update Customer', 'Changes the fields you fill in on a customer and leaves the rest as they are.', ActionEffect::Write)]
 class ShopifyUpdateCustomerNode extends AbstractShopifyNode
 {
-    public function type(): string
-    {
-        return 'shopify_update_customer';
-    }
-
-    public function name(): string
-    {
-        return 'Shopify: Update Customer';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the fields you fill in on a customer and leaves the rest as they are.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['customer_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'customer_id' => Field::dynamic('Customer', 'shopify.customers', null, '207119551'),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-                'first_name' => Field::text('First name'),
-                'last_name' => Field::text('Last name'),
-                'phone' => Field::advanced(Field::text('Phone', 'With the country code, like +14155550123.')),
-                'tags' => Field::advanced(Field::list('Tags')),
-                'note' => Field::advanced(Field::text('Note')),
-                'accepts_marketing' => Field::advanced(Field::select('Email marketing', ['' => 'Leave as it is', 'true' => 'Subscribed', 'false' => 'Not subscribed'])),
-            ],
+            'customer_id' => Field::required(Field::dynamic('Customer', 'shopify.customers', null, '207119551')),
+            'email' => Field::text('Email', null, 'ada@example.com'),
+            'first_name' => Field::text('First name'),
+            'last_name' => Field::text('Last name'),
+            'phone' => Field::advanced(Field::text('Phone', 'With the country code, like +14155550123.')),
+            'tags' => Field::advanced(Field::list('Tags')),
+            'note' => Field::advanced(Field::text('Note')),
+            'accepts_marketing' => Field::advanced(Field::select('Email marketing', ['' => 'Leave as it is', 'true' => 'Subscribed', 'false' => 'Not subscribed'])),
         ];
     }
 

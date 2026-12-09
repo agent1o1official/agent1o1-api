@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Contact', 'Deletes a marketing contact by email. This can\'t be undone.', ActionEffect::Destructive)]
 class SendGridDeleteContactNode extends AbstractSendGridNode
 {
-    public function type(): string
-    {
-        return 'sendgrid_delete_contact';
-    }
-
-    public function name(): string
-    {
-        return 'SendGrid: Delete Contact';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a marketing contact by email. This can\'t be undone.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

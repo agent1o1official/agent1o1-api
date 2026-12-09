@@ -2,23 +2,14 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
+
+#[Node('List Changed Tasks', 'Lists the tasks changed lately, most recent first (one changed twice appears as two events). As a trigger it starts the flow for each one. Instant, with a check every few minutes.', ActionEffect::Read)]
+#[Trigger('Zoho CRM: Task changed', 'Starts the flow when a task is changed in Zoho CRM, or created. Instant, with a check every few minutes.')]
 class ZohoListChangedTasksNode extends AbstractZohoRecordTriggerNode
 {
-    public function type(): string
-    {
-        return 'zoho_list_changed_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: List Changed Tasks';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the tasks changed lately, most recent first (one changed twice appears as two events). As a trigger it starts the flow for each one. Instant, with a check every few minutes.';
-    }
-
     protected function module(): string
     {
         return 'Tasks';
@@ -27,15 +18,5 @@ class ZohoListChangedTasksNode extends AbstractZohoRecordTriggerNode
     protected function createdOnly(): bool
     {
         return false;
-    }
-
-    public function triggerName(): string
-    {
-        return 'Zoho CRM: Task changed';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a task is changed in Zoho CRM, or created. Instant, with a check every few minutes.';
     }
 }

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Pipedrive;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Organization', 'Creates a organization.', ActionEffect::External)]
 class PipedriveCreateOrganizationNode extends AbstractPipedriveNode
 {
-    public function type(): string
-    {
-        return 'pipedrive_create_organization';
-    }
-
-    public function name(): string
-    {
-        return 'Pipedrive: Create Organization';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a organization.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Acme Inc.'),
-                'address' => Field::advanced(Field::text('Address')),
-                'owner_id' => $this->userField(),
-                'custom_fields' => $this->customFieldsField(),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Acme Inc.')),
+            'address' => Field::advanced(Field::text('Address')),
+            'owner_id' => $this->userField(),
+            'custom_fields' => $this->customFieldsField(),
         ];
     }
 

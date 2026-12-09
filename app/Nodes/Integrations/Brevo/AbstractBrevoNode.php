@@ -2,16 +2,21 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Brevo\BrevoClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Brevo
@@ -22,15 +27,21 @@ use stdClass;
  * A contact is given by email or by id; Brevo accepts either in the same place.
  * Contact fields (attributes) are upper-case names such as FNAME and LNAME.
  */
-abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'brevo', name: 'Brevo')]
+abstract class AbstractBrevoNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.brevo.com/v3';
-
-    public function category(): string
+    /**
+     * The Brevo client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function brevoClient(Run $run, array $config): BrevoClient
     {
-        return 'brevo';
+        return BrevoClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -44,13 +55,7 @@ abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
      */
     protected function brevo(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return $this->decode(Http::withHeaders(['api-key' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options));
+        return $this->decode($this->brevoClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -58,19 +63,9 @@ abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        BrevoClient::check($response);
 
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Brevo: the API key was refused.',
-            $response->status() === 429 => ' Brevo is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Brevo error: {$message}".($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -142,28 +137,6 @@ abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
         $value = $config[$key] ?? null;
 
         return is_numeric($value) && (int) $value > 0 ? (int) $value : throw new InvalidArgumentException("{$label} is required: pick one from the list.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -305,5 +278,15 @@ abstract class AbstractBrevoNode implements DeclaresEffect, NodeContract
     protected function contactField(): array
     {
         return Field::text('Contact', 'Their email address or Brevo id.', 'ada@example.com');
+    }
+
+    /**
+     * Reads the Brevo account the key belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = BrevoClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account');
+
+        return $check->fromResponse($response, $response->json('email'));
     }
 }

@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Linear;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Project', 'Creates a project for one or more teams, with a description, lead and dates.', ActionEffect::External)]
 class LinearCreateProjectNode extends AbstractLinearNode
 {
-    public function type(): string
-    {
-        return 'linear_create_project';
-    }
-
-    public function name(): string
-    {
-        return 'Linear: Create Project';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a project for one or more teams, with a description, lead and dates.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'teams'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name'),
-                'teams' => Field::dynamic('Teams', 'linear.teams', 'The teams that work on it.', 'Engineering', multiple: true),
-                'description' => Field::textarea('Description', 'Markdown is supported.'),
-                'lead' => Field::dynamic('Lead', 'linear.users', 'Who leads it. Pick someone, or give a name or email.', 'ada@acme.com'),
-                'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
-                'start_date' => Field::datetime('Start date'),
-                'target_date' => Field::datetime('Target date'),
-            ],
+            'name' => Field::required(Field::text('Name')),
+            'teams' => Field::required(Field::dynamic('Teams', 'linear.teams', 'The teams that work on it.', 'Engineering', multiple: true)),
+            'description' => Field::textarea('Description', 'Markdown is supported.'),
+            'lead' => Field::dynamic('Lead', 'linear.users', 'Who leads it. Pick someone, or give a name or email.', 'ada@acme.com'),
+            'priority' => Field::select('Priority', ['urgent' => 'Urgent', 'high' => 'High', 'medium' => 'Medium', 'low' => 'Low', 'none' => 'No priority']),
+            'start_date' => Field::datetime('Start date'),
+            'target_date' => Field::datetime('Target date'),
         ];
     }
 

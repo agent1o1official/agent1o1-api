@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Create Many Records', 'Adds several records to a table, ten per request.', ActionEffect::Write)]
 class AirtableCreateRecordsNode extends AbstractAirtableNode
 {
-    public function type(): string
-    {
-        return 'airtable_create_records';
-    }
-
-    public function name(): string
-    {
-        return 'Airtable: Create Many Records';
-    }
-
-    public function description(): string
-    {
-        return 'Adds several records to a table, ten per request.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['base_id', 'table', 'records'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'base_id' => $this->baseField(),
-                'table' => $this->tableField(),
-                'records' => Field::json('Records (JSON list)', 'A list of field objects, e.g. [{"Name": "Ada"}, {"Name": "Bob"}].', 'array'),
-                'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
-            ],
+            'base_id' => Field::required($this->baseField()),
+            'table' => Field::required($this->tableField()),
+            'records' => Field::required(Field::json('Records (JSON list)', 'A list of field objects, e.g. [{"Name": "Ada"}, {"Name": "Bob"}].', 'array')),
+            'typecast' => Field::advanced(Field::boolean('Convert values', 'Let Airtable turn text into the field\'s type (a date, a number, a new select option).', true)),
         ];
     }
 

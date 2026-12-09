@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Repo', 'Creates a new repository for the authenticated user or an organization.', ActionEffect::Write)]
 class GitHubCreateRepoNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_create_repo';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Create Repo';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a new repository for the authenticated user or an organization.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'owner' => Field::dynamic('Organization', 'github.owners', 'Leave empty to create it under your own account.'),
-                'name' => Field::text('Name', null, 'my-new-repo'),
-                'description' => Field::text('Description'),
-                'private' => Field::boolean('Private'),
-                'auto_init' => Field::boolean('Add a README', 'Initialise the repository with a first commit.'),
-            ],
+            'owner' => Field::dynamic('Organization', 'github.owners', 'Leave empty to create it under your own account.'),
+            'name' => Field::required(Field::text('Name', null, 'my-new-repo')),
+            'description' => Field::text('Description'),
+            'private' => Field::boolean('Private'),
+            'auto_init' => Field::boolean('Add a README', 'Initialise the repository with a first commit.'),
         ];
     }
 

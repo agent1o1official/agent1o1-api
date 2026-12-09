@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('List Messages', 'Lists messages sent or received, newest first, optionally of one number, direction or status.', ActionEffect::Read)]
 class TwilioListMessagesNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_list_messages';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: List Messages';
-    }
-
-    public function description(): string
-    {
-        return 'Lists messages sent or received, newest first, optionally of one number, direction or status.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'to' => Field::text('To', 'Only messages to this number (use whatsapp:+1... for WhatsApp).', '+14155550123'),
-                'from' => Field::text('From', 'Only messages from this number.', '+14155550199'),
-                'direction' => Field::select('Direction', ['any' => 'Any', 'inbound' => 'Received', 'outbound' => 'Sent'], null, 'any'),
-                'status' => Field::select('Status', ['any' => 'Any', 'received' => 'Received', 'delivered' => 'Delivered', 'sent' => 'Sent', 'queued' => 'Queued', 'failed' => 'Failed', 'undelivered' => 'Undelivered'], null, 'any'),
-                'sent_after' => Field::advanced(Field::datetime('Sent after', 'Only messages sent at or after this time.')),
-                'limit' => Field::integer('Max results', null, 20, 1, 1000),
-            ],
+            'to' => Field::text('To', 'Only messages to this number (use whatsapp:+1... for WhatsApp).', '+14155550123'),
+            'from' => Field::text('From', 'Only messages from this number.', '+14155550199'),
+            'direction' => Field::select('Direction', ['any' => 'Any', 'inbound' => 'Received', 'outbound' => 'Sent'], null, 'any'),
+            'status' => Field::select('Status', ['any' => 'Any', 'received' => 'Received', 'delivered' => 'Delivered', 'sent' => 'Sent', 'queued' => 'Queued', 'failed' => 'Failed', 'undelivered' => 'Undelivered'], null, 'any'),
+            'sent_after' => Field::advanced(Field::datetime('Sent after', 'Only messages sent at or after this time.')),
+            'limit' => Field::integer('Max results', null, 20, 1, 1000),
         ];
     }
 

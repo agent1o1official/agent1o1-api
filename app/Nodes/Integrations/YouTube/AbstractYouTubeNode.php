@@ -2,34 +2,37 @@
 
 namespace App\Nodes\Integrations\YouTube;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\YouTube\YouTubeClient;
 use App\Models\Runs\Run;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
-use App\Nodes\Support\Field;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use RuntimeException;
 
 /**
  * Shared request handling and shaping for the YouTube node family: search,
  * videos, channels, playlists, comments and subscriptions.
  */
-abstract class AbstractYouTubeNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'google_youtube', name: 'YouTube')]
+abstract class AbstractYouTubeNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
+    use ChecksGoogleCredential;
+    use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    public function category(): string
+    /**
+     * The YouTube client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function youTubeClient(Run $run, array $config): YouTubeClient
     {
-        return 'google_youtube';
-    }
-
-    protected function baseUrl(): string
-    {
-        return 'https://www.googleapis.com/youtube/v3';
-    }
-
-    protected function appName(): string
-    {
-        return 'YouTube';
+        return YouTubeClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -174,7 +177,7 @@ abstract class AbstractYouTubeNode implements DeclaresEffect, NodeContract
             return $channel;
         }
 
-        $id = $this->get($run, '/channels', $config, ['part' => 'id', 'forHandle' => $channel])['items'][0]['id'] ?? null;
+        $id = $this->youTubeClient($run, $config)->get('/channels', ['part' => 'id', 'forHandle' => $channel])['items'][0]['id'] ?? null;
 
         if (! is_string($id)) {
             throw new RuntimeException("YouTube: no channel found with the handle \"{$channel}\".");

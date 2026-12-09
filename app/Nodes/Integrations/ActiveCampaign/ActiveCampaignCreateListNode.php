@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Str;
 
+#[Node('Create List', 'Creates a list. ActiveCampaign requires the sender\'s website and a reminder of why people are on it.', ActionEffect::Write)]
 class ActiveCampaignCreateListNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_create_list';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Create List';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a list. ActiveCampaign requires the sender\'s website and a reminder of why people are on it.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'sender_url', 'sender_reminder'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Newsletter'),
-                'sender_url' => Field::text('Website', 'The sender\'s website.', 'https://acme.com'),
-                'sender_reminder' => Field::text('Permission reminder', 'Why people are on the list.', 'You signed up on our website.'),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Newsletter')),
+            'sender_url' => Field::required(Field::text('Website', 'The sender\'s website.', 'https://acme.com')),
+            'sender_reminder' => Field::required(Field::text('Permission reminder', 'Why people are on the list.', 'You signed up on our website.')),
         ];
     }
 

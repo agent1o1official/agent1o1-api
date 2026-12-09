@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Domain', 'Reads a sending domain with the DNS records it needs and whether each is valid.', ActionEffect::Read)]
 class MailgunGetDomainNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_get_domain';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Get Domain';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a sending domain with the DNS records it needs and whether each is valid.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
-            ],
+            'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
         ];
     }
 

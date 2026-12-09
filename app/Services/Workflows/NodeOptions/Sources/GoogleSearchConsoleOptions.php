@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GoogleSearchConsole\GoogleSearchConsoleClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -12,8 +13,6 @@ use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
  */
 class GoogleSearchConsoleOptions extends HttpOptionsSource
 {
-    private const string SITES_URL = 'https://www.googleapis.com/webmasters/v3/sites';
-
     public function sources(): array
     {
         return ['google_search_console.sites'];
@@ -26,7 +25,7 @@ class GoogleSearchConsoleOptions extends HttpOptionsSource
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::SITES_URL);
+        $body = $this->callClient(GoogleSearchConsoleClient::withToken((string) $query->token), '/sites');
 
         $options = collect($body['siteEntry'] ?? [])
             ->filter(fn (mixed $site): bool => is_array($site) && isset($site['siteUrl']) && $query->matches((string) $site['siteUrl']))

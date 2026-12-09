@@ -58,7 +58,7 @@ class PaymentFingerprintChecker
         }
 
         return collect(app(StripeClient::class)->customers->allPaymentMethods($customerId, ['type' => 'card', 'limit' => 100])->data)
-            ->map(fn ($paymentMethod): ?string => $paymentMethod->card?->fingerprint)
+            ->map(fn ($paymentMethod): ?string => $paymentMethod->card->fingerprint ?? null)
             ->filter()
             ->values();
     }

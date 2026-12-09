@@ -2,44 +2,27 @@
 
 namespace App\Nodes\Integrations\Tavily;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Agents\UntrustedContent;
 use InvalidArgumentException;
 
+#[Node('Search', 'Searches the web and returns the relevant text of each page, plus an optional short answer. Built to feed an AI step.', ActionEffect::Read)]
 class TavilySearchNode extends AbstractTavilyNode
 {
-    public function type(): string
-    {
-        return 'tavily_search';
-    }
-
-    public function name(): string
-    {
-        return 'Tavily: Search';
-    }
-
-    public function description(): string
-    {
-        return 'Searches the web and returns the relevant text of each page, plus an optional short answer. Built to feed an AI step.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['query'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'query' => Field::text('Search for', 'A question or topic. Use {{templates}} to take it from an earlier step.', 'latest EU AI Act obligations for small businesses'),
-                'topic' => Field::select('Kind of search', ['general' => 'General', 'news' => 'News'], null, 'general'),
-                'depth' => Field::select('Depth', ['basic' => 'Basic (faster, cheaper)', 'advanced' => 'Advanced (more thorough, costs more)'], null, 'basic'),
-                'max_results' => Field::integer('Most results', null, 5, 1, 20),
-                'include_answer' => Field::boolean('Include a short answer', 'Also return a one-paragraph answer written from the results.', false),
-                'include_domains' => Field::advanced(Field::list('Only these sites', 'Optional. Search only these sites, e.g. gov.uk.', 'gov.uk')),
-                'exclude_domains' => Field::advanced(Field::list('Skip these sites', 'Optional.', 'pinterest.com')),
-                'days' => Field::advanced(Field::integer('News from the last (days)', 'News search only.', null, 1, 365)),
-            ],
+            'query' => Field::required(Field::text('Search for', 'A question or topic. Use {{templates}} to take it from an earlier step.', 'latest EU AI Act obligations for small businesses')),
+            'topic' => Field::select('Kind of search', ['general' => 'General', 'news' => 'News'], null, 'general'),
+            'depth' => Field::select('Depth', ['basic' => 'Basic (faster, cheaper)', 'advanced' => 'Advanced (more thorough, costs more)'], null, 'basic'),
+            'max_results' => Field::integer('Most results', null, 5, 1, 20),
+            'include_answer' => Field::boolean('Include a short answer', 'Also return a one-paragraph answer written from the results.', false),
+            'include_domains' => Field::advanced(Field::list('Only these sites', 'Optional. Search only these sites, e.g. gov.uk.', 'gov.uk')),
+            'exclude_domains' => Field::advanced(Field::list('Skip these sites', 'Optional.', 'pinterest.com')),
+            'days' => Field::advanced(Field::integer('News from the last (days)', 'News search only.', null, 1, 365)),
         ];
     }
 
@@ -66,7 +49,7 @@ class TavilySearchNode extends AbstractTavilyNode
         }
 
         $topic = ($config['topic'] ?? 'general') === 'news' ? 'news' : 'general';
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/search', array_filter([
+        $body = $this->tavilyClient($run, $config)->post('/search', array_filter([
             'query' => mb_substr($query, 0, 400),
             'topic' => $topic,
             'search_depth' => ($config['depth'] ?? 'basic') === 'advanced' ? 'advanced' : 'basic',

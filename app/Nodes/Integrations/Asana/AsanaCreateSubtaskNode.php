@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Subtask', 'Adds a subtask under a task.', ActionEffect::Write)]
 class AsanaCreateSubtaskNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_create_subtask';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Create Subtask';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a subtask under a task.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456'),
-                'name' => Field::text('Name'),
-                'notes' => Field::textarea('Description'),
-                'assignee' => Field::advanced(Field::text('Assignee', 'me, an email address, or a user id.', 'me')),
-                'due_on' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.')),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '1204567890123456')),
+            'name' => Field::required(Field::text('Name')),
+            'notes' => Field::textarea('Description'),
+            'assignee' => Field::advanced(Field::text('Assignee', 'me, an email address, or a user id.', 'me')),
+            'due_on' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.')),
         ];
     }
 

@@ -2,40 +2,18 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Contact Notes', 'Lists the notes on a contact.', ActionEffect::Read)]
 class ActiveCampaignListContactNotesNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_list_contact_notes';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: List Contact Notes';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the notes on a contact.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'contact' => $this->contactField(),
-            ],
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

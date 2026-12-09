@@ -2,32 +2,14 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Voice Message', 'Sends an OGG (Opus), MP3 or M4A file as a voice message.', ActionEffect::External)]
 class TelegramSendVoiceNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_send_voice';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Send Voice Message';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an OGG (Opus), MP3 or M4A file as a voice message.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
     public function configSchema(): array
     {
         return [

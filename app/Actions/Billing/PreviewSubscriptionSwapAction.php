@@ -8,7 +8,6 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Billing\Gateways\Data\InvoiceData;
 use App\Services\Billing\Gateways\GatewayManager;
 
-
 class PreviewSubscriptionSwapAction
 {
     public function __construct(private readonly GatewayManager $gateways) {}

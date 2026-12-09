@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Send Reply', 'Replies to the customer by email from the ticket.', ActionEffect::External)]
 class ZohoDeskSendReplyNode extends AbstractZohoDeskNode
 {
-    public function type(): string
-    {
-        return 'zoho_desk_send_reply';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: Send Reply';
-    }
-
-    public function description(): string
-    {
-        return 'Replies to the customer by email from the ticket.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['ticket_id', 'to', 'from_email', 'content'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'ticket_id' => Field::text('Ticket id', 'An id from a previous step (a long number).'),
-                'to' => Field::text('To', 'The customer\'s email.', 'ada@example.com'),
-                'from_email' => Field::text('From', 'A support address set up in the department.', 'support@acme.com'),
-                'content' => Field::textarea('Reply', 'Plain text or HTML.'),
-                'html' => Field::advanced(Field::boolean('The reply is HTML', null, false)),
-                'close' => Field::advanced(Field::boolean('Close the ticket after replying', null, false)),
-            ],
+            'ticket_id' => Field::required(Field::text('Ticket id', 'An id from a previous step (a long number).')),
+            'to' => Field::required(Field::text('To', 'The customer\'s email.', 'ada@example.com')),
+            'from_email' => Field::required(Field::text('From', 'A support address set up in the department.', 'support@acme.com')),
+            'content' => Field::required(Field::textarea('Reply', 'Plain text or HTML.')),
+            'html' => Field::advanced(Field::boolean('The reply is HTML', null, false)),
+            'close' => Field::advanced(Field::boolean('Close the ticket after replying', null, false)),
         ];
     }
 

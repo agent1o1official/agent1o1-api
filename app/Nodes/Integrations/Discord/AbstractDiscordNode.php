@@ -2,18 +2,21 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Discord\DiscordClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
-use Illuminate\Http\Client\PendingRequest;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the
@@ -29,12 +32,12 @@ use stdClass;
  * Every node hands back plain, flattened records with the ids next to the
  * names, which is what a following step usually wants.
  */
-abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'discord', name: 'Discord')]
+abstract class AbstractDiscordNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use BuildsDiscordMessages;
+    use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    protected const string API_URL = 'https://discord.com/api/v10';
 
     /**
      * Discord's limits on a message.
@@ -48,16 +51,6 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
      * Milliseconds between 1970 and the start of Discord's own epoch (2015).
      */
     private const int DISCORD_EPOCH_MS = 1420070400000;
-
-    /**
-     * Embed and button colours Discord users know by name.
-     *
-     * @var array<string, int>
-     */
-    public function category(): string
-    {
-        return 'discord';
-    }
 
     /**
      * Call the Discord API as the bot and return the decoded body (null for "no content").
@@ -94,24 +87,13 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
      */
     private function send(string $token, string $method, string $path, ?array $body, array $query, ?string $reason): Response
     {
-        $request = $this->http($token);
-
-        if ($reason !== null && trim($reason) !== '') {
-            $request = $request->withHeaders(['X-Audit-Log-Reason' => rawurlencode(mb_substr(trim($reason), 0, 512))]);
-        }
-
-        $options = ['query' => $query];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return $request->send(strtoupper($method), self::API_URL.$path, $options);
-    }
-
-    private function http(string $token): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Bot '.$token, 'User-Agent' => 'DiscordBot ('.config('app.url').', 1.0)'])->acceptJson()->timeout(30);
+        return DiscordClient::withToken($token)->send(
+            $method,
+            $path,
+            $query,
+            $body,
+            $reason !== null && trim($reason) !== '' ? ['X-Audit-Log-Reason' => rawurlencode(mb_substr(trim($reason), 0, 512))] : [],
+        );
     }
 
     /**
@@ -121,20 +103,9 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        DiscordClient::check($response);
 
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect the Discord bot: its token was refused.',
-            $response->status() === 403 => ' Give the bot that permission in the server (or the channel).',
-            $response->status() === 429 => ' Discord is rate limiting the bot; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Discord error: {$message}".($code ? " (code {$code})" : '').".{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -157,16 +128,6 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
         }
 
         return preg_match('/^\d{15,25}$/', $id) === 1 ? $id : throw new InvalidArgumentException('Add the Application ID to the Discord connection (Developer Portal > General Information).');
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 100): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -315,5 +276,26 @@ abstract class AbstractDiscordNode implements DeclaresEffect, NodeContract
     protected function channelField(string $title = 'Channel', string $description = 'Pick a channel, or map its id.'): array
     {
         return Field::dynamic($title, 'discord.channels', $description, '#general');
+    }
+
+    /**
+     * Asks Discord which bot the token belongs to.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = DiscordClient::withToken($check->value('api_key'))->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/users/@me');
+
+        return $check->fromResponse($response, $response->json('username'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 100;
     }
 }

@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Bug', 'Reports a bug (issue) in a project.', ActionEffect::External)]
 class ZohoProjectsCreateBugNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_create_bug';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Create Bug';
-    }
-
-    public function description(): string
-    {
-        return 'Reports a bug (issue) in a project.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'title' => Field::text('Title', null, 'Checkout fails on Safari'),
-                'description' => Field::textarea('Description'),
-                'assignee_id' => Field::advanced($this->userField()),
-                'due_date' => Field::advanced(Field::datetime('Due')),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'title' => Field::required(Field::text('Title', null, 'Checkout fails on Safari')),
+            'description' => Field::textarea('Description'),
+            'assignee_id' => Field::advanced($this->userField()),
+            'due_date' => Field::advanced(Field::datetime('Due')),
         ];
     }
 

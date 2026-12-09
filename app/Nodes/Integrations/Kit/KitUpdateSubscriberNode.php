@@ -2,45 +2,22 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Subscriber', 'Changes a subscriber\'s email, first name or custom fields. Only what is filled in changes.', ActionEffect::Write)]
 class KitUpdateSubscriberNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_update_subscriber';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: Update Subscriber';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a subscriber\'s email, first name or custom fields. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subscriber'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subscriber' => Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com'),
-                'new_email' => Field::text('New email'),
-                'first_name' => Field::text('First name'),
-                'fields' => Field::advanced(Field::json('Custom fields (JSON)', 'Fields by name, e.g. {"company": "Acme"}.')),
-            ],
+            'subscriber' => Field::required(Field::text('Subscriber', 'Their email address or Kit id.', 'ada@example.com')),
+            'new_email' => Field::text('New email'),
+            'first_name' => Field::text('First name'),
+            'fields' => Field::advanced(Field::json('Custom fields (JSON)', 'Fields by name, e.g. {"company": "Acme"}.')),
         ];
     }
 

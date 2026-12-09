@@ -2,8 +2,9 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\ConnectorCredentialResolver;
 
 /**
@@ -24,6 +25,20 @@ trait ResolvesConnectorCredential
             $run->workspace_id,
             $run->triggered_by,
             $config,
+        );
+    }
+
+    /**
+     * What an API client logs in with: the access token, plus the account's
+     * other stored fields when `$withData` is set (a region, a shop address).
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function resolveApiCredentials(Run $run, array $config, bool $withData = false): ApiCredentials
+    {
+        return new ApiCredentials(
+            $this->resolveAccessToken($run, $config),
+            $withData ? $this->resolveCredentialData($run, $config) : [],
         );
     }
 

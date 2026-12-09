@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Forms', 'Lists the account\'s forms and landing pages.', ActionEffect::Read)]
 class KitListFormsNode extends AbstractKitNode
 {
-    public function type(): string
-    {
-        return 'kit_list_forms';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Forms';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the account\'s forms and landing pages.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'type' => Field::select('Kind', ['all' => 'All', 'embed' => 'Embedded forms', 'hosted' => 'Landing pages'], null, 'all'),
-                'status' => Field::select('Status', ['active' => 'Active', 'archived' => 'Archived', 'trashed' => 'Trashed', 'all' => 'All'], null, 'active'),
-            ],
+            'type' => Field::select('Kind', ['all' => 'All', 'embed' => 'Embedded forms', 'hosted' => 'Landing pages'], null, 'all'),
+            'status' => Field::select('Status', ['active' => 'Active', 'archived' => 'Archived', 'trashed' => 'Trashed', 'all' => 'All'], null, 'active'),
         ];
     }
 

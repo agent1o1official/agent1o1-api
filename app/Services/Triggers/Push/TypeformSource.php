@@ -2,6 +2,8 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\ApiClient\ApiCredentials;
+use App\Integrations\Typeform\TypeformClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
@@ -68,7 +70,7 @@ class TypeformSource extends AbstractWatchedSource
         $tag = (string) ($watch->meta['tag'] ?? '');
         $credential = $this->credentialOf($watch);
 
-        $response = $this->http($credential)->get($this->base($credential)."/forms/{$form}/webhooks/{$tag}");
+        $response = $this->typeform($credential)->send('GET', "/forms/{$form}/webhooks/{$tag}");
 
         if ($response->status() === 404 || ($response->successful() && $response->json('enabled') === false)) {
             $this->put($watch, $form, $tag, (string) $watch->secret);
@@ -82,7 +84,7 @@ class TypeformSource extends AbstractWatchedSource
     public function deleteWatch(ProviderWatch $watch): void
     {
         $credential = $this->credentialOf($watch);
-        $response = $this->http($credential)->delete($this->base($credential).'/forms/'.$watch->external_id.'/webhooks/'.($watch->meta['tag'] ?? ''));
+        $response = $this->typeform($credential)->send('DELETE', '/forms/'.$watch->external_id.'/webhooks/'.($watch->meta['tag'] ?? ''));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -106,7 +108,7 @@ class TypeformSource extends AbstractWatchedSource
     {
         $credential = $this->credentialOf($watch);
 
-        $this->ok($this->http($credential)->put($this->base($credential)."/forms/{$form}/webhooks/{$tag}", [
+        $this->ok($this->typeform($credential)->send('PUT', "/forms/{$form}/webhooks/{$tag}", body: [
             'url' => $this->callbackUrl(),
             'enabled' => true,
             'secret' => $secret,
@@ -120,9 +122,12 @@ class TypeformSource extends AbstractWatchedSource
     /**
      * The API host of the account's data center.
      */
-    private function base(ConnectorCredential $credential): string
+    /**
+     * A client for the account, on its region's host.
+     */
+    private function typeform(ConnectorCredential $credential): TypeformClient
     {
-        return strtolower((string) ($credential->data['region'] ?? '')) === 'eu' ? 'https://api.eu.typeform.com' : 'https://api.typeform.com';
+        return TypeformClient::for(new ApiCredentials($this->tokens->accessToken($credential), ['region' => strtolower((string) ($credential->data['region'] ?? ''))]))->withTimeout(20);
     }
 
     /**

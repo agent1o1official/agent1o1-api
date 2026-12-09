@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Brevo\BrevoClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's contact lists and folders, verified senders, transactional
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class BrevoOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.brevo.com/v3';
-
     private const int PAGE_SIZE = 50;
 
     public function sources(): array
@@ -29,17 +26,12 @@ class BrevoOptions extends HttpOptionsSource
         return 'Brevo';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['api-key' => (string) $query->token])->acceptJson()->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         $offset = max(0, $this->intCursor($query, 0));
 
         if ($source === 'brevo.senders') {
-            $senders = collect($this->getJson($query, self::API.'/senders')['senders'] ?? [])->filter(fn (mixed $sender): bool => is_array($sender) && isset($sender['email']) && ($sender['active'] ?? true) && $query->matches((string) ($sender['name'] ?? ''), (string) $sender['email']));
+            $senders = collect($this->callClient(BrevoClient::withToken((string) $query->token), '/senders')['senders'] ?? [])->filter(fn (mixed $sender): bool => is_array($sender) && isset($sender['email']) && ($sender['active'] ?? true) && $query->matches((string) ($sender['name'] ?? ''), (string) $sender['email']));
 
             return new NodeOptionsPage($senders->map(fn (array $sender): NodeOption => new NodeOption((string) $sender['email'], (string) $sender['email'], $sender['name'] ?? null)));
         }
@@ -51,7 +43,7 @@ class BrevoOptions extends HttpOptionsSource
             default => ['/contacts/lists', 'lists', ['sort' => 'desc']],
         };
 
-        $body = $this->getJson($query, self::API.$path, [...$params, 'limit' => self::PAGE_SIZE, 'offset' => $offset]);
+        $body = $this->callClient(BrevoClient::withToken((string) $query->token), $path, [...$params, 'limit' => self::PAGE_SIZE, 'offset' => $offset]);
         $items = array_values(array_filter((array) ($body[$key] ?? []), fn (mixed $item): bool => is_array($item) && isset($item['id'])));
 
         return new NodeOptionsPage(

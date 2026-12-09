@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\ZohoBooks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Email Invoice', 'Emails an invoice to the customer, or to the addresses given.', ActionEffect::External)]
 class ZohoBooksEmailInvoiceNode extends AbstractZohoBooksNode
 {
-    public function type(): string
-    {
-        return 'zoho_books_email_invoice';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Books: Email Invoice';
-    }
-
-    public function description(): string
-    {
-        return 'Emails an invoice to the customer, or to the addresses given.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['invoice_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'invoice_id' => Field::text('Invoice id', 'An id from a previous step (a long number).'),
-                'to' => Field::advanced(Field::emails('Send to', 'Empty uses the customer contacts.')),
-                'subject' => Field::advanced(Field::text('Subject')),
-                'body' => Field::advanced(Field::textarea('Message')),
-            ],
+            'invoice_id' => Field::required(Field::text('Invoice id', 'An id from a previous step (a long number).')),
+            'to' => Field::advanced(Field::emails('Send to', 'Empty uses the customer contacts.')),
+            'subject' => Field::advanced(Field::text('Subject')),
+            'body' => Field::advanced(Field::textarea('Message')),
         ];
     }
 

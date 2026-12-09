@@ -4,10 +4,10 @@ namespace App\Services\Triggers\Push;
 
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Linear\LinearClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
@@ -23,8 +23,6 @@ use RuntimeException;
  */
 class LinearSource extends AbstractWatchedSource
 {
-    private const string API = 'https://api.linear.app/graphql';
-
     /**
      * The record type each reader node is about.
      *
@@ -180,8 +178,8 @@ class LinearSource extends AbstractWatchedSource
      */
     private function graphql(ConnectorCredential $credential, string $query, array $variables, bool $permissionHint = false, bool $tolerateErrors = false): array
     {
-        $response = Http::withToken($this->tokens->accessToken($credential))->acceptJson()->timeout(20)
-            ->post(self::API, ['query' => $query, 'variables' => $variables]);
+        $response = LinearClient::withToken($this->tokens->accessToken($credential))->withTimeout(20)
+            ->send('POST', '', body: ['query' => $query, 'variables' => $variables]);
 
         if ($response->status() === 401) {
             throw new ConnectorException('Linear refused the connected account. Reconnect it.');

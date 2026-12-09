@@ -4,6 +4,7 @@ namespace App\Services\Channels\Slack;
 
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
+use App\Authorization\WorkspaceContext;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
 use App\Enums\RunStatus;
@@ -26,7 +27,6 @@ use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\ChannelIdentities;
 use App\Services\Channels\ChannelLimits;
 use App\Services\Channels\ChannelLinks;
-use App\Services\Workspaces\WorkspaceContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Str;

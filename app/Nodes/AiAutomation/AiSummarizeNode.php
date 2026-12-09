@@ -2,10 +2,13 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\HasIcon;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('AI Summarize', 'Summarizes long text, such as a document, thread or transcript, at the length and in the style you choose.', ActionEffect::Read)]
 class AiSummarizeNode extends AbstractAiNode implements HasIcon
 {
     private const array LENGTHS = [
@@ -21,39 +24,20 @@ class AiSummarizeNode extends AbstractAiNode implements HasIcon
         'actions' => 'as the decisions made and the action items, each with an owner and date when the text gives them',
     ];
 
-    public function type(): string
-    {
-        return 'ai_summarize';
-    }
-
-    public function name(): string
-    {
-        return 'AI Summarize';
-    }
-
     public function icon(): string
     {
         return 'left-to-right-list-bullet';
     }
 
-    public function description(): string
-    {
-        return 'Summarizes long text, such as a document, thread or transcript, at the length and in the style you choose.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['text'],
-            'properties' => [
-                'text' => Field::textarea('Text to summarize', 'The document, thread, transcript or notes. Use {{templates}} to take it from an earlier step.'),
-                'style' => Field::select('Style', ['paragraph' => 'Paragraphs', 'bullets' => 'Bullet points', 'executive' => 'Executive summary', 'actions' => 'Decisions and action items'], null, 'bullets'),
-                'length' => Field::select('Length', ['short' => 'Short', 'medium' => 'Medium', 'long' => 'Long'], null, 'medium'),
-                'focus' => Field::text('Focus on', 'Optional. What matters most, e.g. risks, dates and money.', 'risks and deadlines'),
-                'language' => Field::advanced(Field::text('Write in', 'Leave empty to write in the language of the text.', 'English')),
-                ...$this->modelFields(),
-            ],
+            'text' => Field::required(Field::textarea('Text to summarize', 'The document, thread, transcript or notes. Use {{templates}} to take it from an earlier step.')),
+            'style' => Field::select('Style', ['paragraph' => 'Paragraphs', 'bullets' => 'Bullet points', 'executive' => 'Executive summary', 'actions' => 'Decisions and action items'], null, 'bullets'),
+            'length' => Field::select('Length', ['short' => 'Short', 'medium' => 'Medium', 'long' => 'Long'], null, 'medium'),
+            'focus' => Field::text('Focus on', 'Optional. What matters most, e.g. risks, dates and money.', 'risks and deadlines'),
+            'language' => Field::advanced(Field::text('Write in', 'Leave empty to write in the language of the text.', 'English')),
+            ...$this->modelFields(),
         ];
     }
 

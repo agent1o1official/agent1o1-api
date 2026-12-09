@@ -6,6 +6,7 @@ use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Telegram\TelegramClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
@@ -13,7 +14,6 @@ use App\Nodes\Integrations\Telegram\TelegramUpdate;
 use App\Services\Connectors\ConnectorTokens;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Throwable;
 
@@ -35,8 +35,6 @@ use Throwable;
  */
 class TelegramSource extends AbstractWatchedSource implements ItemPushSource
 {
-    private const string API = 'https://api.telegram.org';
-
     /**
      * Webhook deliveries Telegram may make at once.
      */
@@ -249,8 +247,7 @@ class TelegramSource extends AbstractWatchedSource implements ItemPushSource
     private function api(string $token, string $method, array $params = []): array
     {
         try {
-            $request = Http::acceptJson()->asJson()->timeout(20);
-            $response = $params === [] ? $request->get(self::API.'/bot'.$token.'/'.$method) : $request->post(self::API.'/bot'.$token.'/'.$method, $params);
+            $response = TelegramClient::withToken($token)->withTimeout(20)->method($method, $params);
         } catch (ConnectionException $exception) {
             throw new RuntimeException('Telegram could not be reached: '.$exception->getMessage());
         }

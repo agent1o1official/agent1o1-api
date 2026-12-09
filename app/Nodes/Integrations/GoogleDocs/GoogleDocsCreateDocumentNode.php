@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GoogleDocs;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Document', 'Creates a new Google Doc.', ActionEffect::Write)]
 class GoogleDocsCreateDocumentNode extends AbstractGoogleDocsNode
 {
-    public function type(): string
-    {
-        return 'google_docs_create_document';
-    }
-
-    public function name(): string
-    {
-        return 'Google Docs: Create Document';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a new Google Doc.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', null, 'Meeting notes'),
-                'content' => Field::textarea('Content', 'Text the new document starts with. Leave empty for a blank document.'),
-            ],
+            'title' => Field::required(Field::text('Title', null, 'Meeting notes')),
+            'content' => Field::textarea('Content', 'Text the new document starts with. Leave empty for a blank document.'),
         ];
     }
 

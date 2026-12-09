@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ZohoMail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Move Message', 'Moves a message to another folder.', ActionEffect::Write)]
 class ZohoMailMoveMessageNode extends AbstractZohoMailNode
 {
-    public function type(): string
-    {
-        return 'zoho_mail_move_message';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Mail: Move Message';
-    }
-
-    public function description(): string
-    {
-        return 'Moves a message to another folder.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['folder_id', 'message_id', 'destination_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'folder_id' => $this->folderField('From folder'),
-                'message_id' => Field::text('Message id', 'From a previous step (a long number).'),
-                'destination_id' => $this->folderField('To folder'),
-            ],
+            'folder_id' => Field::required($this->folderField('From folder')),
+            'message_id' => Field::required(Field::text('Message id', 'From a previous step (a long number).')),
+            'destination_id' => Field::required($this->folderField('To folder')),
         ];
     }
 

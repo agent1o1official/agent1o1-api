@@ -2,50 +2,27 @@
 
 namespace App\Nodes\Integrations\GoogleTasks;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Task', 'Changes a task, or marks it done or not done. Fields you leave empty stay as they are.', ActionEffect::Write)]
 class GoogleTasksUpdateTaskNode extends AbstractGoogleTasksNode
 {
-    public function type(): string
-    {
-        return 'google_tasks_update_task';
-    }
-
-    public function name(): string
-    {
-        return 'Google Tasks: Update Task';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a task, or marks it done or not done. Fields you leave empty stay as they are.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
-                'task_id' => Field::dynamic('Task', 'google_tasks.tasks', 'Pick a task, or map a task ID from an earlier step.', uses: ['task_list_id']),
-                'title' => Field::text('Title', 'Leave empty to keep it.'),
-                'notes' => Field::textarea('Notes', 'Leave empty to keep them.'),
-                'due' => Field::datetime('Due date', 'Leave empty to keep it. Only the date is kept.'),
-                'status' => Field::select('Status', [
-                    'completed' => 'Done',
-                    'needsAction' => 'Not done',
-                ], 'Leave empty to keep it as it is.'),
-            ],
+            'task_list_id' => Field::dynamic('Task list', 'google_tasks.lists', 'Defaults to your main list.', '@default'),
+            'task_id' => Field::required(Field::dynamic('Task', 'google_tasks.tasks', 'Pick a task, or map a task ID from an earlier step.', uses: ['task_list_id'])),
+            'title' => Field::text('Title', 'Leave empty to keep it.'),
+            'notes' => Field::textarea('Notes', 'Leave empty to keep them.'),
+            'due' => Field::datetime('Due date', 'Leave empty to keep it. Only the date is kept.'),
+            'status' => Field::select('Status', [
+                'completed' => 'Done',
+                'needsAction' => 'Not done',
+            ], 'Leave empty to keep it as it is.'),
         ];
     }
 
@@ -69,6 +46,6 @@ class GoogleTasksUpdateTaskNode extends AbstractGoogleTasksNode
             throw new InvalidArgumentException('Google Tasks: choose at least one field to change.');
         }
 
-        return $this->patch($run, $this->tasksPath($config, (string) $config['task_id']), $config, $body);
+        return $this->googleTasksClient($run, $config)->patch($this->tasksPath($config, (string) $config['task_id']), $body);
     }
 }

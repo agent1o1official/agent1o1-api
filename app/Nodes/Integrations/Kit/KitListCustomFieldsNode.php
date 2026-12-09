@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Kit;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Custom Fields', 'Lists the custom subscriber fields of the account.', ActionEffect::Read)]
 class KitListCustomFieldsNode extends AbstractKitNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'kit_list_custom_fields';
-    }
-
-    public function name(): string
-    {
-        return 'Kit: List Custom Fields';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the custom subscriber fields of the account.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

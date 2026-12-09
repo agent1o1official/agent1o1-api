@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GoogleSheets;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Spreadsheet Info', 'Returns a spreadsheet\'s title, link and the list of its tabs.', ActionEffect::Read)]
 class GoogleSheetsGetSpreadsheetInfoNode extends AbstractGoogleSheetsNode
 {
-    public function type(): string
-    {
-        return 'google_sheets_get_spreadsheet_info';
-    }
-
-    public function name(): string
-    {
-        return 'Google Sheets: Get Spreadsheet Info';
-    }
-
-    public function description(): string
-    {
-        return 'Returns a spreadsheet\'s title, link and the list of its tabs.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['spreadsheet_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'spreadsheet_id' => Field::dynamic('Spreadsheet', 'google_sheets.spreadsheets', 'Pick a spreadsheet, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp'),
-            ],
+            'spreadsheet_id' => Field::required(Field::dynamic('Spreadsheet', 'google_sheets.spreadsheets', 'Pick a spreadsheet, or enter its ID from the URL.', '1AbCdEfGhIjKlMnOp')),
         ];
     }
 

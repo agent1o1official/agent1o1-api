@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Typeform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Forms', 'Lists the forms of the account, newest first, optionally of one workspace or matching some text.', ActionEffect::Read)]
 class TypeformListFormsNode extends AbstractTypeformNode
 {
-    public function type(): string
-    {
-        return 'typeform_list_forms';
-    }
-
-    public function name(): string
-    {
-        return 'Typeform: List Forms';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the forms of the account, newest first, optionally of one workspace or matching some text.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => Field::dynamic('Workspace', 'typeform.workspaces', 'Only forms of this workspace.', 'My workspace'),
-                'search' => Field::text('Title contains', null, 'survey'),
-                'limit' => Field::integer('Max results', null, 50, 1, 1000),
-            ],
+            'workspace_id' => Field::dynamic('Workspace', 'typeform.workspaces', 'Only forms of this workspace.', 'My workspace'),
+            'search' => Field::text('Title contains', null, 'survey'),
+            'limit' => Field::integer('Max results', null, 50, 1, 1000),
         ];
     }
 

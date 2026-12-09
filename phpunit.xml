@@ -11,10 +11,18 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <testsuite name="ApiClient">
+            <directory>packages/api-client/tests</directory>
+        </testsuite>
+        <testsuite name="NodeKit">
+            <directory>packages/node-kit/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
+            <directory>packages/node-kit/src</directory>
+            <directory>packages/api-client/src</directory>
         </include>
     </source>
     <php>

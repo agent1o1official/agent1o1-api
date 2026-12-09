@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Send Broadcast', 'Sends a broadcast to its audience, now or at a set time.', ActionEffect::External)]
 class ResendSendBroadcastNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_send_broadcast';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Send Broadcast';
-    }
-
-    public function description(): string
-    {
-        return 'Sends a broadcast to its audience, now or at a set time.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['broadcast_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'broadcast_id' => Field::text('Broadcast id', 'The id Create Broadcast returned.'),
-                'scheduled_at' => Field::advanced(Field::datetime('Send at', 'Leave empty to send now.')),
-            ],
+            'broadcast_id' => Field::required(Field::text('Broadcast id', 'The id Create Broadcast returned.')),
+            'scheduled_at' => Field::advanced(Field::datetime('Send at', 'Leave empty to send now.')),
         ];
     }
 

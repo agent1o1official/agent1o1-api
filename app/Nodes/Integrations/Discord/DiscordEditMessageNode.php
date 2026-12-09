@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\Discord;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Edit Message', 'Changes the text, embed or buttons of a message the bot posted.', ActionEffect::Write)]
 class DiscordEditMessageNode extends AbstractDiscordNode
 {
-    public function type(): string
-    {
-        return 'discord_edit_message';
-    }
-
-    public function name(): string
-    {
-        return 'Discord: Edit Message';
-    }
-
-    public function description(): string
-    {
-        return 'Changes the text, embed or buttons of a message the bot posted.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['channel_id', 'message_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'channel_id' => $this->channelField(),
-                'message_id' => Field::text('Message id', 'From the Send Message step or a trigger.', '123456789012345678'),
-                ...$this->messageFields(reply: false),
-            ],
+            'channel_id' => Field::required($this->channelField()),
+            'message_id' => Field::required(Field::text('Message id', 'From the Send Message step or a trigger.', '123456789012345678')),
+            ...$this->messageFields(reply: false),
         ];
     }
 

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Member', 'Gets a person on an audience by email: status, tags, merge fields and engagement.', ActionEffect::Read)]
 class MailchimpGetMemberNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_get_member';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: Get Member';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a person on an audience by email: status, tags, merge fields and engagement.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id', 'email'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'email' => Field::text('Email', null, 'ada@example.com'),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'email' => Field::required(Field::text('Email', null, 'ada@example.com')),
         ];
     }
 

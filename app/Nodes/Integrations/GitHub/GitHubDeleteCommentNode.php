@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Delete Comment', 'Deletes a comment.', ActionEffect::Destructive)]
 class GitHubDeleteCommentNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_delete_comment';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Delete Comment';
-    }
-
-    public function description(): string
-    {
-        return 'Deletes a comment.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo', 'comment_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-                'comment_id' => Field::integer('Comment ID', 'The "id" of the comment, from List Issue Comments.', null, 1),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
+            'comment_id' => Field::required(Field::integer('Comment ID', 'The "id" of the comment, from List Issue Comments.', null, 1)),
         ];
     }
 

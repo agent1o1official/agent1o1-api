@@ -1,0 +1,69 @@
+{
+    "name": "agent1o1/node-kit",
+    "description": "Declare workflow nodes with attributes: names, schemas, discovery and a lock file that keeps node types stable.",
+    "type": "library",
+    "version": "1.0.0",
+    "keywords": [
+        "laravel",
+        "workflow",
+        "nodes",
+        "attributes",
+        "discovery"
+    ],
+    "homepage": "https://github.com/agent1o1official/agent1o1-api",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Agent1o1",
+            "homepage": "https://github.com/agent1o1official"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
+        "source": "https://github.com/agent1o1official/agent1o1-api"
+    },
+    "require": {
+        "php": "^8.5",
+        "illuminate/console": "^13.0",
+        "illuminate/filesystem": "^13.0",
+        "illuminate/support": "^13.0",
+        "symfony/finder": "^7.4|^8.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.14",
+        "laravel/pint": "^1.27",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^5.3",
+        "pestphp/pest-plugin-laravel": "^5.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Agent1o1\\NodeKit\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Agent1o1\\NodeKit\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/pint",
+        "test": "vendor/bin/pest"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Agent1o1\\NodeKit\\NodeKitServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

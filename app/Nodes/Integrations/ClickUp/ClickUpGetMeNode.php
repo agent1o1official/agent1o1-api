@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Me', 'Reads the connected ClickUp user. Checks the connection works.', ActionEffect::Read)]
 class ClickUpGetMeNode extends AbstractClickUpNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'clickup_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Get Me';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the connected ClickUp user. Checks the connection works.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,6 +2,9 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Attributes\Trigger;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use RuntimeException;
 
@@ -12,23 +15,10 @@ use RuntimeException;
  * one run. The run also gets what was bought (`line_items`), which the event
  * itself doesn't carry.
  */
+#[Node('Checkout Paid', 'Lists Checkout sessions that were paid lately, newest first. As a trigger it starts the flow once for each paid session, instantly, with what was bought.', ActionEffect::Read)]
+#[Trigger('Stripe: Checkout paid', 'Starts the flow when a customer pays a Checkout session, with the customer, the total and the line items.')]
 class StripeCheckoutPaidNode extends StripeListEventsNode
 {
-    public function type(): string
-    {
-        return 'stripe_checkout_paid';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Checkout Paid';
-    }
-
-    public function description(): string
-    {
-        return 'Lists Checkout sessions that were paid lately, newest first. As a trigger it starts the flow once for each paid session, instantly, with what was bought.';
-    }
-
     public function configSchema(): array
     {
         $schema = parent::configSchema();
@@ -45,16 +35,6 @@ class StripeCheckoutPaidNode extends StripeListEventsNode
     protected function acceptsEvent(array $event): bool
     {
         return data_get($event, 'data.object.payment_status') === 'paid';
-    }
-
-    public function triggerName(): string
-    {
-        return 'Stripe: Checkout paid';
-    }
-
-    public function triggerDescription(): string
-    {
-        return 'Starts the flow when a customer pays a Checkout session, with the customer, the total and the line items.';
     }
 
     /**

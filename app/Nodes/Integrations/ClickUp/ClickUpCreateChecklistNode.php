@@ -2,43 +2,20 @@
 
 namespace App\Nodes\Integrations\ClickUp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Checklist to Task', 'Adds a checklist to a task, with its first items.', ActionEffect::Write)]
 class ClickUpCreateChecklistNode extends AbstractClickUpNode
 {
-    public function type(): string
-    {
-        return 'clickup_create_checklist';
-    }
-
-    public function name(): string
-    {
-        return 'ClickUp: Add Checklist to Task';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a checklist to a task, with its first items.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['task_id', 'name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'task_id' => Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123'),
-                'name' => Field::text('Name', null, 'Launch steps'),
-                'items' => Field::list('Items', 'One item per row.', 'Write the email'),
-            ],
+            'task_id' => Field::required(Field::text('Task', 'The task id, from Create Task or List Tasks.', '86abc123')),
+            'name' => Field::required(Field::text('Name', null, 'Launch steps')),
+            'items' => Field::list('Items', 'One item per row.', 'Write the email'),
         ];
     }
 

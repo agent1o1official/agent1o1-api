@@ -255,7 +255,8 @@ class Workflow extends Model
         $existingByKey = $this->nodes()->get()->keyBy('key');
         $incomingKeys = array_column($nodes, 'key');
 
-        $removedIds = $existingByKey->except($incomingKeys)->pluck('id');
+        // toBase(): an Eloquent collection's except() matches primary keys, not these node keys.
+        $removedIds = $existingByKey->toBase()->except($incomingKeys)->pluck('id');
 
         if ($removedIds->isNotEmpty()) {
             // Their edges go with them (cascade on delete).

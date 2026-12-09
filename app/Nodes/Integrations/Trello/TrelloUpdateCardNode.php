@@ -2,47 +2,24 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Card', 'Changes a card\'s title, description, due date or whether it is done or archived. Only what is filled in changes.', ActionEffect::Write)]
 class TrelloUpdateCardNode extends AbstractTrelloNode
 {
-    public function type(): string
-    {
-        return 'trello_update_card';
-    }
-
-    public function name(): string
-    {
-        return 'Trello: Update Card';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a card\'s title, description, due date or whether it is done or archived. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['card_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'card_id' => Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e'),
-                'name' => Field::text('Title'),
-                'description' => Field::textarea('Description', 'Empty leaves it as it is.'),
-                'due' => Field::advanced(Field::datetime('Due')),
-                'due_complete' => Field::advanced(Field::select('Due date', ['unchanged' => 'Leave as it is', 'done' => 'Mark done', 'open' => 'Mark not done'], null, 'unchanged')),
-                'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
-            ],
+            'card_id' => Field::required(Field::text('Card', 'The card id, from Create Card or List Cards.', '5f1c2b3a4d5e6f7a8b9c0d1e')),
+            'name' => Field::text('Title'),
+            'description' => Field::textarea('Description', 'Empty leaves it as it is.'),
+            'due' => Field::advanced(Field::datetime('Due')),
+            'due_complete' => Field::advanced(Field::select('Due date', ['unchanged' => 'Leave as it is', 'done' => 'Mark done', 'open' => 'Mark not done'], null, 'unchanged')),
+            'archived' => Field::advanced(Field::select('Archive', ['unchanged' => 'Leave as it is', 'yes' => 'Archive', 'no' => 'Restore'], null, 'unchanged')),
         ];
     }
 

@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Reschedule Email', 'Moves the send time of a scheduled email.', ActionEffect::Write)]
 class ResendRescheduleEmailNode extends AbstractResendNode
 {
-    public function type(): string
-    {
-        return 'resend_reschedule_email';
-    }
-
-    public function name(): string
-    {
-        return 'Resend: Reschedule Email';
-    }
-
-    public function description(): string
-    {
-        return 'Moves the send time of a scheduled email.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['email_id', 'scheduled_at'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'email_id' => Field::text('Email id'),
-                'scheduled_at' => Field::datetime('New send time', 'In the future, within 30 days.'),
-            ],
+            'email_id' => Field::required(Field::text('Email id')),
+            'scheduled_at' => Field::required(Field::datetime('New send time', 'In the future, within 30 days.')),
         ];
     }
 

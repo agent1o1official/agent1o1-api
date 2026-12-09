@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Slack;
 
-use Illuminate\Support\Facades\Http;
+use App\Integrations\Slack\SlackUrlClient;
 use Throwable;
 
 /**
@@ -49,7 +49,7 @@ class SlackResponseUrl
         }
 
         try {
-            Http::timeout(10)->asJson()->post($url, $message);
+            SlackUrlClient::withToken('')->withTimeout(10)->send('POST', $url, body: $message);
         } catch (Throwable $e) {
             report($e);
         }

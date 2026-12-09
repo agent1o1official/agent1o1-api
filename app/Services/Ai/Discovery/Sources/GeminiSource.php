@@ -18,9 +18,7 @@ class GeminiSource extends ConfiguredSource
 
         for ($page = 0; $page < $this->maxPages(); $page++) {
             $body = $this->request('gemini', $this->key())
-                ->get((string) $this->url(), array_filter(['pageSize' => 1000, 'pageToken' => $token]))
-                ->throw()
-                ->json();
+                ->get((string) $this->url(), array_filter(['pageSize' => 1000, 'pageToken' => $token]));
 
             foreach ((array) ($body['models'] ?? []) as $model) {
                 if (! is_array($model) || ! is_string($model['name'] ?? null) || $model['name'] === '') {

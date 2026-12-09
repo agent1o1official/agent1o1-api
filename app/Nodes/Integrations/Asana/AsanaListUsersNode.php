@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Users', 'Lists the people in a workspace.', ActionEffect::Read)]
 class AsanaListUsersNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_list_users';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: List Users';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people in a workspace.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'limit' => Field::integer('Max results', null, 100, 1, 1000),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'limit' => Field::integer('Max results', null, 100, 1, 1000),
         ];
     }
 

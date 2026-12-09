@@ -2,52 +2,29 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Update Opportunity', 'Changes a opportunity. Only what is filled in changes.', ActionEffect::Write)]
 class SalesforceUpdateOpportunityNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_update_opportunity';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Update Opportunity';
-    }
-
-    public function description(): string
-    {
-        return 'Changes a opportunity. Only what is filled in changes.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['record_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'record_id' => Field::text('Opportunity id', 'An id from a previous step.'),
-                'name' => Field::text('Name', null, 'Acme annual plan'),
-                'amount' => Field::text('Amount', 'A number.', '4800'),
-                'stage' => Field::text('Stage', 'A stage of your org, e.g. Prospecting.', 'Prospecting'),
-                'close_date' => Field::text('Close date', 'A day, like 2026-03-31.', '2026-03-31'),
-                'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
-                'probability' => Field::advanced(Field::text('Probability (%)')),
-                'type' => Field::advanced(Field::text('Type', 'e.g. New Business.')),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'owner_id' => $this->ownerField(),
-                'fields' => $this->extraFieldsField(),
-            ],
+            'record_id' => Field::required(Field::text('Opportunity id', 'An id from a previous step.')),
+            'name' => Field::text('Name', null, 'Acme annual plan'),
+            'amount' => Field::text('Amount', 'A number.', '4800'),
+            'stage' => Field::text('Stage', 'A stage of your org, e.g. Prospecting.', 'Prospecting'),
+            'close_date' => Field::text('Close date', 'A day, like 2026-03-31.', '2026-03-31'),
+            'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
+            'probability' => Field::advanced(Field::text('Probability (%)')),
+            'type' => Field::advanced(Field::text('Type', 'e.g. New Business.')),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'owner_id' => $this->ownerField(),
+            'fields' => $this->extraFieldsField(),
         ];
     }
 

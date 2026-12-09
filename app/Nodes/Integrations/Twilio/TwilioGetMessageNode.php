@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Get Message', 'Gets a message by its SID: its status, price and any error.', ActionEffect::Read)]
 class TwilioGetMessageNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_get_message';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Get Message';
-    }
-
-    public function description(): string
-    {
-        return 'Gets a message by its SID: its status, price and any error.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['message_sid'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'message_sid' => Field::text('Message SID', 'It starts with SM or MM.', 'SM...'),
-            ],
+            'message_sid' => Field::required(Field::text('Message SID', 'It starts with SM or MM.', 'SM...')),
         ];
     }
 

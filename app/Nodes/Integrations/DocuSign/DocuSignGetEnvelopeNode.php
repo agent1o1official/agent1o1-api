@@ -2,42 +2,26 @@
 
 namespace App\Nodes\Integrations\DocuSign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Envelope', 'Checks where a document sent for signature stands: its status and, for each signer, whether they have signed.', ActionEffect::Read)]
 class DocuSignGetEnvelopeNode extends AbstractDocuSignNode
 {
-    public function type(): string
-    {
-        return 'docusign_get_envelope';
-    }
-
-    public function name(): string
-    {
-        return 'DocuSign: Get Envelope';
-    }
-
-    public function description(): string
-    {
-        return 'Checks where a document sent for signature stands: its status and, for each signer, whether they have signed.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['envelope_id'],
-            'properties' => [
-                ...$this->accountFields(),
-                'envelope_id' => Field::text('Envelope ID', 'From a send step or List Envelopes.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-            ],
+            ...$this->accountFields(),
+            'envelope_id' => Field::required(Field::text('Envelope ID', 'From a send step or List Envelopes.', 'a1b2c3d4-0000-0000-0000-000000000000')),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
-        $envelope = $this->shapeEnvelope($this->call($run, $config, 'GET', $this->root($run, $config)."/envelopes/{$id}", query: ['include' => 'recipients']));
+        $envelope = $this->shapeEnvelope($this->docuSignClient($run, $config)->get($this->root($run, $config)."/envelopes/{$id}", ['include' => 'recipients']));
 
         return [...$envelope, 'result' => $envelope['status'], 'is_complete' => $envelope['status'] === 'completed'];
     }

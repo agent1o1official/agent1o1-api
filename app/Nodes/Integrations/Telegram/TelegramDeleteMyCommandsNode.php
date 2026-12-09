@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Delete Bot Commands', 'Empties the bot\'s command menu.', ActionEffect::Write)]
 class TelegramDeleteMyCommandsNode extends AbstractTelegramNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'telegram_delete_my_commands';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Delete Bot Commands';
-    }
-
-    public function description(): string
-    {
-        return 'Empties the bot\'s command menu.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,8 +2,10 @@
 
 namespace App\Nodes\DataTransform;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Nodes\Support\FilePayload;
 use App\Services\Artifacts\DocumentRenderer;
 use Illuminate\Support\Str;
@@ -20,44 +22,26 @@ use InvalidArgumentException;
  * as text rather than becoming a live formula: rows built from outside text
  * can't plant `=WEBSERVICE(...)` in the file.
  */
+#[Node('Create Spreadsheet', 'Makes an Excel file from rows, such as a list of leads or a weekly export, ready to attach to an email or upload.', ActionEffect::Read)]
 class SpreadsheetCreateNode extends PureDataNode
 {
     private const int MAX_ROWS = 20000;
 
     private const int MAX_SHEETS = 20;
 
-    public function type(): string
-    {
-        return 'spreadsheet_create';
-    }
-
-    public function name(): string
-    {
-        return 'Create Spreadsheet';
-    }
-
     public function icon(): string
     {
         return 'xls-01';
     }
 
-    public function description(): string
-    {
-        return 'Makes an Excel file from rows, such as a list of leads or a weekly export, ready to attach to an email or upload.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                'rows' => Field::json('Rows', 'A list of rows, e.g. {{ nodes.sheet.rows }}: objects become a heading row plus one row per object.', 'array'),
-                'filename' => Field::text('File name', 'Without the extension.', 'weekly-export'),
-                'sheet_name' => Field::text('Sheet name', 'Used when the rows make one sheet.', 'Sheet1'),
-                'columns' => Field::advanced(Field::list('Columns', 'Optional. Only these columns, in this order. Leave empty for every column the rows have.')),
-                'sheets' => Field::advanced(Field::json('Several sheets', 'Instead of Rows: an object of sheet name to rows, e.g. {"Won": {{ nodes.won.rows }}, "Lost": {{ nodes.lost.rows }}}.', 'object')),
-            ],
+            'rows' => Field::json('Rows', 'A list of rows, e.g. {{ nodes.sheet.rows }}: objects become a heading row plus one row per object.', 'array'),
+            'filename' => Field::text('File name', 'Without the extension.', 'weekly-export'),
+            'sheet_name' => Field::text('Sheet name', 'Used when the rows make one sheet.', 'Sheet1'),
+            'columns' => Field::advanced(Field::list('Columns', 'Optional. Only these columns, in this order. Leave empty for every column the rows have.')),
+            'sheets' => Field::advanced(Field::json('Several sheets', 'Instead of Rows: an object of sheet name to rows, e.g. {"Won": {{ nodes.won.rows }}, "Lost": {{ nodes.lost.rows }}}.', 'object')),
         ];
     }
 

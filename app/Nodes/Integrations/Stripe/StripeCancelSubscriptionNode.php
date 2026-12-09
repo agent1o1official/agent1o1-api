@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Cancel Subscription', 'Cancels a subscription now, or when the period the customer paid for ends.', ActionEffect::Destructive)]
 class StripeCancelSubscriptionNode extends AbstractStripeNode
 {
-    public function type(): string
-    {
-        return 'stripe_cancel_subscription';
-    }
-
-    public function name(): string
-    {
-        return 'Stripe: Cancel Subscription';
-    }
-
-    public function description(): string
-    {
-        return 'Cancels a subscription now, or when the period the customer paid for ends.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Destructive;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['subscription_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'subscription_id' => Field::dynamic('Subscription', 'stripe.subscriptions', null, 'sub_...'),
-                'when' => Field::select('When', ['period_end' => 'At the end of the period', 'now' => 'Right now'], null, 'period_end'),
-            ],
+            'subscription_id' => Field::required(Field::dynamic('Subscription', 'stripe.subscriptions', null, 'sub_...')),
+            'when' => Field::select('When', ['period_end' => 'At the end of the period', 'now' => 'Right now'], null, 'period_end'),
         ];
     }
 

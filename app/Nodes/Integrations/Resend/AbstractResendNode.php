@@ -2,16 +2,21 @@
 
 namespace App\Nodes\Integrations\Resend;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Resend\ResendClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Resend
@@ -19,15 +24,21 @@ use stdClass;
  * last id, `has_more`). A contact is found by its id or its email, which Resend
  * accepts in the same place.
  */
-abstract class AbstractResendNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'resend', name: 'Resend')]
+abstract class AbstractResendNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.resend.com';
-
-    public function category(): string
+    /**
+     * The Resend client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function resendClient(Run $run, array $config): ResendClient
     {
-        return 'resend';
+        return ResendClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -42,13 +53,7 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
      */
     protected function resend(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = [], array $headers = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : (array_is_list($body) ? $body : array_filter($body, fn (mixed $value): bool => $value !== null));
-        }
-
-        $response = Http::withToken($this->resolveAccessToken($run, $config))->withHeaders($headers)->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        $response = $this->resendClient($run, $config)->send($method, $path, $query, $body, $headers);
 
         $this->assertOk($response);
 
@@ -60,20 +65,7 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $name = $response->json('name');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Resend: the API key was refused or is limited to sending.',
-            $response->status() === 403 => ' The sending domain is not verified, or the key does not have access.',
-            $response->status() === 429 => ' Resend is rate limiting the account (a few requests a second); try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Resend error: {$message}".($name ? " ({$name})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ResendClient::check($response);
     }
 
     /**
@@ -145,18 +137,6 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * An id or email placed in a URL.
      *
      * @param  array<string, mixed>  $config
@@ -174,16 +154,6 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
     protected function oneLine(mixed $value): string
     {
         return trim((string) preg_replace('/\s+/', ' ', (string) $value));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -249,5 +219,17 @@ abstract class AbstractResendNode implements DeclaresEffect, NodeContract
     protected function audienceField(string $title = 'Audience'): array
     {
         return Field::dynamic($title, 'resend.audiences', 'Pick an audience.', 'General');
+    }
+
+    /**
+     * Lists Resend domains; a sending-only key is refused that, which still proves it is real.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $response = ResendClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/domains');
+
+        return $response->status() === 401 && $response->json('name') === 'restricted_api_key'
+            ? $check->passed("Connected to {$check->appName} (a sending-only key).")
+            : $check->fromResponse($response, null);
     }
 }

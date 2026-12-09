@@ -2,53 +2,30 @@
 
 namespace App\Nodes\Integrations\Twilio;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Make Call', 'Phones a number and speaks a message, plays a recording, or runs TwiML or a TwiML URL.', ActionEffect::External)]
 class TwilioMakeCallNode extends AbstractTwilioNode
 {
-    public function type(): string
-    {
-        return 'twilio_make_call';
-    }
-
-    public function name(): string
-    {
-        return 'Twilio: Make Call';
-    }
-
-    public function description(): string
-    {
-        return 'Phones a number and speaks a message, plays a recording, or runs TwiML or a TwiML URL.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'from'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'from' => Field::dynamic('From number', 'twilio.numbers', 'A Twilio number of the account.', '+14155550123'),
-                'to' => Field::text('To', 'The number to call, in international format.', '+14155550199'),
-                'mode' => Field::select('When answered', ['say' => 'Say a message', 'play' => 'Play an audio file', 'twiml' => 'Run TwiML', 'url' => 'Fetch TwiML from a URL'], null, 'say'),
-                'say' => Field::textarea('Message to say', 'For "Say a message".'),
-                'voice' => Field::advanced(Field::select('Voice', ['Polly.Joanna' => 'Joanna (female)', 'Polly.Matthew' => 'Matthew (male)', 'alice' => 'Alice', 'man' => 'Man', 'woman' => 'Woman'], null, 'Polly.Joanna')),
-                'language' => Field::advanced(Field::text('Language', 'For "Say a message".', 'en-US')),
-                'play_url' => Field::text('Audio link', 'For "Play an audio file": an MP3 or WAV link.', 'https://example.com/message.mp3'),
-                'twiml' => Field::textarea('TwiML', 'For "Run TwiML": starts with <Response>.'),
-                'twiml_url' => Field::text('TwiML URL', 'For "Fetch TwiML from a URL".', 'https://example.com/voice.xml'),
-                'record' => Field::advanced(Field::boolean('Record the call')),
-                'timeout' => Field::advanced(Field::integer('Ring for (seconds)', 'How long to ring before giving up.', 30, 5, 600)),
-                'machine_detection' => Field::advanced(Field::boolean('Detect answering machines', 'Tells a person from a machine (see answered_by on the call).')),
-            ],
+            'from' => Field::required(Field::dynamic('From number', 'twilio.numbers', 'A Twilio number of the account.', '+14155550123')),
+            'to' => Field::required(Field::text('To', 'The number to call, in international format.', '+14155550199')),
+            'mode' => Field::select('When answered', ['say' => 'Say a message', 'play' => 'Play an audio file', 'twiml' => 'Run TwiML', 'url' => 'Fetch TwiML from a URL'], null, 'say'),
+            'say' => Field::textarea('Message to say', 'For "Say a message".'),
+            'voice' => Field::advanced(Field::select('Voice', ['Polly.Joanna' => 'Joanna (female)', 'Polly.Matthew' => 'Matthew (male)', 'alice' => 'Alice', 'man' => 'Man', 'woman' => 'Woman'], null, 'Polly.Joanna')),
+            'language' => Field::advanced(Field::text('Language', 'For "Say a message".', 'en-US')),
+            'play_url' => Field::text('Audio link', 'For "Play an audio file": an MP3 or WAV link.', 'https://example.com/message.mp3'),
+            'twiml' => Field::textarea('TwiML', 'For "Run TwiML": starts with <Response>.'),
+            'twiml_url' => Field::text('TwiML URL', 'For "Fetch TwiML from a URL".', 'https://example.com/voice.xml'),
+            'record' => Field::advanced(Field::boolean('Record the call')),
+            'timeout' => Field::advanced(Field::integer('Ring for (seconds)', 'How long to ring before giving up.', 30, 5, 600)),
+            'machine_detection' => Field::advanced(Field::boolean('Detect answering machines', 'Tells a person from a machine (see answered_by on the call).')),
         ];
     }
 

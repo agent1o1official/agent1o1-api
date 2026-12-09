@@ -2,33 +2,21 @@
 
 namespace App\Nodes\Integrations\CalCom;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Event Types', 'Lists the kinds of meeting people can book with you, with their numbers and lengths.', ActionEffect::Read)]
 class CalComListEventTypesNode extends AbstractCalComNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'cal_com_list_event_types';
-    }
-
-    public function name(): string
-    {
-        return 'Cal.com: List Event Types';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the kinds of meeting people can book with you, with their numbers and lengths.';
-    }
-
-    public function configSchema(): array
-    {
-        return ['type' => 'object', 'required' => [], 'properties' => [...$this->credentialFields()]];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/event-types', headers: $this->version(self::EVENT_TYPES_VERSION));
+        $body = $this->calComClient($run, $config)->request('GET', '/event-types', headers: $this->version(self::EVENT_TYPES_VERSION));
 
         $types = array_map(fn (mixed $type): array => [
             'event_type_id' => $type['id'] ?? null,

@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Search Tasks', 'Finds tasks in a workspace by words, assignee, project or status. Asana only offers search on paid plans.', ActionEffect::Read)]
 class AsanaSearchTasksNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_search_tasks';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Search Tasks';
-    }
-
-    public function description(): string
-    {
-        return 'Finds tasks in a workspace by words, assignee, project or status. Asana only offers search on paid plans.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'text' => Field::text('Words', 'Looked for in the name and description.', 'launch'),
-                'assignee' => Field::advanced(Field::text('Assigned to', 'me, or a user id.')),
-                'project_id' => Field::advanced($this->projectField()),
-                'status' => Field::advanced(Field::select('Show', ['any' => 'All tasks', 'open' => 'Not completed', 'done' => 'Completed'], null, 'any')),
-                'limit' => Field::integer('Max results', null, 25, 1, 100),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'text' => Field::text('Words', 'Looked for in the name and description.', 'launch'),
+            'assignee' => Field::advanced(Field::text('Assigned to', 'me, or a user id.')),
+            'project_id' => Field::advanced($this->projectField()),
+            'status' => Field::advanced(Field::select('Show', ['any' => 'All tasks', 'open' => 'Not completed', 'done' => 'Completed'], null, 'any')),
+            'limit' => Field::integer('Max results', null, 25, 1, 100),
         ];
     }
 

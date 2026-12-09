@@ -2,44 +2,20 @@
 
 namespace App\Nodes\Integrations\Jira;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get My Recent Activity', 'Lists issues changed lately that the connected account is assigned to, reported, watches or viewed.', ActionEffect::Read)]
 class JiraGetMyRecentActivityNode extends AbstractJiraNode
 {
-    public function type(): string
-    {
-        return 'jira_get_my_recent_activity';
-    }
-
-    public function name(): string
-    {
-        return 'Jira: Get My Recent Activity';
-    }
-
-    public function description(): string
-    {
-        return 'Lists issues changed lately that the connected account is assigned to, reported, watches or viewed.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                ...$this->siteFields(),
-
-                'days' => Field::integer('Changed within (days)', null, 7, 1, 90),
-                'limit' => Field::integer('Max results', null, 25, 1, 500),
-            ],
+            ...$this->siteFields(),
+            'days' => Field::integer('Changed within (days)', null, 7, 1, 90),
+            'limit' => Field::integer('Max results', null, 25, 1, 500),
         ];
     }
 

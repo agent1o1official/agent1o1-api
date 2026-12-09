@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Find Record', 'Finds the newest record of an object whose field equals a value. Says whether one was found.', ActionEffect::Read)]
 class SalesforceFindRecordNode extends AbstractSalesforceNode
 {
-    public function type(): string
-    {
-        return 'salesforce_find_record';
-    }
-
-    public function name(): string
-    {
-        return 'Salesforce: Find Record';
-    }
-
-    public function description(): string
-    {
-        return 'Finds the newest record of an object whose field equals a value. Says whether one was found.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['object', 'field', 'value'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'object' => Field::dynamic('Object', 'salesforce.objects', null, 'Contact', allowCustom: true),
-                'field' => Field::text('Field', 'The API name, e.g. Email or External_Id__c.', 'Email'),
-                'value' => Field::text('Equals'),
-                'read_fields' => Field::advanced(Field::list('Fields to read', 'API names, one per row. Empty reads Id, Name and the usual fields.')),
-            ],
+            'object' => Field::required(Field::dynamic('Object', 'salesforce.objects', null, 'Contact', allowCustom: true)),
+            'field' => Field::required(Field::text('Field', 'The API name, e.g. Email or External_Id__c.', 'Email')),
+            'value' => Field::required(Field::text('Equals')),
+            'read_fields' => Field::advanced(Field::list('Fields to read', 'API names, one per row. Empty reads Id, Name and the usual fields.')),
         ];
     }
 

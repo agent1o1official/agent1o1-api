@@ -2,34 +2,16 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Create Invite Link', 'Creates an invite link for a group or channel, with an optional name, expiry, member limit or join approval.', ActionEffect::Write)]
 class TelegramCreateChatInviteLinkNode extends AbstractTelegramNode
 {
-    public function type(): string
-    {
-        return 'telegram_create_chat_invite_link';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Create Invite Link';
-    }
-
-    public function description(): string
-    {
-        return 'Creates an invite link for a group or channel, with an optional name, expiry, member limit or join approval.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
     public function configSchema(): array
     {
         return [

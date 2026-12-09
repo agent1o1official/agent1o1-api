@@ -2,43 +2,26 @@
 
 namespace App\Nodes\Integrations\Calendly;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('List Invitees', 'Gets the people who booked a meeting: name, email, timezone and their answers to your booking questions.', ActionEffect::Read)]
 class CalendlyListInviteesNode extends AbstractCalendlyNode
 {
-    public function type(): string
-    {
-        return 'calendly_list_invitees';
-    }
-
-    public function name(): string
-    {
-        return 'Calendly: List Invitees';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the people who booked a meeting: name, email, timezone and their answers to your booking questions.';
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['event'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'event' => Field::text('Meeting', 'The event ID, or its whole address, from List Scheduled Events.', 'a1b2c3d4-0000-0000-0000-000000000000'),
-                'status' => Field::advanced(Field::select('Status', ['active' => 'Attending', 'canceled' => 'Cancelled'], null, 'active')),
-            ],
+            'event' => Field::required(Field::text('Meeting', 'The event ID, or its whole address, from List Scheduled Events.', 'a1b2c3d4-0000-0000-0000-000000000000')),
+            'status' => Field::advanced(Field::select('Status', ['active' => 'Attending', 'canceled' => 'Cancelled'], null, 'active')),
         ];
     }
 
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
-        $body = $this->call($run, $config, 'GET', self::API_URL."/scheduled_events/{$id}/invitees", query: ['status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active', 'count' => 100]);
+        $body = $this->calendlyClient($run, $config)->get("/scheduled_events/{$id}/invitees", ['status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active', 'count' => 100]);
 
         $invitees = array_map(fn (mixed $invitee): array => [
             'name' => $invitee['name'] ?? null,

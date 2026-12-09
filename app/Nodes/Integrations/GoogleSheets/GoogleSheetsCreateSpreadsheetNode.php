@@ -2,44 +2,21 @@
 
 namespace App\Nodes\Integrations\GoogleSheets;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use App\Services\Workflows\NodeOptions\Sources\GoogleSheetsOptions;
 
+#[Node('Create Spreadsheet', 'Creates a new spreadsheet, optionally with a header row.', ActionEffect::Write)]
 class GoogleSheetsCreateSpreadsheetNode extends AbstractGoogleSheetsNode
 {
-    public function type(): string
-    {
-        return 'google_sheets_create_spreadsheet';
-    }
-
-    public function name(): string
-    {
-        return 'Google Sheets: Create Spreadsheet';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a new spreadsheet, optionally with a header row.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'title' => Field::text('Title', 'The name of the new spreadsheet.', 'Weekly report'),
-                'sheet_title' => Field::text('First tab name', 'Leave empty to use Google\'s default (Sheet1).', 'Sheet1'),
-                'header' => Field::list('Header row', 'Column names written to row 1 of the first tab.', 'Column name'),
-            ],
+            'title' => Field::required(Field::text('Title', 'The name of the new spreadsheet.', 'Weekly report')),
+            'sheet_title' => Field::text('First tab name', 'Leave empty to use Google\'s default (Sheet1).', 'Sheet1'),
+            'header' => Field::list('Header row', 'Column names written to row 1 of the first tab.', 'Column name'),
         ];
     }
 

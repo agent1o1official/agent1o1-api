@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Departments', 'Lists the departments, whose ids a new ticket needs.', ActionEffect::Read)]
 class ZohoDeskListDepartmentsNode extends AbstractZohoDeskNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'zoho_desk_list_departments';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Desk: List Departments';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the departments, whose ids a new ticket needs.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

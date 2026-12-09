@@ -2,48 +2,25 @@
 
 namespace App\Nodes\Integrations\Asana;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Task', 'Creates a task, in a project and section if you pick them, with an assignee and due date.', ActionEffect::Write)]
 class AsanaCreateTaskNode extends AbstractAsanaNode
 {
-    public function type(): string
-    {
-        return 'asana_create_task';
-    }
-
-    public function name(): string
-    {
-        return 'Asana: Create Task';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a task, in a project and section if you pick them, with an assignee and due date.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'workspace_id' => $this->workspaceField(),
-                'name' => Field::text('Name', null, 'Write the launch email'),
-                'notes' => Field::textarea('Description'),
-                'project_id' => $this->projectField(),
-                'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
-                'assignee' => Field::advanced(Field::text('Assignee', 'me, an email address, or a user id.', 'me')),
-                'due_on' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.', '2026-03-31')),
-                'tag_ids' => Field::advanced(Field::dynamic('Tags', 'asana.tags', null, 'Urgent', multiple: true, type: 'array', dependsOn: ['workspace_id'])),
-            ],
+            'workspace_id' => $this->workspaceField(),
+            'name' => Field::required(Field::text('Name', null, 'Write the launch email')),
+            'notes' => Field::textarea('Description'),
+            'project_id' => $this->projectField(),
+            'section_id' => Field::advanced(Field::dynamic('Section', 'asana.sections', null, 'To do', dependsOn: ['project_id'])),
+            'assignee' => Field::advanced(Field::text('Assignee', 'me, an email address, or a user id.', 'me')),
+            'due_on' => Field::advanced(Field::text('Due date', 'A day, like 2026-03-31.', '2026-03-31')),
+            'tag_ids' => Field::advanced(Field::dynamic('Tags', 'asana.tags', null, 'Urgent', multiple: true, type: 'array', dependsOn: ['workspace_id'])),
         ];
     }
 

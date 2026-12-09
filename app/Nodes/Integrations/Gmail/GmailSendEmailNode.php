@@ -2,51 +2,28 @@
 
 namespace App\Nodes\Integrations\Gmail;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\BuildsMimeMessage;
-use App\Nodes\Support\Field;
 
+#[Node('Send Email', 'Sends an email via Gmail.', ActionEffect::External)]
 class GmailSendEmailNode extends AbstractGmailNode
 {
     use BuildsMimeMessage;
 
-    public function type(): string
-    {
-        return 'gmail_send_email';
-    }
-
-    public function name(): string
-    {
-        return 'Gmail: Send Email';
-    }
-
-    public function description(): string
-    {
-        return 'Sends an email via Gmail.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['to', 'subject', 'body'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'to' => Field::emails('To'),
-                'cc' => Field::emails('Cc'),
-                'bcc' => Field::emails('Bcc'),
-                'reply_to' => Field::text('Reply-To', 'Where replies go, if not to you.', 'name@example.com'),
-                'subject' => Field::text('Subject', null, 'Weekly report'),
-                'body' => Field::textarea('Body'),
-                'is_html' => Field::boolean('Send as HTML', 'Treat the body as HTML instead of plain text.'),
-                'attachments' => Field::json('Attachments', 'A list of files: {"filename": "report.csv", "content": "a,b", "mime_type": "text/csv"}. Use "content_base64" for binary files.', 'array'),
-            ],
+            'to' => Field::required(Field::emails('To')),
+            'cc' => Field::emails('Cc'),
+            'bcc' => Field::emails('Bcc'),
+            'reply_to' => Field::text('Reply-To', 'Where replies go, if not to you.', 'name@example.com'),
+            'subject' => Field::required(Field::text('Subject', null, 'Weekly report')),
+            'body' => Field::required(Field::textarea('Body')),
+            'is_html' => Field::boolean('Send as HTML', 'Treat the body as HTML instead of plain text.'),
+            'attachments' => Field::json('Attachments', 'A list of files: {"filename": "report.csv", "content": "a,b", "mime_type": "text/csv"}. Use "content_base64" for binary files.', 'array'),
         ];
     }
 

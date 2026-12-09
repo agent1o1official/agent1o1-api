@@ -11,6 +11,7 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\SlackAppConnection;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Passport\Passport;
@@ -206,7 +207,10 @@ it('disconnects the app, keeping its conversations', function () {
 
 it('shows in Slack\'s Agents panel: prompts when a chat opens, then a status and a title once', function () {
     WorkspaceAgent::fake(['Pipeline is $1.2M.', 'EMEA leads.']);
-    Http::fake(['slack.com/api/assistant.threads.*' => Http::response(['ok' => true])]);
+    Http::fake([
+        'slack.com/api/assistant.threads.*' => Http::response(['ok' => true]),
+        'slack.com/api/conversations.replies*' => Http::response(['ok' => true, 'messages' => []]),
+    ]);
     $app = ($this->connected)();
     $sent = fn (string $method): array => collect(Http::recorded())
         ->filter(fn (array $pair): bool => str_contains($pair[0]->url(), "slack.com/api/{$method}"))
@@ -230,6 +234,20 @@ it('shows in Slack\'s Agents panel: prompts when a chat opens, then a status and
         ->and($sent('assistant.threads.setTitle')[0]['title'])->toBe('how is the pipeline?')
         ->and($sent('reactions.add'))->toBe([])
         ->and(ChannelConversation::query()->sole()->thread_key)->toBe('D9:30.1');
+});
+
+it('answers in a thread even when Slack cannot be reached for its earlier messages', function () {
+    WorkspaceAgent::fake(['Pipeline is $1.2M.']);
+    Http::fake([
+        'slack.com/api/assistant.threads.*' => Http::response(['ok' => true]),
+        'slack.com/api/conversations.replies*' => fn () => throw new ConnectionException('Connection refused'),
+    ]);
+    $app = ($this->connected)();
+
+    ($this->event)($app, ['type' => 'message', 'channel_type' => 'im', 'user' => 'U1', 'channel' => 'D9', 'ts' => '31.1', 'thread_ts' => '30.1', 'text' => 'how is the pipeline?'])->assertOk();
+
+    expect(ChannelConversation::query()->sole()->thread_key)->toBe('D9:30.1');
+    Http::assertSent(fn ($request): bool => str_contains($request->url(), 'chat.update') && $request['text'] === 'Pipeline is $1.2M.');
 });
 
 it('ignores Agents panel events from another Slack workspace', function () {

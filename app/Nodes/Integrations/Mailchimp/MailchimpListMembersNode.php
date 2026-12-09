@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 
+#[Node('List Members', 'Lists the people on an audience, optionally by status or changed since a time.', ActionEffect::Read)]
 class MailchimpListMembersNode extends AbstractMailchimpNode
 {
-    public function type(): string
-    {
-        return 'mailchimp_list_members';
-    }
-
-    public function name(): string
-    {
-        return 'Mailchimp: List Members';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the people on an audience, optionally by status or changed since a time.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['list_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'list_id' => $this->audienceField(),
-                'status' => Field::select('Status', ['any' => 'Any', 'subscribed' => 'Subscribed', 'unsubscribed' => 'Unsubscribed', 'cleaned' => 'Cleaned (bounced)', 'pending' => 'Waiting to confirm', 'transactional' => 'Transactional', 'archived' => 'Archived'], null, 'any'),
-                'changed_since' => Field::advanced(Field::datetime('Changed since', 'Only people whose details changed at or after this time.')),
-                'tag' => Field::advanced(Field::text('Tag', 'Only people with this tag.')),
-                'limit' => Field::integer('Max results', null, 50, 1, 10000),
-            ],
+            'list_id' => Field::required($this->audienceField()),
+            'status' => Field::select('Status', ['any' => 'Any', 'subscribed' => 'Subscribed', 'unsubscribed' => 'Unsubscribed', 'cleaned' => 'Cleaned (bounced)', 'pending' => 'Waiting to confirm', 'transactional' => 'Transactional', 'archived' => 'Archived'], null, 'any'),
+            'changed_since' => Field::advanced(Field::datetime('Changed since', 'Only people whose details changed at or after this time.')),
+            'tag' => Field::advanced(Field::text('Tag', 'Only people with this tag.')),
+            'limit' => Field::integer('Max results', null, 50, 1, 10000),
         ];
     }
 

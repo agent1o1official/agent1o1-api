@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ActiveCampaign;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Add Contact to Automation', 'Starts a contact on an automation.', ActionEffect::External)]
 class ActiveCampaignAddToAutomationNode extends AbstractActiveCampaignNode
 {
-    public function type(): string
-    {
-        return 'activecampaign_add_to_automation';
-    }
-
-    public function name(): string
-    {
-        return 'ActiveCampaign: Add Contact to Automation';
-    }
-
-    public function description(): string
-    {
-        return 'Starts a contact on an automation.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['automation_id', 'contact'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'automation_id' => Field::dynamic('Automation', 'activecampaign.automations', 'Pick an automation.', 'Welcome series', type: 'integer'),
-                'contact' => $this->contactField(),
-            ],
+            'automation_id' => Field::required(Field::dynamic('Automation', 'activecampaign.automations', 'Pick an automation.', 'Welcome series', type: 'integer')),
+            'contact' => Field::required($this->contactField()),
         ];
     }
 

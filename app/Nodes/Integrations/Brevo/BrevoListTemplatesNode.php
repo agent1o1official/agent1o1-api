@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Brevo;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('List Email Templates', 'Lists the transactional email templates.', ActionEffect::Read)]
 class BrevoListTemplatesNode extends AbstractBrevoNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'brevo_list_templates';
-    }
-
-    public function name(): string
-    {
-        return 'Brevo: List Email Templates';
-    }
-
-    public function description(): string
-    {
-        return 'Lists the transactional email templates.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

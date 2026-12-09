@@ -2,14 +2,20 @@
 
 namespace App\Nodes\Integrations\Stripe;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Stripe\StripeClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -23,8 +29,11 @@ use RuntimeException;
  * which `encode()` takes care of. An id is checked against its prefix before it
  * goes into a URL, so a value from an earlier step can't reach another path.
  */
-abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'stripe', name: 'Stripe')]
+abstract class AbstractStripeNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential {
         credentialFields as private baseCredentialFields;
     }
@@ -35,11 +44,6 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
      * Records Stripe returns in one page.
      */
     protected const int PAGE = 100;
-
-    public function category(): string
-    {
-        return 'stripe';
-    }
 
     /**
      * Call Stripe and return the decoded body.
@@ -53,26 +57,28 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
      */
     protected function stripe(Run $run, array $config, string $method, string $path, array $params = [], ?string $idempotencyKey = null): array
     {
-        $request = Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30);
-        $params = $this->encode($params);
-        $url = self::API.$path;
+        $client = $this->stripeClient($run, $config);
         $headers = array_filter([
             'Stripe-Account' => $this->connectedAccount($config),
             'Stripe-Version' => $this->apiVersion(),
             'Idempotency-Key' => $idempotencyKey !== '' ? $idempotencyKey : null,
         ]);
 
-        if ($headers !== []) {
-            $request = $request->withHeaders($headers);
-        }
-
         $response = match (strtoupper($method)) {
-            'GET' => $request->get($url, $params),
-            'DELETE' => $request->asForm()->delete($url, $params),
-            default => $request->asForm()->post($url, $params),
+            'GET' => $client->send('GET', $path, $params, headers: $headers),
+            'DELETE' => $client->send('DELETE', $path, body: $params, headers: $headers),
+            default => $client->send('POST', $path, body: $params, headers: $headers),
         };
 
         return $this->decode($response);
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function stripeClient(Run $run, array $config): StripeClient
+    {
+        return StripeClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -117,20 +123,9 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
      */
     protected function decode(Response $response): array
     {
-        if ($response->successful()) {
-            return (array) $response->json();
-        }
+        StripeClient::check($response);
 
-        $message = (string) ($response->json('error.message') ?? "HTTP {$response->status()}");
-        $param = $response->json('error.param');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Stripe: the key was refused.',
-            $response->status() === 403 => ' The key can\'t do this. A restricted key needs permission for this resource.',
-            $response->status() === 429 => ' Stripe is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Stripe error: {$message}".(is_string($param) && $param !== '' ? " (field: {$param})" : '').".{$hint}");
+        return (array) $response->json();
     }
 
     /**
@@ -141,21 +136,7 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
      */
     protected function encode(array $params): array
     {
-        $encoded = [];
-
-        foreach ($params as $key => $value) {
-            if ($value === null) {
-                continue;
-            }
-
-            $encoded[$key] = match (true) {
-                is_bool($value) => $value ? 'true' : 'false',
-                is_array($value) => $this->encode($value),
-                default => $value,
-            };
-        }
-
-        return $encoded;
+        return StripeClient::wireFormat($params);
     }
 
     /**
@@ -192,18 +173,6 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * A whole amount in the currency's smallest unit (cents for USD).
      *
      * @param  array<string, mixed>  $config
@@ -233,16 +202,6 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
         $value = strtolower(trim((string) ($config[$key] ?? '')));
 
         return preg_match('/^[a-z]{3}$/', $value) === 1 ? $value : throw new InvalidArgumentException('The currency is a three-letter code such as usd or eur.');
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default = 25, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -407,5 +366,22 @@ abstract class AbstractStripeNode implements DeclaresEffect, NodeContract
         $key = trim((string) ($config['idempotency_key'] ?? ''));
 
         return $key === '' ? null : substr($key, 0, 255);
+    }
+
+    /**
+     * Reads the Stripe account a secret (or restricted) key opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+
+        if (preg_match('/^(sk|rk)_(live|test)_/', $key) !== 1) {
+            return $check->failed('A Stripe secret key starts with sk_ (or rk_ for a restricted key). A publishable key (pk_) can\'t be used.');
+        }
+
+        $response = StripeClient::withToken($key)->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account');
+        $name = $response->json('business_profile.name') ?? $response->json('settings.dashboard.display_name') ?? $response->json('email');
+
+        return $check->fromResponse($response, ($name ?? $response->json('id')).(str_contains($key, '_test_') ? ' (test mode)' : ''));
     }
 }

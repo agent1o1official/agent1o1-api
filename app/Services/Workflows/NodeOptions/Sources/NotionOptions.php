@@ -3,12 +3,11 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Notion\NotionClient;
 use App\Nodes\Integrations\Notion\AbstractNotionNode;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,8 +17,6 @@ use Illuminate\Validation\ValidationException;
  */
 class NotionOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://api.notion.com/v1';
-
     private const int PAGE_SIZE = 50;
 
     public function sources(): array
@@ -30,11 +27,6 @@ class NotionOptions extends HttpOptionsSource
     protected function appName(): string
     {
         return 'Notion';
-    }
-
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return parent::http($query)->withHeaders(['Notion-Version' => '2022-06-28']);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -80,7 +72,7 @@ class NotionOptions extends HttpOptionsSource
 
     private function users(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/users', ['page_size' => self::PAGE_SIZE, 'start_cursor' => $query->cursor]);
+        $body = $this->callClient($this->notion($query), '/users', ['page_size' => self::PAGE_SIZE, 'start_cursor' => $query->cursor]);
 
         $options = collect((array) ($body['results'] ?? []))
             ->filter(fn (mixed $user): bool => is_array($user) && isset($user['id']) && ($user['type'] ?? '') === 'person' && $query->matches((string) ($user['name'] ?? '')))
@@ -104,7 +96,7 @@ class NotionOptions extends HttpOptionsSource
             throw ValidationException::withMessages(['config.database' => 'Pick a database first.']);
         }
 
-        $body = $this->getJson($query, self::BASE_URL."/databases/{$id}");
+        $body = $this->callClient($this->notion($query), "/databases/{$id}");
 
         $options = collect((array) ($body['properties'] ?? []))
             ->filter(fn (mixed $property, string|int $name): bool => is_array($property) && $query->matches((string) $name))
@@ -136,14 +128,11 @@ class NotionOptions extends HttpOptionsSource
      */
     private function postJson(NodeOptionsQuery $query, string $path, array $body): array
     {
-        try {
-            $response = $this->http($query)->withBody(json_encode($body, JSON_THROW_ON_ERROR), 'application/json')->post(self::BASE_URL.$path);
-        } catch (ConnectionException) {
-            throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
-        }
+        return $this->callClient($this->notion($query), $path, method: 'POST', body: $body);
+    }
 
-        $this->ensureSuccessful($response, $path);
-
-        return (array) $response->json();
+    private function notion(NodeOptionsQuery $query): NotionClient
+    {
+        return NotionClient::withToken((string) $query->token);
     }
 }

@@ -2,51 +2,28 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Create Deal', 'Creates a deal.', ActionEffect::External)]
 class ZohoCreateDealNode extends AbstractZohoNode
 {
-    public function type(): string
-    {
-        return 'zoho_create_deal';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho CRM: Create Deal';
-    }
-
-    public function description(): string
-    {
-        return 'Creates a deal.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::External;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['name', 'stage', 'close_date'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'name' => Field::text('Name', null, 'Acme annual plan'),
-                'stage' => Field::text('Stage', 'A stage of your org, e.g. Qualification.', 'Qualification'),
-                'close_date' => Field::text('Closing date', 'A day, like 2026-03-31.', '2026-03-31'),
-                'amount' => Field::advanced(Field::text('Amount', 'A number.')),
-                'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
-                'contact_id' => Field::advanced(Field::text('Contact id', 'An id from a previous step.')),
-                'pipeline' => Field::advanced(Field::text('Pipeline')),
-                'source' => Field::advanced(Field::text('Lead source')),
-                'description' => Field::advanced(Field::textarea('Description')),
-                'owner_id' => $this->ownerField(),
-                'fields' => $this->extraFieldsField(),
-            ],
+            'name' => Field::required(Field::text('Name', null, 'Acme annual plan')),
+            'stage' => Field::required(Field::text('Stage', 'A stage of your org, e.g. Qualification.', 'Qualification')),
+            'close_date' => Field::required(Field::text('Closing date', 'A day, like 2026-03-31.', '2026-03-31')),
+            'amount' => Field::advanced(Field::text('Amount', 'A number.')),
+            'account_id' => Field::advanced(Field::text('Account id', 'An id from a previous step.')),
+            'contact_id' => Field::advanced(Field::text('Contact id', 'An id from a previous step.')),
+            'pipeline' => Field::advanced(Field::text('Pipeline')),
+            'source' => Field::advanced(Field::text('Lead source')),
+            'description' => Field::advanced(Field::textarea('Description')),
+            'owner_id' => $this->ownerField(),
+            'fields' => $this->extraFieldsField(),
         ];
     }
 

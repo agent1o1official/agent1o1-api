@@ -2,63 +2,40 @@
 
 namespace App\Nodes\Integrations\GoogleForms;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use InvalidArgumentException;
 
+#[Node('Add Question', 'Adds a question to a form: text, choice, scale, date or time. Goes at the end unless you give a position.', ActionEffect::Write)]
 class GoogleFormsAddQuestionNode extends AbstractGoogleFormsNode
 {
     private const array CHOICE_TYPES = ['multiple_choice' => 'RADIO', 'checkboxes' => 'CHECKBOX', 'dropdown' => 'DROP_DOWN'];
 
-    public function type(): string
-    {
-        return 'google_forms_add_question';
-    }
-
-    public function name(): string
-    {
-        return 'Google Forms: Add Question';
-    }
-
-    public function description(): string
-    {
-        return 'Adds a question to a form: text, choice, scale, date or time. Goes at the end unless you give a position.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['form_id', 'title'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'form_id' => $this->formField(),
-                'title' => Field::text('Question', null, 'What did you like most?'),
-                'help_text' => Field::advanced(Field::textarea('Help text', 'Shown under the question.')),
-                'kind' => Field::select('Type', [
-                    'short_text' => 'Short answer',
-                    'paragraph' => 'Paragraph',
-                    'multiple_choice' => 'Multiple choice',
-                    'checkboxes' => 'Checkboxes',
-                    'dropdown' => 'Dropdown',
-                    'scale' => 'Linear scale',
-                    'date' => 'Date',
-                    'time' => 'Time',
-                ], null, 'short_text'),
-                'options' => Field::list('Choices', 'For multiple choice, checkboxes and dropdown: one choice per row.', 'Great'),
-                'scale_low' => Field::advanced(Field::integer('Scale from', 'Linear scale only: 0 or 1.', 1, 0, 1)),
-                'scale_high' => Field::advanced(Field::integer('Scale to', 'Linear scale only: 2 to 10.', 5, 2, 10)),
-                'low_label' => Field::advanced(Field::text('Label for the low end')),
-                'high_label' => Field::advanced(Field::text('Label for the high end')),
-                'required' => Field::boolean('Required', 'People must answer it.', false),
-                'position' => Field::advanced(Field::integer('Position', 'Where it goes, starting at 0. Empty is the end.', null, 0)),
-            ],
+            'form_id' => Field::required($this->formField()),
+            'title' => Field::required(Field::text('Question', null, 'What did you like most?')),
+            'help_text' => Field::advanced(Field::textarea('Help text', 'Shown under the question.')),
+            'kind' => Field::select('Type', [
+                'short_text' => 'Short answer',
+                'paragraph' => 'Paragraph',
+                'multiple_choice' => 'Multiple choice',
+                'checkboxes' => 'Checkboxes',
+                'dropdown' => 'Dropdown',
+                'scale' => 'Linear scale',
+                'date' => 'Date',
+                'time' => 'Time',
+            ], null, 'short_text'),
+            'options' => Field::list('Choices', 'For multiple choice, checkboxes and dropdown: one choice per row.', 'Great'),
+            'scale_low' => Field::advanced(Field::integer('Scale from', 'Linear scale only: 0 or 1.', 1, 0, 1)),
+            'scale_high' => Field::advanced(Field::integer('Scale to', 'Linear scale only: 2 to 10.', 5, 2, 10)),
+            'low_label' => Field::advanced(Field::text('Label for the low end')),
+            'high_label' => Field::advanced(Field::text('Label for the high end')),
+            'required' => Field::boolean('Required', 'People must answer it.', false),
+            'position' => Field::advanced(Field::integer('Position', 'Where it goes, starting at 0. Empty is the end.', null, 0)),
         ];
     }
 
@@ -74,7 +51,7 @@ class GoogleFormsAddQuestionNode extends AbstractGoogleFormsNode
         $position = is_numeric($config['position'] ?? null) ? (int) $config['position'] : count((array) ($this->fetchForm($run, $config)['items'] ?? []));
 
         $help = trim((string) ($config['help_text'] ?? ''));
-        $reply = $this->post($run, $this->formPath($config).':batchUpdate', $config, ['requests' => [['createItem' => [
+        $reply = $this->googleFormsClient($run, $config)->post($this->formPath($config).':batchUpdate', ['requests' => [['createItem' => [
             'item' => ['title' => $title, ...($help === '' ? [] : ['description' => $help]), 'questionItem' => ['question' => $question]],
             'location' => ['index' => $position],
         ]]]]);

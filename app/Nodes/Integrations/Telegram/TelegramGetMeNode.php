@@ -2,40 +2,16 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
+use Agent1o1\NodeKit\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 
+#[Node('Get Bot', 'Gets the bot\'s own id, username and what it can do.', ActionEffect::Read)]
 class TelegramGetMeNode extends AbstractTelegramNode
 {
-    public function type(): string
+    protected function configFields(): array
     {
-        return 'telegram_get_me';
-    }
-
-    public function name(): string
-    {
-        return 'Telegram: Get Bot';
-    }
-
-    public function description(): string
-    {
-        return 'Gets the bot\'s own id, username and what it can do.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
-    {
-        return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-            ],
-        ];
+        return [];
     }
 
     public function execute(Run $run, array $config, array $context): array

@@ -2,6 +2,7 @@
 
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
+use App\Enums\Ai\ModelSourceKind;
 use App\Enums\NodeRunStatus;
 use App\Exceptions\ModelNotOnPlanException;
 use App\Exceptions\WorkflowValidationException;
@@ -16,7 +17,6 @@ use App\Models\Templates\AgentTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\JudgeModel;
-use App\Services\Ai\Access\ModelSourceKind;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ModelCatalogResolver;

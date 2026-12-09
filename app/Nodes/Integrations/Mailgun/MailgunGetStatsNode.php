@@ -2,46 +2,23 @@
 
 namespace App\Nodes\Integrations\Mailgun;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
+#[Node('Get Email Stats', 'Reads the totals accepted, delivered, failed, opened, clicked, unsubscribed and complained for a date range, by day, week or month.', ActionEffect::Read)]
 class MailgunGetStatsNode extends AbstractMailgunNode
 {
-    public function type(): string
-    {
-        return 'mailgun_get_stats';
-    }
-
-    public function name(): string
-    {
-        return 'Mailgun: Get Email Stats';
-    }
-
-    public function description(): string
-    {
-        return 'Reads the totals accepted, delivered, failed, opened, clicked, unsubscribed and complained for a date range, by day, week or month.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => [],
-            'properties' => [
-                ...$this->credentialFields(),
-                'start_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
-                'end_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
-                'resolution' => Field::advanced(Field::select('Group by', ['day' => 'Day', 'hour' => 'Hour', 'month' => 'Month'], null, 'day')),
-                'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
-            ],
+            'start_date' => Field::text('From', 'A date, e.g. 2026-03-01. Empty is the last 7 days.', '2026-03-01'),
+            'end_date' => Field::advanced(Field::text('To', 'A date. Empty is today.', '2026-03-31')),
+            'resolution' => Field::advanced(Field::select('Group by', ['day' => 'Day', 'hour' => 'Hour', 'month' => 'Month'], null, 'day')),
+            'domain' => Field::advanced(Field::text('Domain', 'Another domain of the account. Empty uses the connection\'s.')),
         ];
     }
 

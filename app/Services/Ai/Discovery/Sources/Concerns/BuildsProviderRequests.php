@@ -2,8 +2,7 @@
 
 namespace App\Services\Ai\Discovery\Sources\Concerns;
 
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
+use App\Integrations\AiProviders\AiProviderClient;
 
 /**
  * The HTTP side of a model list: one way to send a key (the same three
@@ -16,21 +15,10 @@ trait BuildsProviderRequests
     /**
      * @param  'bearer'|'anthropic'|'gemini'|'api-key'|'none'  $auth
      */
-    protected function request(string $auth, ?string $key): PendingRequest
+    protected function request(string $auth, ?string $key): AiProviderClient
     {
-        $request = Http::acceptJson()->timeout((int) config('model_discovery.http_timeout', 20));
-
-        if (blank($key)) {
-            return $request;
-        }
-
-        return match ($auth) {
-            'anthropic' => $request->withHeaders(['x-api-key' => $key, 'anthropic-version' => '2023-06-01']),
-            'gemini' => $request->withHeaders(['x-goog-api-key' => $key]),
-            'api-key' => $request->withHeaders(['api-key' => $key]),
-            'none' => $request,
-            default => $request->withToken($key),
-        };
+        return AiProviderClient::using($auth, $key, $this->label())
+            ->withTimeout((int) config('model_discovery.http_timeout', 20));
     }
 
     protected function maxPages(): int

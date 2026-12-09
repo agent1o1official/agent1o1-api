@@ -2,15 +2,20 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Shopify\ShopifyClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
+use App\Services\Connectors\CredentialCheck;
+use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Shopify
@@ -22,24 +27,22 @@ use stdClass;
  * change what a node returns. Lists follow Shopify's `Link: rel="next"` header
  * (a `page_info` cursor); ids are checked to be numbers before they go into a path.
  */
-abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'shopify', name: 'Shopify')]
+abstract class AbstractShopifyNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
      * The Admin API version every call is made with.
      */
-    public const string API_VERSION = '2026-04';
+    public const string API_VERSION = ShopifyClient::API_VERSION;
 
     /**
      * Records Shopify returns in one page, at most.
      */
     protected const int PAGE = 250;
-
-    public function category(): string
-    {
-        return 'shopify';
-    }
 
     /**
      * The store's `name.myshopify.com` from what was typed (a name, an address or
@@ -48,15 +51,7 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      */
     public static function normalizeShop(string $value): ?string
     {
-        $value = strtolower(trim($value));
-        $value = preg_replace('~^https?://~', '', $value) ?? $value;
-        $value = explode('/', $value)[0];
-
-        if ($value !== '' && ! str_contains($value, '.')) {
-            $value .= '.myshopify.com';
-        }
-
-        return preg_match('/^[a-z0-9][a-z0-9-]*\.myshopify\.com$/', $value) === 1 ? $value : null;
+        return ShopifyClient::normalizeShop($value);
     }
 
     /**
@@ -84,14 +79,8 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      */
     protected function shopifyResponse(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
     {
-        $request = Http::withHeaders(['X-Shopify-Access-Token' => $this->resolveAccessToken($run, $config)])->acceptJson()->timeout(30);
-        $options = ['query' => $this->encode($query)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $this->dropNulls($body);
-        }
-
-        $response = $request->send(strtoupper($method), 'https://'.$this->shop($run, $config).'/admin/api/'.self::API_VERSION.$path, $options);
+        $token = $this->resolveAccessToken($run, $config);
+        $response = ShopifyClient::withToken($token, ['shop' => $this->shop($run, $config)])->send($method, $path, $query, $body);
 
         if (! $response->successful()) {
             $this->fail($response);
@@ -120,22 +109,9 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      */
     protected function fail(Response $response): never
     {
-        $errors = $response->json('errors');
-        $message = match (true) {
-            is_string($errors) => $errors,
-            is_array($errors) => collect($errors)->map(fn (mixed $messages, mixed $field): string => (is_string($field) ? "{$field} " : '').implode(', ', (array) $messages))->implode('; '),
-            default => "HTTP {$response->status()}",
-        };
-        $hint = match ($response->status()) {
-            401 => ' Reconnect Shopify: the access token was refused.',
-            402 => ' The store\'s plan is unpaid or frozen.',
-            403 => ' The app needs more access scopes (for example read_orders, write_products, read_customers).',
-            423 => ' The store is locked.',
-            429 => ' Shopify is rate limiting the store; try again in a moment.',
-            default => '',
-        };
+        ShopifyClient::check($response);
 
-        throw new RuntimeException("Shopify error: {$message}.{$hint}");
+        throw new RuntimeException("Shopify error: HTTP {$response->status()}.");
     }
 
     /**
@@ -146,17 +122,7 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      */
     protected function encode(array $values): array
     {
-        $encoded = [];
-
-        foreach ($values as $key => $value) {
-            if ($value === null) {
-                continue;
-            }
-
-            $encoded[$key] = is_array($value) ? $this->encode($value) : (is_bool($value) ? ($value ? 'true' : 'false') : $value);
-        }
-
-        return $encoded;
+        return ShopifyClient::queryValues($values);
     }
 
     /**
@@ -167,17 +133,7 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
      */
     protected function dropNulls(array $values): array
     {
-        $kept = [];
-
-        foreach ($values as $key => $value) {
-            if ($value === null) {
-                continue;
-            }
-
-            $kept[$key] = is_array($value) ? $this->dropNulls($value) : $value;
-        }
-
-        return $kept;
+        return ShopifyClient::withoutNulls($values);
     }
 
     /**
@@ -267,18 +223,6 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * A price as Shopify writes it: a decimal string such as "19.99".
      *
      * @param  array<string, mixed>  $config
@@ -290,16 +234,6 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
         $value = trim((string) ($config[$key] ?? ''));
 
         return preg_match('/^\d{1,12}(\.\d{1,2})?$/', $value) === 1 ? $value : throw new InvalidArgumentException("{$label} is an amount such as 19.99.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default = 25, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -384,5 +318,22 @@ abstract class AbstractShopifyNode implements DeclaresEffect, NodeContract
         }
 
         return $lines !== [] ? $lines : throw new InvalidArgumentException('Add at least one line item.');
+    }
+
+    /**
+     * Reads the shop the access token opens.
+     */
+    public static function checkCredential(CredentialCheck $check): CredentialCheckResult
+    {
+        $key = $check->apiKey();
+        $shop = static::normalizeShop($check->value('shop'));
+
+        if ($shop === null) {
+            return $check->failed('Shopify needs the store address, like your-store.myshopify.com (not the store\'s own domain).');
+        }
+
+        $response = ShopifyClient::withToken($key, ['shop' => $shop])->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/shop.json');
+
+        return $check->fromResponse($response, $response->json('shop.name') ?? $shop);
     }
 }

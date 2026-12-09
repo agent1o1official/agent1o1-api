@@ -130,7 +130,7 @@ class ModelLaunchReport
             'daily' => $this->daily($events, $launchedAt, $day),
             'verdict' => match (true) {
                 $calls === 0 => 'no_traffic',
-                $successRate !== null && $successRate < 0.95 => 'failing',
+                $successRate < 0.95 => 'failing',
                 $margin !== null && $margin < 0 => 'loss',
                 $revenue !== null && $revenue > 0 && $margin / $revenue < ModelMargins::THIN_MARGIN => 'thin',
                 $revenue === null && $ok->isNotEmpty() => 'unpriced',

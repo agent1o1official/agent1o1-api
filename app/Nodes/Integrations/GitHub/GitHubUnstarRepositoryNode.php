@@ -2,41 +2,18 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Unstar Repository', 'Removes the connected account’s star from a repository.', ActionEffect::Write)]
 class GitHubUnstarRepositoryNode extends AbstractGitHubNode
 {
-    public function type(): string
-    {
-        return 'github_unstar_repository';
-    }
-
-    public function name(): string
-    {
-        return 'GitHub: Unstar Repository';
-    }
-
-    public function description(): string
-    {
-        return 'Removes the connected account’s star from a repository.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Write;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['repo'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'repo' => Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets'),
-            ],
+            'repo' => Field::required(Field::dynamic('Repository', 'github.repos', 'In owner/name form.', 'acme/widgets')),
         ];
     }
 

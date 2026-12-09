@@ -2,10 +2,12 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\ApiClient\BodyFormat;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
 use App\Exceptions\ConnectorException;
+use App\Integrations\OAuth\OAuthTokenClient;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Connectors\OAuthConnectorState;
@@ -13,7 +15,6 @@ use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -223,21 +224,21 @@ class OAuthConnectorFlowService
     {
         $clientId = $this->clientId($connector);
         $clientSecret = $this->clientSecret($connector);
-        $request = Http::acceptJson()->timeout(30)->connectTimeout(10);
+        $tokenUrl = (string) $connector->oauth['token_url'];
 
         if (($connector->oauth['token_auth'] ?? null) === 'basic') {
-            return $request->withBasicAuth($clientId, $clientSecret)->asJson()->post($connector->oauth['token_url'], $params);
+            return OAuthTokenClient::withToken('', ['basic_username' => $clientId, 'basic_password' => $clientSecret])
+                ->withBodyFormat(BodyFormat::Json)
+                ->send('POST', $tokenUrl, body: $params);
         }
+
+        $client = OAuthTokenClient::withToken('');
 
         if (($connector->oauth['token_auth'] ?? null) === 'json') {
-            return $request->asJson()->post($connector->oauth['token_url'], [
-                'client_id' => $clientId,
-                'client_secret' => $clientSecret,
-                ...$params,
-            ]);
+            $client = $client->withBodyFormat(BodyFormat::Json);
         }
 
-        return $request->asForm()->post($connector->oauth['token_url'], [
+        return $client->send('POST', $tokenUrl, body: [
             'client_id' => $clientId,
             'client_secret' => $clientSecret,
             ...$params,

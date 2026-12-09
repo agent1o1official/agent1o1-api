@@ -2,17 +2,21 @@
 
 namespace App\Nodes\Integrations\ZohoCliq;
 
+use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\NodeKit\Schema\Field;
+use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ZohoCliq\ZohoCliqClient;
 use App\Models\Runs\Run;
+use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
+use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Nodes\Support\Field;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Zoho Cliq
@@ -21,14 +25,13 @@ use stdClass;
  * API. A channel is named by its unique name (lower case, digits, `_` and `-`), a
  * chat by its id, a person by their email address.
  */
-abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
+#[Integration(key: 'zoho_cliq', name: 'Zoho Cliq')]
+abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
+    use ChecksZohoAppCredential;
+    use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    public function category(): string
-    {
-        return 'zoho_cliq';
-    }
 
     /**
      * Call Zoho Cliq and return the decoded body (an empty array for "no content").
@@ -57,13 +60,8 @@ abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
     protected function cliqResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zohoApp($this->resolveCredentialData($run, $config), 'cliq');
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30)->send(strtoupper($method), $login['base'].$path, $options);
+        return ZohoCliqClient::withToken($login['token'], ['base' => $login['base']])->send($method, $path, $query, $body);
     }
 
     /**
@@ -71,19 +69,7 @@ abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? $response->json('code') ?? "HTTP {$response->status()}");
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho Cliq: the token was refused or lacks the Cliq scopes.',
-            $response->status() === 403 => ' The Zoho Cliq user is not allowed to do that.',
-            $response->status() === 429 => ' Zoho Cliq is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho Cliq error: '.mb_substr($message, 0, 400).(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoCliqClient::check($response);
     }
 
     /**
@@ -120,26 +106,6 @@ abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
         }
 
         return preg_match('/^[A-Za-z0-9_-]{3,100}$/', $value) === 1 ? $value : throw new InvalidArgumentException('The chat id may only hold letters, digits, _ and -.');
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 200): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -191,5 +157,16 @@ abstract class AbstractZohoCliqNode implements DeclaresEffect, NodeContract
     protected function channelField(string $title = 'Channel'): array
     {
         return Field::dynamic($title, 'zoho_cliq.channels', null, 'general');
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 200;
     }
 }

@@ -2,42 +2,19 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
-use App\Nodes\Support\Field;
 
+#[Node('Get Task', 'Reads a task. Says whether it exists.', ActionEffect::Read)]
 class ZohoProjectsGetTaskNode extends AbstractZohoProjectsNode
 {
-    public function type(): string
-    {
-        return 'zoho_projects_get_task';
-    }
-
-    public function name(): string
-    {
-        return 'Zoho Projects: Get Task';
-    }
-
-    public function description(): string
-    {
-        return 'Reads a task. Says whether it exists.';
-    }
-
-    public function effect(array $config): ActionEffect
-    {
-        return ActionEffect::Read;
-    }
-
-    public function configSchema(): array
+    protected function configFields(): array
     {
         return [
-            'type' => 'object',
-            'required' => ['project_id', 'task_id'],
-            'properties' => [
-                ...$this->credentialFields(),
-                'project_id' => $this->projectField(),
-                'task_id' => Field::text('Task id', 'An id from a previous step (a long number).'),
-            ],
+            'project_id' => Field::required($this->projectField()),
+            'task_id' => Field::required(Field::text('Task id', 'An id from a previous step (a long number).')),
         ];
     }
 
