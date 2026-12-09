@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\ZohoBooks\ZohoBooksClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the Zoho Books
@@ -72,13 +71,8 @@ abstract class AbstractZohoBooksNode implements ChecksConnectorCredential, Decla
         }
 
         $login = app(CrmAccessTokens::class)->zohoApp($data, 'books');
-        $options = ['query' => array_filter([...$query, 'organization_id' => $org], fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30)->send(strtoupper($method), $login['base'].$path, $options);
+        return ZohoBooksClient::withToken($login['token'], ['base' => $login['base']])->send($method, $path, [...$query, 'organization_id' => $org], $body);
     }
 
     /**
@@ -86,20 +80,7 @@ abstract class AbstractZohoBooksNode implements ChecksConnectorCredential, Decla
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful() && (int) ($response->json('code') ?? 0) === 0) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho Books: the token was refused or lacks the Books scopes.',
-            $response->status() === 403 => ' The Zoho Books user is not allowed to do that.',
-            $response->status() === 429 => ' Zoho Books is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho Books error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoBooksClient::check($response);
     }
 
     /**
