@@ -23,7 +23,7 @@ class ZoomListRegistrantsNode extends AbstractZoomNode
     {
         $status = in_array($config['status'] ?? 'approved', ['approved', 'pending', 'denied'], true) ? $config['status'] ?? 'approved' : 'approved';
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/meetings/'.$this->meetingId($config).'/registrants', query: ['status' => $status, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 100)))]);
+        $body = $this->zoomClient($run, $config)->get('/meetings/'.$this->meetingId($config).'/registrants', ['status' => $status, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 100)))]);
 
         $people = array_map(fn (mixed $person): array => [
             'registrant_id' => $person['id'] ?? null,

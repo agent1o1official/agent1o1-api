@@ -30,7 +30,7 @@ class ZoomListRecordingsNode extends AbstractZoomNode implements SupportsTrigger
     {
         $from = filled($config['from'] ?? null) ? $this->utc($config['from'], null, 'The start date') : now()->subDays(30)->toImmutable();
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/users/me/recordings', query: [
+        $body = $this->zoomClient($run, $config)->get('/users/me/recordings', [
             'from' => $from->format('Y-m-d'),
             'to' => now()->addDay()->format('Y-m-d'),
             'page_size' => max(1, min(300, (int) ($config['limit'] ?? 30))),

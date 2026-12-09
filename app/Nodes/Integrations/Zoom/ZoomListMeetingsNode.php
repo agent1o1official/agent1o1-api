@@ -22,7 +22,7 @@ class ZoomListMeetingsNode extends AbstractZoomNode
     {
         $which = in_array($config['which'] ?? 'upcoming', ['upcoming', 'scheduled', 'live'], true) ? $config['which'] ?? 'upcoming' : 'upcoming';
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/users/me/meetings', query: ['type' => $which, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 30)))]);
+        $body = $this->zoomClient($run, $config)->get('/users/me/meetings', ['type' => $which, 'page_size' => max(1, min(300, (int) ($config['limit'] ?? 30)))]);
         $meetings = array_map(fn (mixed $meeting): array => $this->shapeMeeting((array) $meeting), (array) ($body['meetings'] ?? []));
 
         return ['meetings' => $meetings, 'count' => count($meetings)];

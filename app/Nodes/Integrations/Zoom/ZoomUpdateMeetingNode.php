@@ -39,9 +39,9 @@ class ZoomUpdateMeetingNode extends AbstractZoomNode
             throw new InvalidArgumentException('Fill in at least one thing to change.');
         }
 
-        $this->call($run, $config, 'PATCH', self::API_URL."/meetings/{$id}", $changes);
+        $this->zoomClient($run, $config)->patch("/meetings/{$id}", $changes);
 
         // Zoom answers an update with no body, so read it back.
-        return $this->shapeMeeting($this->call($run, $config, 'GET', self::API_URL."/meetings/{$id}"));
+        return $this->shapeMeeting($this->zoomClient($run, $config)->get("/meetings/{$id}"));
     }
 }

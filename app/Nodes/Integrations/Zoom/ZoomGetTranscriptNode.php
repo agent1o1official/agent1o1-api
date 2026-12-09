@@ -28,7 +28,7 @@ class ZoomGetTranscriptNode extends AbstractZoomNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
-        $recording = $this->call($run, $config, 'GET', self::API_URL."/meetings/{$id}/recordings");
+        $recording = $this->zoomClient($run, $config)->get("/meetings/{$id}/recordings");
 
         $file = collect((array) ($recording['recording_files'] ?? []))->first(fn (mixed $candidate): bool => ($candidate['file_type'] ?? '') === 'TRANSCRIPT' && filled($candidate['download_url'] ?? null));
 
@@ -36,13 +36,13 @@ class ZoomGetTranscriptNode extends AbstractZoomNode
             throw new RuntimeException('This meeting has no transcript yet. Turn on cloud recording with audio transcript in Zoom, and wait for the recording to finish processing.');
         }
 
-        $download = $this->download($run, $config, (string) $file['download_url']);
+        $download = $this->zoomClient($run, $config)->document((string) $file['download_url']);
 
-        if (strlen($download['content']) > self::MAX_TRANSCRIPT_BYTES) {
+        if (strlen($download->content) > self::MAX_TRANSCRIPT_BYTES) {
             throw new RuntimeException('The transcript is too long to bring into a workflow.');
         }
 
-        $text = $this->readableText($download['content'], (bool) ($config['timestamps'] ?? false));
+        $text = $this->readableText($download->content, (bool) ($config['timestamps'] ?? false));
 
         return ['transcript' => $text, 'topic' => $recording['topic'] ?? null, 'meeting_id' => $id, 'started_at' => $recording['start_time'] ?? null, 'characters' => mb_strlen($text)];
     }

@@ -21,7 +21,7 @@ class ZoomDeleteMeetingNode extends AbstractZoomNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
-        $this->call($run, $config, 'DELETE', self::API_URL."/meetings/{$id}", query: ['cancel_meeting_reminder' => (bool) ($config['notify'] ?? true) ? 'true' : 'false']);
+        $this->zoomClient($run, $config)->delete("/meetings/{$id}", ['cancel_meeting_reminder' => (bool) ($config['notify'] ?? true) ? 'true' : 'false']);
 
         return ['meeting_id' => $id, 'deleted' => true];
     }

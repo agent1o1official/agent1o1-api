@@ -43,7 +43,7 @@ class ZoomCreateMeetingNode extends AbstractZoomNode
 
         $scheduled = filled($config['start_at'] ?? null);
 
-        $meeting = $this->call($run, $config, 'POST', self::API_URL.'/users/me/meetings', array_filter([
+        $meeting = $this->zoomClient($run, $config)->post('/users/me/meetings', array_filter([
             'topic' => mb_substr($topic, 0, 200),
             'type' => $scheduled ? 2 : 1,
             'start_time' => $scheduled ? $this->utc($config['start_at'], $config['timezone'] ?? null, 'The start time')->format('Y-m-d\TH:i:s\Z') : null,

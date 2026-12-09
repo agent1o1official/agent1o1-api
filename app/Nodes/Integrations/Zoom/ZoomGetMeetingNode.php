@@ -19,6 +19,6 @@ class ZoomGetMeetingNode extends AbstractZoomNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        return $this->shapeMeeting($this->call($run, $config, 'GET', self::API_URL.'/meetings/'.$this->meetingId($config)));
+        return $this->shapeMeeting($this->zoomClient($run, $config)->get('/meetings/'.$this->meetingId($config)));
     }
 }

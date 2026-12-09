@@ -37,7 +37,7 @@ class ZoomAddRegistrantNode extends AbstractZoomNode
             throw new InvalidArgumentException('The registrant needs a first name.');
         }
 
-        $registrant = $this->call($run, $config, 'POST', self::API_URL."/meetings/{$id}/registrants", array_filter([
+        $registrant = $this->zoomClient($run, $config)->post("/meetings/{$id}/registrants", array_filter([
             'email' => $email,
             'first_name' => mb_substr($first, 0, 64),
             'last_name' => filled($config['last_name'] ?? null) ? mb_substr(trim((string) $config['last_name']), 0, 64) : null,
