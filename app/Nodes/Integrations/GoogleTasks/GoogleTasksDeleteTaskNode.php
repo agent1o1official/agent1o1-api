@@ -20,7 +20,7 @@ class GoogleTasksDeleteTaskNode extends AbstractGoogleTasksNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $this->delete($run, $this->tasksPath($config, (string) $config['task_id']), $config);
+        $this->googleTasksClient($run, $config)->delete($this->tasksPath($config, (string) $config['task_id']));
 
         return ['deleted' => true, 'task_id' => $config['task_id']];
     }

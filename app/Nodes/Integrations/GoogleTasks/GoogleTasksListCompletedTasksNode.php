@@ -32,7 +32,7 @@ class GoogleTasksListCompletedTasksNode extends AbstractGoogleTasksNode implemen
 
     public function execute(Run $run, array $config, array $context): array
     {
-        return $this->get($run, $this->tasksPath($config), $config, [
+        return $this->googleTasksClient($run, $config)->get($this->tasksPath($config), [
             'maxResults' => $config['max_results'] ?? 50,
             'showCompleted' => 'true',
             // Finished tasks are "hidden" once the list is cleared; they still count.

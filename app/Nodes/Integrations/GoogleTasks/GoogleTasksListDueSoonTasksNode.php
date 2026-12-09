@@ -52,7 +52,7 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
         $now = CarbonImmutable::now('UTC');
         $lead = $this->leadHours($config);
 
-        $response = $this->get($run, $this->tasksPath($config), $config, [
+        $response = $this->googleTasksClient($run, $config)->get($this->tasksPath($config), [
             'maxResults' => $config['max_results'] ?? 50,
             'showCompleted' => 'false',
             'dueMin' => $this->dueDate($now->subDay()->toDateString()),

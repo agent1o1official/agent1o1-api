@@ -31,7 +31,7 @@ class GoogleTasksListTasksNode extends AbstractGoogleTasksNode implements Suppor
     {
         $includeCompleted = (bool) ($config['show_completed'] ?? false);
 
-        return $this->get($run, $this->tasksPath($config), $config, [
+        return $this->googleTasksClient($run, $config)->get($this->tasksPath($config), [
             'maxResults' => $config['max_results'] ?? 20,
             'showCompleted' => $includeCompleted ? 'true' : 'false',
             'showHidden' => $includeCompleted ? 'true' : null,

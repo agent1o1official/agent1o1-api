@@ -19,6 +19,6 @@ class GoogleTasksCreateTaskListNode extends AbstractGoogleTasksNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        return $this->post($run, '/users/@me/lists', $config, ['title' => $config['title']]);
+        return $this->googleTasksClient($run, $config)->post('/users/@me/lists', ['title' => $config['title']]);
     }
 }

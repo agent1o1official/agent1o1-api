@@ -19,7 +19,7 @@ class GoogleTasksListTaskListsNode extends AbstractGoogleTasksNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $response = $this->get($run, '/users/@me/lists', $config, ['maxResults' => $config['max_results'] ?? 100]);
+        $response = $this->googleTasksClient($run, $config)->get('/users/@me/lists', ['maxResults' => $config['max_results'] ?? 100]);
 
         return ['task_lists' => array_map(fn (array $list): array => [
             'id' => $list['id'] ?? null,

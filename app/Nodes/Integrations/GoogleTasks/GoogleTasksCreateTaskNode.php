@@ -26,7 +26,7 @@ class GoogleTasksCreateTaskNode extends AbstractGoogleTasksNode
         $parent = trim((string) ($config['parent_id'] ?? ''));
         $endpoint = $this->tasksPath($config).($parent !== '' ? '?'.http_build_query(['parent' => $parent]) : '');
 
-        return $this->post($run, $endpoint, $config, array_filter([
+        return $this->googleTasksClient($run, $config)->post($endpoint, array_filter([
             'title' => $config['title'],
             'notes' => trim((string) ($config['notes'] ?? '')) ?: null,
             'due' => $this->dueDate($config['due'] ?? null),

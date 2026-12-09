@@ -6,9 +6,11 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleTasks\GoogleTasksClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsGoogleJsonApi;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared request handling for the Google Tasks node family.
@@ -16,18 +18,18 @@ use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 #[Integration(key: 'google_tasks', name: 'Google Tasks')]
 abstract class AbstractGoogleTasksNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
-    use CallsGoogleJsonApi;
     use ChecksGoogleCredential;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected function baseUrl(): string
+    /**
+     * The GoogleTasks client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleTasksClient(Run $run, array $config): GoogleTasksClient
     {
-        return 'https://tasks.googleapis.com/tasks/v1';
-    }
-
-    protected function appName(): string
-    {
-        return 'Google Tasks';
+        return GoogleTasksClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**

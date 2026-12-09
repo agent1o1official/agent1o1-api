@@ -46,6 +46,6 @@ class GoogleTasksUpdateTaskNode extends AbstractGoogleTasksNode
             throw new InvalidArgumentException('Google Tasks: choose at least one field to change.');
         }
 
-        return $this->patch($run, $this->tasksPath($config, (string) $config['task_id']), $config, $body);
+        return $this->googleTasksClient($run, $config)->patch($this->tasksPath($config, (string) $config['task_id']), $body);
     }
 }
