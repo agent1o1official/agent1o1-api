@@ -2,14 +2,12 @@
 
 namespace App\Services\Assistant\Inbox;
 
+use App\Integrations\Outlook\OutlookClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Services\Connectors\ConnectorTokens;
 use Carbon\CarbonInterface;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 /**
  * Smart Inbox's Outlook access through Microsoft Graph. Outlook has
@@ -19,7 +17,7 @@ use RuntimeException;
  */
 class OutlookMailbox implements Mailbox
 {
-    private const string BASE_URL = 'https://graph.microsoft.com/v1.0/me';
+    private const string MAILBOX_PATH = '/me';
 
     private const int MAX_BODY_CHARS = 6000;
 
@@ -210,13 +208,14 @@ class OutlookMailbox implements Mailbox
 
     public function draftBody(string $draftId): ?string
     {
-        $response = $this->request()->get(self::BASE_URL.'/messages/'.rawurlencode($draftId), ['$select' => 'body,isDraft']);
+        $client = $this->client();
+        $response = $client->send('GET', self::MAILBOX_PATH.'/messages/'.rawurlencode($draftId), ['$select' => 'body,isDraft']);
 
         if ($response->status() === 404) {
             return null;
         }
 
-        $message = $this->json($response, '/messages');
+        $message = $this->json($client, $response, '/messages');
 
         return ($message['isDraft'] ?? true) ? trim((string) ($message['body']['content'] ?? '')) : null;
     }
@@ -259,7 +258,9 @@ class OutlookMailbox implements Mailbox
      */
     private function get(string $endpoint, array $query = []): array
     {
-        return $this->json($this->request()->get(self::BASE_URL.$endpoint, $query), $endpoint ?: '/me');
+        $client = $this->client();
+
+        return $this->json($client, $client->send('GET', self::MAILBOX_PATH.$endpoint, $query), $endpoint ?: '/me');
     }
 
     /**
@@ -268,27 +269,26 @@ class OutlookMailbox implements Mailbox
      */
     private function send(string $method, string $endpoint, array $body): array
     {
-        return $this->json($this->request()->asJson()->{$method}(self::BASE_URL.$endpoint, $body), $endpoint);
+        $client = $this->client();
+
+        return $this->json($client, $client->send(strtoupper($method), self::MAILBOX_PATH.$endpoint, [], $body), $endpoint);
     }
 
-    private function request(): PendingRequest
+    /**
+     * Graph, asked for plain-text bodies.
+     */
+    private function client(): OutlookClient
     {
-        $token = app(ConnectorTokens::class)->accessToken($this->credential);
-
-        return Http::withToken($token)
-            ->withHeaders(['Prefer' => 'outlook.body-content-type="text"'])
-            ->timeout(30);
+        return OutlookClient::withToken(app(ConnectorTokens::class)->accessToken($this->credential))
+            ->preferring('outlook.body-content-type="text"')
+            ->withoutAcceptHeader();
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function json(Response $response, string $endpoint): array
+    private function json(OutlookClient $client, Response $response, string $endpoint): array
     {
-        if ($response->failed()) {
-            throw new RuntimeException("Outlook API error [{$endpoint}]: ".($response->json('error.message') ?? $response->body()));
-        }
-
-        return $response->json() ?? [];
+        return $client->ensureSuccessful($response, $endpoint)->json() ?? [];
     }
 }

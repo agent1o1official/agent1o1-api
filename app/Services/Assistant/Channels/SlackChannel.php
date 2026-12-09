@@ -4,12 +4,12 @@ namespace App\Services\Assistant\Channels;
 
 use App\Enums\Assistant\AssistantSessionOrigin;
 use App\Enums\Assistant\AssistantTurnStatus;
+use App\Integrations\Slack\SlackClient;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Services\Assistant\Runtime\AssistantLoop;
 use App\Services\Channels\Slack\SlackAssistantThreads;
 use App\Services\Channels\Slack\SlackMarkdown;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -103,18 +103,18 @@ class SlackChannel
 
     private function email(AssistantSlackInstall $install, string $slackUserId): ?string
     {
-        $response = Http::withToken($install->bot_token)->get('https://slack.com/api/users.info', ['user' => $slackUserId]);
+        $response = SlackClient::withToken($install->bot_token)->method('users.info', ['user' => $slackUserId]);
 
         return $response->json('ok') === true ? $response->json('user.profile.email') : null;
     }
 
     private function post(AssistantSlackInstall $install, string $channel, string $threadTs, string $text): void
     {
-        $response = Http::withToken($install->bot_token)->asJson()->post('https://slack.com/api/chat.postMessage', [
+        $response = SlackClient::withToken($install->bot_token)->method('chat.postMessage', [
             'channel' => $channel,
             'thread_ts' => $threadTs,
             'text' => Str::limit($text, 39000),
-        ]);
+        ], post: true);
 
         if ($response->json('ok') !== true) {
             throw new RuntimeException('Slack chat.postMessage failed: '.($response->json('error') ?? $response->body()));

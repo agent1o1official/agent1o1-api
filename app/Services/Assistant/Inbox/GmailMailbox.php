@@ -2,14 +2,12 @@
 
 namespace App\Services\Assistant\Inbox;
 
+use App\Integrations\Gmail\GmailClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Services\Connectors\ConnectorTokens;
 use Carbon\CarbonInterface;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 /**
  * Smart Inbox's Gmail access, through the owner's own connected account.
@@ -17,7 +15,7 @@ use RuntimeException;
  */
 class GmailMailbox implements Mailbox
 {
-    private const string BASE_URL = 'https://gmail.googleapis.com/gmail/v1/users/me';
+    private const string MAILBOX_PATH = '/users/me';
 
     private const int MAX_BODY_CHARS = 6000;
 
@@ -162,13 +160,14 @@ class GmailMailbox implements Mailbox
 
     public function draftBody(string $draftId): ?string
     {
-        $response = $this->request()->get(self::BASE_URL."/drafts/{$draftId}", ['format' => 'full']);
+        $client = $this->client();
+        $response = $client->send('GET', self::MAILBOX_PATH."/drafts/{$draftId}", ['format' => 'full']);
 
         if ($response->status() === 404) {
             return null;
         }
 
-        return $this->bodyText($this->json($response, "/drafts/{$draftId}")['message']['payload'] ?? []);
+        return $this->bodyText($this->json($client, $response, "/drafts/{$draftId}")['message']['payload'] ?? []);
     }
 
     /**
@@ -177,7 +176,9 @@ class GmailMailbox implements Mailbox
      */
     private function get(string $endpoint, array $query = []): array
     {
-        return $this->json($this->request()->get(self::BASE_URL.$endpoint, $query), $endpoint);
+        $client = $this->client();
+
+        return $this->json($client, $client->send('GET', self::MAILBOX_PATH.$endpoint, $query), $endpoint);
     }
 
     /**
@@ -186,26 +187,22 @@ class GmailMailbox implements Mailbox
      */
     private function send(string $method, string $endpoint, array $body): array
     {
-        return $this->json($this->request()->asJson()->{$method}(self::BASE_URL.$endpoint, $body), $endpoint);
+        $client = $this->client();
+
+        return $this->json($client, $client->send(strtoupper($method), self::MAILBOX_PATH.$endpoint, [], $body), $endpoint);
     }
 
-    private function request(): PendingRequest
+    private function client(): GmailClient
     {
-        $token = app(ConnectorTokens::class)->accessToken($this->credential);
-
-        return Http::withToken($token)->timeout(30);
+        return GmailClient::withToken(app(ConnectorTokens::class)->accessToken($this->credential));
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function json(Response $response, string $endpoint): array
+    private function json(GmailClient $client, Response $response, string $endpoint): array
     {
-        if ($response->failed()) {
-            throw new RuntimeException("Gmail API error [{$endpoint}]: ".($response->json('error.message') ?? $response->body()));
-        }
-
-        return $response->json() ?? [];
+        return $client->ensureSuccessful($response, $endpoint)->json() ?? [];
     }
 
     /**
