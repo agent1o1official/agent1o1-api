@@ -2,11 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Airtable\AirtableClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Airtable triggers through a webhook on the base.
@@ -20,8 +19,6 @@ use Illuminate\Support\Facades\Http;
  */
 class AirtableSource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.airtable.com/v0';
-
     public function provider(): string
     {
         return 'airtable';
@@ -57,7 +54,7 @@ class AirtableSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $response = $this->airtableHttp($this->credentialOf($watch))->post(self::API."/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $watch->external_id).'/refresh');
+        $response = $this->airtableHttp($this->credentialOf($watch))->send('POST', "/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $watch->external_id).'/refresh');
 
         if (in_array($response->status(), [404, 422], true)) {
             $this->register($watch);
@@ -72,7 +69,7 @@ class AirtableSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        $response = $this->airtableHttp($this->credentialOf($watch))->delete(self::API."/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $watch->external_id));
+        $response = $this->airtableHttp($this->credentialOf($watch))->send('DELETE', "/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -88,7 +85,7 @@ class AirtableSource extends AbstractTokenWatchedSource
         $old = $watch->external_id;
 
         $this->registerUrl($watch, function (string $url) use ($watch, $http): void {
-            $response = $this->ok($http->post(self::API."/bases/{$watch->resource_key}/webhooks", [
+            $response = $this->ok($http->send('POST', "/bases/{$watch->resource_key}/webhooks", body: [
                 'notificationUrl' => $url,
                 'specification' => ['options' => ['filters' => ['dataTypes' => ['tableData']]]],
             ]));
@@ -97,15 +94,15 @@ class AirtableSource extends AbstractTokenWatchedSource
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete(self::API."/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $old));
+            $http->send('DELETE', "/bases/{$watch->resource_key}/webhooks/".rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
         $watch->renew_at = now()->addDays(3);
     }
 
-    private function airtableHttp(ConnectorCredential $credential): PendingRequest
+    private function airtableHttp(ConnectorCredential $credential): AirtableClient
     {
-        return Http::withToken($this->tokens->accessToken($credential))->acceptJson()->timeout(30);
+        return AirtableClient::withToken($this->tokens->accessToken($credential));
     }
 }

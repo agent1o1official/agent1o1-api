@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Airtable;
 
+use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Airtable\AirtableClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,7 +16,6 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -32,7 +33,15 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.airtable.com/v0';
+    /**
+     * The Airtable client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function airtableClient(Run $run, array $config): AirtableClient
+    {
+        return AirtableClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call Airtable and return the decoded body.
@@ -46,11 +55,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      */
     protected function airtable(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
-        $response = $this->airtableResponse($run, $config, $method, $path, $query, $body);
-
-        $this->assertOk($response);
-
-        return (array) ($response->json() ?? []);
+        return $this->airtableClient($run, $config)->request($method, $path, $query, $body);
     }
 
     /**
@@ -62,40 +67,17 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      */
     protected function airtableResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
-        $pairs = [];
-
-        foreach (array_filter($query, fn (mixed $value): bool => $value !== null) as $name => $value) {
-            foreach (is_array($value) ? $value : [$value] as $item) {
-                $pairs[] = (is_array($value) ? rawurlencode("{$name}[]") : rawurlencode((string) $name)).'='.rawurlencode(is_bool($item) ? ($item ? 'true' : 'false') : (string) $item);
-            }
-        }
-
-        $options = $body === null ? [] : ['json' => $body];
-
-        return Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)
-            ->send(strtoupper($method), self::API_URL.$path.($pairs === [] ? '' : '?'.implode('&', $pairs)), $options);
+        return $this->airtableClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
-     * @throws RuntimeException
+     * Throws Airtable's error for a failed response, worded by the client.
+     *
+     * @throws ApiRequestFailed
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $error = $response->json('error');
-        $message = is_array($error) ? (string) ($error['message'] ?? $error['type'] ?? "HTTP {$response->status()}") : (string) ($error ?? "HTTP {$response->status()}");
-        $type = is_array($error) ? ($error['type'] ?? null) : null;
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Airtable: the token was refused.',
-            $response->status() === 403 => ' The token does not have access to this base or this scope: edit it at airtable.com/create/tokens.',
-            $response->status() === 429 => ' Airtable allows 5 requests a second per base; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Airtable error: {$message}".($type ? " ({$type})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        AirtableClient::check($response);
     }
 
     /**
@@ -251,7 +233,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->apiKey())->get('https://api.airtable.com/v0/meta/whoami');
+        $response = AirtableClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/meta/whoami');
 
         return $check->fromResponse($response, $response->json('email') ?? $response->json('id'));
     }
