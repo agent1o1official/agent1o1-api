@@ -19,7 +19,7 @@ class CalendlyListEventTypesNode extends AbstractCalendlyNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/event_types', query: [
+        $body = $this->calendlyClient($run, $config)->get('/event_types', [
             'user' => $this->me($run, $config)['uri'],
             'active' => (bool) ($config['active_only'] ?? true) ? 'true' : null,
             'count' => 100,

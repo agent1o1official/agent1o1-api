@@ -5,6 +5,7 @@ namespace App\Nodes\Integrations\Calendly;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
+use App\Integrations\Calendly\CalendlyClient;
 use App\Models\Runs\Run;
 
 #[Node('Create Scheduling Link', 'Creates a booking link for one meeting type that works once, to send a lead who should book a single time with you.', ActionEffect::Write)]
@@ -22,9 +23,9 @@ class CalendlyCreateSchedulingLinkNode extends AbstractCalendlyNode
     {
         $id = $this->idFrom($config, 'event_type', 'a meeting type');
 
-        $link = (array) ($this->call($run, $config, 'POST', self::API_URL.'/scheduling_links', [
+        $link = (array) ($this->calendlyClient($run, $config)->post('/scheduling_links', [
             'max_event_count' => 1,
-            'owner' => self::API_URL."/event_types/{$id}",
+            'owner' => CalendlyClient::API_URL."/event_types/{$id}",
             'owner_type' => 'EventType',
         ])['resource'] ?? []);
 

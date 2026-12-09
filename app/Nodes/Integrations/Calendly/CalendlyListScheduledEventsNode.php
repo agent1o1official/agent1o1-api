@@ -31,7 +31,7 @@ class CalendlyListScheduledEventsNode extends AbstractCalendlyNode implements Su
     {
         $me = $this->me($run, $config);
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/scheduled_events', query: [
+        $body = $this->calendlyClient($run, $config)->get('/scheduled_events', [
             'user' => $me['uri'],
             'status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active',
             'min_start_time' => filled($config['from'] ?? null) ? $this->iso($config['from']) : now()->utc()->format('Y-m-d\TH:i:s\Z'),

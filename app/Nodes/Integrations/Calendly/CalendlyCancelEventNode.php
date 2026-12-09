@@ -23,7 +23,7 @@ class CalendlyCancelEventNode extends AbstractCalendlyNode
         $id = $this->idFrom($config, 'event', 'a booked meeting');
         $reason = trim((string) ($config['reason'] ?? ''));
 
-        $this->call($run, $config, 'POST', self::API_URL."/scheduled_events/{$id}/cancellation", array_filter(['reason' => $reason !== '' ? mb_substr($reason, 0, 10000) : null], fn (mixed $value): bool => $value !== null) ?: ['reason' => '']);
+        $this->calendlyClient($run, $config)->post("/scheduled_events/{$id}/cancellation", array_filter(['reason' => $reason !== '' ? mb_substr($reason, 0, 10000) : null], fn (mixed $value): bool => $value !== null) ?: ['reason' => '']);
 
         return ['event_id' => $id, 'cancelled' => true];
     }

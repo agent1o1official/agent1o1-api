@@ -21,7 +21,7 @@ class CalendlyListInviteesNode extends AbstractCalendlyNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
-        $body = $this->call($run, $config, 'GET', self::API_URL."/scheduled_events/{$id}/invitees", query: ['status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active', 'count' => 100]);
+        $body = $this->calendlyClient($run, $config)->get("/scheduled_events/{$id}/invitees", ['status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active', 'count' => 100]);
 
         $invitees = array_map(fn (mixed $invitee): array => [
             'name' => $invitee['name'] ?? null,

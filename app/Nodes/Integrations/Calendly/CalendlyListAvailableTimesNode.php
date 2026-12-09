@@ -5,6 +5,7 @@ namespace App\Nodes\Integrations\Calendly;
 use Agent1o1\NodeKit\Attributes\Node;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Enums\Agents\ActionEffect;
+use App\Integrations\Calendly\CalendlyClient;
 use App\Models\Runs\Run;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
@@ -35,8 +36,8 @@ class CalendlyListAvailableTimesNode extends AbstractCalendlyNode
         $start = $start->lt(CarbonImmutable::now('UTC')) ? CarbonImmutable::now('UTC')->addMinutes(5) : $start;
         $end = $start->addDays(max(1, min(7, (int) ($config['days'] ?? 7))));
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/event_type_available_times', query: [
-            'event_type' => self::API_URL."/event_types/{$id}",
+        $body = $this->calendlyClient($run, $config)->get('/event_type_available_times', [
+            'event_type' => CalendlyClient::API_URL."/event_types/{$id}",
             'start_time' => $start->format('Y-m-d\TH:i:s\Z'),
             'end_time' => $end->format('Y-m-d\TH:i:s\Z'),
         ]);

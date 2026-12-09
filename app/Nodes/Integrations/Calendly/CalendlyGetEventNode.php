@@ -21,6 +21,6 @@ class CalendlyGetEventNode extends AbstractCalendlyNode
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
 
-        return $this->shapeEvent((array) ($this->call($run, $config, 'GET', self::API_URL."/scheduled_events/{$id}")['resource'] ?? []));
+        return $this->shapeEvent((array) ($this->calendlyClient($run, $config)->get("/scheduled_events/{$id}")['resource'] ?? []));
     }
 }
