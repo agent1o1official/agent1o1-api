@@ -34,7 +34,7 @@ class DocuSignListEnvelopesNode extends AbstractDocuSignNode implements Supports
         $status = (string) ($config['status'] ?? 'completed');
         $since = filled($config['since'] ?? null) ? $config['since'] : now()->subDays(self::TRIGGER_WINDOW_DAYS)->toIso8601String();
 
-        $body = $this->call($run, $config, 'GET', $this->root($run, $config).'/envelopes', query: [
+        $body = $this->docuSignClient($run, $config)->get($this->root($run, $config).'/envelopes', [
             'from_date' => $since,
             'status' => $status !== 'any' ? $status : null,
             'search_text' => filled($config['search'] ?? null) ? trim((string) $config['search']) : null,

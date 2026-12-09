@@ -24,10 +24,10 @@ class DocuSignDownloadDocumentNode extends AbstractDocuSignNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
-        $document = $this->download($run, $config, $this->root($run, $config)."/envelopes/{$id}/documents/combined", ['certificate' => (bool) ($config['include_certificate'] ?? false) ? 'true' : null]);
+        $document = $this->docuSignClient($run, $config)->document($this->root($run, $config)."/envelopes/{$id}/documents/combined", ['certificate' => (bool) ($config['include_certificate'] ?? false) ? 'true' : null]);
 
         $name = preg_replace('/[^\w. -]/u', '_', trim((string) ($config['filename'] ?? ''))) ?: "signed-{$id}.pdf";
-        $file = FilePayload::make($document['content'], str_ends_with(strtolower($name), '.pdf') ? $name : $name.'.pdf', 'application/pdf');
+        $file = FilePayload::make($document->content, str_ends_with(strtolower($name), '.pdf') ? $name : $name.'.pdf', 'application/pdf');
 
         return ['file' => $file, 'size' => $file['size'], 'envelope_id' => $id];
     }

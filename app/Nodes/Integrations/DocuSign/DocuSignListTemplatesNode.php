@@ -21,7 +21,7 @@ class DocuSignListTemplatesNode extends AbstractDocuSignNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', $this->root($run, $config).'/templates', query: [
+        $body = $this->docuSignClient($run, $config)->get($this->root($run, $config).'/templates', [
             'search_text' => filled($config['search'] ?? null) ? trim((string) $config['search']) : null,
             'count' => max(1, min(100, (int) ($config['limit'] ?? 25))),
             'include' => 'recipients',

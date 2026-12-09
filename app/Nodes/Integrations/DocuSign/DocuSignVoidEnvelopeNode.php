@@ -29,7 +29,7 @@ class DocuSignVoidEnvelopeNode extends AbstractDocuSignNode
             throw new InvalidArgumentException('Give a reason; the signers are shown it.');
         }
 
-        $this->call($run, $config, 'PUT', $this->root($run, $config)."/envelopes/{$id}", ['status' => 'voided', 'voidedReason' => mb_substr($reason, 0, 200)]);
+        $this->docuSignClient($run, $config)->put($this->root($run, $config)."/envelopes/{$id}", ['status' => 'voided', 'voidedReason' => mb_substr($reason, 0, 200)]);
 
         return ['envelope_id' => $id, 'status' => 'voided', 'voided' => true];
     }

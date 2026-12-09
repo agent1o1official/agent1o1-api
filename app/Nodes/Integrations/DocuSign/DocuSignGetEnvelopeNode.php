@@ -21,7 +21,7 @@ class DocuSignGetEnvelopeNode extends AbstractDocuSignNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
-        $envelope = $this->shapeEnvelope($this->call($run, $config, 'GET', $this->root($run, $config)."/envelopes/{$id}", query: ['include' => 'recipients']));
+        $envelope = $this->shapeEnvelope($this->docuSignClient($run, $config)->get($this->root($run, $config)."/envelopes/{$id}", ['include' => 'recipients']));
 
         return [...$envelope, 'result' => $envelope['status'], 'is_complete' => $envelope['status'] === 'completed'];
     }

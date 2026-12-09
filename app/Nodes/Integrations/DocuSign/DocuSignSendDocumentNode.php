@@ -51,7 +51,7 @@ class DocuSignSendDocumentNode extends AbstractDocuSignNode
 
         $marker = trim((string) ($config['signature_marker'] ?? '')) ?: '/sign/';
 
-        $envelope = $this->call($run, $config, 'POST', $this->root($run, $config).'/envelopes', array_filter([
+        $envelope = $this->docuSignClient($run, $config)->post($this->root($run, $config).'/envelopes', array_filter([
             'emailSubject' => mb_substr($subject, 0, 100),
             'emailBlurb' => filled($config['message'] ?? null) ? mb_substr(trim((string) $config['message']), 0, 10000) : null,
             'documents' => [[

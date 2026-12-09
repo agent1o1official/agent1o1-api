@@ -7,12 +7,11 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\DocuSign\DocuSignClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
-use Illuminate\Http\Client\ConnectionException;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -28,17 +27,17 @@ use RuntimeException;
 #[Integration(key: 'docusign', name: 'DocuSign')]
 abstract class AbstractDocuSignNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected function serviceName(): string
+    /**
+     * The DocuSign client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function docuSignClient(Run $run, array $config): DocuSignClient
     {
-        return 'DocuSign';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Bearer '.$key], $query];
+        return DocuSignClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -64,20 +63,14 @@ abstract class AbstractDocuSignNode implements DeclaresEffect, DeclaresOutputSch
         $token = $this->resolveAccessToken($run, $config);
 
         $accounts = Cache::remember('docusign:accounts:'.sha1($token), 300, function () use ($token): array {
-            try {
-                $response = Http::withToken($token)->acceptJson()->timeout(20)->get('https://'.config('connectors.docusign.auth_host', 'account.docusign.com').'/oauth/userinfo');
-            } catch (ConnectionException) {
-                throw new RuntimeException('DocuSign could not be reached. Try again in a moment.');
-            }
-
-            $this->assertSuccessful($response);
+            $userInfo = DocuSignClient::withToken($token)->withTimeout(20)->get('https://'.config('connectors.docusign.auth_host', 'account.docusign.com').'/oauth/userinfo');
 
             return array_values(array_filter(array_map(fn (mixed $account): array => [
                 'id' => (string) ($account['account_id'] ?? ''),
                 'name' => (string) ($account['account_name'] ?? ''),
                 'default' => (bool) ($account['is_default'] ?? false),
                 'base_uri' => rtrim((string) ($account['base_uri'] ?? ''), '/'),
-            ], (array) $response->json('accounts')), fn (array $account): bool => $account['id'] !== '' && str_starts_with($account['base_uri'], 'https://')));
+            ], (array) ($userInfo['accounts'] ?? [])), fn (array $account): bool => $account['id'] !== '' && str_starts_with($account['base_uri'], 'https://')));
         });
 
         if ($accounts === []) {

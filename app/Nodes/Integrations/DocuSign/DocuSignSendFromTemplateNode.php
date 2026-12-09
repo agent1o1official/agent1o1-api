@@ -39,7 +39,7 @@ class DocuSignSendFromTemplateNode extends AbstractDocuSignNode
             }
         }
 
-        $envelope = $this->call($run, $config, 'POST', $this->root($run, $config).'/envelopes', array_filter([
+        $envelope = $this->docuSignClient($run, $config)->post($this->root($run, $config).'/envelopes', array_filter([
             'templateId' => $templateId,
             'templateRoles' => array_map(fn (array $signer): array => ['roleName' => $signer['role'], 'name' => $signer['name'], 'email' => $signer['email'], 'routingOrder' => (string) $signer['order']], $signers),
             'emailSubject' => filled($config['subject'] ?? null) ? mb_substr(trim((string) $config['subject']), 0, 100) : null,
