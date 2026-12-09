@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Twilio\TwilioClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +16,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -40,11 +40,11 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
     use ResolvesConnectorCredential;
 
     /**
-     * Hosts of the Twilio services the nodes talk to.
+     * Hosts of the Twilio services the nodes talk to, besides the account API.
      *
      * @var array<string, string>
      */
-    private const array HOSTS = ['api' => 'https://api.twilio.com', 'lookups' => 'https://lookups.twilio.com', 'verify' => 'https://verify.twilio.com'];
+    private const array HOSTS = ['lookups' => 'https://lookups.twilio.com', 'verify' => 'https://verify.twilio.com'];
 
     /**
      * The most Twilio returns in one page.
@@ -89,13 +89,13 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
     {
         [$sid, $token] = $this->account($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);
-        $url = self::HOSTS[$service].($service === 'api' ? "/2010-04-01/Accounts/{$sid}{$path}" : $path);
-        $request = Http::withBasicAuth($sid, $token)->acceptJson()->timeout(30);
+        $client = TwilioClient::withToken($token, ['account_sid' => $sid]);
+        $url = $service === 'api' ? $client->accountPath($path) : self::HOSTS[$service].$path;
 
         $response = match (strtoupper($method)) {
-            'GET' => $params === [] ? $request->get($url) : $request->get($url, $params),
-            'DELETE' => $request->delete($url),
-            default => $request->withBody($this->formBody($params), 'application/x-www-form-urlencoded')->post($url),
+            'GET' => $client->send('GET', $url, $params),
+            'DELETE' => $client->send('DELETE', $url),
+            default => $client->sendBody('POST', $url, $this->formBody($params), TwilioClient::FORM),
         };
 
         return $this->decode($response);
@@ -124,19 +124,9 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        TwilioClient::check($response);
 
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Check the Account SID and Auth Token on the Twilio connection.',
-            $response->status() === 429 => ' Twilio is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Twilio error'.($code ? " {$code}" : '').": {$message}.{$hint}");
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -378,7 +368,8 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
             return $check->failed('Twilio needs both the account SID and the auth token.');
         }
 
-        $response = $check->http()->withBasicAuth($sid, $token)->get("https://api.twilio.com/2010-04-01/Accounts/{$sid}.json");
+        $client = TwilioClient::withToken($token, ['account_sid' => $sid]);
+        $response = $client->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', $client->accountPath('.json'));
 
         return $check->fromResponse($response, $response->json('friendly_name'));
     }

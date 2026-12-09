@@ -3,11 +3,10 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use App\Exceptions\ConnectorException;
+use App\Integrations\Twilio\TwilioClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's phone numbers, Messaging Services and Verify services. The
@@ -33,7 +32,7 @@ class TwilioOptions extends HttpOptionsSource
      *
      * @throws ConnectorException
      */
-    protected function http(NodeOptionsQuery $query): PendingRequest
+    private function client(NodeOptionsQuery $query): TwilioClient
     {
         $sid = trim((string) ($query->credentialData['account_sid'] ?? ''));
 
@@ -41,7 +40,7 @@ class TwilioOptions extends HttpOptionsSource
             throw new ConnectorException('Add the Account SID to the Twilio connection to load this list.');
         }
 
-        return Http::withBasicAuth($sid, (string) $query->token)->acceptJson()->timeout(self::TIMEOUT_SECONDS);
+        return TwilioClient::withToken((string) $query->token, ['account_sid' => $sid]);
     }
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
@@ -55,8 +54,8 @@ class TwilioOptions extends HttpOptionsSource
 
     private function numbers(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $sid = trim((string) ($query->credentialData['account_sid'] ?? ''));
-        $body = $this->getJson($query, "https://api.twilio.com/2010-04-01/Accounts/{$sid}/IncomingPhoneNumbers.json", ['PageSize' => self::PAGE_SIZE]);
+        $client = $this->client($query);
+        $body = $this->callClient($client, $client->accountPath('/IncomingPhoneNumbers.json'), ['PageSize' => self::PAGE_SIZE]);
 
         return new NodeOptionsPage(
             collect($body['incoming_phone_numbers'] ?? [])
@@ -67,7 +66,7 @@ class TwilioOptions extends HttpOptionsSource
 
     private function services(NodeOptionsQuery $query, string $url): NodeOptionsPage
     {
-        $body = $this->getJson($query, $url, ['PageSize' => 100]);
+        $body = $this->callClient($this->client($query), $url, ['PageSize' => 100]);
 
         return new NodeOptionsPage(
             collect($body['services'] ?? [])
