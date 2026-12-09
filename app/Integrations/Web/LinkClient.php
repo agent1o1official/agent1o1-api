@@ -6,8 +6,9 @@ use Agent1o1\ApiClient\ApiClient;
 use Agent1o1\ApiClient\Authentication;
 
 /**
- * Fetches a link a person gave, such as an attachment to send: a full URL,
- * no account and no Accept header, so the server sends the file as it is.
+ * Fetches a URL that is no one provider's API, such as a link a person gave
+ * or a file on a CDN: a full URL, no account and no Accept header, so the
+ * server sends the file as it is.
  */
 class LinkClient extends ApiClient
 {

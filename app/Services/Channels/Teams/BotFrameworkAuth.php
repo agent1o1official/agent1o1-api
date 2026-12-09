@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Teams;
 
+use App\Integrations\Web\LinkClient;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
@@ -104,8 +104,9 @@ class BotFrameworkAuth
     private function fetchKeys(): array
     {
         try {
-            $jwksUri = (string) Http::timeout(10)->get(self::OPENID_CONFIG)->json('jwks_uri');
-            $keys = $jwksUri === '' ? [] : (array) Http::timeout(10)->get($jwksUri)->json('keys');
+            $links = LinkClient::withToken('')->withTimeout(10);
+            $jwksUri = (string) $links->send('GET', self::OPENID_CONFIG)->json('jwks_uri');
+            $keys = $jwksUri === '' ? [] : (array) $links->send('GET', $jwksUri)->json('keys');
         } catch (Throwable $e) {
             report($e);
 
