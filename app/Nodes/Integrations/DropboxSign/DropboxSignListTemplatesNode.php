@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Templates', 'Lists your Dropbox Sign templates with their IDs and the roles each expects, to pick the one to send.', ActionEffect::Read)]
 class DropboxSignListTemplatesNode extends AbstractDropboxSignNode
@@ -18,7 +18,7 @@ class DropboxSignListTemplatesNode extends AbstractDropboxSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $body = $this->dropboxSignClient($run, $config)->get('/template/list', [
             'page_size' => max(1, min(100, (int) ($config['limit'] ?? 25))),

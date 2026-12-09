@@ -4,12 +4,12 @@ namespace App\Nodes\FlowLogic;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 
 /**
@@ -42,7 +42,7 @@ class DelayNode implements DeclaresEffect, HasIcon, NodeContract
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['seconds' => min(self::MAX_SECONDS, max(0, (int) ($config['seconds'] ?? 0)))];
     }

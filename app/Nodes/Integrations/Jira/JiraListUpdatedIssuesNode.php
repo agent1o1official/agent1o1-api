@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Jira;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -32,7 +32,7 @@ class JiraListUpdatedIssuesNode extends AbstractJiraNode implements SupportsTrig
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $jql = $this->withClause($this->filterJql($run, $config), 'updated >= -'.max(1, (int) ($config['window_minutes'] ?? 1440)).'m', 'updated DESC');
         $issues = $this->searchIssues($run, $config, $jql, $this->limit($config, 10, 500));

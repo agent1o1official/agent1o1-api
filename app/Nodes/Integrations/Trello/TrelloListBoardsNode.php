@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Boards', 'Lists the boards the member can see.', ActionEffect::Read)]
 class TrelloListBoardsNode extends AbstractTrelloNode
@@ -17,7 +17,7 @@ class TrelloListBoardsNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $boards = $this->trello($run, $config, 'GET', '/members/me/boards', ['filter' => ($config['include_closed'] ?? false) ? 'all' : 'open', 'fields' => 'id,name,desc,url,closed,idOrganization']);
 

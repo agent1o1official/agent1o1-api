@@ -4,13 +4,13 @@ namespace App\Nodes\DataTransform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Models\Workspaces\WorkspaceDataEntry;
 use App\Nodes\Concerns\DescribedByAttributes;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,11 +92,11 @@ class DataStoreNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $operation = (string) ($config['operation'] ?? '');
         $store = $this->store($config);
-        $workspaceId = $run->workspace_id;
+        $workspaceId = $run->workspaceId();
 
         if (! isset(self::OPERATIONS[$operation])) {
             throw new InvalidArgumentException("Unsupported Data Store operation [{$operation}].");

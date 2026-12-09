@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Search Tickets', 'Finds tickets by words in the subject, a customer\'s email, a status or a ticket number.', ActionEffect::Read)]
@@ -22,7 +22,7 @@ class ZohoDeskSearchTicketsNode extends AbstractZohoDeskNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = array_filter([
             'subject' => filled($config['subject'] ?? null) ? trim((string) $config['subject']) : null,

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Contact Fields', 'Lists the contact fields (attributes) the account has, with their types.', ActionEffect::Read)]
 class BrevoListAttributesNode extends AbstractBrevoNode
@@ -14,7 +14,7 @@ class BrevoListAttributesNode extends AbstractBrevoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $attributes = array_values(array_filter((array) data_get((array) $this->brevo($run, $config, 'GET', '/contacts/attributes'), 'attributes', []), 'is_array'));
 

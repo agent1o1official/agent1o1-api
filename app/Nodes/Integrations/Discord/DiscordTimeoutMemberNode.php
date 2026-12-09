@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Time Out Member', 'Stops a person writing or speaking for a while (up to 28 days), or ends a timeout.', ActionEffect::Write)]
@@ -21,7 +21,7 @@ class DiscordTimeoutMemberNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $user = $this->id($config, 'user_id', 'The person');

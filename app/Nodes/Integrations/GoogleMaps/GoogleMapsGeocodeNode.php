@@ -4,9 +4,9 @@ namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\GoogleMaps\GoogleMapsClient;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Geocode Address', 'Turns an address into coordinates, or coordinates into an address, and tidies it into street, city, region and country.', ActionEffect::Read)]
@@ -44,7 +44,7 @@ class GoogleMapsGeocodeNode extends AbstractGoogleMapsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $address = trim((string) ($config['address'] ?? ''));
         $latitude = trim((string) ($config['latitude'] ?? ''));

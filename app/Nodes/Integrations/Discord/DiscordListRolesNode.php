@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Roles', 'Lists the roles of a server, highest first.', ActionEffect::Read)]
 class DiscordListRolesNode extends AbstractDiscordNode
@@ -17,7 +17,7 @@ class DiscordListRolesNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $roles = array_values(array_filter((array) $this->discord($run, $config, 'GET', "/guilds/{$guild}/roles"), 'is_array'));

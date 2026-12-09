@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Get Captions', 'Reads the captions (transcript) of one of your own videos. YouTube only gives captions to the video\'s owner. Costs about 250 quota units.', ActionEffect::Read)]
@@ -20,7 +20,7 @@ class YouTubeGetCaptionsNode extends AbstractYouTubeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $videoId = $this->videoIdFromLink((string) $config['video_id']);
         $language = strtolower(trim((string) ($config['language'] ?? '')));

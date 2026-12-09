@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Subscriber to Sequence', 'Starts a subscriber on an email sequence.', ActionEffect::External)]
 class KitAddSubscriberToSequenceNode extends AbstractKitNode
@@ -18,7 +18,7 @@ class KitAddSubscriberToSequenceNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $sequence = $this->numericId($config, 'sequence_id', 'The sequence');
         $value = trim((string) ($config['subscriber'] ?? ''));

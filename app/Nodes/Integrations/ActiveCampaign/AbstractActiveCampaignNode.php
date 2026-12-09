@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\ActiveCampaign\ActiveCampaignClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -63,7 +63,7 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      *
      * @throws RuntimeException
      */
-    protected function ac(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function ac(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         return $this->decode($this->activeCampaignClient($run, $config)->send($method, $path, $query, $body));
     }
@@ -73,7 +73,7 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      *
      * @param  array<string, mixed>  $config
      */
-    protected function activeCampaignClient(Run $run, array $config): ActiveCampaignClient
+    protected function activeCampaignClient(RunContext $run, array $config): ActiveCampaignClient
     {
         $account = $this->resolveCredentialData($run, $config);
 
@@ -97,7 +97,7 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $query, int $limit): array
     {
         $records = [];
 
@@ -136,7 +136,7 @@ abstract class AbstractActiveCampaignNode implements ChecksConnectorCredential, 
      *
      * @throws InvalidArgumentException when there is no such contact
      */
-    protected function contactId(Run $run, array $config, string $key = 'contact'): int
+    protected function contactId(RunContext $run, array $config, string $key = 'contact'): int
     {
         $value = trim((string) ($config[$key] ?? ''));
 

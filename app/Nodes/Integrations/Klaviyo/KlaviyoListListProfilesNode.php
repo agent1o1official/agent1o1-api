@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Profiles on a List', 'Lists the profiles on a list or in a segment.', ActionEffect::Read)]
 class KlaviyoListListProfilesNode extends AbstractKlaviyoNode
@@ -18,7 +18,7 @@ class KlaviyoListListProfilesNode extends AbstractKlaviyoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->resourceId($config, 'list_id', 'The list');
         [$profiles] = $this->listAll($run, $config, "/lists/{$id}/profiles/", [], $this->limit($config, 50, 10000), 100);

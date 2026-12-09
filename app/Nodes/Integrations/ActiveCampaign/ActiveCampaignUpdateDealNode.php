@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Deal', 'Changes a deal: its title, value, stage, owner or whether it is open, won or lost. Only what is filled in changes.', ActionEffect::Write)]
@@ -27,7 +27,7 @@ class ActiveCampaignUpdateDealNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'deal_id', 'The deal id');
         $body = $this->dealBody($run, $config, false);
@@ -45,7 +45,7 @@ class ActiveCampaignUpdateDealNode extends AbstractActiveCampaignNode
      *
      * @throws InvalidArgumentException
      */
-    protected function dealBody(Run $run, array $config, bool $creating): array
+    protected function dealBody(RunContext $run, array $config, bool $creating): array
     {
         return array_filter([
             'contact' => filled($config['contact'] ?? null) ? $this->contactId($run, $config) : null,

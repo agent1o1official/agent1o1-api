@@ -4,13 +4,13 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Agents\KnowledgeBase;
@@ -57,7 +57,7 @@ class KnowledgeSearchNode implements DeclaresEffect, DeclaresOutputSchema, HasIc
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = trim((string) ($config['query'] ?? ''));
 
@@ -65,7 +65,7 @@ class KnowledgeSearchNode implements DeclaresEffect, DeclaresOutputSchema, HasIc
             throw new \InvalidArgumentException('What to look for is empty.');
         }
 
-        $workspace = Workspace::query()->findOrFail($run->workspace_id);
+        $workspace = Workspace::query()->findOrFail($run->workspaceId());
         $collection = filled($config['collection'] ?? null) ? trim((string) $config['collection']) : null;
         $limit = max(1, min(20, (int) ($config['max_results'] ?? 5)));
 

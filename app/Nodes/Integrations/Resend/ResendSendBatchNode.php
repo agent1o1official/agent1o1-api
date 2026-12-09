@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send Batch', 'Sends up to 100 different emails in one call (each with its own recipient and content). Does not take attachments or scheduling.', ActionEffect::External)]
@@ -18,7 +18,7 @@ class ResendSendBatchNode extends AbstractResendNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $messages = array_values((array) ($this->decoded($config['messages'] ?? null, 'The messages') ?? []));
 

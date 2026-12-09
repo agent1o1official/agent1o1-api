@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 /**
  * "Dispute opened": the event trigger with its event fixed, so there is nothing
@@ -29,7 +29,7 @@ class StripeDisputeOpenedNode extends StripeListEventsNode
         return ['charge.dispute.created'];
     }
 
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return [...$item, 'dispute' => $item['object'] ?? []];
     }

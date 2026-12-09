@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Promotion Codes', 'Lists the codes customers can type in to get a coupon.', ActionEffect::Read)]
 class StripeListPromotionCodesNode extends AbstractStripeNode
@@ -20,7 +20,7 @@ class StripeListPromotionCodesNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->listOutput($run, $config, '/promotion_codes', 'promotion_codes', [
             'code' => filled($config['code'] ?? null) ? trim((string) $config['code']) : null,

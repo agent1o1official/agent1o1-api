@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Postmark;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Clicks', 'Lists link clicks in your email, newest first. As a trigger it starts the flow for each click.', ActionEffect::Read)]
@@ -25,7 +25,7 @@ class PostmarkListClicksNode extends AbstractPostmarkNode implements SupportsTri
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $clicks = $this->listAll($run, $config, '/messages/outbound/clicks', 'Clicks', [
             'recipient' => filled($config['recipient'] ?? null) ? trim((string) $config['recipient']) : null,

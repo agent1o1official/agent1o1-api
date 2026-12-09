@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Tavily;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\Tavily\TavilyClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
@@ -27,7 +27,7 @@ abstract class AbstractTavilyNode implements DeclaresEffect, DeclaresOutputSchem
      *
      * @param  array<string, mixed>  $config
      */
-    protected function tavilyClient(Run $run, array $config): TavilyClient
+    protected function tavilyClient(RunContext $run, array $config): TavilyClient
     {
         return TavilyClient::for($this->resolveApiCredentials($run, $config));
     }

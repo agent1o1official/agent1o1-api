@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleForms;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Response', 'Reads one response, with every answer next to its question.', ActionEffect::Read)]
 class GoogleFormsGetResponseNode extends AbstractGoogleFormsNode
@@ -18,7 +18,7 @@ class GoogleFormsGetResponseNode extends AbstractGoogleFormsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->googleFormsClient($run, $config)->get($this->formPath($config).'/responses/'.rawurlencode((string) $config['response_id']));
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Task', 'Reads a task with its project, section, tags and assignee.', ActionEffect::Read)]
 class AsanaGetTaskNode extends AbstractAsanaNode
@@ -17,7 +17,7 @@ class AsanaGetTaskNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->shapeTask((array) $this->asana($run, $config, 'GET', '/tasks/'.$this->gid($config, 'task_id', 'The task'), ['opt_fields' => self::TASK_FIELDS.',assignee.gid,parent.gid,projects.gid'])['data']);
     }

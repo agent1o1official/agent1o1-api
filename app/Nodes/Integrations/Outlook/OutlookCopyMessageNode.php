@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Copy Message to Folder', 'Puts a copy of a message in another folder. The original stays where it is.', ActionEffect::Write)]
 class OutlookCopyMessageNode extends AbstractOutlookNode
@@ -18,7 +18,7 @@ class OutlookCopyMessageNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $copy = $this->post($run, '/me/messages/'.$this->pathId($config, 'message_id', 'The message').'/copy', $config, ['destinationId' => $this->requiredText($config, 'folder', 'The folder')]);
 

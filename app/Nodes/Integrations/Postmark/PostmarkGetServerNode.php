@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Server', 'Reads the server the token belongs to: its name, inbound address and tracking settings. Checks the token works.', ActionEffect::Read)]
 class PostmarkGetServerNode extends AbstractPostmarkNode
@@ -14,7 +14,7 @@ class PostmarkGetServerNode extends AbstractPostmarkNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $server = (array) $this->postmark($run, $config, 'GET', '/server');
 

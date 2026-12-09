@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add or Update List Member', 'Adds a person to a mailing list, or updates them if they are already on it. Safe to run twice.', ActionEffect::External)]
 class MailgunAddMemberNode extends AbstractMailgunNode
@@ -21,7 +21,7 @@ class MailgunAddMemberNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->listAddress($config);
         $vars = $this->decoded($config['vars'] ?? null, 'The custom data');

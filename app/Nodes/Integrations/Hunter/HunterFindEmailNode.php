@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Hunter;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Find Email', 'Finds the most likely work email for a person from their name and their company’s domain, with a confidence score.', ActionEffect::Read)]
@@ -36,7 +36,7 @@ class HunterFindEmailNode extends AbstractHunterNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($config);
         $full = trim((string) ($config['full_name'] ?? ''));

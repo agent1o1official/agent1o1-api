@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Kit;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Purchases', 'Lists recorded purchases, newest first. As a trigger it starts the flow for each new purchase.', ActionEffect::Read)]
@@ -23,7 +23,7 @@ class KitListPurchasesNode extends AbstractKitNode implements SupportsTriggerMod
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $purchases = $this->listAll($run, $config, '/purchases', 'purchases', [], $this->limit($config, 50));
 

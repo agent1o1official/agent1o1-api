@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Zoom;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Recordings', 'Lists your cloud recordings, newest first. As a trigger it starts the flow when a new recording is ready.', ActionEffect::Read)]
@@ -26,7 +26,7 @@ class ZoomListRecordingsNode extends AbstractZoomNode implements SupportsTrigger
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $from = filled($config['from'] ?? null) ? $this->utc($config['from'], null, 'The start date') : now()->subDays(30)->toImmutable();
 

@@ -2,9 +2,9 @@
 
 namespace App\Services\Workflows\Engine;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Events\Runs\RunCancelled;
 use App\Models\Agents\AgentAction;
 use App\Models\Runs\NodeRun;

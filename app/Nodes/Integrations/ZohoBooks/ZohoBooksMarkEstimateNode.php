@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Mark Estimate Accepted or Declined', 'Marks an estimate as sent, accepted or declined.', ActionEffect::Write)]
 class ZohoBooksMarkEstimateNode extends AbstractZohoBooksNode
@@ -18,7 +18,7 @@ class ZohoBooksMarkEstimateNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'estimate_id', 'The estimate');
         $status = in_array($config['status'] ?? null, ['sent', 'accepted', 'declined'], true) ? $config['status'] : 'accepted';

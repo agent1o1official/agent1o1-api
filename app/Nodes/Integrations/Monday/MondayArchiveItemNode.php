@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Archive Item', 'Archives an item. It can be restored from the board\'s archive for 30 days.', ActionEffect::Write)]
 class MondayArchiveItemNode extends AbstractMondayNode
@@ -17,7 +17,7 @@ class MondayArchiveItemNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'item_id', 'The item');
 

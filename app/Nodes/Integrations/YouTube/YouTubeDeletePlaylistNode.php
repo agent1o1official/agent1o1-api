@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Playlist', 'Deletes a playlist. The videos in it are not deleted.', ActionEffect::Destructive)]
 class YouTubeDeletePlaylistNode extends AbstractYouTubeNode
@@ -17,7 +17,7 @@ class YouTubeDeletePlaylistNode extends AbstractYouTubeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->youTubeClient($run, $config)->delete('/playlists?'.http_build_query(['id' => $config['playlist_id']]));
 

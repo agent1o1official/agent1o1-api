@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Join Channel', 'Adds the app to a public channel.', ActionEffect::Write)]
 class SlackJoinChannelNode extends AbstractSlackNode
@@ -17,7 +17,7 @@ class SlackJoinChannelNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, 'conversations.join', $config, ['channel' => $config['channel']]);
     }

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Update Customer', 'Changes the fields you fill in on a customer and leaves the rest as they are.', ActionEffect::Write)]
 class ShopifyUpdateCustomerNode extends AbstractShopifyNode
@@ -24,7 +24,7 @@ class ShopifyUpdateCustomerNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->shopifyId($config, 'customer_id', 'customer id');
 

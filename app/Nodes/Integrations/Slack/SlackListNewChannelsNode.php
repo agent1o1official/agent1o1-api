@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Slack;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Channels by Creation Time', 'Lists the channels made recently, newest first.', ActionEffect::Read)]
@@ -34,7 +34,7 @@ class SlackListNewChannelsNode extends AbstractSlackNode implements SupportsTrig
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = now()->subHours((int) ($config['created_within_hours'] ?? self::NEW_WITHIN_HOURS))->getTimestamp();
         $channels = [];

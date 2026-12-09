@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Records', 'Searches words across leads, contacts, accounts and opportunities (SOSL).', ActionEffect::Read)]
 class SalesforceSearchNode extends AbstractSalesforceNode
@@ -19,7 +19,7 @@ class SalesforceSearchNode extends AbstractSalesforceNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $term = $this->requiredString($config, 'term', 'The search');
         $objects = array_values(array_unique(array_map(fn (mixed $name): string => $this->apiName((string) $name), array_filter((array) ($config['objects'] ?? []), fn (mixed $name): bool => trim((string) $name) !== ''))));

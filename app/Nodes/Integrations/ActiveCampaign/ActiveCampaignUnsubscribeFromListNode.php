@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Unsubscribe Contact from List', 'Unsubscribes a contact from one list (they stay in the account).', ActionEffect::Write)]
 class ActiveCampaignUnsubscribeFromListNode extends AbstractActiveCampaignNode
@@ -18,7 +18,7 @@ class ActiveCampaignUnsubscribeFromListNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->numericId($config, 'list_id', 'The list');
         $contact = $this->contactId($run, $config);

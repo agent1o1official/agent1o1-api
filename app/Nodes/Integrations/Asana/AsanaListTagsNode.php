@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Tags', 'Lists the tags of a workspace.', ActionEffect::Read)]
 class AsanaListTagsNode extends AbstractAsanaNode
@@ -16,7 +16,7 @@ class AsanaListTagsNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $tags = $this->listAll($run, $config, '/tags', ['workspace' => $this->workspace($run, $config), 'opt_fields' => 'name,color'], 500);
 

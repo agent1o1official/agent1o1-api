@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Hunter;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Company Emails', 'Lists the email addresses Hunter knows at a company, with each person’s name, role, department and how confident it is.', ActionEffect::Read)]
 class HunterDomainSearchNode extends AbstractHunterNode
@@ -34,7 +34,7 @@ class HunterDomainSearchNode extends AbstractHunterNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($config);
         $department = (string) ($config['department'] ?? 'any');

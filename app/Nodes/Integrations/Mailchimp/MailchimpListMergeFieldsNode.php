@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Merge Fields', 'Lists the fields an audience keeps about each person, with their tags (FNAME, LNAME, your own).', ActionEffect::Read)]
 class MailchimpListMergeFieldsNode extends AbstractMailchimpNode
@@ -17,7 +17,7 @@ class MailchimpListMergeFieldsNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = $this->listAll($run, $config, '/lists/'.$this->listId($config).'/merge-fields', 'merge_fields', [], 1000);
 

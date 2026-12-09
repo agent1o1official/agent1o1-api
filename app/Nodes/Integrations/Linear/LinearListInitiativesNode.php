@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Initiatives', 'Lists initiatives, optionally by name or status, with the projects each holds.', ActionEffect::Read)]
 class LinearListInitiativesNode extends AbstractLinearNode
@@ -19,7 +19,7 @@ class LinearListInitiativesNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $filter = filled($config['query'] ?? null) ? ['name' => ['containsIgnoreCase' => (string) $config['query']]] : null;
 

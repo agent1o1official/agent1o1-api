@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -24,7 +24,7 @@ class TwilioListCallsNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $calls = $this->readCalls($run, $config);
 
@@ -37,7 +37,7 @@ class TwilioListCallsNode extends AbstractTwilioNode
      *
      * @throws InvalidArgumentException
      */
-    protected function readCalls(Run $run, array $config): array
+    protected function readCalls(RunContext $run, array $config): array
     {
         $direction = (string) ($config['direction'] ?? 'any');
         $status = (string) ($config['status'] ?? 'any');

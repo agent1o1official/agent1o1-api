@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Tag to Contact', 'Puts a tag on a contact, which can start automations that wait for it.', ActionEffect::Write)]
 class ActiveCampaignAddTagNode extends AbstractActiveCampaignNode
@@ -18,7 +18,7 @@ class ActiveCampaignAddTagNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $tag = $this->numericId($config, 'tag_id', 'The tag');
         $contact = $this->contactId($run, $config);

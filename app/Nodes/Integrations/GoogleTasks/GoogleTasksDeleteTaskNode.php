@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Task', 'Deletes a task.', ActionEffect::Destructive)]
 class GoogleTasksDeleteTaskNode extends AbstractGoogleTasksNode
@@ -18,7 +18,7 @@ class GoogleTasksDeleteTaskNode extends AbstractGoogleTasksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->googleTasksClient($run, $config)->delete($this->tasksPath($config, (string) $config['task_id']));
 

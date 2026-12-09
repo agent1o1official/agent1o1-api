@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\CalCom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Event Types', 'Lists the kinds of meeting people can book with you, with their numbers and lengths.', ActionEffect::Read)]
 class CalComListEventTypesNode extends AbstractCalComNode
@@ -14,7 +14,7 @@ class CalComListEventTypesNode extends AbstractCalComNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $body = $this->calComClient($run, $config)->request('GET', '/event-types', headers: $this->version(self::EVENT_TYPES_VERSION));
 

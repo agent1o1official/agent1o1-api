@@ -2,9 +2,9 @@
 
 namespace App\Events\Runs;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Broadcasting\Channels;
 use App\Broadcasting\StateEvent;
-use App\Enums\RunStatus;
 use App\Models\Runs\Run;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Str;

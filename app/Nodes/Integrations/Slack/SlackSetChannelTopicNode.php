@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Set Channel Topic', 'Sets a channel\'s topic.', ActionEffect::Write)]
 class SlackSetChannelTopicNode extends AbstractSlackNode
@@ -18,7 +18,7 @@ class SlackSetChannelTopicNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, 'conversations.setTopic', $config, ['channel' => $config['channel'], 'topic' => $config['topic']]);
     }

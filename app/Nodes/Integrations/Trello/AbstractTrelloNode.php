@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\Trello;
 use Agent1o1\Toolbox\Http\ApiCredentials;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Trello\TrelloClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -44,7 +44,7 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function trello(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function trello(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->trelloResponse($run, $config, $method, $path, $query, $body);
 
@@ -60,7 +60,7 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function trelloResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function trelloResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         [$appKey, $token] = $this->login($run, $config);
 
@@ -75,7 +75,7 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
      *
      * @throws InvalidArgumentException
      */
-    protected function login(Run $run, array $config): array
+    protected function login(RunContext $run, array $config): array
     {
         $data = $this->resolveCredentialData($run, $config);
         $token = trim((string) ($config['access_token'] ?? $data['api_key'] ?? ''));

@@ -2,8 +2,8 @@
 
 namespace App\Services\Workflows\Engine;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Exceptions\RunStateException;
 use App\Jobs\Workflows\ExecuteNodeJob;

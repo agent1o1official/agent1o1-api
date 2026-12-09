@@ -4,9 +4,9 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\Slack\SlackUrlClient;
-use App\Models\Runs\Run;
 
 /**
  * Uploads a text file to channels through Slack's three-step external upload
@@ -30,7 +30,7 @@ class SlackUploadFileNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $content = (string) $config['content'];
         $filename = trim((string) ($config['filename'] ?? '')) ?: 'upload.txt';

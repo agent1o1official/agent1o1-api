@@ -4,13 +4,13 @@ namespace App\Nodes\FlowLogic;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Workflows\ConditionEvaluator;
 use InvalidArgumentException;
@@ -74,7 +74,7 @@ class SwitchNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, NodeC
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $cases = $config['cases'] ?? [];
 

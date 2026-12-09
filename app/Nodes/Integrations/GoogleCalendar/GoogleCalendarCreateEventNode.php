@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Str;
 
 #[Node('Create Event', 'Creates an event, optionally with guests and a Google Meet link.', ActionEffect::External)]
@@ -32,7 +32,7 @@ class GoogleCalendarCreateEventNode extends AbstractGoogleCalendarNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $body = $this->eventBody($config);
         $addMeet = (bool) ($config['add_meet'] ?? false);

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Lists', 'Lists the account\'s contact lists with their sizes.', ActionEffect::Read)]
 class BrevoListListsNode extends AbstractBrevoNode
@@ -14,7 +14,7 @@ class BrevoListListsNode extends AbstractBrevoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $lists = $this->listAll($run, $config, '/contacts/lists', 'lists', ['sort' => 'desc'], 1000, 50);
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Comments', 'Lists the comments on a record, newest first.', ActionEffect::Read)]
 class AirtableListCommentsNode extends AbstractAirtableNode
@@ -19,7 +19,7 @@ class AirtableListCommentsNode extends AbstractAirtableNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->airtable($run, $config, 'GET', $this->tablePath($config).'/'.$this->recordId($config).'/comments', ['pageSize' => 100]);
         $comments = array_values(array_filter((array) ($found['comments'] ?? []), 'is_array'));

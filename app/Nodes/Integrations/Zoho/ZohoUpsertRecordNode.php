@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create or Update Record', 'Updates the record that matches on the chosen fields (an email, a name), or creates it. Safe to run twice.', ActionEffect::Write)]
@@ -20,7 +20,7 @@ class ZohoUpsertRecordNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $module = $this->apiName((string) ($config['module'] ?? ''));
         $fields = $this->writeFields($config, []);

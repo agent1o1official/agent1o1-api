@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Campaign', 'Deletes a campaign (a sent one keeps its reports in Mailchimp only until deleted).', ActionEffect::Destructive)]
 class MailchimpDeleteCampaignNode extends AbstractMailchimpNode
@@ -17,7 +17,7 @@ class MailchimpDeleteCampaignNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->campaignId($config);
 

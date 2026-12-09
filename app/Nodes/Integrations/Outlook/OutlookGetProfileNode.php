@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Profile', 'Reads the connected account: its name and email address.', ActionEffect::Read)]
 class OutlookGetProfileNode extends AbstractOutlookNode
@@ -14,7 +14,7 @@ class OutlookGetProfileNode extends AbstractOutlookNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $me = $this->get($run, '/me', $config, ['$select' => 'id,displayName,mail,userPrincipalName']);
 

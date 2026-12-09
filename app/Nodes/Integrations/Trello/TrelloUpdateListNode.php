@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Rename, Move or Archive List', 'Renames a list, moves it, or archives it. Only what is filled in changes.', ActionEffect::Write)]
@@ -22,7 +22,7 @@ class TrelloUpdateListNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $archived = (string) ($config['archived'] ?? 'unchanged');
         $changes = ['name' => filled($config['name'] ?? null) ? trim((string) $config['name']) : null, 'pos' => $this->position($config), 'closed' => in_array($archived, ['yes', 'no'], true) ? $archived === 'yes' : null];

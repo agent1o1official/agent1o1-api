@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Member', 'Changes details of a person already on an audience (name, merge fields, VIP, language). Fails if they are not on it.', ActionEffect::Write)]
@@ -26,7 +26,7 @@ class MailchimpUpdateMemberNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $vip = (string) ($config['vip'] ?? 'unchanged');
         $merge = $this->mergeFields($config);

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Shop', 'Reads the store\'s name, currency, plan and time zone.', ActionEffect::Read)]
 class ShopifyGetShopNode extends AbstractShopifyNode
@@ -14,7 +14,7 @@ class ShopifyGetShopNode extends AbstractShopifyNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return (array) ($this->shopify($run, $config, 'GET', '/shop.json')['shop'] ?? []);
     }

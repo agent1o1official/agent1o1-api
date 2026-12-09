@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Add Checklist Item', 'Adds an item to a checklist.', ActionEffect::Write)]
@@ -19,7 +19,7 @@ class ClickUpAddChecklistItemNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $checklist = $this->requiredString($config, 'checklist_id', 'The checklist');
 

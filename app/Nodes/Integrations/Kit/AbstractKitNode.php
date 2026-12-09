@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Kit\KitClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -46,7 +46,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      *
      * @param  array<string, mixed>  $config
      */
-    protected function kitClient(Run $run, array $config): KitClient
+    protected function kitClient(RunContext $run, array $config): KitClient
     {
         return KitClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -60,7 +60,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      *
      * @throws RuntimeException
      */
-    protected function kit(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function kit(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         return $this->decode($this->kitClient($run, $config)->send($method, $path, $query, $body));
     }
@@ -82,7 +82,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $query, int $limit): array
     {
         $records = [];
         $after = null;
@@ -121,7 +121,7 @@ abstract class AbstractKitNode implements ChecksConnectorCredential, DeclaresEff
      *
      * @throws InvalidArgumentException when there is no such subscriber
      */
-    protected function subscriberId(Run $run, array $config, string $key = 'subscriber'): int
+    protected function subscriberId(RunContext $run, array $config, string $key = 'subscriber'): int
     {
         $value = trim((string) ($config[$key] ?? ''));
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Find Record', 'Finds the first record whose field equals a value. Says whether one was found.', ActionEffect::Read)]
 class AirtableFindRecordNode extends AbstractAirtableNode
@@ -20,7 +20,7 @@ class AirtableFindRecordNode extends AbstractAirtableNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $field = $this->formulaField((string) ($config['field'] ?? ''));
         $value = (string) ($config['value'] ?? '');

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Check Availability', 'Returns the busy time slots of one or more calendars in a time window.', ActionEffect::Read)]
 class GoogleCalendarCheckAvailabilityNode extends AbstractGoogleCalendarNode
@@ -19,7 +19,7 @@ class GoogleCalendarCheckAvailabilityNode extends AbstractGoogleCalendarNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $ids = array_values(array_filter((array) ($config['calendar_ids'] ?? []))) ?: ['primary'];
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Project Update', 'Posts a status update on a project, with its health.', ActionEffect::External)]
 class LinearCreateStatusUpdateNode extends AbstractLinearNode
@@ -19,7 +19,7 @@ class LinearCreateStatusUpdateNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $input = array_filter([
             'projectId' => $this->resolveId($run, $config, 'project', $this->requiredString($config, 'project', 'The project')),

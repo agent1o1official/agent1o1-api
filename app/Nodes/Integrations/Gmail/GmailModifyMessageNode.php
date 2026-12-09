@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Modify Message', 'Adds or removes labels on a message.', ActionEffect::Write)]
 class GmailModifyMessageNode extends AbstractGmailNode
@@ -19,7 +19,7 @@ class GmailModifyMessageNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, "/users/me/messages/{$config['message_id']}/modify", $config, [
             'addLabelIds' => $config['add_label_ids'] ?? [],

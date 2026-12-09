@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Users', 'Lists users in the Slack workspace.', ActionEffect::Read)]
 class SlackListUsersNode extends AbstractSlackNode
@@ -18,7 +18,7 @@ class SlackListUsersNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, 'users.list', $config, array_filter([
             'limit' => $config['limit'] ?? null,

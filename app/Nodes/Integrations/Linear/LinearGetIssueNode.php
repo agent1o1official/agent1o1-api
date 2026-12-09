@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Get Issue', 'Gets one issue by its identifier (ENG-123) or id.', ActionEffect::Read)]
@@ -18,7 +18,7 @@ class LinearGetIssueNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $issue = $this->requiredString($config, 'issue', 'The issue');
 

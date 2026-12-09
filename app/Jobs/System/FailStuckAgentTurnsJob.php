@@ -2,8 +2,8 @@
 
 namespace App\Jobs\System;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
-use App\Enums\RunStatus;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;

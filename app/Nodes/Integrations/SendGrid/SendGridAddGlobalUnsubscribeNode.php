@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Add Global Unsubscribe', 'Stops SendGrid emailing these addresses, whatever the email.', ActionEffect::External)]
@@ -18,7 +18,7 @@ class SendGridAddGlobalUnsubscribeNode extends AbstractSendGridNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $emails = $this->emails($config, 'emails');
 

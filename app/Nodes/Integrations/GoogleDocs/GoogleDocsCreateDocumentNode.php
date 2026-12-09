@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDocs;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Document', 'Creates a new Google Doc.', ActionEffect::Write)]
 class GoogleDocsCreateDocumentNode extends AbstractGoogleDocsNode
@@ -18,7 +18,7 @@ class GoogleDocsCreateDocumentNode extends AbstractGoogleDocsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $document = $this->post($run, '/documents', $config, [
             'title' => $config['title'],

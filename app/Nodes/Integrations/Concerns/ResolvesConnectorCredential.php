@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Concerns;
 
 use Agent1o1\Toolbox\Http\ApiCredentials;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Services\Connectors\ConnectorCredentialResolver;
 
 /**
@@ -18,12 +18,12 @@ trait ResolvesConnectorCredential
     /**
      * @param  array<string, mixed>  $config
      */
-    protected function resolveAccessToken(Run $run, array $config): string
+    protected function resolveAccessToken(RunContext $run, array $config): string
     {
         return app(ConnectorCredentialResolver::class)->accessToken(
             $this->category(),
-            $run->workspace_id,
-            $run->triggered_by,
+            $run->workspaceId(),
+            $run->triggeredById(),
             $config,
         );
     }
@@ -34,7 +34,7 @@ trait ResolvesConnectorCredential
      *
      * @param  array<string, mixed>  $config
      */
-    protected function resolveApiCredentials(Run $run, array $config, bool $withData = false): ApiCredentials
+    protected function resolveApiCredentials(RunContext $run, array $config, bool $withData = false): ApiCredentials
     {
         return new ApiCredentials(
             $this->resolveAccessToken($run, $config),
@@ -49,12 +49,12 @@ trait ResolvesConnectorCredential
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function resolveCredentialData(Run $run, array $config): array
+    protected function resolveCredentialData(RunContext $run, array $config): array
     {
         return app(ConnectorCredentialResolver::class)->credentialData(
             $this->category(),
-            $run->workspace_id,
-            $run->triggered_by,
+            $run->workspaceId(),
+            $run->triggeredById(),
             $config,
         );
     }

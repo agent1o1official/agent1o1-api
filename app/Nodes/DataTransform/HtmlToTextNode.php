@@ -4,8 +4,8 @@ namespace App\Nodes\DataTransform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Services\Web\HtmlDocument;
 use InvalidArgumentException;
 
@@ -43,7 +43,7 @@ class HtmlToTextNode extends PureDataNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $html = $this->text($config, 'html');
 

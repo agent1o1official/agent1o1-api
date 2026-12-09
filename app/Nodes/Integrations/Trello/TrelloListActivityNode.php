@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Trello;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use InvalidArgumentException;
 
@@ -27,7 +27,7 @@ class TrelloListActivityNode extends AbstractTrelloNode implements SupportsTrigg
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $filters = ['all' => 'all', 'card_created' => 'createCard', 'card_moved' => 'updateCard:idList', 'card_updated' => 'updateCard', 'card_archived' => 'updateCard:closed', 'comment_added' => 'commentCard', 'member_added' => 'addMemberToCard', 'label_added' => 'addLabelToCard', 'checklist_item_done' => 'updateCheckItemStateOnCard'];
         $event = (string) ($config['event'] ?? 'card_created');

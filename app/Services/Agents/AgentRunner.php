@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Agents\Workspace\EmbeddedAgent;
@@ -13,7 +14,6 @@ use App\Ai\Support\ToolCallMarkup;
 use App\Ai\Usage\ResponseUsage;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Agents\AgentMessageRole;
-use App\Enums\RunStatus;
 use App\Events\Agents\AgentActionsChanged;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Runs\RunCancelled;

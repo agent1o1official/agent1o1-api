@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Inventory Levels', 'Reads how many of an item are in stock, at one location or all of them.', ActionEffect::Read)]
 class ShopifyGetInventoryLevelsNode extends AbstractShopifyNode
@@ -18,7 +18,7 @@ class ShopifyGetInventoryLevelsNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $levels = array_values(array_filter((array) ($this->shopify($run, $config, 'GET', '/inventory_levels.json', query: [
             'inventory_item_ids' => $this->shopifyId($config, 'inventory_item_id', 'inventory item id'),

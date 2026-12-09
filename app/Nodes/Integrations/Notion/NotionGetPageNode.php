@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Page', 'Gets a page with its properties.', ActionEffect::Read)]
 class NotionGetPageNode extends AbstractNotionNode
@@ -17,7 +17,7 @@ class NotionGetPageNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->shapePage($this->get($run, '/pages/'.$this->id($config, 'page', 'The page'), $config));
     }

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Look Up Phone Number', 'Checks that a number is real and formats it, and optionally tells its line type (mobile, landline, VoIP), carrier and caller name (extra cost).', ActionEffect::Read)]
@@ -21,7 +21,7 @@ class TwilioLookupPhoneNumberNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $number = trim($this->requiredString($config, 'phone_number', 'The phone number'));
         $fields = array_filter([filter_var($config['include_line_type'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'line_type_intelligence' : null, filter_var($config['include_caller_name'] ?? false, FILTER_VALIDATE_BOOLEAN) ? 'caller_name' : null]);

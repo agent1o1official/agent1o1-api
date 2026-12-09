@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Pinned Messages', 'Lists the pinned messages of a channel.', ActionEffect::Read)]
 class DiscordListPinnedMessagesNode extends AbstractDiscordNode
@@ -17,7 +17,7 @@ class DiscordListPinnedMessagesNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = $this->id($config, 'channel_id', 'The channel');
         $messages = array_values(array_filter((array) $this->discord($run, $config, 'GET', "/channels/{$channel}/pins"), 'is_array'));

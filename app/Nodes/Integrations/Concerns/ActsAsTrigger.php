@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Concerns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Metadata\NodeMetadata;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 use LogicException;
 
 /**
@@ -65,7 +65,7 @@ trait ActsAsTrigger
     /**
      * The item as it is.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return $item;
     }

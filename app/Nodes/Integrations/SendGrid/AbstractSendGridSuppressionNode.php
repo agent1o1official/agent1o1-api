@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -46,7 +46,7 @@ abstract class AbstractSendGridSuppressionNode extends AbstractSendGridNode impl
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $rows = (array) $this->sendgrid($run, $config, 'GET', '/suppression/'.$this->group(), query: [
             'start_time' => filled($config['since'] ?? null) ? Carbon::parse((string) $config['since'])->utc()->timestamp : null,

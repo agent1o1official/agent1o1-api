@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Fields', 'Lists the fields issues can have, including custom fields, with their ids.', ActionEffect::Read)]
 class JiraListFieldsNode extends AbstractJiraNode
@@ -19,7 +19,7 @@ class JiraListFieldsNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = array_values(array_filter($this->request($run, $config, 'GET', '/field'), 'is_array'));
         $query = strtolower(trim((string) ($config['query'] ?? '')));

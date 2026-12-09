@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoMail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Search Messages', 'Finds messages by sender, subject or words in the text.', ActionEffect::Read)]
@@ -21,7 +21,7 @@ class ZohoMailSearchMessagesNode extends AbstractZohoMailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $parts = array_filter([
             filled($config['from'] ?? null) ? 'from:'.trim((string) $config['from']) : null,

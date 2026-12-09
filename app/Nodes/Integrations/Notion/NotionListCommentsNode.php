@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Comments', 'Lists the open comments on a page or block, oldest first.', ActionEffect::Read)]
 class NotionListCommentsNode extends AbstractNotionNode
@@ -18,7 +18,7 @@ class NotionListCommentsNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $comments = array_map($this->shapeComment(...), $this->list($run, 'get', '/comments', $config, ['block_id' => $this->id($config, 'page', 'The page')], max(1, min(500, (int) ($config['limit'] ?? 100)))));
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDocs;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Append Text', 'Appends text to the end of a Google Doc.', ActionEffect::Write)]
 class GoogleDocsAppendTextNode extends AbstractGoogleDocsNode
@@ -18,7 +18,7 @@ class GoogleDocsAppendTextNode extends AbstractGoogleDocsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, "/documents/{$config['document_id']}:batchUpdate", $config, [
             'requests' => [

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Subscribe Profile', 'Subscribes a person to marketing email (and optionally text) on a list, creating the profile if needed. Only use it for people who agreed to hear from you. Klaviyo processes it in the background.', ActionEffect::External)]
@@ -22,7 +22,7 @@ class KlaviyoSubscribeProfileNode extends AbstractKlaviyoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->resourceId($config, 'list_id', 'The list');
         $email = $this->email($config);

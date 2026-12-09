@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Runs;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;

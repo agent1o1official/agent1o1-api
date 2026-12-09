@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleCalendar\GoogleCalendarClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -31,7 +31,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -41,7 +41,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -51,7 +51,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $params);
     }
@@ -83,7 +83,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function listEvents(Run $run, array $config): array
+    protected function listEvents(RunContext $run, array $config): array
     {
         $singleEvents = (bool) ($config['single_events'] ?? true);
         $ignoreTimeMin = (bool) ($config['ignore_time_min'] ?? false);
@@ -198,7 +198,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function delete(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'delete', $endpoint, $config, $params);
     }
@@ -208,7 +208,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleCalendarClient(Run $run, array $config): GoogleCalendarClient
+    protected function googleCalendarClient(RunContext $run, array $config): GoogleCalendarClient
     {
         return GoogleCalendarClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -220,7 +220,7 @@ abstract class AbstractGoogleCalendarNode implements ChecksConnectorCredential, 
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->googleCalendarClient($run, $config);
 

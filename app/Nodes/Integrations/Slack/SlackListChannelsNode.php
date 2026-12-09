@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Channels', 'Lists channels in the Slack workspace, optionally filtered by type.', ActionEffect::Read)]
 class SlackListChannelsNode extends AbstractSlackNode
@@ -19,7 +19,7 @@ class SlackListChannelsNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, 'conversations.list', $config, array_filter([
             'types' => $config['types'] ?? null,

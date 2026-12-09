@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Gmail\Concerns\BuildsMimeMessage;
 
 #[Node('Update Draft', 'Replaces a draft\'s recipients, subject and body.', ActionEffect::Write)]
@@ -27,7 +27,7 @@ class GmailUpdateDraftNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $raw = $this->rawMessage([
             'To' => $this->addressList($config['to']),

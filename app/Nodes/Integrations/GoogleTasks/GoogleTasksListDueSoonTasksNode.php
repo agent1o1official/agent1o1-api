@@ -5,10 +5,10 @@ namespace App\Nodes\Integrations\GoogleTasks;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -47,7 +47,7 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
      * `items` are the open tasks inside the lead time now; `later` the open
      * ones due after it, which the trigger uses to know when to look next.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $now = CarbonImmutable::now('UTC');
         $lead = $this->leadHours($config);
@@ -91,7 +91,7 @@ class GoogleTasksListDueSoonTasksNode extends AbstractGoogleTasksNode implements
     /**
      * The task, with how long until its due day starts (0 once it has).
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         $due = $this->dueAt($item);
 

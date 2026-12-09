@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Deal', 'Creates a deal.', ActionEffect::External)]
 class ZohoCreateDealNode extends AbstractZohoNode
@@ -27,7 +27,7 @@ class ZohoCreateDealNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = $this->writeFields($config, ['name' => 'Deal_Name', 'stage' => 'Stage', 'close_date' => 'Closing_Date', 'amount' => 'Amount', 'account_id' => 'Account_Name', 'contact_id' => 'Contact_Name', 'pipeline' => 'Pipeline', 'source' => 'Lead_Source', 'description' => 'Description', 'owner_id' => 'Owner'], ['Account_Name', 'Contact_Name', 'Owner']);
 

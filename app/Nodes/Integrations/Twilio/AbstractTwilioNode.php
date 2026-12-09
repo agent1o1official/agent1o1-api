@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Twilio\TwilioClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -59,7 +59,7 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
      *
      * @throws InvalidArgumentException when the connection lacks one
      */
-    protected function account(Run $run, array $config): array
+    protected function account(RunContext $run, array $config): array
     {
         $data = $this->resolveCredentialData($run, $config);
         $sid = trim((string) ($data['account_sid'] ?? ''));
@@ -85,7 +85,7 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function twilio(Run $run, array $config, string $method, string $path, array $params = [], string $service = 'api'): mixed
+    protected function twilio(RunContext $run, array $config, string $method, string $path, array $params = [], string $service = 'api'): mixed
     {
         [$sid, $token] = $this->account($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);
@@ -136,7 +136,7 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $params, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $params, int $limit): array
     {
         $records = [];
         $next = null;

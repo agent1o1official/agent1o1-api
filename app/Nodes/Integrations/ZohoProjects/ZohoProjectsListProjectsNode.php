@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Projects', 'Lists the projects of the portal.', ActionEffect::Read)]
 class ZohoProjectsListProjectsNode extends AbstractZohoProjectsNode
@@ -18,7 +18,7 @@ class ZohoProjectsListProjectsNode extends AbstractZohoProjectsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $projects = $this->listAll($run, $config, '/projects', 'projects', ['status' => in_array($config['status'] ?? null, ['active', 'archived', 'template'], true) ? $config['status'] : 'active'], $this->limit($config, 50));
 

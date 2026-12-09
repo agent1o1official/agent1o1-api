@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Issue Relation', 'Links two issues: one blocks the other, they are related, or one duplicates the other.', ActionEffect::Write)]
@@ -20,7 +20,7 @@ class LinearCreateIssueRelationNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $issueId = $this->issueId($run, $config, $config['issue'] ?? null);
         $relatedId = $this->issueId($run, $config, $config['related_issue'] ?? null, 'The other issue');

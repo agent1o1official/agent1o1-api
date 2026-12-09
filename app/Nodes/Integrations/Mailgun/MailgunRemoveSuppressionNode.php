@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Remove Suppression', 'Lets Mailgun send to an address again by taking it off a suppression list.', ActionEffect::Destructive)]
@@ -20,7 +20,7 @@ class MailgunRemoveSuppressionNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($run, $config);
         $kind = (string) ($config['kind'] ?? 'bounces');

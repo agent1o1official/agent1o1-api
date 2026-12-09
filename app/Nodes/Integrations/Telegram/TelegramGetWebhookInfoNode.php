@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
 #[Node('Get Webhook Status', 'Shows where Telegram sends the bot\'s updates, how many are waiting, and the last delivery error. Useful when a Telegram trigger is not firing.', ActionEffect::Read)]
@@ -15,7 +15,7 @@ class TelegramGetWebhookInfoNode extends AbstractTelegramNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $info = (array) $this->call($run, $config, 'getWebhookInfo');
 

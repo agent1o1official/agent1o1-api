@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Message Streams', 'Lists the server\'s message streams (transactional, broadcast, inbound).', ActionEffect::Read)]
 class PostmarkListMessageStreamsNode extends AbstractPostmarkNode
@@ -14,7 +14,7 @@ class PostmarkListMessageStreamsNode extends AbstractPostmarkNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = (array) $this->postmark($run, $config, 'GET', '/message-streams');
         $streams = array_map(fn (array $stream): array => ['id' => $stream['ID'] ?? null, 'name' => $stream['Name'] ?? null, 'type' => $stream['MessageStreamType'] ?? null, 'archived' => $stream['ArchivedAt'] ?? null], array_values(array_filter((array) ($found['MessageStreams'] ?? []), 'is_array')));

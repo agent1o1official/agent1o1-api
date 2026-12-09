@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Contact', 'Deletes a contact.', ActionEffect::Destructive)]
 class GoogleContactsDeleteContactNode extends AbstractGoogleContactsNode
@@ -17,7 +17,7 @@ class GoogleContactsDeleteContactNode extends AbstractGoogleContactsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->googleContactsClient($run, $config)->delete($this->personPath($config['resource_name']).':deleteContact');
 

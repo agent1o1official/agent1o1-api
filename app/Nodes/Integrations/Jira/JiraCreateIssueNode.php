@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
 #[Node('Create Issue', 'Creates an issue (bug, task, story, epic, sub-task) with its details and custom fields.', ActionEffect::External)]
@@ -31,7 +31,7 @@ class JiraCreateIssueNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $project = $this->projectKey($config);
         $type = $this->requiredString($config, 'issue_type', 'The issue type');

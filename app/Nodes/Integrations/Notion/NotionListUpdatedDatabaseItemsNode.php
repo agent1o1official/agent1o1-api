@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Notion;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Updated Database Items', 'Lists the most recently edited items of a database.', ActionEffect::Read)]
@@ -25,7 +25,7 @@ class NotionListUpdatedDatabaseItemsNode extends AbstractNotionNode implements S
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $items = $this->queryDatabase(
             $run,

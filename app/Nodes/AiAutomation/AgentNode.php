@@ -4,6 +4,7 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
@@ -57,11 +58,11 @@ class AgentNode implements DeclaresEffect, HasIcon, NodeContract
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $agent = Agent::query()
             ->where('id', $config['agent_id'] ?? null)
-            ->where('workspace_id', $run->workspace_id)
+            ->where('workspace_id', $run->workspaceId())
             ->first();
 
         if ($agent === null) {
@@ -70,6 +71,16 @@ class AgentNode implements DeclaresEffect, HasIcon, NodeContract
 
         $prompt = $config['prompt'] ?? (string) Arr::get($context, 'input.message', '');
 
-        return $this->runner->askInConversation($agent, $run, $prompt, $config['previous_conversation_id'] ?? null);
+        return $this->runner->askInConversation($agent, $this->storedRun($run), $prompt, $config['previous_conversation_id'] ?? null);
+    }
+
+    /**
+     * The run as the app stores it: the agent runner reads its relations and
+     * records the agent's step on it. The workflow engine always passes that
+     * model, so it is only loaded when some other run context comes in.
+     */
+    private function storedRun(RunContext $run): Run
+    {
+        return $run instanceof Run ? $run : Run::query()->findOrFail($run->runId());
     }
 }

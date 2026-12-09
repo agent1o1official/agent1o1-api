@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Jobs\Triggers\FireTriggerEvent;

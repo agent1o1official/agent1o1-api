@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Twilio;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**
@@ -37,7 +37,7 @@ class TwilioListNewIncomingMessagesNode extends TwilioListMessagesNode implement
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = (string) ($config['channel'] ?? 'sms');
         $to = trim((string) ($config['to'] ?? ''));
@@ -61,7 +61,7 @@ class TwilioListNewIncomingMessagesNode extends TwilioListMessagesNode implement
     /**
      * The pictures and files of a new message, which the list does not carry.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         if (($item['num_media'] ?? 0) < 1 || ! isset($item['sid']) || isset($item['media_urls'])) {
             return $item;

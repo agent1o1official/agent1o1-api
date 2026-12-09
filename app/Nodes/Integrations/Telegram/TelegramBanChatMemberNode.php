@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Ban Member', 'Removes someone from a group or channel and stops them coming back, optionally for a while and deleting their messages.', ActionEffect::Destructive)]
 class TelegramBanChatMemberNode extends AbstractTelegramNode
@@ -25,7 +25,7 @@ class TelegramBanChatMemberNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
         $user = $this->requiredInt($config, 'user_id', 'The person id');

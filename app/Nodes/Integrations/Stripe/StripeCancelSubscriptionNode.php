@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Cancel Subscription', 'Cancels a subscription now, or when the period the customer paid for ends.', ActionEffect::Destructive)]
 class StripeCancelSubscriptionNode extends AbstractStripeNode
@@ -18,7 +18,7 @@ class StripeCancelSubscriptionNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $subscription = $this->stripeId($config, 'subscription_id', 'sub', 'subscription id');
 

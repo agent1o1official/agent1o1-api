@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Billing\Plan;

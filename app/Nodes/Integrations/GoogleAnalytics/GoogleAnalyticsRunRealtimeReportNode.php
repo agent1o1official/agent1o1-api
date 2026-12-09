@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Run Realtime Report', 'Who is on your site right now: activeUsers by country, device or page, for the last 30 minutes.', ActionEffect::Read)]
 class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
@@ -20,7 +20,7 @@ class GoogleAnalyticsRunRealtimeReportNode extends AbstractGoogleAnalyticsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $metrics = $this->names($config['metrics'] ?? '') ?: ['activeUsers'];
         $dimensions = $this->names($config['dimensions'] ?? '');

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Clear Reactions', 'Removes every reaction from a message, or every reaction of one emoji.', ActionEffect::Destructive)]
 class DiscordClearReactionsNode extends AbstractDiscordNode
@@ -19,7 +19,7 @@ class DiscordClearReactionsNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = $this->id($config, 'channel_id', 'The channel');
         $message = $this->id($config, 'message_id', 'The message');

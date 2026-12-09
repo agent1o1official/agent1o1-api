@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Rename File', 'Changes the name and, optionally, the description of a file or folder.', ActionEffect::Write)]
 class GoogleDriveRenameFileNode extends AbstractGoogleDriveNode
@@ -19,7 +19,7 @@ class GoogleDriveRenameFileNode extends AbstractGoogleDriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $description = trim((string) ($config['description'] ?? ''));
 

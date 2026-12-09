@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Respond to Slash Command or Button', 'Answers a slash command or button press, within 15 minutes of it: fills in the "thinking…" reply, or sends another message (which can be private to the person).', ActionEffect::External)]
 class DiscordRespondToInteractionNode extends AbstractDiscordNode
@@ -20,7 +20,7 @@ class DiscordRespondToInteractionNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $application = $this->applicationId($run, $config);
         $token = $this->requiredString($config, 'interaction_token', 'The interaction token');

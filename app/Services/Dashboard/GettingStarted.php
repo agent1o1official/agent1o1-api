@@ -2,8 +2,8 @@
 
 namespace App\Services\Dashboard;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Dashboard\GettingStartedMilestone;
-use App\Enums\RunStatus;
 use App\Models\Templates\WorkflowTemplate;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

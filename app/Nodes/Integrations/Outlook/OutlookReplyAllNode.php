@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Reply to All', 'Replies to everyone on a message, keeping the thread.', ActionEffect::External)]
@@ -19,7 +19,7 @@ class OutlookReplyAllNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $comment = trim((string) ($config['comment'] ?? ''));
 

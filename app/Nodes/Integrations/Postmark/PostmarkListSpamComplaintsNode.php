@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Postmark;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Spam Complaints', 'Lists the people who marked your email as spam, newest first. As a trigger it starts the flow for each new complaint.', ActionEffect::Read)]
@@ -25,7 +25,7 @@ class PostmarkListSpamComplaintsNode extends AbstractPostmarkNode implements Sup
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $bounces = $this->listAll($run, $config, '/bounces', 'Bounces', [
             'type' => 'SpamComplaint',

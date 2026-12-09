@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Card', 'Changes a card\'s title, description, due date or whether it is done or archived. Only what is filled in changes.', ActionEffect::Write)]
@@ -23,7 +23,7 @@ class TrelloUpdateCardNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->id($config, 'card_id', 'The card');
         $done = (string) ($config['due_complete'] ?? 'unchanged');

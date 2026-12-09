@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Sections', 'Lists the sections (columns) of a project.', ActionEffect::Read)]
 class AsanaListSectionsNode extends AbstractAsanaNode
@@ -18,7 +18,7 @@ class AsanaListSectionsNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $sections = $this->listAll($run, $config, '/projects/'.$this->gid($config, 'project_id', 'The project').'/sections', ['opt_fields' => 'name'], 100);
 

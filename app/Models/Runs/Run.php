@@ -2,8 +2,9 @@
 
 namespace App\Models\Runs;
 
+use Agent1o1\Toolbox\Runs\RunContext;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\RunStatus;
 use App\Events\Runs\RunCompleted;
 use App\Events\Runs\RunFailed;
 use App\Models\Agents\Agent;
@@ -43,7 +44,7 @@ use Throwable;
     'parent_run_id', 'retried_from_run_id', 'parent_node_id', 'loop_index', 'environment_id', 'trigger_type', 'entry_node_key',
     'breakpoints', 'input', 'triggered_by',
 ])]
-class Run extends Model
+class Run extends Model implements RunContext
 {
     /** @use HasFactory<RunFactory> */
     use HasFactory, HasUuids;
@@ -229,6 +230,38 @@ class Run extends Model
         }
 
         return $this->started_at->diffInMilliseconds($this->finished_at);
+    }
+
+    /**
+     * The run's id, for the nodes that execute in it.
+     */
+    public function runId(): string
+    {
+        return $this->id;
+    }
+
+    /**
+     * The run's workspace, for the nodes that execute in it.
+     */
+    public function workspaceId(): string
+    {
+        return $this->workspace_id;
+    }
+
+    /**
+     * Who started the run, for the nodes that execute in it.
+     */
+    public function triggeredById(): ?string
+    {
+        return $this->triggered_by;
+    }
+
+    /**
+     * How the run was started, for the nodes that execute in it.
+     */
+    public function triggerType(): string
+    {
+        return $this->trigger_type;
     }
 
     /**

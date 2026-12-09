@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Subitem', 'Adds a subitem under an item.', ActionEffect::Write)]
 class MondayCreateSubitemNode extends AbstractMondayNode
@@ -20,7 +20,7 @@ class MondayCreateSubitemNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $subitem = (array) ($this->monday($run, $config, 'mutation ($parent: ID!, $name: String!, $values: JSON, $labels: Boolean) { create_subitem(parent_item_id: $parent, item_name: $name, column_values: $values, create_labels_if_missing: $labels) { id name board { id } } }', [
             'parent' => $this->numericId($config, 'item_id', 'The item'),

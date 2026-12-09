@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Unsubscribe', 'Unsubscribes a person from a mailing list.', ActionEffect::Write)]
 class ZohoCampaignsUnsubscribeNode extends AbstractZohoCampaignsNode
@@ -18,7 +18,7 @@ class ZohoCampaignsUnsubscribeNode extends AbstractZohoCampaignsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->key($config, 'list_key', 'The mailing list');
         $email = $this->email($config);

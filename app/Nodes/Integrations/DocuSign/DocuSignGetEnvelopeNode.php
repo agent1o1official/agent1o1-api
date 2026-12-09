@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Envelope', 'Checks where a document sent for signature stands: its status and, for each signer, whether they have signed.', ActionEffect::Read)]
 class DocuSignGetEnvelopeNode extends AbstractDocuSignNode
@@ -18,7 +18,7 @@ class DocuSignGetEnvelopeNode extends AbstractDocuSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
         $envelope = $this->shapeEnvelope($this->docuSignClient($run, $config)->get($this->root($run, $config)."/envelopes/{$id}", ['include' => 'recipients']));

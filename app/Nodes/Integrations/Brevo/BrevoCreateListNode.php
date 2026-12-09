@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create List', 'Creates a contact list in a folder.', ActionEffect::Write)]
 class BrevoCreateListNode extends AbstractBrevoNode
@@ -18,7 +18,7 @@ class BrevoCreateListNode extends AbstractBrevoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $name = $this->requiredString($config, 'name', 'The name');
         $created = (array) $this->brevo($run, $config, 'POST', '/contacts/lists', ['name' => $name, 'folderId' => $this->numericId($config, 'folder_id', 'The folder')]);

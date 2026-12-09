@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\YouTube\YouTubeClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -30,7 +30,7 @@ abstract class AbstractYouTubeNode implements ChecksConnectorCredential, Declare
      *
      * @param  array<string, mixed>  $config
      */
-    protected function youTubeClient(Run $run, array $config): YouTubeClient
+    protected function youTubeClient(RunContext $run, array $config): YouTubeClient
     {
         return YouTubeClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -169,7 +169,7 @@ abstract class AbstractYouTubeNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException when the handle matches no channel
      */
-    protected function resolveChannelId(Run $run, array $config, string $channel): string
+    protected function resolveChannelId(RunContext $run, array $config, string $channel): string
     {
         $channel = trim($channel);
 

@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Jira\JiraClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -77,7 +77,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws RuntimeException
      */
-    protected function request(Run $run, array $config, string $method, string $path, array $query = [], mixed $body = null, string $api = 'api'): array
+    protected function request(RunContext $run, array $config, string $method, string $path, array $query = [], mixed $body = null, string $api = 'api'): array
     {
         $relativePath = $path;
         $site = $this->site($run, $config);
@@ -99,7 +99,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
     /**
      * @param  array<string, mixed>  $config
      */
-    protected function jiraClient(Run $run, array $config): JiraClient
+    protected function jiraClient(RunContext $run, array $config): JiraClient
     {
         return JiraClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -123,7 +123,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listPages(Run $run, array $config, string $path, array $query, ?string $key, int $limit, string $api = 'api'): array
+    protected function listPages(RunContext $run, array $config, string $path, array $query, ?string $key, int $limit, string $api = 'api'): array
     {
         $results = [];
         $start = 0;
@@ -153,7 +153,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  list<string>|null  $fields
      * @return list<array<string, mixed>>
      */
-    protected function searchIssues(Run $run, array $config, string $jql, int $limit, ?array $fields = null): array
+    protected function searchIssues(RunContext $run, array $config, string $jql, int $limit, ?array $fields = null): array
     {
         $site = $this->site($run, $config);
         $issues = [];
@@ -191,7 +191,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws RuntimeException
      */
-    protected function site(Run $run, array $config): array
+    protected function site(RunContext $run, array $config): array
     {
         $token = $this->resolveAccessToken($run, $config);
 
@@ -230,7 +230,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @param  array<string, mixed>  $config
      */
-    protected function sitePath(Run $run, array $config, string $path): string
+    protected function sitePath(RunContext $run, array $config, string $path): string
     {
         return JiraClient::sitePath($this->site($run, $config)['id']).$path;
     }
@@ -241,7 +241,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function getIssue(Run $run, array $config, string $key, ?string $fields = null): array
+    protected function getIssue(RunContext $run, array $config, string $key, ?string $fields = null): array
     {
         $issue = $this->request($run, $config, 'GET', '/issue/'.rawurlencode($key), ['fields' => $fields ?? self::ISSUE_FIELDS]);
 
@@ -266,7 +266,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @return array<string, array<string, mixed>>
      */
-    protected function createMeta(Run $run, array $config, string $project, string $issueType): array
+    protected function createMeta(RunContext $run, array $config, string $project, string $issueType): array
     {
         $typeId = $issueType;
 
@@ -295,7 +295,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @return array<string, array<string, mixed>>
      */
-    protected function editMeta(Run $run, array $config, string $key): array
+    protected function editMeta(RunContext $run, array $config, string $key): array
     {
         return array_map(fn (mixed $field): array => (array) $field, (array) ($this->request($run, $config, 'GET', '/issue/'.rawurlencode($key).'/editmeta')['fields'] ?? []));
     }
@@ -308,7 +308,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listDeskPages(Run $run, array $config, string $path, array $query, int $limit): array
+    protected function listDeskPages(RunContext $run, array $config, string $path, array $query, int $limit): array
     {
         $results = [];
         $start = 0;
@@ -433,7 +433,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws InvalidArgumentException
      */
-    protected function filterJql(Run $run, array $config): string
+    protected function filterJql(RunContext $run, array $config): string
     {
         $mode = (string) ($config['filter_mode'] ?? 'basic');
 
@@ -510,7 +510,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws InvalidArgumentException when nobody matches
      */
-    protected function resolveUser(Run $run, array $config, mixed $value): ?string
+    protected function resolveUser(RunContext $run, array $config, mixed $value): ?string
     {
         $value = trim((string) $value);
 
@@ -541,7 +541,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @return array{accountId: ?string}|null
      */
-    protected function userField(Run $run, array $config, mixed $value): ?array
+    protected function userField(RunContext $run, array $config, mixed $value): ?array
     {
         if (filled($value) && in_array(strtolower(trim((string) $value)), ['unassigned', 'none', '-1'], true)) {
             return ['accountId' => null];
@@ -568,7 +568,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws InvalidArgumentException when a field isn't one this issue has
      */
-    protected function customFields(Run $run, array $config, array $values, array $metadata): array
+    protected function customFields(RunContext $run, array $config, array $values, array $metadata): array
     {
         $byName = [];
 
@@ -597,7 +597,7 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $schema
      */
-    private function fieldValue(Run $run, array $config, array $schema, mixed $value): mixed
+    private function fieldValue(RunContext $run, array $config, array $schema, mixed $value): mixed
     {
         if (is_array($value)) {
             return $value;

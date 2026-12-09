@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Card', 'Reads a card with its labels, checklists and attachment count.', ActionEffect::Read)]
 class TrelloGetCardNode extends AbstractTrelloNode
@@ -17,7 +17,7 @@ class TrelloGetCardNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $card = $this->trello($run, $config, 'GET', '/cards/'.$this->id($config, 'card_id', 'The card'), ['checklists' => 'all', 'attachments' => 'true', 'attachment_fields' => 'name,url']);
 

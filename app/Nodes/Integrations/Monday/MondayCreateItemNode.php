@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Item', 'Adds an item to a board and group, with column values.', ActionEffect::Write)]
 class MondayCreateItemNode extends AbstractMondayNode
@@ -21,7 +21,7 @@ class MondayCreateItemNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $item = (array) ($this->monday($run, $config, 'mutation ($board: ID!, $group: String, $name: String, $values: JSON, $labels: Boolean) { create_item(board_id: $board, group_id: $group, item_name: $name, column_values: $values, create_labels_if_missing: $labels) { '.self::ITEM_FIELDS.' } }', [
             'board' => $this->numericId($config, 'board_id', 'The board'),

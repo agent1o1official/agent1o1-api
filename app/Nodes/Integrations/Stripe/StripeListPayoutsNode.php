@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Payouts', 'Lists payouts to the bank account, newest first.', ActionEffect::Read)]
 class StripeListPayoutsNode extends AbstractStripeNode
@@ -20,7 +20,7 @@ class StripeListPayoutsNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->listOutput($run, $config, '/payouts', 'payouts', [
             'status' => filled($config['status'] ?? null) ? (string) $config['status'] : null,

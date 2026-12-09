@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Chat Administrators', 'Lists the admins of a group or channel (not including bots).', ActionEffect::Read)]
 class TelegramGetChatAdministratorsNode extends AbstractTelegramNode
@@ -21,7 +21,7 @@ class TelegramGetChatAdministratorsNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
         $admins = (array) $this->call($run, $config, 'getChatAdministrators', ['chat_id' => $chat]);

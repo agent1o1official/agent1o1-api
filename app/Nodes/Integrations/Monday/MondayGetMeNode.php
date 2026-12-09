@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Me', 'Reads the connected monday.com user and account. Checks the connection works.', ActionEffect::Read)]
 class MondayGetMeNode extends AbstractMondayNode
@@ -14,7 +14,7 @@ class MondayGetMeNode extends AbstractMondayNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $me = (array) ($this->monday($run, $config, '{ me { id name email account { id name } } }')['me'] ?? []);
 

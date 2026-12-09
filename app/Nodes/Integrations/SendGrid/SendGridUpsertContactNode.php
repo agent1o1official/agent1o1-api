@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add or Update Contact', 'Adds a marketing contact, or updates the one with that email, and puts them on lists. SendGrid does this in the background, so the contact can take a minute to show.', ActionEffect::External)]
 class SendGridUpsertContactNode extends AbstractSendGridNode
@@ -24,7 +24,7 @@ class SendGridUpsertContactNode extends AbstractSendGridNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $email = $this->email($config);
         $listIds = array_values(array_filter(array_map('trim', is_array($config['list_ids'] ?? null) ? $config['list_ids'] : explode(',', (string) ($config['list_ids'] ?? '')))));

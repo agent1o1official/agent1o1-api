@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\DocuSign\DocuSignClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Cache;
@@ -35,7 +35,7 @@ abstract class AbstractDocuSignNode implements DeclaresEffect, DeclaresOutputSch
      *
      * @param  array<string, mixed>  $config
      */
-    protected function docuSignClient(Run $run, array $config): DocuSignClient
+    protected function docuSignClient(RunContext $run, array $config): DocuSignClient
     {
         return DocuSignClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -58,7 +58,7 @@ abstract class AbstractDocuSignNode implements DeclaresEffect, DeclaresOutputSch
      *
      * @throws RuntimeException
      */
-    protected function root(Run $run, array $config): string
+    protected function root(RunContext $run, array $config): string
     {
         $token = $this->resolveAccessToken($run, $config);
 

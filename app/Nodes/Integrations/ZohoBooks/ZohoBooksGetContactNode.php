@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Contact', 'Reads a customer or vendor. Says whether it exists.', ActionEffect::Read)]
 class ZohoBooksGetContactNode extends AbstractZohoBooksNode
@@ -17,7 +17,7 @@ class ZohoBooksGetContactNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'contact_id', 'The contact');
         $response = $this->booksResponse($run, $config, 'GET', "/contacts/{$id}");

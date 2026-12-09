@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Move Conversation to Trash', 'Moves a whole conversation to the trash.', ActionEffect::Write)]
 class GmailTrashThreadNode extends AbstractGmailNode
@@ -17,7 +17,7 @@ class GmailTrashThreadNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $thread = $this->post($run, '/users/me/threads/'.$this->pathId($config, 'thread_id', 'The conversation').'/trash', $config);
 

@@ -4,9 +4,9 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\HasIcon;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 /**
@@ -47,7 +47,7 @@ class AiClassifyNode extends AbstractAiNode implements HasIcon
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $text = $this->requiredText($config, 'text', 'The text to classify');
         $categories = $this->cleanList($config, 'categories');

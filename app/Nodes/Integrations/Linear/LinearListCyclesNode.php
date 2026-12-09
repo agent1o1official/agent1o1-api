@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Cycles', 'Lists the cycles (sprints) of a team, newest first.', ActionEffect::Read)]
 class LinearListCyclesNode extends AbstractLinearNode
@@ -18,7 +18,7 @@ class LinearListCyclesNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $teamId = $this->resolveId($run, $config, 'team', $config['team'] ?? null);
 

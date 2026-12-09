@@ -4,9 +4,9 @@ namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\Calendly\CalendlyClient;
-use App\Models\Runs\Run;
 
 #[Node('Create Scheduling Link', 'Creates a booking link for one meeting type that works once, to send a lead who should book a single time with you.', ActionEffect::Write)]
 class CalendlyCreateSchedulingLinkNode extends AbstractCalendlyNode
@@ -19,7 +19,7 @@ class CalendlyCreateSchedulingLinkNode extends AbstractCalendlyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event_type', 'a meeting type');
 

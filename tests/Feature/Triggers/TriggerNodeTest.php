@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Connectors\ConnectorCredential;

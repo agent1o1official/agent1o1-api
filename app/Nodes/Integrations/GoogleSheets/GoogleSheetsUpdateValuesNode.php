@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Update Values', 'Overwrites the values in a spreadsheet range.', ActionEffect::Write)]
 class GoogleSheetsUpdateValuesNode extends AbstractGoogleSheetsNode
@@ -19,7 +19,7 @@ class GoogleSheetsUpdateValuesNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $endpoint = $this->valuesPath($config)
             .'?valueInputOption=USER_ENTERED';

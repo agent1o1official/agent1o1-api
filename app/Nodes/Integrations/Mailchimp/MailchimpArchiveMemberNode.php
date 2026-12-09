@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Archive Member', 'Archives a person: removes them from the audience\'s active list but keeps their history, and they can be added again.', ActionEffect::Destructive)]
 class MailchimpArchiveMemberNode extends AbstractMailchimpNode
@@ -18,7 +18,7 @@ class MailchimpArchiveMemberNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->mailchimp($run, $config, 'DELETE', $this->memberPath($config));
 

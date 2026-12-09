@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Group', 'Adds a group (a section of items) to a board.', ActionEffect::Write)]
 class MondayCreateGroupNode extends AbstractMondayNode
@@ -18,7 +18,7 @@ class MondayCreateGroupNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $group = (array) ($this->monday($run, $config, 'mutation ($board: ID!, $name: String!) { create_group(board_id: $board, group_name: $name) { id title } }', ['board' => $this->numericId($config, 'board_id', 'The board'), 'name' => $this->requiredString($config, 'name', 'The name')])['create_group'] ?? []);
 

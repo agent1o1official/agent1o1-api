@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Complete or Reopen Task', 'Marks a task completed, or opens it again.', ActionEffect::Write)]
 class AsanaCompleteTaskNode extends AbstractAsanaNode
@@ -18,7 +18,7 @@ class AsanaCompleteTaskNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'task_id', 'The task');
         $done = ($config['state'] ?? 'done') !== 'open';

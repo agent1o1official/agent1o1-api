@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Resend\ResendClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -36,7 +36,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      *
      * @param  array<string, mixed>  $config
      */
-    protected function resendClient(Run $run, array $config): ResendClient
+    protected function resendClient(RunContext $run, array $config): ResendClient
     {
         return ResendClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -51,7 +51,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function resend(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = [], array $headers = []): mixed
+    protected function resend(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = [], array $headers = []): mixed
     {
         $response = $this->resendClient($run, $config)->send($method, $path, $query, $body, $headers);
 
@@ -75,7 +75,7 @@ abstract class AbstractResendNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit): array
     {
         $records = [];
 

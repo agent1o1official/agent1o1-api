@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\ZohoMail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\ZohoMail\ZohoMailClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
@@ -44,7 +44,7 @@ abstract class AbstractZohoMailNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function mail(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function mail(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->mailRaw($run, $config, $method, $path, $query, $body);
 
@@ -61,7 +61,7 @@ abstract class AbstractZohoMailNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>|null  $body
      * @return array<string, mixed>
      */
-    protected function account(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function account(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         return $this->mail($run, $config, $method, 'accounts/'.$this->accountId($run, $config).$path, $query, $body);
     }
@@ -73,7 +73,7 @@ abstract class AbstractZohoMailNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function accountId(Run $run, array $config): string
+    protected function accountId(RunContext $run, array $config): string
     {
         $set = trim((string) ($this->resolveCredentialData($run, $config)['account_id'] ?? ''));
 
@@ -91,7 +91,7 @@ abstract class AbstractZohoMailNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function mailRaw(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function mailRaw(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zohoApp($this->resolveCredentialData($run, $config), 'mail');
 
@@ -113,7 +113,7 @@ abstract class AbstractZohoMailNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit): array
     {
         $records = [];
         $account = $this->accountId($run, $config);

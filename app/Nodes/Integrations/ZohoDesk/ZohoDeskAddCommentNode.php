@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Comment', 'Adds a comment to a ticket: private for the team, or public so the customer sees it.', ActionEffect::External)]
 class ZohoDeskAddCommentNode extends AbstractZohoDeskNode
@@ -19,7 +19,7 @@ class ZohoDeskAddCommentNode extends AbstractZohoDeskNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'ticket_id', 'The ticket');
         $comment = $this->desk($run, $config, 'POST', "/tickets/{$id}/comments", [], ['content' => $this->requiredString($config, 'content', 'The comment'), 'isPublic' => (bool) ($config['public'] ?? false), 'contentType' => 'plainText']);

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Items', 'Lists the items of a board, newest first, optionally only one group\'s. Each item\'s column values are keyed by column title and by id.', ActionEffect::Read)]
 class MondayListItemsNode extends AbstractMondayNode
@@ -19,7 +19,7 @@ class MondayListItemsNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $group = filled($config['group_id'] ?? null) ? $this->shortId($config, 'group_id', 'The group') : null;
         $items = $this->readItems($run, $config, $this->numericId($config, 'board_id', 'The board'), $group, '__creation_log__', $this->limit($config, 50));

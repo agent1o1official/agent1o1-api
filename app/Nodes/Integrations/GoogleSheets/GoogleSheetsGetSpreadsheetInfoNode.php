@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Spreadsheet Info', 'Returns a spreadsheet\'s title, link and the list of its tabs.', ActionEffect::Read)]
 class GoogleSheetsGetSpreadsheetInfoNode extends AbstractGoogleSheetsNode
@@ -17,7 +17,7 @@ class GoogleSheetsGetSpreadsheetInfoNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $spreadsheet = $this->get($run, $this->spreadsheetPath($config), $config, [
             'fields' => 'spreadsheetId,spreadsheetUrl,properties(title,locale,timeZone),sheets.properties(sheetId,title,index,gridProperties(rowCount,columnCount))',

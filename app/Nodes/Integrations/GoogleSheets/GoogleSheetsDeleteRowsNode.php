@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Rows', 'Removes rows from a tab and shifts the rows below up.', ActionEffect::Destructive)]
 class GoogleSheetsDeleteRowsNode extends AbstractGoogleSheetsNode
@@ -20,7 +20,7 @@ class GoogleSheetsDeleteRowsNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $startRow = max(1, (int) $config['start_row']);
         $rowCount = max(1, (int) ($config['row_count'] ?? 1));

@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 /**
@@ -46,7 +46,7 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
     /**
      * The files in the trash now, most recently changed first.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $trashed = $this->fileQuery([...$config, 'query' => '', 'include_trashed' => true]);
 
@@ -71,7 +71,7 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
     /**
      * The files trashed or deleted since the last poll.
      */
-    public function pollSince(Run $run, array $config, ?array $state): array
+    public function pollSince(RunContext $run, array $config, ?array $state): array
     {
         $token = $state['page_token'] ?? null;
 
@@ -163,7 +163,7 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
         ];
     }
 
-    private function startToken(Run $run, array $config): string
+    private function startToken(RunContext $run, array $config): string
     {
         $token = $this->get($run, '/changes/startPageToken', $config, ['supportsAllDrives' => 'true'])['startPageToken'] ?? null;
 
@@ -181,7 +181,7 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
     /**
      * The file as it is.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return $item;
     }
@@ -189,7 +189,7 @@ class GoogleDriveListTrashedFilesNode extends AbstractGoogleDriveNode implements
     /**
      * A trashed file, for the sample in the editor.
      */
-    public function triggerSampleItems(Run $run, array $config): array
+    public function triggerSampleItems(RunContext $run, array $config): array
     {
         return [[
             'id' => 'example-file-id',

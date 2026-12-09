@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Me', 'Reads the connected Airtable user and the scopes of the token. Checks the connection works.', ActionEffect::Read)]
 class AirtableGetMeNode extends AbstractAirtableNode
@@ -14,7 +14,7 @@ class AirtableGetMeNode extends AbstractAirtableNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $me = $this->airtable($run, $config, 'GET', '/meta/whoami');
 

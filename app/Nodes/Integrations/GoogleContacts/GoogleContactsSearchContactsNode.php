@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Contacts', 'Finds contacts by name, email address or phone number.', ActionEffect::Read)]
 class GoogleContactsSearchContactsNode extends AbstractGoogleContactsNode
@@ -18,7 +18,7 @@ class GoogleContactsSearchContactsNode extends AbstractGoogleContactsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->googleContactsClient($run, $config)->get('/people:searchContacts', [
             'query' => $config['query'],

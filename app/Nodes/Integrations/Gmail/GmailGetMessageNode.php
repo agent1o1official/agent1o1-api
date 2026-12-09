@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Message', 'Retrieves a specific email message by ID.', ActionEffect::Read)]
 class GmailGetMessageNode extends AbstractGmailNode
@@ -17,7 +17,7 @@ class GmailGetMessageNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, "/users/me/messages/{$config['message_id']}", $config);
     }

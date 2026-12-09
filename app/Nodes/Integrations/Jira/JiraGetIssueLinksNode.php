@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Issue Links', 'Lists the issues linked to an issue, and how.', ActionEffect::Read)]
 class JiraGetIssueLinksNode extends AbstractJiraNode
@@ -18,7 +18,7 @@ class JiraGetIssueLinksNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $answer = $this->request($run, $config, 'GET', '/issue/'.rawurlencode($this->issueKey($config)), ['fields' => 'issuelinks']);
 

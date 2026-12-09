@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Agents', 'Lists the support agents, to assign tickets to.', ActionEffect::Read)]
 class ZohoDeskListAgentsNode extends AbstractZohoDeskNode
@@ -14,7 +14,7 @@ class ZohoDeskListAgentsNode extends AbstractZohoDeskNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $agents = $this->listAll($run, $config, '/agents', ['status' => 'ACTIVE'], 200);
 

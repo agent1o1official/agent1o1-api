@@ -2,7 +2,7 @@
 
 namespace App\Contracts;
 
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 
 /**
  * Implemented by every node type that actually does work when the engine
@@ -58,5 +58,5 @@ interface NodeContract
      * @param  array<string, mixed>  $context  Run-scoped execution context (upstream node outputs, run input).
      * @return array<string, mixed>
      */
-    public function execute(Run $run, array $config, array $context): array;
+    public function execute(RunContext $run, array $config, array $context): array;
 }

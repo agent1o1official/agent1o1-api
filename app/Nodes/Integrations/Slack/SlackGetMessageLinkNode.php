@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Message Link', 'Returns the permanent link to a message.', ActionEffect::Read)]
 class SlackGetMessageLinkNode extends AbstractSlackNode
@@ -18,7 +18,7 @@ class SlackGetMessageLinkNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, 'chat.getPermalink', $config, ['channel' => $config['channel'], 'message_ts' => $config['ts']]);
     }

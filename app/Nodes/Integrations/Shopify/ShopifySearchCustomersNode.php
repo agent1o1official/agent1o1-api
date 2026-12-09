@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Customers', 'Finds customers by name, email, phone, tag or city, such as email:ada@example.com or tag:vip.', ActionEffect::Read)]
 class ShopifySearchCustomersNode extends AbstractShopifyNode
@@ -18,7 +18,7 @@ class ShopifySearchCustomersNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->listOutput($run, $config, '/customers/search.json', 'customers', ['query' => $this->requiredString($config, 'query', 'The query')]);
     }

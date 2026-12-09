@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Campaigns', 'Lists email or text campaigns with their status and send time.', ActionEffect::Read)]
 class KlaviyoListCampaignsNode extends AbstractKlaviyoNode
@@ -18,7 +18,7 @@ class KlaviyoListCampaignsNode extends AbstractKlaviyoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = ($config['channel'] ?? 'email') === 'sms' ? 'sms' : 'email';
         $status = (string) ($config['status'] ?? 'any');

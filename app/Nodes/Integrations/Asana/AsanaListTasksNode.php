@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -25,7 +25,7 @@ class AsanaListTasksNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = (string) ($config['status'] ?? 'any');
         $query = ['opt_fields' => self::TASK_FIELDS, 'modified_since' => filled($config['modified_after'] ?? null) ? Carbon::parse((string) $config['modified_after'])->utc()->toIso8601String() : null, 'completed_since' => $status === 'open' ? 'now' : null];

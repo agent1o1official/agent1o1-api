@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Account', 'Reads the connected HubSpot account: its portal id, currency and time zone. Checks the connection works.', ActionEffect::Read)]
 class HubSpotGetAccountNode extends AbstractHubSpotNode
@@ -14,7 +14,7 @@ class HubSpotGetAccountNode extends AbstractHubSpotNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $account = $this->hubspot($run, $config, 'GET', '/account-info/v3/details');
 

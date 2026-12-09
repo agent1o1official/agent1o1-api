@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Get Item', 'Reads one item with its column values, keyed by column title and by id.', ActionEffect::Read)]
@@ -18,7 +18,7 @@ class MondayGetItemNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->monday($run, $config, 'query ($ids: [ID!]) { items(ids: $ids) { '.self::ITEM_FIELDS.' } }', ['ids' => [$this->numericId($config, 'item_id', 'The item')]]);
         $item = (array) (($found['items'] ?? [])[0] ?? throw new RuntimeException('monday.com error: that item was not found, or the token cannot see it.'));

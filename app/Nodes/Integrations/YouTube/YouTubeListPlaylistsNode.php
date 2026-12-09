@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Playlists', 'Lists your playlists, or the public playlists of any channel.', ActionEffect::Read)]
 class YouTubeListPlaylistsNode extends AbstractYouTubeNode
@@ -18,7 +18,7 @@ class YouTubeListPlaylistsNode extends AbstractYouTubeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channelId = trim((string) ($config['channel_id'] ?? ''));
 

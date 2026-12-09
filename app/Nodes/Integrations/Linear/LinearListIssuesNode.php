@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Issues', 'Lists issues, optionally narrowed by team, status, project, priority, labels or assignee.', ActionEffect::Read)]
 class LinearListIssuesNode extends AbstractLinearNode
@@ -19,7 +19,7 @@ class LinearListIssuesNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $orderBy = ($config['order_by'] ?? 'updatedAt') === 'createdAt' ? 'createdAt' : 'updatedAt';
 

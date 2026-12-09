@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Enums\RunStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\DecideAgentActionsRequest;

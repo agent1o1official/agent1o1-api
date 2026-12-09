@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Board', 'Creates a board, with To Do, Doing and Done lists unless you turn that off.', ActionEffect::Write)]
 class TrelloCreateBoardNode extends AbstractTrelloNode
@@ -20,7 +20,7 @@ class TrelloCreateBoardNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $board = $this->trello($run, $config, 'POST', '/boards', [
             'name' => $this->requiredString($config, 'name', 'The name'),

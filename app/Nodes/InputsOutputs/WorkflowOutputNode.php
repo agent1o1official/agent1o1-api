@@ -3,13 +3,13 @@
 namespace App\Nodes\InputsOutputs;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 
 /**
  * One value the workflow returns. A finished run's result is its Output
@@ -83,7 +83,7 @@ class WorkflowOutputNode implements DeclaresEffect, DeclaresOutputSchema, HasIco
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['value' => $config['value'] ?? null];
     }

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Check Campaign Is Ready', 'Runs Mailchimp\'s send checklist on a draft: is it ready to send, and if not, what is missing.', ActionEffect::Read)]
 class MailchimpCheckSendReadinessNode extends AbstractMailchimpNode
@@ -17,7 +17,7 @@ class MailchimpCheckSendReadinessNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->campaignId($config);
         $checklist = (array) $this->mailchimp($run, $config, 'GET', "/campaigns/{$id}/send-checklist");

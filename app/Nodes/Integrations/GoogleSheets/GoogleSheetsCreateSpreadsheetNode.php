@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Services\Workflows\NodeOptions\Sources\GoogleSheetsOptions;
 
 #[Node('Create Spreadsheet', 'Creates a new spreadsheet, optionally with a header row.', ActionEffect::Write)]
@@ -20,7 +20,7 @@ class GoogleSheetsCreateSpreadsheetNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $sheetTitle = trim((string) ($config['sheet_title'] ?? ''));
 

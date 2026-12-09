@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Workspaces\Role;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;

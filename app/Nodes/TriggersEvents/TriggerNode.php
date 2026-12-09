@@ -3,6 +3,7 @@
 namespace App\Nodes\TriggersEvents;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,7 +11,6 @@ use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Enums\Triggers\TriggerNodeType;
-use App\Models\Runs\Run;
 use App\Services\Workflows\ConditionEvaluator;
 
 /**
@@ -72,11 +72,11 @@ abstract class TriggerNode implements DeclaresEffect, DeclaresOutputSchema, HasI
     /**
      * Pass on what started the run.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return [
             'payload' => $context['input'] ?? [],
-            'source' => $run->trigger_type ?? $this->nodeType()->triggerType()->value,
+            'source' => $run->triggerType(),
             'fired_at' => now()->toIso8601String(),
         ];
     }

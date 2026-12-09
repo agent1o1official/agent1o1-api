@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Account', 'Creates a account.', ActionEffect::External)]
 class SalesforceCreateAccountNode extends AbstractSalesforceNode
@@ -26,7 +26,7 @@ class SalesforceCreateAccountNode extends AbstractSalesforceNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = $this->writeFields($config, ['name' => 'Name', 'website' => 'Website', 'industry' => 'Industry', 'phone' => 'Phone', 'type' => 'Type', 'billing_city' => 'BillingCity', 'billing_country' => 'BillingCountry', 'description' => 'Description', 'owner_id' => 'OwnerId']);
         $created = $this->salesforce($run, $config, 'POST', '/sobjects/Account', [], $fields);

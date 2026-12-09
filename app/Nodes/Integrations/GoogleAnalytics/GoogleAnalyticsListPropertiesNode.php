@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\GoogleAnalytics\GoogleAnalyticsAdminClient;
-use App\Models\Runs\Run;
 
 #[Node('List Properties', 'Lists the GA4 properties the account can see.', ActionEffect::Read)]
 class GoogleAnalyticsListPropertiesNode extends AbstractGoogleAnalyticsNode
@@ -15,7 +15,7 @@ class GoogleAnalyticsListPropertiesNode extends AbstractGoogleAnalyticsNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = GoogleAnalyticsAdminClient::for($this->resolveApiCredentials($run, $config))->get('/accountSummaries', ['pageSize' => 200]);
         $properties = [];

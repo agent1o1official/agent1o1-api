@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Labels', 'Lists a board\'s labels.', ActionEffect::Read)]
 class TrelloListLabelsNode extends AbstractTrelloNode
@@ -17,7 +17,7 @@ class TrelloListLabelsNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $labels = $this->trello($run, $config, 'GET', '/boards/'.$this->id($config, 'board_id', 'The board').'/labels', ['limit' => 1000]);
 

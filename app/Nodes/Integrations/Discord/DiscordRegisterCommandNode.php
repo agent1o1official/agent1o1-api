@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Register Slash Command', 'Adds (or updates) a slash command for the bot, in one server (instantly) or everywhere (up to an hour). Choosing it then starts a "Slash command" trigger.', ActionEffect::Write)]
@@ -21,7 +21,7 @@ class DiscordRegisterCommandNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $application = $this->applicationId($run, $config);
         $name = strtolower(trim((string) ($config['name'] ?? '')));

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Subscriber Tags', 'Lists the tags a subscriber has.', ActionEffect::Read)]
 class KitListSubscriberTagsNode extends AbstractKitNode
@@ -17,7 +17,7 @@ class KitListSubscriberTagsNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->subscriberId($run, $config);
         $tags = $this->listAll($run, $config, "/subscribers/{$id}/tags", 'tags', [], 1000);

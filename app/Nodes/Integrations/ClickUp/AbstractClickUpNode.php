@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\ClickUp;
 use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\ClickUp\ClickUpClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -39,7 +39,7 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      *
      * @param  array<string, mixed>  $config
      */
-    protected function clickUpClient(Run $run, array $config): ClickUpClient
+    protected function clickUpClient(RunContext $run, array $config): ClickUpClient
     {
         return ClickUpClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -54,7 +54,7 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function clickup(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function clickup(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         return $this->clickUpClient($run, $config)->request($method, $path, $query, $body);
     }
@@ -66,7 +66,7 @@ abstract class AbstractClickUpNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function clickupResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function clickupResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         return $this->clickUpClient($run, $config)->send($method, $path, $query, $body);
     }

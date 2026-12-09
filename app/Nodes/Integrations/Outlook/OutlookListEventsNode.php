@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Events', 'Lists calendar events between two times (the next 7 days by default).', ActionEffect::Read)]
 class OutlookListEventsNode extends AbstractOutlookNode
@@ -19,7 +19,7 @@ class OutlookListEventsNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $from = now()->parse((string) ($config['time_min'] ?? now()->toIso8601String()))->utc();
         $until = filled($config['time_max'] ?? null) ? now()->parse((string) $config['time_max'])->utc() : $from->copy()->addDays(7);

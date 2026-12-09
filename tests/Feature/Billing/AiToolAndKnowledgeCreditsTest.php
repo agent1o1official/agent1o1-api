@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Contracts\NodeContract;
 use App\Enums\Billing\CreditTransactionType;
@@ -65,7 +66,7 @@ it('charges the tokens an AI node spends when an agent runs it as a tool', funct
             return ['type' => 'object', 'properties' => ['prompt' => ['type' => 'string']]];
         }
 
-        public function execute(Run $run, array $config, array $context): array
+        public function execute(RunContext $run, array $config, array $context): array
         {
             return ['text' => 'answer', 'usage' => ['prompt_tokens' => 1500, 'completion_tokens' => 500]];
         }

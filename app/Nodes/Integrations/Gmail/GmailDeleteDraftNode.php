@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Draft', 'Deletes a draft. This can\'t be undone.', ActionEffect::Destructive)]
 class GmailDeleteDraftNode extends AbstractGmailNode
@@ -17,7 +17,7 @@ class GmailDeleteDraftNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->delete($run, '/users/me/drafts/'.$this->pathId($config, 'draft_id', 'The draft'), $config);
 

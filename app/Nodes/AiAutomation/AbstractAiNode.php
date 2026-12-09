@@ -3,13 +3,13 @@
 namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Ai\Agents\Workspace\AdHocPromptAgent;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Enums\NodeCategory;
 use App\Models\Ai\ModelCatalog;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\Access\SourceId;
@@ -94,14 +94,14 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
      * @param  array<int, mixed>  $attachments  files the model reads with the prompt
      * @return array{text: string, usage: array<string, mixed>}
      */
-    protected function ask(Run $run, array $config, string $instructions, string $prompt, array $attachments = []): array
+    protected function ask(RunContext $run, array $config, string $instructions, string $prompt, array $attachments = []): array
     {
         $agent = new AdHocPromptAgent($instructions);
 
         // No model picked and no legacy override: the workspace's default.
         $slug = filled($config['model_catalog_slug'] ?? null)
             ? $config['model_catalog_slug']
-            : (filled($config['provider'] ?? null) || filled($config['model'] ?? null) ? null : $this->workspaceModels->default($run->workspace_id)?->slug);
+            : (filled($config['provider'] ?? null) || filled($config['model'] ?? null) ? null : $this->workspaceModels->default($run->workspaceId())?->slug);
 
         if ($slug !== null) {
             // The operator's internal models are never offered in the Model
@@ -112,7 +112,7 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
 
             // A step saved before a downgrade must not keep running a model
             // the plan no longer includes.
-            $this->workspaceModels->ensurePlanAllows($run->workspace_id, $slug);
+            $this->workspaceModels->ensurePlanAllows($run->workspaceId(), $slug);
 
             $provider = $this->modelCatalog->providerChain($slug);
             $model = null;
@@ -121,7 +121,7 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
             $model = $config['model'] ?? null;
         }
 
-        [$provider, $model] = $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by, preference: $this->sourceFor($config, $slug));
+        [$provider, $model] = $this->byok->apply($provider, $model, $run->workspaceId(), $run->triggeredById(), preference: $this->sourceFor($config, $slug));
 
         $response = $agent->prompt($prompt, attachments: $attachments, provider: $provider, model: $model);
 
@@ -141,9 +141,9 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
      *
      * @return string|array<string, null>
      */
-    protected function mediaProvider(Run $run, string $kind): string|array
+    protected function mediaProvider(RunContext $run, string $kind): string|array
     {
-        return $this->byok->mediaProvider($kind, $run->workspace_id, $run->triggered_by);
+        return $this->byok->mediaProvider($kind, $run->workspaceId(), $run->triggeredById());
     }
 
     /**
@@ -153,7 +153,7 @@ abstract class AbstractAiNode implements DeclaresEffect, DeclaresOutputSchema, N
      * @param  array<int, mixed>  $attachments
      * @return array{data: array<string, mixed>, usage: array<string, mixed>}
      */
-    protected function askJson(Run $run, array $config, string $instructions, string $prompt, array $attachments = []): array
+    protected function askJson(RunContext $run, array $config, string $instructions, string $prompt, array $attachments = []): array
     {
         $reply = $this->ask($run, $config, $instructions."\n\nReply with a single JSON object and nothing else: no prose before or after it and no code fences.", $prompt, $attachments);
         $data = self::decodeJson($reply['text']);

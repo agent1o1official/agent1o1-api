@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -98,7 +98,7 @@ abstract class AbstractShopifyTriggerNode extends AbstractShopifyNode implements
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $stamp = $this->stamp();
         $result = $this->listAll($run, $config, $this->path(), $this->itemsKey(), $this->encode([

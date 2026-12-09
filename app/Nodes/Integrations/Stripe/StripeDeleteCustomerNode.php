@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Customer', 'Deletes a customer and cancels their subscriptions. This can\'t be undone.', ActionEffect::Destructive)]
 class StripeDeleteCustomerNode extends AbstractStripeNode
@@ -17,7 +17,7 @@ class StripeDeleteCustomerNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $customer = $this->stripeId($config, 'customer_id', 'cus', 'customer id');
         $result = $this->stripe($run, $config, 'DELETE', "/customers/{$customer}");

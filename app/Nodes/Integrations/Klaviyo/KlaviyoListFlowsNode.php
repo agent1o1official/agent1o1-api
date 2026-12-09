@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Flows', 'Lists the account\'s flows (automations) with their status.', ActionEffect::Read)]
 class KlaviyoListFlowsNode extends AbstractKlaviyoNode
@@ -14,7 +14,7 @@ class KlaviyoListFlowsNode extends AbstractKlaviyoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         [$flows] = $this->listAll($run, $config, '/flows', [], 1000, 50);
 

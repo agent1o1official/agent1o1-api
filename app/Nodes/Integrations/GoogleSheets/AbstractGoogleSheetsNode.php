@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleSheets\GoogleSheetsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -58,7 +58,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      *
      * @throws RuntimeException when the spreadsheet has no such tab
      */
-    protected function sheetIdFor(Run $run, array $config, string $tab): int
+    protected function sheetIdFor(RunContext $run, array $config, string $tab): int
     {
         $name = self::tabName($tab);
         $spreadsheet = $this->get($run, $this->spreadsheetPath($config), $config, [
@@ -94,7 +94,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -104,7 +104,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -114,7 +114,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function put(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function put(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'put', $endpoint, $config, $params);
     }
@@ -124,7 +124,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleSheetsClient(Run $run, array $config): GoogleSheetsClient
+    protected function googleSheetsClient(RunContext $run, array $config): GoogleSheetsClient
     {
         return GoogleSheetsClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -136,7 +136,7 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->googleSheetsClient($run, $config);
 

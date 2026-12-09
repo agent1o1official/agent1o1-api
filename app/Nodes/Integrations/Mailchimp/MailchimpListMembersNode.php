@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
 #[Node('List Members', 'Lists the people on an audience, optionally by status or changed since a time.', ActionEffect::Read)]
@@ -22,7 +22,7 @@ class MailchimpListMembersNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = (string) ($config['status'] ?? 'any');
         $members = $this->listAll($run, $config, '/lists/'.$this->listId($config).'/members', 'members', [

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Label', 'Deletes a label and takes it off every message. The messages stay. Built-in labels can\'t be deleted.', ActionEffect::Destructive)]
 class GmailDeleteLabelNode extends AbstractGmailNode
@@ -17,7 +17,7 @@ class GmailDeleteLabelNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->delete($run, '/users/me/labels/'.$this->pathId($config, 'label_id', 'The label'), $config);
 

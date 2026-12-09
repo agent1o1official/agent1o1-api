@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Unpin All Messages', 'Unpins every pinned message in a chat.', ActionEffect::Write)]
 class TelegramUnpinAllChatMessagesNode extends AbstractTelegramNode
@@ -21,7 +21,7 @@ class TelegramUnpinAllChatMessagesNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
 

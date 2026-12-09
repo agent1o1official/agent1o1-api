@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Stats;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Billing\Subscription;
 use App\Models\Runs\Run;

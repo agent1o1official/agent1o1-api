@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Issue Link', 'Removes a link between two issues.', ActionEffect::Destructive)]
 class JiraDeleteIssueLinkNode extends AbstractJiraNode
@@ -18,7 +18,7 @@ class JiraDeleteIssueLinkNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->requiredString($config, 'link_id', 'The link id');
 

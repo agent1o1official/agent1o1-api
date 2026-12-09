@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**
@@ -37,7 +37,7 @@ abstract class AbstractZohoCampaignsSubscriberTriggerNode extends AbstractZohoCa
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->key($config, 'list_key', 'The mailing list');
         $subscribers = $this->listAll($run, $config, 'getlistsubscribers', 'list_of_details', ['listkey' => $list, 'status' => $this->status(), 'sort' => 'desc'], $this->limit($config, 50));

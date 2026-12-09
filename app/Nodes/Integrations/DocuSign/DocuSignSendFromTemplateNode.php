@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send Template for Signature', 'Sends one of your DocuSign templates to the people who must sign it, filling each role with a name and email.', ActionEffect::External)]
@@ -23,7 +23,7 @@ class DocuSignSendFromTemplateNode extends AbstractDocuSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $templateId = trim((string) ($config['template_id'] ?? ''));
 

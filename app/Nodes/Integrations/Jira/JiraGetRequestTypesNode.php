@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Request Types', 'Lists the kinds of request a service desk takes.', ActionEffect::Read)]
 class JiraGetRequestTypesNode extends AbstractJiraNode
@@ -18,7 +18,7 @@ class JiraGetRequestTypesNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $types = $this->listDeskPages($run, $config, '/servicedesk/'.rawurlencode($this->requiredString($config, 'service_desk', 'The service desk')).'/requesttype', [], 200);
 

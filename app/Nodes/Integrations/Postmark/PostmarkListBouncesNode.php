@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Postmark;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Bounces', 'Lists the bounces, newest first, by type or time. As a trigger it starts the flow for each new bounce.', ActionEffect::Read)]
@@ -27,7 +27,7 @@ class PostmarkListBouncesNode extends AbstractPostmarkNode implements SupportsTr
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $type = (string) ($config['type'] ?? 'any');
 

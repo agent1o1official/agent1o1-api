@@ -5,10 +5,10 @@ namespace App\Nodes\Integrations\Outlook;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use App\Nodes\Integrations\Outlook\Concerns\ReadsOutlookEvents;
 use Carbon\CarbonImmutable;
@@ -42,7 +42,7 @@ class OutlookListUpcomingEventsNode extends AbstractOutlookNode implements Sched
      */
     private const int LATE_GRACE_SECONDS = 120;
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $now = CarbonImmutable::now();
         $events = $this->eventsBetween($run, $config, $now->subSeconds(self::LATE_GRACE_SECONDS), $now->addHours(self::LOOKAHEAD_HOURS), (int) ($config['max_results'] ?? 50));
@@ -78,7 +78,7 @@ class OutlookListUpcomingEventsNode extends AbstractOutlookNode implements Sched
     /**
      * The event, with how long until it starts.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         $start = $this->eventStart($item);
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send WhatsApp Message', 'Sends a WhatsApp message through Twilio. Outside a 24-hour conversation WhatsApp only allows approved templates (use Content SID).', ActionEffect::External, type: 'twilio_send_whatsapp')]
@@ -24,7 +24,7 @@ class TwilioSendWhatsAppNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $to = 'whatsapp:'.preg_replace('/^whatsapp:/', '', $this->phone($config['to'] ?? null, 'To', allowChannel: true));
         [$from, $service] = $this->sender($config, whatsapp: true);

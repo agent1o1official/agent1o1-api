@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Mailing List', 'Creates a mailing list with its own address (mail sent to the address goes to every member).', ActionEffect::Write)]
 class MailgunCreateMailingListNode extends AbstractMailgunNode
@@ -20,7 +20,7 @@ class MailgunCreateMailingListNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $address = $this->email($config, 'address');
         $level = in_array($config['access_level'] ?? 'readonly', ['readonly', 'members', 'everyone'], true) ? ($config['access_level'] ?? 'readonly') : 'readonly';

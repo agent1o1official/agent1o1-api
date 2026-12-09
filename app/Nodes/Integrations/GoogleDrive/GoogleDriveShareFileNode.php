@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Share File', 'Gives a person, or anyone with the link, access to a file or folder.', ActionEffect::External)]
 class GoogleDriveShareFileNode extends AbstractGoogleDriveNode
@@ -29,7 +29,7 @@ class GoogleDriveShareFileNode extends AbstractGoogleDriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $type = (string) ($config['type'] ?? 'user');
         $email = trim((string) ($config['email'] ?? ''));

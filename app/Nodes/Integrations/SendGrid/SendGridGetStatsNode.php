@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -21,7 +21,7 @@ class SendGridGetStatsNode extends AbstractSendGridNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $start = filled($config['start_date'] ?? null) ? Carbon::parse((string) $config['start_date']) : now()->subDays(7);
         $end = filled($config['end_date'] ?? null) ? Carbon::parse((string) $config['end_date']) : now();

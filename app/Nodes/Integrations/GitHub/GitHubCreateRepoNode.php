@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Repo', 'Creates a new repository for the authenticated user or an organization.', ActionEffect::Write)]
 class GitHubCreateRepoNode extends AbstractGitHubNode
@@ -21,7 +21,7 @@ class GitHubCreateRepoNode extends AbstractGitHubNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $endpoint = isset($config['owner']) ? "/orgs/{$config['owner']}/repos" : '/user/repos';
 

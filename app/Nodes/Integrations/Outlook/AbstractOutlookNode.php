@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Outlook\OutlookClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
@@ -30,7 +30,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $query
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $query = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $query = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $query);
     }
@@ -40,7 +40,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $body
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $body = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $body = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $body);
     }
@@ -50,7 +50,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $body
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $body = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $body = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $body);
     }
@@ -87,7 +87,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config): array
+    protected function delete(RunContext $run, string $endpoint, array $config): array
     {
         return $this->call($run, 'delete', $endpoint, $config, []);
     }
@@ -100,7 +100,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->outlookClient($run, $config);
 
@@ -122,7 +122,7 @@ abstract class AbstractOutlookNode implements ChecksConnectorCredential, Declare
      *
      * @param  array<string, mixed>  $config
      */
-    protected function outlookClient(Run $run, array $config): OutlookClient
+    protected function outlookClient(RunContext $run, array $config): OutlookClient
     {
         return OutlookClient::for($this->resolveApiCredentials($run, $config))
             ->withoutAcceptHeader()

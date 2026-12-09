@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\MicrosoftTeams;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\MicrosoftTeams\MicrosoftTeamsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -35,7 +35,7 @@ abstract class AbstractMicrosoftTeamsNode implements DeclaresEffect, DeclaresOut
      *
      * @param  array<string, mixed>  $config
      */
-    protected function microsoftTeamsClient(Run $run, array $config): MicrosoftTeamsClient
+    protected function microsoftTeamsClient(RunContext $run, array $config): MicrosoftTeamsClient
     {
         return MicrosoftTeamsClient::for($this->resolveApiCredentials($run, $config));
     }

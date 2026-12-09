@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleContacts\GoogleContactsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -35,7 +35,7 @@ abstract class AbstractGoogleContactsNode implements ChecksConnectorCredential, 
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleContactsClient(Run $run, array $config): GoogleContactsClient
+    protected function googleContactsClient(RunContext $run, array $config): GoogleContactsClient
     {
         return GoogleContactsClient::for($this->resolveApiCredentials($run, $config));
     }

@@ -2,9 +2,9 @@
 
 namespace App\Services\Billing;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Billing\CreditGrantSource;
 use App\Enums\Notifications\AlertSeverity;
-use App\Enums\RunStatus;
 use App\Exceptions\CostLimitReachedException;
 use App\Exceptions\RunBudgetExceededException;
 use App\Models\Ai\AiCallEvent;

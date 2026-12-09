@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDocs;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Document', 'Fetches the contents of a Google Doc.', ActionEffect::Read)]
 class GoogleDocsGetDocumentNode extends AbstractGoogleDocsNode
@@ -17,7 +17,7 @@ class GoogleDocsGetDocumentNode extends AbstractGoogleDocsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, "/documents/{$config['document_id']}", $config);
     }

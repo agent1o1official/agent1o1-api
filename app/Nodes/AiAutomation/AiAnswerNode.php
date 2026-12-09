@@ -4,8 +4,8 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\UntrustedContent;
@@ -63,7 +63,7 @@ class AiAnswerNode extends AbstractAiNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $question = $this->requiredText($config, 'question', 'The question');
         $provided = trim((string) ($config['context'] ?? ''));
@@ -76,7 +76,7 @@ class AiAnswerNode extends AbstractAiNode
 
         if ((bool) ($config['use_knowledge_base'] ?? true)) {
             $hits = $this->knowledgeBase->search(
-                Workspace::query()->findOrFail($run->workspace_id),
+                Workspace::query()->findOrFail($run->workspaceId()),
                 $question,
                 filled($config['collection'] ?? null) ? trim((string) $config['collection']) : null,
                 max(1, min(10, (int) ($config['max_sources'] ?? 5))),

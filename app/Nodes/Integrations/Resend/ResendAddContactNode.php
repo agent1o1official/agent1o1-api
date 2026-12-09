@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add or Update Contact', 'Adds a contact to an audience, or updates them if their email is already there. Safe to run twice.', ActionEffect::External)]
 class ResendAddContactNode extends AbstractResendNode
@@ -21,7 +21,7 @@ class ResendAddContactNode extends AbstractResendNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $audience = $this->pathPart($config, 'audience_id', 'The audience');
         $email = $this->email($config);

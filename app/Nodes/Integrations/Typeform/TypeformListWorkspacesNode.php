@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Workspaces', 'Lists the account\'s workspaces with their form counts.', ActionEffect::Read)]
 class TypeformListWorkspacesNode extends AbstractTypeformNode
@@ -17,7 +17,7 @@ class TypeformListWorkspacesNode extends AbstractTypeformNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $result = (array) $this->typeform($run, $config, 'GET', '/workspaces', query: ['page_size' => $this->limit($config, 50, 200)]);
         $items = array_values(array_filter((array) ($result['items'] ?? []), 'is_array'));

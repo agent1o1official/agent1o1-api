@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Postmark;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Received Emails', 'Lists emails received by the server\'s inbound address, newest first. As a trigger it starts the flow for each email that arrives, with its body and attachments.', ActionEffect::Read)]
@@ -27,7 +27,7 @@ class PostmarkListInboundMessagesNode extends AbstractPostmarkNode implements Su
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $messages = $this->listAll($run, $config, '/messages/inbound', 'InboundMessages', [
             'fromemail' => filled($config['from_email'] ?? null) ? trim((string) $config['from_email']) : null,
@@ -54,7 +54,7 @@ class PostmarkListInboundMessagesNode extends AbstractPostmarkNode implements Su
     /**
      * The list has no bodies: read the message itself.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return [...$item, ...$this->inbound((array) $this->postmark($run, $config, 'GET', '/messages/inbound/'.rawurlencode((string) ($item['id'] ?? '')).'/details'))];
     }

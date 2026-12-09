@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Servers', 'Lists the servers the bot is in, with their member counts.', ActionEffect::Read)]
 class DiscordListGuildsNode extends AbstractDiscordNode
@@ -17,7 +17,7 @@ class DiscordListGuildsNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guilds = array_values(array_filter((array) $this->discord($run, $config, 'GET', '/users/@me/guilds', query: ['limit' => $this->limit($config, 100, 200), 'with_counts' => 'true']), 'is_array'));
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Channel Info', 'Reads a channel: its name, topic, purpose and member count.', ActionEffect::Read)]
 class SlackGetChannelInfoNode extends AbstractSlackNode
@@ -17,7 +17,7 @@ class SlackGetChannelInfoNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, 'conversations.info', $config, ['channel' => $config['channel'], 'include_num_members' => 'true']);
     }

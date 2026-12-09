@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get List', 'Reads a list with its statuses, which Create Task and Update Task take by name.', ActionEffect::Read)]
 class ClickUpGetListNode extends AbstractClickUpNode
@@ -22,7 +22,7 @@ class ClickUpGetListNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->clickup($run, $config, 'GET', '/list/'.$this->numericId($config, 'list_id', 'The list'));
 

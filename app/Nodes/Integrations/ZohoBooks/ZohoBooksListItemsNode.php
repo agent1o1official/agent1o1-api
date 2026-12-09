@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Items', 'Lists the products and services you sell.', ActionEffect::Read)]
 class ZohoBooksListItemsNode extends AbstractZohoBooksNode
@@ -18,7 +18,7 @@ class ZohoBooksListItemsNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $items = $this->listAll($run, $config, '/items', 'items', array_filter([
             'name_contains' => filled($config['search'] ?? null) ? trim((string) $config['search']) : null,

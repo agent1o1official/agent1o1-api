@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Task', 'Adds a task to a project, optionally assigned and with dates.', ActionEffect::External)]
 class ZohoProjectsCreateTaskNode extends AbstractZohoProjectsNode
@@ -24,7 +24,7 @@ class ZohoProjectsCreateTaskNode extends AbstractZohoProjectsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $project = $this->numericId($config, 'project_id', 'The project');
         $owner = $this->optionalId($config, 'owner_id', 'The assignee');

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Users', 'Lists the people of the Jira site, or finds some by name or email.', ActionEffect::Read)]
 class JiraListUsersNode extends AbstractJiraNode
@@ -20,7 +20,7 @@ class JiraListUsersNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $limit = $this->limit($config, 50, 500);
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleContacts;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Contact', 'Changes a contact. Fields you leave empty stay as they are; an email or phone you set replaces the old ones.', ActionEffect::Write)]
@@ -19,7 +19,7 @@ class GoogleContactsUpdateContactNode extends AbstractGoogleContactsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $path = $this->personPath($config['resource_name']);
         $body = $this->personBody($config);

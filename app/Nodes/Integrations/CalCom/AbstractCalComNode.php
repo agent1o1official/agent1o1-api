@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\CalCom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\CalCom\CalComClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -37,7 +37,7 @@ abstract class AbstractCalComNode implements DeclaresEffect, DeclaresOutputSchem
      *
      * @param  array<string, mixed>  $config
      */
-    protected function calComClient(Run $run, array $config): CalComClient
+    protected function calComClient(RunContext $run, array $config): CalComClient
     {
         return CalComClient::for($this->resolveApiCredentials($run, $config));
     }

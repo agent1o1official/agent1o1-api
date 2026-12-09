@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send Template for Signature', 'Sends one of your Dropbox Sign templates, with its signature fields already placed, to the people filling each role.', ActionEffect::External)]
@@ -23,7 +23,7 @@ class DropboxSignSendFromTemplateNode extends AbstractDropboxSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $templateId = trim((string) ($config['template_id'] ?? ''));
 

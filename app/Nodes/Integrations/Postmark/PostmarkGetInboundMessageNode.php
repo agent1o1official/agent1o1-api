@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Received Email', 'Reads one received email: sender, recipients, text, HTML, the reply without the quoted history, and attachment details.', ActionEffect::Read)]
 class PostmarkGetInboundMessageNode extends AbstractPostmarkNode
@@ -17,7 +17,7 @@ class PostmarkGetInboundMessageNode extends AbstractPostmarkNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->inbound((array) $this->postmark($run, $config, 'GET', '/messages/inbound/'.$this->pathPart($config, 'message_id', 'The message id').'/details'));
     }

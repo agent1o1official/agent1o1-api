@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleForms;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Add Question', 'Adds a question to a form: text, choice, scale, date or time. Goes at the end unless you give a position.', ActionEffect::Write)]
@@ -39,7 +39,7 @@ class GoogleFormsAddQuestionNode extends AbstractGoogleFormsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $title = trim((string) ($config['title'] ?? ''));
 

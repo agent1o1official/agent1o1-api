@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Forms', 'Lists the account\'s forms and landing pages.', ActionEffect::Read)]
 class KitListFormsNode extends AbstractKitNode
@@ -18,7 +18,7 @@ class KitListFormsNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $type = (string) ($config['type'] ?? 'all');
         $forms = $this->listAll($run, $config, '/forms', 'forms', ['type' => $type !== 'all' && $type !== '' ? $type : null, 'status' => $config['status'] ?? 'active'], 1000);

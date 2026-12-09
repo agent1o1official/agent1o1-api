@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSlides;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Str;
 
 #[Node('Add Slide', 'Adds a slide at the end, with a title and body text.', ActionEffect::Write)]
@@ -32,7 +32,7 @@ class GoogleSlidesAddSlideNode extends AbstractGoogleSlidesNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $layout = array_key_exists((string) ($config['layout'] ?? ''), self::LAYOUTS) ? (string) $config['layout'] : 'TITLE_AND_BODY';
         $slideId = 'slide_'.Str::lower(Str::random(10));

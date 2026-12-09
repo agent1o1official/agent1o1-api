@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Registrants', 'Lists who has registered for a meeting, by whether they are approved, pending or denied.', ActionEffect::Read)]
 class ZoomListRegistrantsNode extends AbstractZoomNode
@@ -19,7 +19,7 @@ class ZoomListRegistrantsNode extends AbstractZoomNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = in_array($config['status'] ?? 'approved', ['approved', 'pending', 'denied'], true) ? $config['status'] ?? 'approved' : 'approved';
 

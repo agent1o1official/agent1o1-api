@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Subscribers', 'Lists the people on a mailing list, newest first, by status.', ActionEffect::Read)]
 class ZohoCampaignsListSubscribersNode extends AbstractZohoCampaignsNode
@@ -19,7 +19,7 @@ class ZohoCampaignsListSubscribersNode extends AbstractZohoCampaignsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->key($config, 'list_key', 'The mailing list');
         $subscribers = $this->listAll($run, $config, 'getlistsubscribers', 'list_of_details', ['listkey' => $list, 'status' => in_array($config['status'] ?? null, ['active', 'unsub', 'bounce', 'spam'], true) ? $config['status'] : 'active', 'sort' => 'desc'], $this->limit($config, 50));

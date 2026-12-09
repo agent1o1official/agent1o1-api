@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Subscription', 'Subscribes a customer to a price.', ActionEffect::External)]
 class StripeCreateSubscriptionNode extends AbstractStripeNode
@@ -23,7 +23,7 @@ class StripeCreateSubscriptionNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->stripe($run, $config, 'POST', '/subscriptions', [
             'customer' => $this->stripeId($config, 'customer_id', 'cus', 'customer id'),

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Slack;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Send Message Only One Person Sees', 'Posts a message in a channel that only one person can see.', ActionEffect::External)]
 class SlackSendEphemeralMessageNode extends AbstractSlackNode
@@ -19,7 +19,7 @@ class SlackSendEphemeralMessageNode extends AbstractSlackNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, 'chat.postEphemeral', $config, ['channel' => $config['channel'], 'user' => $config['user'], 'text' => $config['text']]);
     }

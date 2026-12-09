@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Edit Channel', 'Renames a channel or changes its topic, category, slowmode or age restriction. Only what is filled in changes.', ActionEffect::Write)]
 class DiscordEditChannelNode extends AbstractDiscordNode
@@ -23,7 +23,7 @@ class DiscordEditChannelNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = $this->id($config, 'channel_id', 'The channel');
         $nsfw = (string) ($config['nsfw'] ?? 'unchanged');

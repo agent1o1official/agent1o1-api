@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Notion\NotionClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
@@ -47,7 +47,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -57,7 +57,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -67,7 +67,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $params);
     }
@@ -76,7 +76,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config): array
+    protected function delete(RunContext $run, string $endpoint, array $config): array
     {
         return $this->call($run, 'delete', $endpoint, $config, []);
     }
@@ -90,7 +90,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return list<array<string, mixed>>
      */
-    protected function list(Run $run, string $method, string $endpoint, array $config, array $params, int $limit): array
+    protected function list(RunContext $run, string $method, string $endpoint, array $config, array $params, int $limit): array
     {
         $results = [];
         $cursor = null;
@@ -183,7 +183,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @param  list<array<string, mixed>>  $blocks
      */
-    protected function appendInChunks(Run $run, string $parentId, array $config, array $blocks, ?string $after = null): void
+    protected function appendInChunks(RunContext $run, string $parentId, array $config, array $blocks, ?string $after = null): void
     {
         foreach (array_chunk($blocks, self::APPEND_LIMIT) as $chunk) {
             $response = $this->patch($run, "/blocks/{$parentId}/children", $config, array_filter(['children' => $chunk, 'after' => $after], fn (mixed $value): bool => $value !== null));
@@ -217,7 +217,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function databaseOfPage(Run $run, array $page, array $config): array
+    protected function databaseOfPage(RunContext $run, array $page, array $config): array
     {
         $databaseId = $page['parent']['database_id'] ?? null;
 
@@ -283,7 +283,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  list<array<string, mixed>>  $sorts
      * @return list<array<string, mixed>>
      */
-    protected function queryDatabase(Run $run, string $databaseId, array $config, array $filter, array $sorts, int $limit): array
+    protected function queryDatabase(RunContext $run, string $databaseId, array $config, array $filter, array $sorts, int $limit): array
     {
         $params = array_filter(['filter' => $filter === [] ? null : $filter, 'sorts' => $sorts === [] ? null : $sorts], fn (mixed $value): bool => $value !== null);
 
@@ -297,7 +297,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  'page'|'database'|null  $object
      * @return list<array<string, mixed>>
      */
-    protected function searchObjects(Run $run, array $config, ?string $object, string $query, string $direction, int $limit): array
+    protected function searchObjects(RunContext $run, array $config, ?string $object, string $query, string $direction, int $limit): array
     {
         $params = array_filter([
             'query' => $query === '' ? null : $query,
@@ -632,7 +632,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      *
      * @param  array<string, mixed>  $config
      */
-    protected function notionClient(Run $run, array $config): NotionClient
+    protected function notionClient(RunContext $run, array $config): NotionClient
     {
         return NotionClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -644,7 +644,7 @@ abstract class AbstractNotionNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->notionClient($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);

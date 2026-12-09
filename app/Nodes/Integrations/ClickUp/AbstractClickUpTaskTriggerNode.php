@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -40,7 +40,7 @@ abstract class AbstractClickUpTaskTriggerNode extends AbstractClickUpNode implem
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = Carbon::now()->subMinutes((int) ($config['changed_within_minutes'] ?? 1440))->utc()->getTimestampMs();
         $limit = $this->limit($config, 50);

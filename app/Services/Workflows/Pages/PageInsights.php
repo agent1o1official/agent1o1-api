@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows\Pages;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\User;
 use App\Models\Workflows\WorkflowPage;
 use App\Models\Workflows\WorkflowPageEvent;

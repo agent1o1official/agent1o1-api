@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\DropboxSign;
 use Agent1o1\Toolbox\Http\BodyFormat;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\DropboxSign\DropboxSignClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Carbon;
@@ -36,7 +36,7 @@ abstract class AbstractDropboxSignNode implements DeclaresEffect, DeclaresOutput
      *
      * @param  array<string, mixed>  $config
      */
-    protected function dropboxSignClient(Run $run, array $config): DropboxSignClient
+    protected function dropboxSignClient(RunContext $run, array $config): DropboxSignClient
     {
         return DropboxSignClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -62,7 +62,7 @@ abstract class AbstractDropboxSignNode implements DeclaresEffect, DeclaresOutput
      *
      * @throws RuntimeException
      */
-    protected function sendWithFiles(Run $run, array $config, string $path, array $fields, array $files): array
+    protected function sendWithFiles(RunContext $run, array $config, string $path, array $fields, array $files): array
     {
         $parts = $this->flatten($fields);
 

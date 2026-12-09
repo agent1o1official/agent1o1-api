@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Updates', 'Lists the updates (comments) on an item, newest first.', ActionEffect::Read)]
 class MondayListUpdatesNode extends AbstractMondayNode
@@ -18,7 +18,7 @@ class MondayListUpdatesNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->monday($run, $config, 'query ($ids: [ID!], $limit: Int) { items(ids: $ids) { updates(limit: $limit) { id text_body created_at creator { name } } } }', ['ids' => [$this->numericId($config, 'item_id', 'The item')], 'limit' => $this->limit($config, 25, 100)]);
         $updates = array_values(array_filter((array) data_get($found, 'items.0.updates', []), 'is_array'));

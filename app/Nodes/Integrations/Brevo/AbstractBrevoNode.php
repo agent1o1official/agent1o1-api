@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Brevo\BrevoClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -39,7 +39,7 @@ abstract class AbstractBrevoNode implements ChecksConnectorCredential, DeclaresE
      *
      * @param  array<string, mixed>  $config
      */
-    protected function brevoClient(Run $run, array $config): BrevoClient
+    protected function brevoClient(RunContext $run, array $config): BrevoClient
     {
         return BrevoClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -53,7 +53,7 @@ abstract class AbstractBrevoNode implements ChecksConnectorCredential, DeclaresE
      *
      * @throws RuntimeException
      */
-    protected function brevo(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function brevo(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         return $this->decode($this->brevoClient($run, $config)->send($method, $path, $query, $body));
     }
@@ -75,7 +75,7 @@ abstract class AbstractBrevoNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $query, int $limit, int $pageSize = 500): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $query, int $limit, int $pageSize = 500): array
     {
         $records = [];
 

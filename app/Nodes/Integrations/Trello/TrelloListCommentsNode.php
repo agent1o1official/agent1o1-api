@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Comments', 'Lists the comments on a card, newest first.', ActionEffect::Read)]
 class TrelloListCommentsNode extends AbstractTrelloNode
@@ -18,7 +18,7 @@ class TrelloListCommentsNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $actions = $this->trello($run, $config, 'GET', '/cards/'.$this->id($config, 'card_id', 'The card').'/actions', ['filter' => 'commentCard', 'limit' => $this->limit($config, 25)]);
         $comments = array_map($this->shapeAction(...), array_values(array_filter($actions, 'is_array')));

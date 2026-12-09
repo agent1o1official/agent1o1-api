@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create List', 'Creates a list in a folder, or straight in a space.', ActionEffect::Write)]
 class ClickUpCreateListNode extends AbstractClickUpNode
@@ -21,7 +21,7 @@ class ClickUpCreateListNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $path = filled($config['folder_id'] ?? null) ? '/folder/'.$this->numericId($config, 'folder_id', 'The folder').'/list' : '/space/'.$this->numericId($config, 'space_id', 'The space').'/list';
         $list = $this->clickup($run, $config, 'POST', $path, [], ['name' => $this->requiredString($config, 'name', 'The name'), 'content' => filled($config['content'] ?? null) ? (string) $config['content'] : null]);

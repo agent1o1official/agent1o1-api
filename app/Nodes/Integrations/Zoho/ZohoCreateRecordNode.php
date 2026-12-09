@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Record (any module)', 'Creates a record in any module, standard or custom, from a JSON map of fields.', ActionEffect::External)]
@@ -19,7 +19,7 @@ class ZohoCreateRecordNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $module = $this->apiName((string) ($config['module'] ?? ''));
         $fields = $this->writeFields($config, []);

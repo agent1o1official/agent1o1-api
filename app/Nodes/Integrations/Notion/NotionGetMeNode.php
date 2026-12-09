@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Connected Account', 'Gets the bot behind the connection, and the workspace it is in.', ActionEffect::Read)]
 class NotionGetMeNode extends AbstractNotionNode
@@ -14,7 +14,7 @@ class NotionGetMeNode extends AbstractNotionNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $bot = $this->get($run, '/users/me', $config);
 

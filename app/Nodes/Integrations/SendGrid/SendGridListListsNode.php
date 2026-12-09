@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Lists', 'Lists the marketing lists with their sizes.', ActionEffect::Read)]
 class SendGridListListsNode extends AbstractSendGridNode
@@ -17,7 +17,7 @@ class SendGridListListsNode extends AbstractSendGridNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = (array) $this->sendgrid($run, $config, 'GET', '/marketing/lists', query: ['page_size' => $this->limit($config, 100, 1000)]);
         $lists = array_map(fn (array $list): array => ['id' => $list['id'] ?? null, 'name' => $list['name'] ?? null, 'contacts' => $list['contact_count'] ?? null], array_values(array_filter((array) ($found['result'] ?? []), 'is_array')));

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Mailing Lists', 'Lists the mailing lists with their subscriber counts, and checks the connection works.', ActionEffect::Read)]
 class ZohoCampaignsListListsNode extends AbstractZohoCampaignsNode
@@ -17,7 +17,7 @@ class ZohoCampaignsListListsNode extends AbstractZohoCampaignsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $lists = $this->listAll($run, $config, 'getmailinglists', 'list_of_details', ['sort' => 'desc'], $this->limit($config, 50));
 

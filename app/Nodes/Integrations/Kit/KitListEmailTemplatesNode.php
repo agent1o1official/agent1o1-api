@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Email Templates', 'Lists the account\'s email templates.', ActionEffect::Read)]
 class KitListEmailTemplatesNode extends AbstractKitNode
@@ -14,7 +14,7 @@ class KitListEmailTemplatesNode extends AbstractKitNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $templates = $this->listAll($run, $config, '/email_templates', 'email_templates', [], 1000);
 

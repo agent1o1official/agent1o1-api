@@ -5,8 +5,8 @@ namespace App\Nodes\Integrations\Twilio;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**
@@ -28,7 +28,7 @@ class TwilioListNewCallsNode extends TwilioListCallsNode implements SupportsTrig
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $calls = array_map($this->shapeCall(...), $this->readCalls($run, [...$config, 'direction' => 'inbound', 'status' => 'any', 'from' => null]));
 

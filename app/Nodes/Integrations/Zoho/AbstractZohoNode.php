@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Zoho\ZohoCrmClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -58,7 +58,7 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
      *
      * @throws RuntimeException
      */
-    protected function zoho(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function zoho(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->zohoResponse($run, $config, $method, $path, $query, $body);
 
@@ -74,7 +74,7 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function zohoResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function zohoResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zoho($this->resolveCredentialData($run, $config));
 
@@ -116,7 +116,7 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function coql(Run $run, array $config, string $select, int $limit): array
+    protected function coql(RunContext $run, array $config, string $select, int $limit): array
     {
         $records = [];
 

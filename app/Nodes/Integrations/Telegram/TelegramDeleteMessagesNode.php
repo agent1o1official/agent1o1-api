@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Delete Messages', 'Deletes up to 100 messages of a chat at once.', ActionEffect::Destructive)]
@@ -24,7 +24,7 @@ class TelegramDeleteMessagesNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
         $ids = array_values(array_unique(array_map('intval', array_filter((array) ($this->decoded($config['message_ids'] ?? null) ?? []), 'is_numeric'))));

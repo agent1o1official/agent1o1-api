@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\GoogleForms;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleForms\GoogleFormsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -29,7 +29,7 @@ abstract class AbstractGoogleFormsNode implements ChecksConnectorCredential, Dec
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleFormsClient(Run $run, array $config): GoogleFormsClient
+    protected function googleFormsClient(RunContext $run, array $config): GoogleFormsClient
     {
         return GoogleFormsClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -121,7 +121,7 @@ abstract class AbstractGoogleFormsNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function fetchForm(Run $run, array $config): array
+    protected function fetchForm(RunContext $run, array $config): array
     {
         return $this->googleFormsClient($run, $config)->get($this->formPath($config));
     }

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Contact', 'Adds a customer contact.', ActionEffect::External)]
 class ZohoDeskCreateContactNode extends AbstractZohoDeskNode
@@ -23,7 +23,7 @@ class ZohoDeskCreateContactNode extends AbstractZohoDeskNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $contact = $this->desk($run, $config, 'POST', '/contacts', [], array_filter([
             'firstName' => filled($config['first_name'] ?? null) ? trim((string) $config['first_name']) : null,

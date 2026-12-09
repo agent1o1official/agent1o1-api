@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Tasks', 'Finds tasks in a workspace by words, assignee, project or status. Asana only offers search on paid plans.', ActionEffect::Read)]
 class AsanaSearchTasksNode extends AbstractAsanaNode
@@ -22,7 +22,7 @@ class AsanaSearchTasksNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = (string) ($config['status'] ?? 'any');
         $tasks = $this->asana($run, $config, 'GET', '/workspaces/'.$this->workspace($run, $config).'/tasks/search', [

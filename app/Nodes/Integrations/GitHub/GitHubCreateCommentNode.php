@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Comment', 'Adds a comment to an issue or pull request.', ActionEffect::External)]
 class GitHubCreateCommentNode extends AbstractGitHubNode
@@ -19,7 +19,7 @@ class GitHubCreateCommentNode extends AbstractGitHubNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $data = $this->post($run, "/repos/{$this->repo($config)}/issues/{$config['issue_number']}/comments", $config, [
             'body' => $config['body'],

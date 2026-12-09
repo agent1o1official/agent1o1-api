@@ -4,7 +4,7 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 
 /**
  * Messages that carry a file. The same search as List Messages with
@@ -15,7 +15,7 @@ use App\Models\Runs\Run;
 #[Trigger('Gmail: New email with attachment', 'Starts the flow when an email with a file attached arrives, with the files listed.')]
 class GmailListMessagesWithAttachmentsNode extends GmailListMessagesNode
 {
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return parent::execute($run, [...$config, 'query' => trim('has:attachment '.($config['query'] ?? ''))], $context);
     }

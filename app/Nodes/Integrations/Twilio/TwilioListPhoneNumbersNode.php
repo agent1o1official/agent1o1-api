@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Phone Numbers', 'Lists the phone numbers of the account, with what each can do and where it sends messages.', ActionEffect::Read)]
 class TwilioListPhoneNumbersNode extends AbstractTwilioNode
@@ -17,7 +17,7 @@ class TwilioListPhoneNumbersNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $numbers = $this->listAll($run, $config, '/IncomingPhoneNumbers.json', 'incoming_phone_numbers', [], $this->limit($config, 50));
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Draft Order', 'Creates a draft order (a quote or invoice) that can be sent to the customer to pay.', ActionEffect::Write)]
 class ShopifyCreateDraftOrderNode extends AbstractShopifyNode
@@ -21,7 +21,7 @@ class ShopifyCreateDraftOrderNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $customer = $this->optionalShopifyId($config, 'customer_id', 'customer id');
 

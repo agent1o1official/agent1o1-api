@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Project', 'Reads a project with its sections.', ActionEffect::Read)]
 class AsanaGetProjectNode extends AbstractAsanaNode
@@ -18,7 +18,7 @@ class AsanaGetProjectNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'project_id', 'The project');
         $project = (array) $this->asana($run, $config, 'GET', "/projects/{$id}", ['opt_fields' => 'name,notes,archived,color,permalink_url,owner.name,due_on,current_status.title'])['data'];

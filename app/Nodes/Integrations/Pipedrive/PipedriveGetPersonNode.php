@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Pipedrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Person', 'Reads a person. Says whether it exists.', ActionEffect::Read)]
 class PipedriveGetPersonNode extends AbstractPipedriveNode
@@ -17,7 +17,7 @@ class PipedriveGetPersonNode extends AbstractPipedriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'record_id', 'The person');
         $response = $this->pipedriveResponse($run, $config, 'GET', "/persons/{$id}");

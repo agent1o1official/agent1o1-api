@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Refund', 'Refunds a payment, in full or in part. Name the payment intent or the charge.', ActionEffect::External)]
@@ -23,7 +23,7 @@ class StripeCreateRefundNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $intent = $this->optionalId($config, 'payment_intent_id', 'pi', 'payment intent id');
         $charge = $this->optionalId($config, 'charge_id', 'ch', 'charge id');

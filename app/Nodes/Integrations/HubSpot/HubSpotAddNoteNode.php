@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Note', 'Logs a note on a contact, company, deal or ticket.', ActionEffect::External)]
 class HubSpotAddNoteNode extends AbstractHubSpotNode
@@ -19,7 +19,7 @@ class HubSpotAddNoteNode extends AbstractHubSpotNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $object = $this->objectOf($config);
         $id = $this->numericId($config, 'record_id', 'The record');

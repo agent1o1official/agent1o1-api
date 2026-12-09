@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Add Contacts to List', 'Adds contacts to a static list.', ActionEffect::Write, type: 'hubspot_add_contacts_to_list')]
@@ -19,7 +19,7 @@ class HubSpotAddToListNode extends AbstractHubSpotNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->numericId($config, 'list_id', 'The list');
         $ids = $config['contact_ids'] ?? [];

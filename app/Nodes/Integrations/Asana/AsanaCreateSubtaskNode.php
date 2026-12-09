@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Subtask', 'Adds a subtask under a task.', ActionEffect::Write)]
 class AsanaCreateSubtaskNode extends AbstractAsanaNode
@@ -21,7 +21,7 @@ class AsanaCreateSubtaskNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'task_id', 'The task');
         $task = (array) $this->asana($run, $config, 'POST', "/tasks/{$id}/subtasks", ['opt_fields' => self::TASK_FIELDS], [

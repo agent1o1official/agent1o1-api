@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\Pipedrive;
 use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Pipedrive\PipedriveClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -40,7 +40,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      *
      * @param  array<string, mixed>  $config
      */
-    protected function pipedriveClient(Run $run, array $config): PipedriveClient
+    protected function pipedriveClient(RunContext $run, array $config): PipedriveClient
     {
         return PipedriveClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -55,7 +55,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      *
      * @throws RuntimeException
      */
-    protected function pipedrive(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function pipedrive(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         return $this->pipedriveClient($run, $config)->request($method, $path, $query, $body);
     }
@@ -67,7 +67,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function pipedriveResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function pipedriveResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         return $this->pipedriveClient($run, $config)->send($method, $path, $query, $body);
     }
@@ -89,7 +89,7 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit): array
     {
         $records = [];
         $start = 0;

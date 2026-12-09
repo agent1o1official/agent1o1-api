@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Send Direct Message', 'Sends a private message to a person. They must share a server with the bot and allow messages from server members.', ActionEffect::External)]
 class DiscordSendDirectMessageNode extends AbstractDiscordNode
@@ -18,7 +18,7 @@ class DiscordSendDirectMessageNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $user = $this->id($config, 'user_id', 'The person');
         $body = $this->messageBody($config);

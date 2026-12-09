@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Subscriptions', 'Lists subscriptions, newest first. Cancelled ones are left out unless you ask for them.', ActionEffect::Read)]
 class StripeListSubscriptionsNode extends AbstractStripeNode
@@ -22,7 +22,7 @@ class StripeListSubscriptionsNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->listOutput($run, $config, '/subscriptions', 'subscriptions', [
             'customer' => $this->optionalId($config, 'customer_id', 'cus', 'customer id'),

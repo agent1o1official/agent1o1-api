@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Remove Reaction', 'Removes the bot\'s reaction, or another person\'s, from a message.', ActionEffect::Write)]
@@ -21,7 +21,7 @@ class DiscordRemoveReactionNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = $this->id($config, 'channel_id', 'The channel');
         $message = $this->id($config, 'message_id', 'The message');

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Task', 'Changes a task\'s name, description, status, priority, due date or assignees. Only what is filled in changes.', ActionEffect::Write)]
@@ -26,7 +26,7 @@ class ClickUpUpdateTaskNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->taskId($config);
         $add = $this->numericIds($config['add_assignee_ids'] ?? [], 'An assignee');

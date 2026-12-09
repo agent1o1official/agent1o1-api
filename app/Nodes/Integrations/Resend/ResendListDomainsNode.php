@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Domains', 'Lists the sending domains and whether each is verified.', ActionEffect::Read)]
 class ResendListDomainsNode extends AbstractResendNode
@@ -14,7 +14,7 @@ class ResendListDomainsNode extends AbstractResendNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = (array) $this->resend($run, $config, 'GET', '/domains');
         $domains = array_map(fn (array $domain): array => ['id' => $domain['id'] ?? null, 'name' => $domain['name'] ?? null, 'status' => $domain['status'] ?? null, 'region' => $domain['region'] ?? null, 'created_at' => $domain['created_at'] ?? null], array_values(array_filter((array) ($found['data'] ?? []), 'is_array')));

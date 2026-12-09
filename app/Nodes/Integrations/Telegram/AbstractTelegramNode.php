@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Telegram\TelegramClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -49,7 +49,7 @@ abstract class AbstractTelegramNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function call(Run $run, array $config, string $method, array $params = []): mixed
+    protected function call(RunContext $run, array $config, string $method, array $params = []): mixed
     {
         $client = TelegramClient::for($this->resolveApiCredentials($run, $config));
         $response = $client->ensureSuccessful($client->method($method, array_filter($params, fn (mixed $value): bool => $value !== null)));

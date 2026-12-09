@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Estimate', 'Creates a draft estimate (quote) for a customer from a list of lines.', ActionEffect::External)]
 class ZohoBooksCreateEstimateNode extends AbstractZohoBooksNode
@@ -22,7 +22,7 @@ class ZohoBooksCreateEstimateNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $estimate = $this->books($run, $config, 'POST', '/estimates', [], array_filter([
             'customer_id' => $this->numericId($config, 'customer_id', 'The customer'),

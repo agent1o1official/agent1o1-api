@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Email Invoice', 'Emails an invoice to the customer, or to the addresses given.', ActionEffect::External)]
 class ZohoBooksEmailInvoiceNode extends AbstractZohoBooksNode
@@ -20,7 +20,7 @@ class ZohoBooksEmailInvoiceNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'invoice_id', 'The invoice');
         $to = array_values(array_filter(array_map(fn (mixed $address): string => $this->email(['email' => $address]), is_array($config['to'] ?? null) ? $config['to'] : preg_split('/[\s,;]+/', (string) ($config['to'] ?? ''), -1, PREG_SPLIT_NO_EMPTY))));

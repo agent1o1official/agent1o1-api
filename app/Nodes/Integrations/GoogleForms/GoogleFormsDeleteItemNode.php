@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleForms;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Delete Question', 'Removes a question (or section) from a form, found by its title, item id or question id. Answers already given to it stay in the responses.', ActionEffect::Destructive)]
@@ -19,7 +19,7 @@ class GoogleFormsDeleteItemNode extends AbstractGoogleFormsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $wanted = trim((string) ($config['item'] ?? ''));
 

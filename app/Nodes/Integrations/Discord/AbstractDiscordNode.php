@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Discord\DiscordClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
@@ -61,7 +61,7 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function discord(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = [], ?string $reason = null, bool $keepNulls = false): mixed
+    protected function discord(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = [], ?string $reason = null, bool $keepNulls = false): mixed
     {
         $token = $this->resolveAccessToken($run, $config);
         $body = $body === null || $keepNulls ? $body : array_filter($body, fn (mixed $value): bool => $value !== null);
@@ -115,7 +115,7 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
      *
      * @throws InvalidArgumentException
      */
-    protected function applicationId(Run $run, array $config): string
+    protected function applicationId(RunContext $run, array $config): string
     {
         $id = trim((string) ($config['application_id'] ?? ''));
 

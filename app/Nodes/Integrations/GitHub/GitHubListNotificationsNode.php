@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Notifications', 'Lists the connected account’s unread notifications.', ActionEffect::Read)]
 class GitHubListNotificationsNode extends AbstractGitHubNode
@@ -19,7 +19,7 @@ class GitHubListNotificationsNode extends AbstractGitHubNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['notifications' => $this->get($run, '/notifications', $config, [
             'all' => ($config['all'] ?? false) ? 'true' : null,

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Bot', 'Gets the bot\'s own id, username and what it can do.', ActionEffect::Read)]
 class TelegramGetMeNode extends AbstractTelegramNode
@@ -14,7 +14,7 @@ class TelegramGetMeNode extends AbstractTelegramNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $bot = (array) $this->call($run, $config, 'getMe');
 

@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Gmail\GmailClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -32,7 +32,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -42,7 +42,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -52,7 +52,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function put(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function put(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'put', $endpoint, $config, $params);
     }
@@ -62,7 +62,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $params);
     }
@@ -73,7 +73,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config): array
+    protected function delete(RunContext $run, string $endpoint, array $config): array
     {
         return $this->call($run, 'delete', $endpoint, $config, []);
     }
@@ -97,7 +97,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      *
      * @param  array<string, mixed>  $config
      */
-    protected function gmailClient(Run $run, array $config): GmailClient
+    protected function gmailClient(RunContext $run, array $config): GmailClient
     {
         return GmailClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -109,7 +109,7 @@ abstract class AbstractGmailNode implements ChecksConnectorCredential, DeclaresE
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->gmailClient($run, $config);
 

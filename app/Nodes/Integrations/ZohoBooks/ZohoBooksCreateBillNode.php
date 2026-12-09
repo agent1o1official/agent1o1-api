@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Bill', 'Records a bill from a vendor, from a list of lines that name an account.', ActionEffect::External)]
 class ZohoBooksCreateBillNode extends AbstractZohoBooksNode
@@ -22,7 +22,7 @@ class ZohoBooksCreateBillNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $bill = $this->books($run, $config, 'POST', '/bills', [], array_filter([
             'vendor_id' => $this->numericId($config, 'vendor_id', 'The vendor'),

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Make Call', 'Phones a number and speaks a message, plays a recording, or runs TwiML or a TwiML URL.', ActionEffect::External)]
@@ -29,7 +29,7 @@ class TwilioMakeCallNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $to = $this->phone($config['to'] ?? null, 'To');
         $from = $this->phone($config['from'] ?? null, 'From');

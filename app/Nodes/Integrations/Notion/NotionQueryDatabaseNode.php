@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Query Database', 'Lists the items of a database, with an optional filter and order.', ActionEffect::Read)]
 class NotionQueryDatabaseNode extends AbstractNotionNode
@@ -20,7 +20,7 @@ class NotionQueryDatabaseNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $items = $this->queryDatabase(
             $run,

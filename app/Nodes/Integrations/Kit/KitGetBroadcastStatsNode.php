@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Broadcast Stats', 'Gets how a sent broadcast did: recipients, opens, clicks and unsubscribes.', ActionEffect::Read)]
 class KitGetBroadcastStatsNode extends AbstractKitNode
@@ -17,7 +17,7 @@ class KitGetBroadcastStatsNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'broadcast_id', 'The broadcast id');
         $stats = (array) data_get((array) $this->kit($run, $config, 'GET', "/broadcasts/{$id}/stats"), 'broadcast.stats', []);

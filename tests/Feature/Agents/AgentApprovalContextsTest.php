@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
@@ -8,7 +9,6 @@ use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Agents\AutonomyMode;
 use App\Enums\Agents\SubagentTaskStatus;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Jobs\Agents\ResumeAgentTurnJob;
 use App\Jobs\Agents\RunSubagentTaskJob;

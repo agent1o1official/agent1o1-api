@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\GoogleCalendar;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Cancelled Events', 'Lists events that were cancelled or deleted lately.', ActionEffect::Read)]
@@ -34,7 +34,7 @@ class GoogleCalendarListCancelledEventsNode extends AbstractGoogleCalendarNode i
      * Cancelled events are only returned when asked for, along with everything
      * else changed in the window; the cancelled ones are picked out.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $events = $this->listEvents($run, [
             ...$config,

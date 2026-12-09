@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Stripe\StripeClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -55,7 +55,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function stripe(Run $run, array $config, string $method, string $path, array $params = [], ?string $idempotencyKey = null): array
+    protected function stripe(RunContext $run, array $config, string $method, string $path, array $params = [], ?string $idempotencyKey = null): array
     {
         $client = $this->stripeClient($run, $config);
         $headers = array_filter([
@@ -76,7 +76,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
     /**
      * @param  array<string, mixed>  $config
      */
-    protected function stripeClient(Run $run, array $config): StripeClient
+    protected function stripeClient(RunContext $run, array $config): StripeClient
     {
         return StripeClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -291,7 +291,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array{items: list<array<string, mixed>>, has_more: bool}
      */
-    protected function listAll(Run $run, array $config, string $path, array $params, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, array $params, int $limit): array
     {
         $items = [];
         $after = null;
@@ -315,7 +315,7 @@ abstract class AbstractStripeNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function listOutput(Run $run, array $config, string $path, string $name, array $params, int $default = 25): array
+    protected function listOutput(RunContext $run, array $config, string $path, string $name, array $params, int $default = 25): array
     {
         $result = $this->listAll($run, $config, $path, $params, $this->limit($config, $default));
 

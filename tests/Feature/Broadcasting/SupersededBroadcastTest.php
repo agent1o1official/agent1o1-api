@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Broadcasting\Channels;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Events\Runs\NodeRunStateChanged;
 use App\Events\Runs\RunStateChanged;
 use App\Models\Runs\NodeRun;

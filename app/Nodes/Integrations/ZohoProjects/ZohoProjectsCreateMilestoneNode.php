@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Milestone', 'Adds a milestone to a project.', ActionEffect::External)]
@@ -22,7 +22,7 @@ class ZohoProjectsCreateMilestoneNode extends AbstractZohoProjectsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $project = $this->numericId($config, 'project_id', 'The project');
         $end = $this->date($config, 'end_date') ?? throw new InvalidArgumentException('The end date is required.');

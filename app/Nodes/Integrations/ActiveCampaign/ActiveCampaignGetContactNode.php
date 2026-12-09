@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Contact', 'Gets a contact by email or id, with their custom fields.', ActionEffect::Read)]
 class ActiveCampaignGetContactNode extends AbstractActiveCampaignNode
@@ -17,7 +17,7 @@ class ActiveCampaignGetContactNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->contactId($run, $config);
         $result = (array) $this->ac($run, $config, 'GET', "/contacts/{$id}");

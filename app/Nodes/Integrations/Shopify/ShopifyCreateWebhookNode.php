@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Webhook', 'Sets up a webhook that posts a topic such as orders/create to an https address.', ActionEffect::Write)]
@@ -19,7 +19,7 @@ class ShopifyCreateWebhookNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $topic = $this->requiredString($config, 'topic', 'The topic');
         $address = $this->requiredString($config, 'address', 'The address');

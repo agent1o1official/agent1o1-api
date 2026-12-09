@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -65,7 +65,7 @@ abstract class AbstractZohoProjectsRecordTriggerNode extends AbstractZohoProject
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = Carbon::now()->subMinutes((int) ($config['changed_within_minutes'] ?? 1440))->utc();
         $stamp = $this->createdOnly() ? 'created_time' : 'last_updated_time';

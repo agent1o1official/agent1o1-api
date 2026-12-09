@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Customers;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\SuperAdmin\SuperAdminAbility;
 use App\Models\Runs\Run;
 use App\Models\SuperAdmin\SuperAdmin;

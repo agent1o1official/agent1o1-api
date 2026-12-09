@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\CalCom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Cancel Booking', 'Cancels a booking and tells the attendees why.', ActionEffect::Destructive)]
@@ -19,7 +19,7 @@ class CalComCancelBookingNode extends AbstractCalComNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = trim((string) ($config['booking_id'] ?? ''));
 

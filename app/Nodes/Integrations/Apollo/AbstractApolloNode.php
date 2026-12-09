@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Apollo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\Apollo\ApolloClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
@@ -27,7 +27,7 @@ abstract class AbstractApolloNode implements DeclaresEffect, DeclaresOutputSchem
      *
      * @param  array<string, mixed>  $config
      */
-    protected function apolloClient(Run $run, array $config): ApolloClient
+    protected function apolloClient(RunContext $run, array $config): ApolloClient
     {
         return ApolloClient::for($this->resolveApiCredentials($run, $config));
     }

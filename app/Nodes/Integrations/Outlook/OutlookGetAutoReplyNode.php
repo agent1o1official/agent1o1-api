@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Automatic Replies', 'Reads the out-of-office setting: whether it is on, its schedule and its messages.', ActionEffect::Read)]
 class OutlookGetAutoReplyNode extends AbstractOutlookNode
@@ -14,7 +14,7 @@ class OutlookGetAutoReplyNode extends AbstractOutlookNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $setting = (array) ($this->get($run, '/me/mailboxSettings/automaticRepliesSetting', $config) ?: []);
 

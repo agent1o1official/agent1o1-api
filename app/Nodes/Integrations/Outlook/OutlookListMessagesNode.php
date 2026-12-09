@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Outlook;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Messages', 'Lists messages in a mail folder (the inbox by default), newest first.', ActionEffect::Read)]
@@ -26,7 +26,7 @@ class OutlookListMessagesNode extends AbstractOutlookNode implements SupportsTri
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = [
             '$top' => min((int) ($config['max_results'] ?? 10), 50),

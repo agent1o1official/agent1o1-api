@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Apollo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Enrich Company', 'Looks a company up from its domain and returns what it does, its industry, headcount, revenue, location and profiles.', ActionEffect::Read)]
@@ -38,7 +38,7 @@ class ApolloEnrichCompanyNode extends AbstractApolloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($config['domain'] ?? '');
 

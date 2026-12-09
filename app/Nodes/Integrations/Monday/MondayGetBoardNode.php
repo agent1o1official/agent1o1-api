@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Get Board', 'Reads a board with its groups and columns (the ids to use when writing values).', ActionEffect::Read)]
@@ -18,7 +18,7 @@ class MondayGetBoardNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->monday($run, $config, 'query ($ids: [ID!]) { boards(ids: $ids) { id name description board_kind state groups { id title color } columns { id title type } } }', ['ids' => [$this->numericId($config, 'board_id', 'The board')]]);
         $board = (array) (($found['boards'] ?? [])[0] ?? throw new RuntimeException('monday.com error: that board was not found, or the token cannot see it.'));

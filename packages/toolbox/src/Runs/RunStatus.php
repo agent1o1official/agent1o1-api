@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace Agent1o1\Toolbox\Runs;
 
 enum RunStatus: string
 {

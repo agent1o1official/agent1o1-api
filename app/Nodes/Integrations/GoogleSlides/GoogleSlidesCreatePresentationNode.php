@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSlides;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Presentation', 'Creates a new presentation.', ActionEffect::Write)]
 class GoogleSlidesCreatePresentationNode extends AbstractGoogleSlidesNode
@@ -17,7 +17,7 @@ class GoogleSlidesCreatePresentationNode extends AbstractGoogleSlidesNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $presentation = $this->googleSlidesClient($run, $config)->post('/presentations', ['title' => $config['title']]);
 

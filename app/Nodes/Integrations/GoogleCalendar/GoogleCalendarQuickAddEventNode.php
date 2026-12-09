@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Quick Add Event', 'Creates an event from a sentence, such as "Lunch with Ada tomorrow at noon".', ActionEffect::Write)]
 class GoogleCalendarQuickAddEventNode extends AbstractGoogleCalendarNode
@@ -18,7 +18,7 @@ class GoogleCalendarQuickAddEventNode extends AbstractGoogleCalendarNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, $this->eventsPath($config).'/quickAdd?'.http_build_query(['text' => (string) $config['text']]), $config);
     }

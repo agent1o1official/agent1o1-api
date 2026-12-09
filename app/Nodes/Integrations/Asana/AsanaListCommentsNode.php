@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Comments', 'Lists the comments on a task, oldest first. Activity entries (a task moved, completed) are left out.', ActionEffect::Read)]
 class AsanaListCommentsNode extends AbstractAsanaNode
@@ -18,7 +18,7 @@ class AsanaListCommentsNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $stories = $this->listAll($run, $config, '/tasks/'.$this->gid($config, 'task_id', 'The task').'/stories', ['opt_fields' => 'type,resource_subtype,text,created_at,created_by.name'], 500);
         $comments = array_values(array_filter($stories, fn (array $story): bool => ($story['type'] ?? '') === 'comment' || ($story['resource_subtype'] ?? '') === 'comment_added'));

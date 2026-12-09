@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Users', 'Lists the people of the workspace, with their emails.', ActionEffect::Read)]
 class LinearListUsersNode extends AbstractLinearNode
@@ -19,7 +19,7 @@ class LinearListUsersNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $filter = array_filter([
             'active' => ($config['include_inactive'] ?? false) === true ? null : ['eq' => true],

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Webhook Endpoint', 'Removes a webhook endpoint.', ActionEffect::Destructive)]
 class StripeDeleteWebhookEndpointNode extends AbstractStripeNode
@@ -17,7 +17,7 @@ class StripeDeleteWebhookEndpointNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $endpoint = $this->stripeId($config, 'endpoint_id', 'we', 'webhook endpoint id');
         $result = $this->stripe($run, $config, 'DELETE', "/webhook_endpoints/{$endpoint}");

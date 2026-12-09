@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Comments', 'Lists the comments on a task, newest first.', ActionEffect::Read)]
 class ClickUpListCommentsNode extends AbstractClickUpNode
@@ -17,7 +17,7 @@ class ClickUpListCommentsNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $comments = array_values(array_filter((array) ($this->clickup($run, $config, 'GET', '/task/'.$this->taskId($config).'/comment')['comments'] ?? []), 'is_array'));
 

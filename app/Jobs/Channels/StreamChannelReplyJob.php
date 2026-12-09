@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Channels;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
-use App\Enums\RunStatus;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Runs\Run;
 use App\Services\Channels\ChannelOutbox;

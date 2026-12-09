@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update List Member', 'Changes a list member\'s name, data or subscription. Only what is filled in changes.', ActionEffect::Write)]
@@ -22,7 +22,7 @@ class MailgunUpdateMemberNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $vars = $this->decoded($config['vars'] ?? null, 'The custom data');
         $subscribed = (string) ($config['subscribed'] ?? 'unchanged');

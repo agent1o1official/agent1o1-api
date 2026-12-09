@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Jobs\System\FailStuckAgentTurnsJob;
 use App\Models\Agents\Agent;
 use App\Models\User;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Issues (JQL)', 'Finds issues with a JQL query.', ActionEffect::Read)]
 class JiraSearchIssuesNode extends AbstractJiraNode
@@ -20,7 +20,7 @@ class JiraSearchIssuesNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = $this->csv($config['fields'] ?? null);
         $issues = $this->searchIssues($run, $config, $this->requiredString($config, 'jql', 'The JQL query'), $this->limit($config, 25, 500), $fields === [] ? null : $fields);

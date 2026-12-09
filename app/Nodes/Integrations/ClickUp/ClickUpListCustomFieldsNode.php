@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Custom Fields', 'Lists the custom fields available on a list, with their ids and types.', ActionEffect::Read)]
 class ClickUpListCustomFieldsNode extends AbstractClickUpNode
@@ -22,7 +22,7 @@ class ClickUpListCustomFieldsNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = array_values(array_filter((array) ($this->clickup($run, $config, 'GET', '/list/'.$this->numericId($config, 'list_id', 'The list').'/field')['fields'] ?? []), 'is_array'));
 

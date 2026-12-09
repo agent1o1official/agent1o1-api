@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\BraveSearch;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\BraveSearch\BraveSearchClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
@@ -29,7 +29,7 @@ abstract class AbstractBraveSearchNode implements DeclaresEffect, DeclaresOutput
      *
      * @param  array<string, mixed>  $config
      */
-    protected function braveSearchClient(Run $run, array $config): BraveSearchClient
+    protected function braveSearchClient(RunContext $run, array $config): BraveSearchClient
     {
         return BraveSearchClient::for($this->resolveApiCredentials($run, $config));
     }

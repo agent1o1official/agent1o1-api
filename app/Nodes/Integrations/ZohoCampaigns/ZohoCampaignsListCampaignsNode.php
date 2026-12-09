@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Campaigns', 'Lists the recent campaigns, newest first, optionally of one status.', ActionEffect::Read)]
 class ZohoCampaignsListCampaignsNode extends AbstractZohoCampaignsNode
@@ -18,7 +18,7 @@ class ZohoCampaignsListCampaignsNode extends AbstractZohoCampaignsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $campaigns = $this->listAll($run, $config, 'recentcampaigns', 'recent_campaigns', [], $this->limit($config, 50));
         $status = in_array($config['status'] ?? null, ['sent', 'draft', 'scheduled'], true) ? $config['status'] : null;

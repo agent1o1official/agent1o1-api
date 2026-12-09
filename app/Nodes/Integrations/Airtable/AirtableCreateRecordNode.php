@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Record', 'Adds a record to a table.', ActionEffect::Write)]
 class AirtableCreateRecordNode extends AbstractAirtableNode
@@ -20,7 +20,7 @@ class AirtableCreateRecordNode extends AbstractAirtableNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $record = $this->airtable($run, $config, 'POST', $this->tablePath($config), [], ['fields' => $this->fields($config), 'typecast' => (bool) ($config['typecast'] ?? true)]);
 

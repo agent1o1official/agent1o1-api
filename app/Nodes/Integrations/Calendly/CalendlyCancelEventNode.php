@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Cancel Event', 'Cancels a booked meeting and tells the invitees why. Calendly may limit this to paid plans.', ActionEffect::Destructive)]
 class CalendlyCancelEventNode extends AbstractCalendlyNode
@@ -18,7 +18,7 @@ class CalendlyCancelEventNode extends AbstractCalendlyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
         $reason = trim((string) ($config['reason'] ?? ''));

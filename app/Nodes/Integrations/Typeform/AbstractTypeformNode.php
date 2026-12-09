@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\Typeform;
 use Agent1o1\Toolbox\Http\ApiCredentials;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Typeform\TypeformClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -48,7 +48,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      *
      * @param  array<string, mixed>  $config
      */
-    protected function typeformClient(Run $run, array $config): TypeformClient
+    protected function typeformClient(RunContext $run, array $config): TypeformClient
     {
         try {
             $data = $this->resolveCredentialData($run, $config);
@@ -64,7 +64,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      *
      * @param  array<string, mixed>  $config
      */
-    protected function host(Run $run, array $config): string
+    protected function host(RunContext $run, array $config): string
     {
         $region = '';
 
@@ -86,7 +86,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function typeform(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function typeform(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         return $this->decode($this->typeformClient($run, $config)->send($method, $path, $query, $body));
     }
@@ -154,7 +154,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function readResponses(Run $run, array $config, string $form, array $query, int $limit): array
+    protected function readResponses(RunContext $run, array $config, string $form, array $query, int $limit): array
     {
         $responses = [];
         $before = null;
@@ -176,7 +176,7 @@ abstract class AbstractTypeformNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $config
      * @return array<string, array{title: string, ref: ?string, type: ?string}>
      */
-    protected function questions(Run $run, array $config, string $form): array
+    protected function questions(RunContext $run, array $config, string $form): array
     {
         $definition = (array) $this->typeform($run, $config, 'GET', "/forms/{$form}");
         $questions = [];

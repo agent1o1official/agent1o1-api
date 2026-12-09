@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Revenue;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Billing\UsagePeriod;
 use App\Models\Referrals\Referral;
 use App\Models\Runs\Run;

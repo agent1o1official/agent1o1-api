@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Download Attachment', 'Downloads a file attached to an issue as base64 (and as text when it is a text file).', ActionEffect::Read)]
@@ -19,7 +19,7 @@ class JiraDownloadAttachmentNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->requiredString($config, 'attachment_id', 'The attachment id');
         $meta = $this->request($run, $config, 'GET', '/attachment/'.rawurlencode($id));

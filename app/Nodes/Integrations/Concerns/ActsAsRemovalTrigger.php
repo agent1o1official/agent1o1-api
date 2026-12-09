@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Services\Triggers\PresenceTracker;
 
 /**
@@ -35,7 +35,7 @@ trait ActsAsRemovalTrigger
     /**
      * The removal as it is.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return $item;
     }
@@ -70,7 +70,7 @@ trait ActsAsRemovalTrigger
      *
      * @return list<array<string, mixed>>
      */
-    public function triggerSampleItems(Run $run, array $config): array
+    public function triggerSampleItems(RunContext $run, array $config): array
     {
         return [[
             'id' => 'example-id',

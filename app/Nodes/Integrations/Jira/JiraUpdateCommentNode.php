@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Update Comment', 'Changes the text of a comment.', ActionEffect::Write)]
 class JiraUpdateCommentNode extends AbstractJiraNode
@@ -20,7 +20,7 @@ class JiraUpdateCommentNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $comment = $this->request($run, $config, 'PUT', '/issue/'.rawurlencode($this->issueKey($config)).'/comment/'.rawurlencode($this->requiredString($config, 'comment_id', 'The comment id')), [], ['body' => JiraAdf::fromMarkdown($this->requiredString($config, 'body', 'The comment'))]);
 

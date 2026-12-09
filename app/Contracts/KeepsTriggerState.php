@@ -2,7 +2,7 @@
 
 namespace App\Contracts;
 
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 
 /**
  * A reader node whose trigger can't be found by reading a list and picking
@@ -32,7 +32,7 @@ interface KeepsTriggerState
      * @param  array<string, mixed>|null  $state  what the last successful poll returned; null on the first
      * @return array{items: list<array<string, mixed>>, state: array<string, mixed>}
      */
-    public function pollSince(Run $run, array $config, ?array $state): array;
+    public function pollSince(RunContext $run, array $config, ?array $state): array;
 
     /**
      * Items shaped like the real ones, for "Fetch sample" in the editor, so a
@@ -41,5 +41,5 @@ interface KeepsTriggerState
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    public function triggerSampleItems(Run $run, array $config): array;
+    public function triggerSampleItems(RunContext $run, array $config): array;
 }

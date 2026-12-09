@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Linear\LinearClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -81,7 +81,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function graphql(Run $run, array $config, string $query, array $variables = []): array
+    protected function graphql(RunContext $run, array $config, string $query, array $variables = []): array
     {
         return LinearClient::for($this->resolveApiCredentials($run, $config))
             ->graphql($query, array_filter($variables, fn (mixed $value): bool => $value !== null));
@@ -96,7 +96,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $variables
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $query, array $variables, string $path, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $query, array $variables, string $path, int $limit): array
     {
         $results = [];
         $cursor = null;
@@ -187,7 +187,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      *
      * @throws InvalidArgumentException when no such record exists
      */
-    protected function resolveId(Run $run, array $config, string $kind, mixed $value, ?string $teamId = null): ?string
+    protected function resolveId(RunContext $run, array $config, string $kind, mixed $value, ?string $teamId = null): ?string
     {
         $value = trim((string) $value);
 
@@ -228,7 +228,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      *
      * @throws InvalidArgumentException when there is no such issue
      */
-    protected function issueId(Run $run, array $config, mixed $issue, string $label = 'The issue'): string
+    protected function issueId(RunContext $run, array $config, mixed $issue, string $label = 'The issue'): string
     {
         $issue = trim((string) $issue);
 
@@ -251,7 +251,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @return list<string>
      */
-    protected function resolveLabelIds(Run $run, array $config, mixed $value, ?string $teamId): array
+    protected function resolveLabelIds(RunContext $run, array $config, mixed $value, ?string $teamId): array
     {
         return array_values(array_filter(array_map(fn (string $label): ?string => $this->resolveId($run, $config, 'label', $label, $teamId), $this->csv($value))));
     }
@@ -261,7 +261,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      *
      * @param  array<string, mixed>  $config
      */
-    protected function teamOfIssue(Run $run, array $config, string $issue): ?string
+    protected function teamOfIssue(RunContext $run, array $config, string $issue): ?string
     {
         $data = $this->graphql($run, $config, 'query($id: String!) { issue(id: $id) { team { id } } }', ['id' => $issue]);
 
@@ -274,7 +274,7 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function issueFilter(Run $run, array $config, ?string $createdSince = null, ?string $updatedSince = null): array
+    protected function issueFilter(RunContext $run, array $config, ?string $createdSince = null, ?string $updatedSince = null): array
     {
         $teamId = $this->resolveId($run, $config, 'team', $config['team'] ?? null);
         $filter = [];

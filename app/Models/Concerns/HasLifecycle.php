@@ -2,7 +2,7 @@
 
 namespace App\Models\Concerns;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Runs\Run;
 use App\Services\Ai\Access\FailureMessage;
 use BackedEnum;

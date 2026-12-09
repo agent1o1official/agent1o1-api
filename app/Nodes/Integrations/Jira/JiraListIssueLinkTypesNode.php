@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Issue Link Types', 'Lists the ways issues can be linked (Blocks, Duplicate, Relates...).', ActionEffect::Read)]
 class JiraListIssueLinkTypesNode extends AbstractJiraNode
@@ -16,7 +16,7 @@ class JiraListIssueLinkTypesNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $types = array_values(array_filter((array) ($this->request($run, $config, 'GET', '/issueLinkType')['issueLinkTypes'] ?? []), 'is_array'));
 

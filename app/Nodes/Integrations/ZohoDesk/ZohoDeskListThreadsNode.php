@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoDesk;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Conversation', 'Lists the messages of a ticket (customer mails, agent replies, forwards), oldest first.', ActionEffect::Read)]
 class ZohoDeskListThreadsNode extends AbstractZohoDeskNode
@@ -18,7 +18,7 @@ class ZohoDeskListThreadsNode extends AbstractZohoDeskNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $threads = $this->listAll($run, $config, '/tickets/'.$this->numericId($config, 'ticket_id', 'The ticket').'/threads', [], $this->limit($config, 50, 200));
 

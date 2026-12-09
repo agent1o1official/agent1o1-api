@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSearchConsole;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Analytics', 'Clicks, impressions, click-through rate and average position, by query, page, country, device or date.', ActionEffect::Read)]
 class GoogleSearchConsoleQuerySearchAnalyticsNode extends AbstractGoogleSearchConsoleNode
@@ -31,7 +31,7 @@ class GoogleSearchConsoleQuerySearchAnalyticsNode extends AbstractGoogleSearchCo
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $asked = array_map('mb_strtolower', preg_split('/[\s,]+/', (string) ($config['dimensions'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: []);
         $dimensions = array_values(array_intersect($asked, self::DIMENSIONS));

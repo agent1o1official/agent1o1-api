@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Task', 'Deletes a task. Asana keeps it in the deleted items for 30 days.', ActionEffect::Destructive)]
 class AsanaDeleteTaskNode extends AbstractAsanaNode
@@ -17,7 +17,7 @@ class AsanaDeleteTaskNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'task_id', 'The task');
 

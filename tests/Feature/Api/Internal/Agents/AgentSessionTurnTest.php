@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Broadcasting\Channels;
 use App\Enums\Agents\AgentMessageRole;
-use App\Enums\RunStatus;
 use App\Events\Agents\AgentTurnChanged;
 use App\Events\Agents\AgentTurnDelta;
 use App\Events\Agents\AgentTurnReasoning;

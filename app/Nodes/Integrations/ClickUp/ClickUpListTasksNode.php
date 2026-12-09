@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Tasks', 'Lists the tasks of a list, optionally only those created or changed after a time, or in certain statuses.', ActionEffect::Read)]
 class ClickUpListTasksNode extends AbstractClickUpNode
@@ -29,7 +29,7 @@ class ClickUpListTasksNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $statuses = array_values(array_filter(array_map(fn (mixed $status): string => trim((string) $status), (array) ($config['statuses'] ?? []))));
         $limit = $this->limit($config, 50);

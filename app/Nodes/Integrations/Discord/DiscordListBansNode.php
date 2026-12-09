@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Bans', 'Lists the people banned from a server, with the reason.', ActionEffect::Read)]
 class DiscordListBansNode extends AbstractDiscordNode
@@ -18,7 +18,7 @@ class DiscordListBansNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $bans = array_values(array_filter((array) $this->discord($run, $config, 'GET', "/guilds/{$guild}/bans", query: ['limit' => $this->limit($config, 100, 1000)]), 'is_array'));

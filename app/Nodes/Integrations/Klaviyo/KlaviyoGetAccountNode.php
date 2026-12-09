@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Account', 'Gets the Klaviyo account: its name, timezone, currency and public key.', ActionEffect::Read)]
 class KlaviyoGetAccountNode extends AbstractKlaviyoNode
@@ -14,7 +14,7 @@ class KlaviyoGetAccountNode extends AbstractKlaviyoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $account = (array) data_get((array) $this->klaviyo($run, $config, 'GET', '/accounts/'), 'data.0', []);
 

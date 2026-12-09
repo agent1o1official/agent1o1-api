@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Rename Workspace', 'Renames a workspace.', ActionEffect::Write)]
 class TypeformRenameWorkspaceNode extends AbstractTypeformNode
@@ -18,7 +18,7 @@ class TypeformRenameWorkspaceNode extends AbstractTypeformNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = rawurlencode($this->requiredString($config, 'workspace_id', 'The workspace'));
         $name = $this->requiredString($config, 'name', 'The new name');

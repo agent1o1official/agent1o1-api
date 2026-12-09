@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Remove Contacts from List', 'Takes up to 150 contacts off a list by email (they stay in Brevo).', ActionEffect::Write)]
 class BrevoRemoveContactsFromListNode extends AbstractBrevoNode
@@ -18,7 +18,7 @@ class BrevoRemoveContactsFromListNode extends AbstractBrevoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $list = $this->numericId($config, 'list_id', 'The list');
         $emails = $this->emailList($config);

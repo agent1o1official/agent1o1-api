@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Search Places', 'Finds businesses and places from a search like “dentists in Leeds”, with their address, phone, website and rating.', ActionEffect::Read)]
@@ -33,7 +33,7 @@ class GoogleMapsSearchPlacesNode extends AbstractGoogleMapsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = trim((string) ($config['query'] ?? ''));
 

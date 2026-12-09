@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Issue', 'Deletes an issue. Without "Delete for good" it goes to Linear\'s trash for a while; with it, it is gone at once.', ActionEffect::Destructive)]
 class LinearDeleteIssueNode extends AbstractLinearNode
@@ -18,7 +18,7 @@ class LinearDeleteIssueNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->issueId($run, $config, $config['issue'] ?? null);
 

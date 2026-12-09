@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Move Task to Section', 'Moves a task to a section of one of its projects.', ActionEffect::Write)]
 class AsanaMoveTaskToSectionNode extends AbstractAsanaNode
@@ -20,7 +20,7 @@ class AsanaMoveTaskToSectionNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'task_id', 'The task');
         $section = $this->gid($config, 'section_id', 'The section');

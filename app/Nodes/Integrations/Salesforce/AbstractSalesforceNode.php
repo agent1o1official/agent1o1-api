@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Salesforce\SalesforceClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -61,7 +61,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      *
      * @throws RuntimeException
      */
-    protected function salesforce(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function salesforce(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->salesforceResponse($run, $config, $method, $path, $query, $body);
 
@@ -78,7 +78,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function salesforceResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function salesforceResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         return $this->salesforceClient($run, $config)->send($method, $path, $query, $body);
     }
@@ -88,7 +88,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      *
      * @param  array<string, mixed>  $config
      */
-    protected function salesforceClient(Run $run, array $config): SalesforceClient
+    protected function salesforceClient(RunContext $run, array $config): SalesforceClient
     {
         $login = app(CrmAccessTokens::class)->salesforce($this->resolveCredentialData($run, $config));
 
@@ -109,7 +109,7 @@ abstract class AbstractSalesforceNode implements ChecksConnectorCredential, Decl
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function query(Run $run, array $config, string $soql, int $limit): array
+    protected function query(RunContext $run, array $config, string $soql, int $limit): array
     {
         $records = [];
         $page = $this->salesforce($run, $config, 'GET', '/query', ['q' => $soql]);

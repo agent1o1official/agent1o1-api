@@ -3,6 +3,7 @@
 namespace App\Nodes\InputsOutputs;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
@@ -10,7 +11,6 @@ use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
 use App\Enums\Workflows\InterfaceFieldType;
-use App\Models\Runs\Run;
 use App\Services\Workflows\WorkflowIo;
 use RuntimeException;
 
@@ -87,7 +87,7 @@ class WorkflowInputNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $value = WorkflowIo::inputValue($config, $context['input'] ?? []);
 

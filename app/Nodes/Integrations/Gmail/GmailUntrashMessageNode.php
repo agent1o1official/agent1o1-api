@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Gmail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Restore Message from Trash', 'Takes a message out of the trash.', ActionEffect::Write)]
 class GmailUntrashMessageNode extends AbstractGmailNode
@@ -17,7 +17,7 @@ class GmailUntrashMessageNode extends AbstractGmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $message = $this->post($run, '/users/me/messages/'.$this->pathId($config, 'message_id', 'The message').'/untrash', $config);
 

@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\ZohoProjects\ZohoProjectsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
@@ -46,7 +46,7 @@ abstract class AbstractZohoProjectsNode implements ChecksConnectorCredential, De
      *
      * @throws RuntimeException
      */
-    protected function projects(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function projects(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->projectsResponse($run, $config, $method, $path, $query, $body);
 
@@ -63,7 +63,7 @@ abstract class AbstractZohoProjectsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function projectsResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function projectsResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $data = $this->resolveCredentialData($run, $config);
         $portal = trim((string) ($data['portal_id'] ?? ''));
@@ -92,7 +92,7 @@ abstract class AbstractZohoProjectsNode implements ChecksConnectorCredential, De
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $query, int $limit): array
     {
         $records = [];
 

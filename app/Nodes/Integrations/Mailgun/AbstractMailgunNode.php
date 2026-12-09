@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Mailgun\MailgunClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -44,7 +44,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function mailgun(Run $run, array $config, string $method, string $path, ?array $form = null, array $query = []): mixed
+    protected function mailgun(RunContext $run, array $config, string $method, string $path, ?array $form = null, array $query = []): mixed
     {
         $response = $this->mailgunResponse($run, $config, $method, $path, $form, $query);
 
@@ -60,7 +60,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>|null  $form
      * @param  array<string, mixed>  $query
      */
-    protected function mailgunResponse(Run $run, array $config, string $method, string $path, ?array $form = null, array $query = []): Response
+    protected function mailgunResponse(RunContext $run, array $config, string $method, string $path, ?array $form = null, array $query = []): Response
     {
         return $this->mailgunClient($run, $config)->sendForm($method, $path, $form, $query);
     }
@@ -72,7 +72,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function mailgunUrl(Run $run, array $config, string $url): mixed
+    protected function mailgunUrl(RunContext $run, array $config, string $url): mixed
     {
         [$key, , $host] = $this->login($run, $config);
 
@@ -91,7 +91,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
     /**
      * @param  array<string, mixed>  $config
      */
-    protected function mailgunClient(Run $run, array $config): MailgunClient
+    protected function mailgunClient(RunContext $run, array $config): MailgunClient
     {
         [$key] = $this->login($run, $config);
 
@@ -103,7 +103,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      *
      * @param  array<string, mixed>  $config
      */
-    private function region(Run $run, array $config): string
+    private function region(RunContext $run, array $config): string
     {
         return $this->login($run, $config)[2] === 'api.eu.mailgun.net' ? 'eu' : 'us';
     }
@@ -116,7 +116,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      *
      * @throws InvalidArgumentException
      */
-    protected function login(Run $run, array $config): array
+    protected function login(RunContext $run, array $config): array
     {
         try {
             $data = $this->resolveCredentialData($run, $config);
@@ -146,7 +146,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      *
      * @throws InvalidArgumentException
      */
-    protected function domain(Run $run, array $config): string
+    protected function domain(RunContext $run, array $config): string
     {
         $domain = $this->login($run, $config)[1];
 
@@ -178,7 +178,7 @@ abstract class AbstractMailgunNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit, int $pageSize = 100, string $key = 'items'): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit, int $pageSize = 100, string $key = 'items'): array
     {
         $records = [];
         $page = (array) $this->mailgun($run, $config, 'GET', $path, query: [...$query, 'limit' => min($pageSize, $limit)]);

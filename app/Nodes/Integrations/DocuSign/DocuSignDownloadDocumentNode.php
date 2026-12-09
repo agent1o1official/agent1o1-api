@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Support\FilePayload;
 
 #[Node('Download Signed Document', 'Downloads the signed document as one PDF, to file in Drive, attach to an email or keep as a record.', ActionEffect::Read)]
@@ -21,7 +21,7 @@ class DocuSignDownloadDocumentNode extends AbstractDocuSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
         $document = $this->docuSignClient($run, $config)->document($this->root($run, $config)."/envelopes/{$id}/documents/combined", ['certificate' => (bool) ($config['include_certificate'] ?? false) ? 'true' : null]);

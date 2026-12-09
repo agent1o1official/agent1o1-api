@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Task', 'Reads a task by id. Says whether it exists.', ActionEffect::Read)]
 class ZohoGetTaskNode extends AbstractZohoNode
@@ -18,7 +18,7 @@ class ZohoGetTaskNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->recordId($config);
         $response = $this->zohoResponse($run, $config, 'GET', "/Tasks/{$id}", ['fields' => implode(',', $this->selectFields($config, self::MODULES['Tasks']))]);

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Custom Field', 'Adds a custom subscriber field.', ActionEffect::Write)]
 class KitCreateCustomFieldNode extends AbstractKitNode
@@ -17,7 +17,7 @@ class KitCreateCustomFieldNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $field = (array) data_get((array) $this->kit($run, $config, 'POST', '/custom_fields', ['label' => $this->requiredString($config, 'label', 'The label')]), 'custom_field', []);
 

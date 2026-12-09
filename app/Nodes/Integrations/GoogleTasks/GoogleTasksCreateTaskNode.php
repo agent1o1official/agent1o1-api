@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Task', 'Adds a task to a task list.', ActionEffect::Write)]
 class GoogleTasksCreateTaskNode extends AbstractGoogleTasksNode
@@ -21,7 +21,7 @@ class GoogleTasksCreateTaskNode extends AbstractGoogleTasksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $parent = trim((string) ($config['parent_id'] ?? ''));
         $endpoint = $this->tasksPath($config).($parent !== '' ? '?'.http_build_query(['parent' => $parent]) : '');

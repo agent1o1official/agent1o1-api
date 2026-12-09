@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleDrive\GoogleDriveClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -58,7 +58,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -68,7 +68,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -78,7 +78,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $params);
     }
@@ -91,7 +91,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $metadata
      * @return array<string, mixed>
      */
-    protected function upload(Run $run, array $config, array $metadata, string $content, string $mimeType): array
+    protected function upload(RunContext $run, array $config, array $metadata, string $content, string $mimeType): array
     {
         $boundary = 'drive_'.bin2hex(random_bytes(8));
         $body = "--{$boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"
@@ -109,7 +109,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function delete(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'delete', $endpoint, $config, $params);
     }
@@ -179,7 +179,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>
      */
-    protected function listFiles(Run $run, array $config, string $orderBy, ?string $modifiedAfter = null): array
+    protected function listFiles(RunContext $run, array $config, string $orderBy, ?string $modifiedAfter = null): array
     {
         return $this->get($run, '/files', $config, [
             'q' => $this->fileQuery($config, $modifiedAfter),
@@ -212,7 +212,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
      */
-    protected function getText(Run $run, string $endpoint, array $config, array $params = []): string
+    protected function getText(RunContext $run, string $endpoint, array $config, array $params = []): string
     {
         return $this->googleDriveClient($run, $config)->text($endpoint, $params);
     }
@@ -222,7 +222,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleDriveClient(Run $run, array $config): GoogleDriveClient
+    protected function googleDriveClient(RunContext $run, array $config): GoogleDriveClient
     {
         return GoogleDriveClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -234,7 +234,7 @@ abstract class AbstractGoogleDriveNode implements ChecksConnectorCredential, Dec
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->googleDriveClient($run, $config);
 

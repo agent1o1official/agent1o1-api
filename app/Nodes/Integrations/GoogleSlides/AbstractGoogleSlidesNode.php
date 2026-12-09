@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\GoogleSlides;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleSlides\GoogleSlidesClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -28,7 +28,7 @@ abstract class AbstractGoogleSlidesNode implements ChecksConnectorCredential, De
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleSlidesClient(Run $run, array $config): GoogleSlidesClient
+    protected function googleSlidesClient(RunContext $run, array $config): GoogleSlidesClient
     {
         return GoogleSlidesClient::for($this->resolveApiCredentials($run, $config));
     }

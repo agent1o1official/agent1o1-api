@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Block', 'Gets one block of a page.', ActionEffect::Read)]
 class NotionGetBlockNode extends AbstractNotionNode
@@ -17,7 +17,7 @@ class NotionGetBlockNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->shapeBlock($this->get($run, '/blocks/'.$this->id($config, 'block', 'The block'), $config));
     }

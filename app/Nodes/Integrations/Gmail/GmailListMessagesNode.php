@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Gmail;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use App\Nodes\Integrations\Gmail\Concerns\ShapesGmailMessages;
 
@@ -28,7 +28,7 @@ class GmailListMessagesNode extends AbstractGmailNode implements SupportsTrigger
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = http_build_query(array_filter([
             'q' => $config['query'] ?? '',
@@ -57,7 +57,7 @@ class GmailListMessagesNode extends AbstractGmailNode implements SupportsTrigger
      * The list call returns only ids: fetch each new message so the run has
      * its headers, body text and attachments to work with.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         return $this->flatMessage($this->get($run, '/users/me/messages/'.rawurlencode((string) $item['id']).'?format=full', $config));
     }

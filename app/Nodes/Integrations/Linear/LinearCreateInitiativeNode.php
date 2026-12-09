@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Initiative', 'Creates an initiative with a description, status, target date and owner.', ActionEffect::External)]
 class LinearCreateInitiativeNode extends AbstractLinearNode
@@ -21,7 +21,7 @@ class LinearCreateInitiativeNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $input = array_filter([
             'name' => $this->requiredString($config, 'name', 'The name'),

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Database', 'Gets a database with its columns and their choices.', ActionEffect::Read)]
 class NotionGetDatabaseNode extends AbstractNotionNode
@@ -17,7 +17,7 @@ class NotionGetDatabaseNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->shapeDatabase($this->get($run, '/databases/'.$this->id($config, 'database', 'The database'), $config));
     }

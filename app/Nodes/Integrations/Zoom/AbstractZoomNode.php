@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\Zoom\ZoomClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ParsesMeetingTimes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -29,7 +29,7 @@ abstract class AbstractZoomNode implements DeclaresEffect, DeclaresOutputSchema,
      *
      * @param  array<string, mixed>  $config
      */
-    protected function zoomClient(Run $run, array $config): ZoomClient
+    protected function zoomClient(RunContext $run, array $config): ZoomClient
     {
         return ZoomClient::for($this->resolveApiCredentials($run, $config));
     }

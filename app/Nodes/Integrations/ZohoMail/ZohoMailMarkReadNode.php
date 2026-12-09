@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoMail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Mark Read or Unread', 'Marks a message as read or unread.', ActionEffect::Write)]
 class ZohoMailMarkReadNode extends AbstractZohoMailNode
@@ -19,7 +19,7 @@ class ZohoMailMarkReadNode extends AbstractZohoMailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $folder = $this->numericId($config, 'folder_id', 'The folder');
         $id = $this->numericId($config, 'message_id', 'The message');

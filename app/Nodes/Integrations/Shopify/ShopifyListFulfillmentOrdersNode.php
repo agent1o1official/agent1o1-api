@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Fulfillment Orders', 'Lists what has to be shipped for an order, by location, with the items and their status.', ActionEffect::Read)]
 class ShopifyListFulfillmentOrdersNode extends AbstractShopifyNode
@@ -17,7 +17,7 @@ class ShopifyListFulfillmentOrdersNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $orders = (array) ($this->shopify($run, $config, 'GET', "/orders/{$this->shopifyId($config, 'order_id', 'order id')}/fulfillment_orders.json")['fulfillment_orders'] ?? []);
 

@@ -3,7 +3,7 @@
 namespace App\Nodes\Integrations\Outlook\Concerns;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
@@ -31,7 +31,7 @@ trait ReadsOutlookEvents
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function eventsOrderedBy(Run $run, array $config, string $property, int $top): array
+    protected function eventsOrderedBy(RunContext $run, array $config, string $property, int $top): array
     {
         $body = $this->get($run, $this->eventsPath($config), $config, [
             '$orderby' => "{$property} desc",
@@ -48,7 +48,7 @@ trait ReadsOutlookEvents
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function eventsBetween(Run $run, array $config, CarbonImmutable $from, CarbonImmutable $until, int $top): array
+    protected function eventsBetween(RunContext $run, array $config, CarbonImmutable $from, CarbonImmutable $until, int $top): array
     {
         $path = filled($config['calendar_id'] ?? null) ? '/me/calendars/'.$this->calendarId($config).'/calendarView' : '/me/calendarView';
 

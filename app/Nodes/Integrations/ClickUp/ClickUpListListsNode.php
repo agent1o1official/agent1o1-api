@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Lists', 'Lists the lists of a folder, or the lists that sit straight in a space.', ActionEffect::Read)]
 class ClickUpListListsNode extends AbstractClickUpNode
@@ -19,7 +19,7 @@ class ClickUpListListsNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $path = filled($config['folder_id'] ?? null) ? '/folder/'.$this->numericId($config, 'folder_id', 'The folder').'/list' : '/space/'.$this->numericId($config, 'space_id', 'The space').'/list';
         $lists = array_values(array_filter((array) ($this->clickup($run, $config, 'GET', $path, ['archived' => false])['lists'] ?? []), 'is_array'));

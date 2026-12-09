@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Cards', 'Finds cards by words in their title, description or comments, optionally on certain boards.', ActionEffect::Read)]
 class TrelloSearchCardsNode extends AbstractTrelloNode
@@ -19,7 +19,7 @@ class TrelloSearchCardsNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $boards = $this->ids($config['board_ids'] ?? [], 'A board');
         $found = $this->trello($run, $config, 'GET', '/search', [

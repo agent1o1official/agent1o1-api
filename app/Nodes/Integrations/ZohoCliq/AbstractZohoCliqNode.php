@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\ZohoCliq;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\ZohoCliq\ZohoCliqClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
@@ -43,7 +43,7 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function cliq(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function cliq(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->cliqResponse($run, $config, $method, $path, $query, $body);
 
@@ -57,7 +57,7 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function cliqResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function cliqResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zohoApp($this->resolveCredentialData($run, $config), 'cliq');
 
@@ -115,7 +115,7 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function chatOfChannel(Run $run, array $config, string $name): string
+    protected function chatOfChannel(RunContext $run, array $config, string $name): string
     {
         $channel = $this->cliq($run, $config, 'GET', "/channelsbyname/{$name}");
         $chat = $channel['chat_id'] ?? $channel['channel']['chat_id'] ?? $channel['data']['chat_id'] ?? null;
@@ -129,7 +129,7 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $config
      * @return array{messages: list<array<string, mixed>>, count: int}
      */
-    protected function readMessages(Run $run, array $config): array
+    protected function readMessages(RunContext $run, array $config): array
     {
         $chat = filled($config['channel'] ?? null) ? $this->chatOfChannel($run, $config, $this->channelName($config)) : $this->chatId($config);
         $messages = array_values(array_filter((array) ($this->cliq($run, $config, 'GET', "/chats/{$chat}/messages", ['limit' => $this->limit($config, 25)])['data'] ?? []), 'is_array'));

@@ -3,8 +3,8 @@
 namespace App\Nodes\DataTransform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Support\FilePayload;
 use App\Services\Web\HtmlDocument;
 use DOMDocument;
@@ -90,7 +90,7 @@ class DocumentReadNode extends PureDataNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $file = FilePayload::read($config);
         $format = $this->formatOf($file['mime_type'], $file['filename'], $file['content']);

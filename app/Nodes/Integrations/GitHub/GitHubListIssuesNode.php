@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\GitHub;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Issues', 'Lists issues in a repository.', ActionEffect::Read)]
@@ -26,7 +26,7 @@ class GitHubListIssuesNode extends AbstractGitHubNode implements SupportsTrigger
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['issues' => $this->get($run, "/repos/{$this->repo($config)}/issues", $config, [
             'state' => $config['state'] ?? 'open',

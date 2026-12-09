@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Senders', 'Lists the verified senders emails can be sent from.', ActionEffect::Read)]
 class BrevoListSendersNode extends AbstractBrevoNode
@@ -14,7 +14,7 @@ class BrevoListSendersNode extends AbstractBrevoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $senders = array_values(array_filter((array) data_get((array) $this->brevo($run, $config, 'GET', '/senders'), 'senders', []), 'is_array'));
 

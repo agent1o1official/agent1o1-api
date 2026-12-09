@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Brevo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Contact', 'Deletes a contact and their history. This can\'t be undone.', ActionEffect::Destructive)]
 class BrevoDeleteContactNode extends AbstractBrevoNode
@@ -17,7 +17,7 @@ class BrevoDeleteContactNode extends AbstractBrevoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $path = $this->contactPath($config);
 

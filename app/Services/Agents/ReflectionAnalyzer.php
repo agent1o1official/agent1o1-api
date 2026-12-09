@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
 use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitReflectionsTool;
@@ -10,7 +11,6 @@ use App\Enums\Agents\ReflectionRunStatus;
 use App\Enums\Agents\ReflectionStatus;
 use App\Enums\Agents\ReflectionType;
 use App\Enums\Channels\Channel;
-use App\Enums\RunStatus;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Add User to Issue', 'Makes a person the assignee or reporter of an issue, or adds them as a watcher.', ActionEffect::Write)]
@@ -21,7 +21,7 @@ class JiraAddUserToIssueNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $key = $this->issueKey($config);
         $role = (string) ($config['role'] ?? 'assignee');

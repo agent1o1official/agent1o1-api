@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Modules', 'Lists the modules (Leads, Deals, your own) you can create records in.', ActionEffect::Read)]
 class ZohoListModulesNode extends AbstractZohoNode
@@ -14,7 +14,7 @@ class ZohoListModulesNode extends AbstractZohoNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $modules = array_values(array_filter((array) ($this->zoho($run, $config, 'GET', '/settings/modules')['modules'] ?? []), fn (mixed $module): bool => is_array($module) && ($module['api_supported'] ?? false) && ($module['creatable'] ?? false)));
 

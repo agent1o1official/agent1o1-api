@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Get Place', 'Gets the details of one place from its ID: address, phone, website, rating and whether it is still open for business.', ActionEffect::Read)]
@@ -34,7 +34,7 @@ class GoogleMapsGetPlaceNode extends AbstractGoogleMapsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = trim((string) ($config['place_id'] ?? ''));
 

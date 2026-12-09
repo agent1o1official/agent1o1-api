@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\MicrosoftTeams;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Meetings', 'Lists Teams meetings on your calendar over the coming days. As a trigger it starts the flow for each new one.', ActionEffect::Read)]
@@ -24,7 +24,7 @@ class MicrosoftTeamsListMeetingsNode extends AbstractMicrosoftTeamsNode implemen
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $now = now()->utc();
 

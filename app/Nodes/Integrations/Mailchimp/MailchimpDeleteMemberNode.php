@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Member Permanently', 'Deletes a person and their history for good (for privacy requests). They can\'t be added back.', ActionEffect::Destructive)]
 class MailchimpDeleteMemberNode extends AbstractMailchimpNode
@@ -18,7 +18,7 @@ class MailchimpDeleteMemberNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->mailchimp($run, $config, 'POST', $this->memberPath($config).'/actions/delete-permanent');
 

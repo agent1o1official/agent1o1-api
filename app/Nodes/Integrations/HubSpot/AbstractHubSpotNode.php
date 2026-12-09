@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\HubSpot;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\HubSpot\HubSpotClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -56,7 +56,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function hubspot(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function hubspot(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         $response = $this->hubspotResponse($run, $config, $method, $path, $query, $body);
 
@@ -72,7 +72,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|list<mixed>|null  $body
      */
-    protected function hubspotResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function hubspotResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         return $this->hubspotClient($run, $config)->send($method, $path, $query, $body);
     }
@@ -80,7 +80,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
     /**
      * @param  array<string, mixed>  $config
      */
-    protected function hubspotClient(Run $run, array $config): HubSpotClient
+    protected function hubspotClient(RunContext $run, array $config): HubSpotClient
     {
         return HubSpotClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -101,7 +101,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      * @param  list<string>  $properties
      * @return list<array<string, mixed>>
      */
-    protected function search(Run $run, array $config, string $object, array $filters, array $properties, int $limit, ?string $sortBy = null, string $direction = 'DESCENDING'): array
+    protected function search(RunContext $run, array $config, string $object, array $filters, array $properties, int $limit, ?string $sortBy = null, string $direction = 'DESCENDING'): array
     {
         $records = [];
         $after = null;

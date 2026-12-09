@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -44,7 +44,7 @@ abstract class AbstractAirtableRecordTriggerNode extends AbstractAirtableNode im
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = Carbon::now()->subMinutes((int) ($config['changed_within_minutes'] ?? 1440))->utc()->format('Y-m-d\TH:i:s.v\Z');
         $function = $this->createdOnly() ? 'CREATED_TIME()' : 'LAST_MODIFIED_TIME()';

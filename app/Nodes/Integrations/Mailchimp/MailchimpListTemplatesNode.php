@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Templates', 'Lists the account\'s email templates.', ActionEffect::Read)]
 class MailchimpListTemplatesNode extends AbstractMailchimpNode
@@ -17,7 +17,7 @@ class MailchimpListTemplatesNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $templates = $this->listAll($run, $config, '/templates', 'templates', ['type' => 'user'], $this->limit($config, 50));
 

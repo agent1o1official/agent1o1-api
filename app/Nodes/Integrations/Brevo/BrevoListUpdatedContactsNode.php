@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Brevo;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -33,7 +33,7 @@ class BrevoListUpdatedContactsNode extends AbstractBrevoNode implements Supports
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $contacts = $this->listAll($run, $config, is_numeric($config['list_id'] ?? null) ? '/contacts/lists/'.(int) $config['list_id'].'/contacts' : '/contacts', 'contacts', [
             'modifiedSince' => Carbon::now()->subMinutes((int) ($config['changed_within_minutes'] ?? 1440))->utc()->toIso8601String(),

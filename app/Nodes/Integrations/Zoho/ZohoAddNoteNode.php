@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Note', 'Adds a note to a lead, contact, account, deal or other record.', ActionEffect::External)]
 class ZohoAddNoteNode extends AbstractZohoNode
@@ -20,7 +20,7 @@ class ZohoAddNoteNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $module = $this->apiName((string) ($config['module'] ?? ''));
         $id = $this->recordId($config);

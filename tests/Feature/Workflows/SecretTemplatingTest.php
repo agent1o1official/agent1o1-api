@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
-use App\Enums\RunStatus;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Runs\Run;
 use App\Models\Secrets\Secret;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Checklist Item', 'Adds an item to a checklist.', ActionEffect::Write)]
 class TrelloAddChecklistItemNode extends AbstractTrelloNode
@@ -19,7 +19,7 @@ class TrelloAddChecklistItemNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->id($config, 'checklist_id', 'The checklist');
         $item = $this->trello($run, $config, 'POST', "/checklists/{$id}/checkItems", [], ['name' => $this->requiredString($config, 'name', 'The item'), 'checked' => (bool) ($config['checked'] ?? false)]);

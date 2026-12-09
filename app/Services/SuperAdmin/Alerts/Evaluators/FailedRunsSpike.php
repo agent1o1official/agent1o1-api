@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Alerts\Evaluators;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Runs\Run;
 use App\Models\SuperAdmin\AlertRule;
 use App\Services\SuperAdmin\Alerts\AlertEvaluator;

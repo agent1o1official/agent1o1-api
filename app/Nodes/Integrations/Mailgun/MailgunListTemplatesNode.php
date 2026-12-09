@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Templates', 'Lists the email templates stored for the domain.', ActionEffect::Read)]
 class MailgunListTemplatesNode extends AbstractMailgunNode
@@ -18,7 +18,7 @@ class MailgunListTemplatesNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($run, $config);
         $templates = $this->listAll($run, $config, "/v3/{$domain}/templates", [], $this->limit($config, 100), 100);

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Runs;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\CancelRunAction;
 use App\Actions\Workflows\RetryRunAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Runs\ContinueRunRequest;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Request Type Fields', 'Lists the fields a request type asks for, and which are required.', ActionEffect::Read)]
 class JiraGetRequestTypeFieldsNode extends AbstractJiraNode
@@ -19,7 +19,7 @@ class JiraGetRequestTypeFieldsNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $answer = $this->request($run, $config, 'GET', '/servicedesk/'.rawurlencode($this->requiredString($config, 'service_desk', 'The service desk')).'/requesttype/'.rawurlencode($this->requiredString($config, 'request_type', 'The request type')).'/field', [], null, 'servicedesk');
 

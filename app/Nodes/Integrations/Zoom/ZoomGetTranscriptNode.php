@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 /**
@@ -25,7 +25,7 @@ class ZoomGetTranscriptNode extends AbstractZoomNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
         $recording = $this->zoomClient($run, $config)->get("/meetings/{$id}/recordings");

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Jira;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Customer Requests', 'Lists Service Management requests, optionally of one service desk or status.', ActionEffect::Read)]
 class JiraListCustomerRequestsNode extends AbstractJiraNode
@@ -21,7 +21,7 @@ class JiraListCustomerRequestsNode extends AbstractJiraNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $requests = $this->listDeskPages($run, $config, '/request', [
             'serviceDeskId' => filled($config['service_desk'] ?? null) ? (string) $config['service_desk'] : null,

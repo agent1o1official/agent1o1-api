@@ -2,9 +2,9 @@
 
 namespace App\Services\Triggers;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Billing\PlanLimit;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Triggers\TriggerType;

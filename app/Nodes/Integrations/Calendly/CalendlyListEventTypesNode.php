@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Event Types', 'Lists the kinds of meeting people can book with you, with their length and booking page.', ActionEffect::Read)]
 class CalendlyListEventTypesNode extends AbstractCalendlyNode
@@ -17,7 +17,7 @@ class CalendlyListEventTypesNode extends AbstractCalendlyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $body = $this->calendlyClient($run, $config)->get('/event_types', [
             'user' => $this->me($run, $config)['uri'],

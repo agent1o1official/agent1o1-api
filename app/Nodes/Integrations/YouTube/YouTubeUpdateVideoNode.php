@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\YouTube;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Update Video', 'Changes a video\'s title, description, tags or visibility. Anything left empty stays as it is.', ActionEffect::Write)]
@@ -22,7 +22,7 @@ class YouTubeUpdateVideoNode extends AbstractYouTubeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->videoIdFromLink((string) $config['video_id']);
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Channel', 'Creates a text, voice, announcement, forum or stage channel, or a category, in a server.', ActionEffect::Write)]
@@ -25,7 +25,7 @@ class DiscordCreateChannelNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $types = ['text' => 0, 'voice' => 2, 'category' => 4, 'announcement' => 5, 'stage' => 13, 'forum' => 15];

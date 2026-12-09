@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Remove Contact from Automation', 'Takes a contact out of an automation they are in.', ActionEffect::Write)]
 class ActiveCampaignRemoveFromAutomationNode extends AbstractActiveCampaignNode
@@ -18,7 +18,7 @@ class ActiveCampaignRemoveFromAutomationNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $automation = $this->numericId($config, 'automation_id', 'The automation');
         $contact = $this->contactId($run, $config);

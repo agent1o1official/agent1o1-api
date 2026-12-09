@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Shopify\ShopifyClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -61,7 +61,7 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
      *
      * @throws InvalidArgumentException
      */
-    protected function shop(Run $run, array $config): string
+    protected function shop(RunContext $run, array $config): string
     {
         $shop = self::normalizeShop((string) ($this->resolveCredentialData($run, $config)['shop'] ?? ''));
 
@@ -77,7 +77,7 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function shopifyResponse(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
+    protected function shopifyResponse(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
     {
         $token = $this->resolveAccessToken($run, $config);
         $response = ShopifyClient::withToken($token, ['shop' => $this->shop($run, $config)])->send($method, $path, $query, $body);
@@ -99,7 +99,7 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function shopify(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): array
+    protected function shopify(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): array
     {
         return (array) $this->shopifyResponse($run, $config, $method, $path, $body, $query)->json();
     }
@@ -144,7 +144,7 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $params
      * @return array{items: list<array<string, mixed>>, has_more: bool}
      */
-    protected function listAll(Run $run, array $config, string $path, string $key, array $params, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, string $key, array $params, int $limit): array
     {
         $items = [];
         $cursor = null;
@@ -183,7 +183,7 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function listOutput(Run $run, array $config, string $path, string $key, array $params, int $default = 25): array
+    protected function listOutput(RunContext $run, array $config, string $path, string $key, array $params, int $default = 25): array
     {
         $result = $this->listAll($run, $config, $path, $key, $this->encode($params), $this->limit($config, $default));
 

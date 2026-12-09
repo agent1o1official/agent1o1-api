@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Task', 'Reads a task with its status, assignees, tags, dates and subtasks.', ActionEffect::Read)]
 class ClickUpGetTaskNode extends AbstractClickUpNode
@@ -17,7 +17,7 @@ class ClickUpGetTaskNode extends AbstractClickUpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $task = $this->clickup($run, $config, 'GET', '/task/'.$this->taskId($config), ['include_subtasks' => true]);
 

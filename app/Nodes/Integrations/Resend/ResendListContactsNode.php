@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Resend;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 use Illuminate\Support\Carbon;
 
@@ -26,7 +26,7 @@ class ResendListContactsNode extends AbstractResendNode implements SupportsTrigg
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = filled($config['created_after'] ?? null) ? Carbon::parse((string) $config['created_after'])->utc() : null;
         $contacts = $this->listAll($run, $config, '/audiences/'.$this->pathPart($config, 'audience_id', 'The audience').'/contacts', [], $this->limit($config, 50));

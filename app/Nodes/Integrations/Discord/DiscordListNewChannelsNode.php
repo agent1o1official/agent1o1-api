@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**
@@ -21,7 +21,7 @@ class DiscordListNewChannelsNode extends DiscordListChannelsNode implements Supp
     /**
      * Oldest first, so a burst of channels runs in the order they were made.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $output = parent::execute($run, $config, $context);
         usort($output['channels'], fn (array $a, array $b): int => (int) $a['id'] <=> (int) $b['id']);

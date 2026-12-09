@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Flag Message', 'Flags a message for follow-up, marks the follow-up done, or clears the flag.', ActionEffect::Write)]
 class OutlookFlagMessageNode extends AbstractOutlookNode
@@ -18,7 +18,7 @@ class OutlookFlagMessageNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $flag = in_array($config['flag'] ?? 'flagged', ['flagged', 'complete', 'notFlagged'], true) ? ($config['flag'] ?? 'flagged') : 'flagged';
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Task Lists', 'Lists the account\'s task lists.', ActionEffect::Read)]
 class GoogleTasksListTaskListsNode extends AbstractGoogleTasksNode
@@ -17,7 +17,7 @@ class GoogleTasksListTaskListsNode extends AbstractGoogleTasksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->googleTasksClient($run, $config)->get('/users/@me/lists', ['maxResults' => $config['max_results'] ?? 100]);
 

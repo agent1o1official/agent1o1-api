@@ -3,9 +3,9 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\NeedsPushDelivery;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 /**
@@ -45,7 +45,7 @@ abstract class AbstractDiscordInteractionTriggerNode extends AbstractDiscordNode
     /**
      * Nothing to read: interactions are only ever pushed.
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['items' => [], 'count' => 0];
     }

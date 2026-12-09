@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
 #[Node('List Recordings', 'Lists call recordings, newest first, optionally of one call.', ActionEffect::Read)]
@@ -20,7 +20,7 @@ class TwilioListRecordingsNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $recordings = $this->readRecordings($run, $config);
 
@@ -31,7 +31,7 @@ class TwilioListRecordingsNode extends AbstractTwilioNode
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function readRecordings(Run $run, array $config): array
+    protected function readRecordings(RunContext $run, array $config): array
     {
         $records = $this->listAll($run, $config, '/Recordings.json', 'recordings', [
             'CallSid' => filled($config['call_sid'] ?? null) ? $this->sid($config, 'call_sid', 'Call SID', 'CA') : null,

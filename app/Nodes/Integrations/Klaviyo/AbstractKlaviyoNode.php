@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Klaviyo;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Klaviyo\KlaviyoClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -40,7 +40,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      *
      * @param  array<string, mixed>  $config
      */
-    protected function klaviyoClient(Run $run, array $config): KlaviyoClient
+    protected function klaviyoClient(RunContext $run, array $config): KlaviyoClient
     {
         return KlaviyoClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -54,7 +54,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      *
      * @throws RuntimeException
      */
-    protected function klaviyo(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function klaviyo(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         return $this->decode($this->klaviyoClient($run, $config)->send($method, $path, $query, $body));
     }
@@ -76,7 +76,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      * @param  array<string, mixed>  $query
      * @return array{0: list<array<string, mixed>>, 1: list<array<string, mixed>>} the records and what was included with them
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit, int $pageSize = 100): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit, int $pageSize = 100): array
     {
         $records = [];
         $included = [];
@@ -131,7 +131,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      *
      * @throws InvalidArgumentException when there is no such profile
      */
-    protected function profileId(Run $run, array $config, string $key = 'profile'): string
+    protected function profileId(RunContext $run, array $config, string $key = 'profile'): string
     {
         $value = trim((string) ($config[$key] ?? ''));
 

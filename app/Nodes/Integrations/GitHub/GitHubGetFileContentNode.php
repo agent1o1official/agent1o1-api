@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Get File Content', 'Reads a text file from a repository.', ActionEffect::Read)]
@@ -20,7 +20,7 @@ class GitHubGetFileContentNode extends AbstractGitHubNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $repo = $this->repo($config);
 

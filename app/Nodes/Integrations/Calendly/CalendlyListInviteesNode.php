@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Invitees', 'Gets the people who booked a meeting: name, email, timezone and their answers to your booking questions.', ActionEffect::Read)]
 class CalendlyListInviteesNode extends AbstractCalendlyNode
@@ -18,7 +18,7 @@ class CalendlyListInviteesNode extends AbstractCalendlyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
         $body = $this->calendlyClient($run, $config)->get("/scheduled_events/{$id}/invitees", ['status' => ($config['status'] ?? 'active') === 'canceled' ? 'canceled' : 'active', 'count' => 100]);

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Segments', 'Lists an audience\'s segments and tags with their member counts.', ActionEffect::Read)]
 class MailchimpListSegmentsNode extends AbstractMailchimpNode
@@ -18,7 +18,7 @@ class MailchimpListSegmentsNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $type = (string) ($config['type'] ?? 'any');
         $segments = $this->listAll($run, $config, '/lists/'.$this->listId($config).'/segments', 'segments', ['type' => $type !== 'any' && $type !== '' ? $type : null], 1000);

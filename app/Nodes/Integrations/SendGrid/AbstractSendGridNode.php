@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\SendGrid;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\SendGrid\SendGridClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -38,7 +38,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      *
      * @param  array<string, mixed>  $config
      */
-    protected function sendGridClient(Run $run, array $config): SendGridClient
+    protected function sendGridClient(RunContext $run, array $config): SendGridClient
     {
         return SendGridClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -52,7 +52,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function sendgrid(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
+    protected function sendgrid(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
         $response = $this->sendgridResponse($run, $config, $method, $path, $body, $query);
 
@@ -69,7 +69,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>|null  $body
      * @param  array<string, mixed>  $query
      */
-    protected function sendgridResponse(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
+    protected function sendgridResponse(RunContext $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
     {
         return $this->sendGridClient($run, $config)->send($method, $path, $query, $body);
     }
@@ -160,7 +160,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $config
      * @return array<string, mixed>|null
      */
-    protected function findContact(Run $run, array $config, string $email): ?array
+    protected function findContact(RunContext $run, array $config, string $email): ?array
     {
         $response = $this->sendgridResponse($run, $config, 'POST', '/marketing/contacts/search/emails', ['emails' => [$email]]);
 

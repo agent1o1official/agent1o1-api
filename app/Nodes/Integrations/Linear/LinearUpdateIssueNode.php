@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Issue', 'Changes an issue\'s title, description, status, priority, assignee, labels, project or due date. Only the fields you fill in change.', ActionEffect::Write)]
@@ -29,7 +29,7 @@ class LinearUpdateIssueNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->issueId($run, $config, $config['issue'] ?? null);
         $needsTeam = filled($config['state'] ?? null) || filled($config['add_labels'] ?? null) || filled($config['remove_labels'] ?? null);

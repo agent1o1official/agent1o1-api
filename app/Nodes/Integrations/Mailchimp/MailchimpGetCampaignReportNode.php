@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Campaign Report', 'Gets how a sent campaign did: opens, clicks, bounces, unsubscribes and revenue.', ActionEffect::Read)]
 class MailchimpGetCampaignReportNode extends AbstractMailchimpNode
@@ -17,7 +17,7 @@ class MailchimpGetCampaignReportNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $report = (array) $this->mailchimp($run, $config, 'GET', '/reports/'.$this->campaignId($config));
 

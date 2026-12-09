@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Form', 'Gets a form: its title, link, settings and every question with its id and ref.', ActionEffect::Read)]
 class TypeformGetFormNode extends AbstractTypeformNode
@@ -17,7 +17,7 @@ class TypeformGetFormNode extends AbstractTypeformNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->formId($config);
         $form = (array) $this->typeform($run, $config, 'GET', "/forms/{$id}");

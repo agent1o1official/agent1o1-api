@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Suppressions', 'Lists the addresses Mailgun will not send to: bounces, unsubscribes or spam complaints.', ActionEffect::Read)]
 class MailgunListSuppressionsNode extends AbstractMailgunNode
@@ -19,7 +19,7 @@ class MailgunListSuppressionsNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $domain = $this->domain($run, $config);
         $kind = in_array($config['kind'] ?? 'bounces', ['bounces', 'unsubscribes', 'complaints'], true) ? ($config['kind'] ?? 'bounces') : 'bounces';

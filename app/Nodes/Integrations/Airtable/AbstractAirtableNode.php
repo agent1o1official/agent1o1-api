@@ -5,11 +5,11 @@ namespace App\Nodes\Integrations\Airtable;
 use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Airtable\AirtableClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -38,7 +38,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      *
      * @param  array<string, mixed>  $config
      */
-    protected function airtableClient(Run $run, array $config): AirtableClient
+    protected function airtableClient(RunContext $run, array $config): AirtableClient
     {
         return AirtableClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -53,7 +53,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      *
      * @throws RuntimeException
      */
-    protected function airtable(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
+    protected function airtable(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): array
     {
         return $this->airtableClient($run, $config)->request($method, $path, $query, $body);
     }
@@ -65,7 +65,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @param  array<string, mixed>|null  $body
      */
-    protected function airtableResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
+    protected function airtableResponse(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         return $this->airtableClient($run, $config)->send($method, $path, $query, $body);
     }
@@ -87,7 +87,7 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
      * @param  array<string, mixed>  $query
      * @return list<array<string, mixed>>
      */
-    protected function listRecords(Run $run, array $config, array $query, int $limit): array
+    protected function listRecords(RunContext $run, array $config, array $query, int $limit): array
     {
         $records = [];
         $offset = null;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 
@@ -24,7 +24,7 @@ class TwilioListMessagesNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $messages = $this->readMessages($run, $config);
 
@@ -40,7 +40,7 @@ class TwilioListMessagesNode extends AbstractTwilioNode
      *
      * @throws InvalidArgumentException
      */
-    protected function readMessages(Run $run, array $config): array
+    protected function readMessages(RunContext $run, array $config): array
     {
         $direction = (string) ($config['direction'] ?? 'any');
         $status = (string) ($config['status'] ?? 'any');

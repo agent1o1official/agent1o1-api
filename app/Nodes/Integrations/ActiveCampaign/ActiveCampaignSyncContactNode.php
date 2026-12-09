@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add or Update Contact', 'Adds a contact, or updates them if the email already exists. Safe to run twice.', ActionEffect::External)]
 class ActiveCampaignSyncContactNode extends AbstractActiveCampaignNode
@@ -21,7 +21,7 @@ class ActiveCampaignSyncContactNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $result = (array) $this->ac($run, $config, 'POST', '/contact/sync', ['contact' => array_filter([
             'email' => $this->email($config),

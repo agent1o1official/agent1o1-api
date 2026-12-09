@@ -2,9 +2,9 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Agents\SubagentTaskStatus;
 use App\Enums\Queue;
-use App\Enums\RunStatus;
 use App\Models\Agents\SubagentTask;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;

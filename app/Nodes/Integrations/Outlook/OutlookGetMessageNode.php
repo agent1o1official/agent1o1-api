@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Message', 'Gets one message, with its plain-text body.', ActionEffect::Read)]
 class OutlookGetMessageNode extends AbstractOutlookNode
@@ -17,7 +17,7 @@ class OutlookGetMessageNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, '/me/messages/'.rawurlencode((string) $config['message_id']), $config);
     }

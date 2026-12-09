@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\GoogleSearchConsole;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Sites', 'Lists the sites the account can see, and its permission level on each.', ActionEffect::Read)]
 class GoogleSearchConsoleListSitesNode extends AbstractGoogleSearchConsoleNode
@@ -14,7 +14,7 @@ class GoogleSearchConsoleListSitesNode extends AbstractGoogleSearchConsoleNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->googleSearchConsoleClient($run, $config)->get('/sites');
 

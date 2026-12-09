@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\Email;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use InvalidArgumentException;
 
@@ -33,7 +33,7 @@ class EmailParseInboundNode implements DeclaresEffect, NodeContract
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $payload = $config['payload'] ?? null;
 

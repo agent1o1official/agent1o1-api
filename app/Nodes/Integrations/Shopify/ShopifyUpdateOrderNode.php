@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Order', 'Changes the note, tags, email or phone of an order and leaves the rest as it is.', ActionEffect::Write)]
@@ -22,7 +22,7 @@ class ShopifyUpdateOrderNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->shopifyId($config, 'order_id', 'order id');
         $changes = [...$this->filled($config, ['note', 'email', 'phone']), 'tags' => $this->tags($config)];

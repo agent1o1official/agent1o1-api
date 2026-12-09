@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Services\Connectors\CrmAccessTokens;
 
 #[Node('Get Org', 'Reads the connected org\'s API usage limits and checks the connection works.', ActionEffect::Read)]
@@ -15,7 +15,7 @@ class SalesforceGetOrgNode extends AbstractSalesforceNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $limits = $this->salesforce($run, $config, 'GET', '/limits');
         $login = app(CrmAccessTokens::class)->salesforce($this->resolveCredentialData($run, $config));

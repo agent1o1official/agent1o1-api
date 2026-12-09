@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Me', 'Reads the connected Trello member: their name and username. Checks the connection works.', ActionEffect::Read)]
 class TrelloGetMemberNode extends AbstractTrelloNode
@@ -14,7 +14,7 @@ class TrelloGetMemberNode extends AbstractTrelloNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $me = $this->trello($run, $config, 'GET', '/members/me', ['fields' => 'id,fullName,username,email']);
 

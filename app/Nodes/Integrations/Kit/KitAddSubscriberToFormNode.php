@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Subscriber to Form', 'Signs a subscriber up through a form, as if they had submitted it (so its welcome flow runs).', ActionEffect::External)]
 class KitAddSubscriberToFormNode extends AbstractKitNode
@@ -18,7 +18,7 @@ class KitAddSubscriberToFormNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $form = $this->numericId($config, 'form_id', 'The form');
         $value = trim((string) ($config['subscriber'] ?? ''));

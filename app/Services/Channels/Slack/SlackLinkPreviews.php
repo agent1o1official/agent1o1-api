@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Slack;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Contracts\Channels\SlackWorkspace;
-use App\Enums\RunStatus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;

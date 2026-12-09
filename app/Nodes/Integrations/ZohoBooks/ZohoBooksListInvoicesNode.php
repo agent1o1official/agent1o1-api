@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Invoices', 'Lists invoices, newest first, optionally of one customer or status.', ActionEffect::Read)]
 class ZohoBooksListInvoicesNode extends AbstractZohoBooksNode
@@ -20,7 +20,7 @@ class ZohoBooksListInvoicesNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $invoices = $this->listAll($run, $config, '/invoices', 'invoices', array_filter([
             'customer_id' => $this->optionalId($config, 'customer_id', 'The customer'),

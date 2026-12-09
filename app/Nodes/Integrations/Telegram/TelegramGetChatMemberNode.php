@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use Illuminate\Support\Carbon;
 
 #[Node('Get Chat Member', 'Gets one person\'s status in a chat: member, admin, creator, restricted, left or banned.', ActionEffect::Read)]
@@ -24,7 +24,7 @@ class TelegramGetChatMemberNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
         $member = (array) $this->call($run, $config, 'getChatMember', ['chat_id' => $chat, 'user_id' => $this->requiredInt($config, 'user_id', 'The person id')]);

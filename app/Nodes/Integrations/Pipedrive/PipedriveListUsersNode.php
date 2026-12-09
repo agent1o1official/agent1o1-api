@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Pipedrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Users', 'Lists the people in the Pipedrive account, to assign records to.', ActionEffect::Read)]
 class PipedriveListUsersNode extends AbstractPipedriveNode
@@ -14,7 +14,7 @@ class PipedriveListUsersNode extends AbstractPipedriveNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = (array) ($this->pipedrive($run, $config, 'GET', '/users')['data'] ?? []);
         $users = array_values(array_filter($found, 'is_array'));

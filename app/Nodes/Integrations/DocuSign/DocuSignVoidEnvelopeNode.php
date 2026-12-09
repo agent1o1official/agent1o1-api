@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DocuSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Void Envelope', 'Cancels a document that has been sent but not fully signed, telling the signers why.', ActionEffect::Destructive)]
@@ -20,7 +20,7 @@ class DocuSignVoidEnvelopeNode extends AbstractDocuSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->envelopeId($config);
         $reason = trim((string) ($config['reason'] ?? ''));

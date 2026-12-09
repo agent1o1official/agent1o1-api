@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Send Voice Message', 'Sends an OGG (Opus), MP3 or M4A file as a voice message.', ActionEffect::External)]
 class TelegramSendVoiceNode extends AbstractTelegramNode
@@ -25,7 +25,7 @@ class TelegramSendVoiceNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $chat = $this->chat($config);
         $message = $this->call($run, $config, 'sendVoice', [

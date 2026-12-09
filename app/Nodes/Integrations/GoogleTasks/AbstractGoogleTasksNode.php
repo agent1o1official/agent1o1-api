@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleTasks\GoogleTasksClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -27,7 +27,7 @@ abstract class AbstractGoogleTasksNode implements ChecksConnectorCredential, Dec
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleTasksClient(Run $run, array $config): GoogleTasksClient
+    protected function googleTasksClient(RunContext $run, array $config): GoogleTasksClient
     {
         return GoogleTasksClient::for($this->resolveApiCredentials($run, $config));
     }

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoBooks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Invoice', 'Reads an invoice with its lines. Says whether it exists.', ActionEffect::Read)]
 class ZohoBooksGetInvoiceNode extends AbstractZohoBooksNode
@@ -17,7 +17,7 @@ class ZohoBooksGetInvoiceNode extends AbstractZohoBooksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->numericId($config, 'invoice_id', 'The invoice');
         $response = $this->booksResponse($run, $config, 'GET', "/invoices/{$id}");

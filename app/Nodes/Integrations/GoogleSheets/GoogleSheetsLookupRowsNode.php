@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Lookup Rows', 'Finds the rows whose value in a column matches, using the first row as column names.', ActionEffect::Read)]
 class GoogleSheetsLookupRowsNode extends AbstractGoogleSheetsNode
@@ -21,7 +21,7 @@ class GoogleSheetsLookupRowsNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $values = array_values((array) ($this->get($run, $this->valuesPath($config), $config)['values'] ?? []));
         $header = array_map('strval', (array) array_shift($values));

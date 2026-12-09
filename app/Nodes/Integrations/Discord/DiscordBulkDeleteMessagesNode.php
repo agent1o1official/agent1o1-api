@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Delete Messages in Bulk', 'Deletes 2 to 100 messages at once. Discord only allows it for messages less than 14 days old.', ActionEffect::Destructive)]
@@ -20,7 +20,7 @@ class DiscordBulkDeleteMessagesNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = $this->id($config, 'channel_id', 'The channel');
         $ids = array_values(array_unique(array_map(fn (string $id): string => (string) $this->id(['id' => $id], 'id', 'A message'), $this->csv($this->decoded($config['message_ids'] ?? null) ?? []))));

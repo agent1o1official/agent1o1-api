@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsRemovalTrigger;
 use App\Services\Triggers\PresenceTracker;
 
@@ -35,7 +35,7 @@ class NotionListDeletedDatabaseItemsNode extends AbstractNotionNode implements K
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return ['items' => $this->queryDatabase(
             $run,
@@ -50,7 +50,7 @@ class NotionListDeletedDatabaseItemsNode extends AbstractNotionNode implements K
     /**
      * The items that were in the database last poll and are gone now.
      */
-    public function pollSince(Run $run, array $config, ?array $state): array
+    public function pollSince(RunContext $run, array $config, ?array $state): array
     {
         $limit = max(1, (int) config('triggers.removal.max_tracked'));
 

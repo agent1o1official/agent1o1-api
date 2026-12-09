@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Pipedrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List People', 'Lists persons, newest first.', ActionEffect::Read, type: 'pipedrive_list_persons')]
 class PipedriveListPeopleNode extends AbstractPipedriveNode
@@ -17,7 +17,7 @@ class PipedriveListPeopleNode extends AbstractPipedriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $records = $this->listAll($run, $config, '/persons', ['sort' => 'add_time DESC'], $this->limit($config, 50));
 

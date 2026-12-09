@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\MicrosoftTeams;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Meeting', 'Schedules a Teams meeting, invites the attendees by calendar email, and returns the link to join.', ActionEffect::External)]
@@ -23,7 +23,7 @@ class MicrosoftTeamsCreateMeetingNode extends AbstractMicrosoftTeamsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $subject = trim((string) ($config['subject'] ?? ''));
 

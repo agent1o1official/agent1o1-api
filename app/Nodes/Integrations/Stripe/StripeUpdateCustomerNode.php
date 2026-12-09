@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Update Customer', 'Changes the fields you fill in on a customer and leaves the rest as they are.', ActionEffect::Write)]
 class StripeUpdateCustomerNode extends AbstractStripeNode
@@ -22,7 +22,7 @@ class StripeUpdateCustomerNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->stripe($run, $config, 'POST', '/customers/'.$this->stripeId($config, 'customer_id', 'cus', 'customer id'), [
             ...$this->filled($config, ['email', 'name', 'phone', 'description']),

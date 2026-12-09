@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Find Database Items', 'Finds the items of a database whose column has a value.', ActionEffect::Read)]
 class NotionFindDatabaseItemsNode extends AbstractNotionNode
@@ -21,7 +21,7 @@ class NotionFindDatabaseItemsNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $databaseId = $this->id($config, 'database', 'The database');
         $column = (string) $config['column'];

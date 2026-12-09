@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleCalendar;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Calendars', 'Lists the calendars the account can see.', ActionEffect::Read)]
 class GoogleCalendarListCalendarsNode extends AbstractGoogleCalendarNode
@@ -17,7 +17,7 @@ class GoogleCalendarListCalendarsNode extends AbstractGoogleCalendarNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->get($run, '/users/me/calendarList', $config, ['maxResults' => $config['max_results'] ?? 50]);
 

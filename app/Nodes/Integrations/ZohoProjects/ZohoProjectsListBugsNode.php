@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Bugs', 'Lists the bugs (issues) of one project, or of the whole portal, newest first.', ActionEffect::Read)]
 class ZohoProjectsListBugsNode extends AbstractZohoProjectsNode
@@ -18,7 +18,7 @@ class ZohoProjectsListBugsNode extends AbstractZohoProjectsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $project = $this->optionalId($config, 'project_id', 'The project');
         $bugs = $this->listAll($run, $config, $project === null ? '/issues' : "/projects/{$project}/issues", 'issues', ['sort_by' => 'DESC(created_time)'], $this->limit($config, 50));

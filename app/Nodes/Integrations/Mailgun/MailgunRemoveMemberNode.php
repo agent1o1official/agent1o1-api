@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Remove List Member', 'Takes a person off a mailing list.', ActionEffect::Destructive)]
 class MailgunRemoveMemberNode extends AbstractMailgunNode
@@ -18,7 +18,7 @@ class MailgunRemoveMemberNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $email = $this->email($config);
         $response = $this->mailgunResponse($run, $config, 'DELETE', '/v3/lists/'.$this->listAddress($config).'/members/'.rawurlencode($email));

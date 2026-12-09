@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Task to Project', 'Puts a task in a project, and in a section of it if you pick one. A task can be in many projects.', ActionEffect::Write)]
 class AsanaAddTaskToProjectNode extends AbstractAsanaNode
@@ -20,7 +20,7 @@ class AsanaAddTaskToProjectNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->gid($config, 'task_id', 'The task');
         $project = $this->gid($config, 'project_id', 'The project');

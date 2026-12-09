@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\GoogleAnalytics;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleAnalytics\GoogleAnalyticsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -29,7 +29,7 @@ abstract class AbstractGoogleAnalyticsNode implements ChecksConnectorCredential,
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleAnalyticsClient(Run $run, array $config): GoogleAnalyticsClient
+    protected function googleAnalyticsClient(RunContext $run, array $config): GoogleAnalyticsClient
     {
         return GoogleAnalyticsClient::for($this->resolveApiCredentials($run, $config));
     }

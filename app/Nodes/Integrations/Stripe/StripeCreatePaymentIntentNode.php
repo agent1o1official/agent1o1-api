@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Payment Intent', 'Starts a payment. With "Confirm now" and a saved payment method it charges the customer straight away.')]
@@ -31,7 +31,7 @@ class StripeCreatePaymentIntentNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $confirm = filter_var($config['confirm'] ?? false, FILTER_VALIDATE_BOOLEAN);
 

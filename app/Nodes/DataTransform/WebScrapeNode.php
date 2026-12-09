@@ -4,13 +4,13 @@ namespace App\Nodes\DataTransform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Web\HtmlDocument;
 use App\Services\Web\SelectorToXPath;
@@ -59,7 +59,7 @@ class WebScrapeNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon, No
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $selector = trim((string) ($config['selector'] ?? ''));
 

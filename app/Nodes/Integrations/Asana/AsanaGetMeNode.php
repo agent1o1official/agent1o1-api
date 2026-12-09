@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Me', 'Reads the connected Asana user and their workspaces. Checks the connection works.', ActionEffect::Read)]
 class AsanaGetMeNode extends AbstractAsanaNode
@@ -14,7 +14,7 @@ class AsanaGetMeNode extends AbstractAsanaNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $me = (array) $this->asana($run, $config, 'GET', '/users/me', ['opt_fields' => 'name,email,workspaces.name'])['data'];
 

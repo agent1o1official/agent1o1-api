@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Twilio;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send Verification Code', 'Sends a one-time code by text, call, WhatsApp or email, to check that a person owns a number or address.', ActionEffect::External)]
@@ -21,7 +21,7 @@ class TwilioStartVerificationNode extends AbstractTwilioNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $service = $this->sid($config, 'service_sid', 'Verify service SID', 'VA');
         $channel = (string) ($config['channel'] ?? 'sms');

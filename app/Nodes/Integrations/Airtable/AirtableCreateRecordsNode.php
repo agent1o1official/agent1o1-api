@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Many Records', 'Adds several records to a table, ten per request.', ActionEffect::Write)]
@@ -21,7 +21,7 @@ class AirtableCreateRecordsNode extends AbstractAirtableNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $given = is_string($config['records'] ?? null) ? json_decode($config['records'], true) : ($config['records'] ?? null);
 

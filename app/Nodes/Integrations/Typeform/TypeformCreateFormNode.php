@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Form', 'Creates a form from a title and a list of questions in Typeform\'s own JSON (type, title, properties).', ActionEffect::Write)]
@@ -23,7 +23,7 @@ class TypeformCreateFormNode extends AbstractTypeformNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $title = $this->requiredString($config, 'title', 'The title');
         $fields = array_values((array) ($this->decoded($config['fields'] ?? null, 'The questions') ?? []));
@@ -52,7 +52,7 @@ class TypeformCreateFormNode extends AbstractTypeformNode
      *
      * @param  array<string, mixed>  $config
      */
-    private function workspaceHref(Run $run, array $config, string $id): string
+    private function workspaceHref(RunContext $run, array $config, string $id): string
     {
         return $this->host($run, $config).'/workspaces/'.rawurlencode($id);
     }

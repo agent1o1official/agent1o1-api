@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get File', 'Fetches metadata for a single Google Drive file.', ActionEffect::Read)]
 class GoogleDriveGetFileNode extends AbstractGoogleDriveNode
@@ -17,7 +17,7 @@ class GoogleDriveGetFileNode extends AbstractGoogleDriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->get($run, "/files/{$config['file_id']}", $config, [
             'fields' => '*',

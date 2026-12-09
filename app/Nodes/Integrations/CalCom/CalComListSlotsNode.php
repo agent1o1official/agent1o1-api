@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\CalCom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Available Slots', 'Lists the times still open for a meeting type over the next days, to offer someone or to book one.', ActionEffect::Read)]
 class CalComListSlotsNode extends AbstractCalComNode
@@ -19,7 +19,7 @@ class CalComListSlotsNode extends AbstractCalComNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $zone = trim((string) ($config['timezone'] ?? '')) ?: 'UTC';
         $start = now()->utc();

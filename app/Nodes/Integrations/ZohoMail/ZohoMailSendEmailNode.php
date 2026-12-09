@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoMail;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 #[Node('Send Email', 'Sends an email from the connected account.', ActionEffect::External)]
@@ -24,7 +24,7 @@ class ZohoMailSendEmailNode extends AbstractZohoMailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $to = $this->addresses($config, 'to', true);
         $from = filled($config['from'] ?? null) ? $this->addresses($config, 'from', true)[0] : null;

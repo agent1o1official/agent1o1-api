@@ -4,10 +4,10 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsRemovalTrigger;
 use App\Nodes\Integrations\GoogleSheets\Concerns\ReadsRowsAsTriggerItems;
 use App\Services\Triggers\PresenceTracker;
@@ -42,7 +42,7 @@ class GoogleSheetsListDeletedRowsNode extends AbstractGoogleSheetsNode implement
     /**
      * The rows as records, with `_row` and `_id` (the row's id column value).
      */
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $rows = $this->rowItems($this->get($run, $this->valuesPath($config), $config), applyCap: false);
 
@@ -52,7 +52,7 @@ class GoogleSheetsListDeletedRowsNode extends AbstractGoogleSheetsNode implement
     /**
      * The rows that were there last poll and are gone now.
      */
-    public function pollSince(Run $run, array $config, ?array $state): array
+    public function pollSince(RunContext $run, array $config, ?array $state): array
     {
         $rows = $this->execute($run, $config, [])['rows'];
 

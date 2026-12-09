@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\BraveSearch;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search News', 'Searches recent news articles and returns the headlines, addresses, sources and how old each is.', ActionEffect::Read)]
 class BraveSearchNewsNode extends AbstractBraveSearchNode
@@ -14,7 +14,7 @@ class BraveSearchNewsNode extends AbstractBraveSearchNode
         return ['type' => 'object', 'required' => ['query'], 'properties' => $this->searchFields()];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = $this->searchQuery($config);
         $body = $this->braveSearchClient($run, $config)->get('/news/search', $query);

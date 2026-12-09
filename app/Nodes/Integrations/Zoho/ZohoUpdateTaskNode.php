@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Task', 'Changes a task. Only what is filled in changes.', ActionEffect::Write)]
@@ -28,7 +28,7 @@ class ZohoUpdateTaskNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->recordId($config);
         $fields = $this->writeFields($config, ['subject' => 'Subject', 'due_date' => 'Due_Date', 'status' => 'Status', 'priority' => 'Priority', 'description' => 'Description', 'who_id' => 'Who_Id', 'what_id' => 'What_Id', 'owner_id' => 'Owner'], ['Who_Id', 'What_Id', 'Owner']);

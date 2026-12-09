@@ -6,11 +6,11 @@ use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Asana\AsanaClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -44,7 +44,7 @@ abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresE
      *
      * @param  array<string, mixed>  $config
      */
-    protected function asanaClient(Run $run, array $config): AsanaClient
+    protected function asanaClient(RunContext $run, array $config): AsanaClient
     {
         return AsanaClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -60,7 +60,7 @@ abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresE
      * @throws ApiRequestFailed
      * @throws ApiUnreachable
      */
-    protected function asana(Run $run, array $config, string $method, string $path, array $query = [], ?array $data = null): array
+    protected function asana(RunContext $run, array $config, string $method, string $path, array $query = [], ?array $data = null): array
     {
         return $this->asanaClient($run, $config)->request($method, $path, $query, $data);
     }
@@ -75,7 +75,7 @@ abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresE
      * @throws ApiRequestFailed
      * @throws ApiUnreachable
      */
-    protected function listAll(Run $run, array $config, string $path, array $query, int $limit): array
+    protected function listAll(RunContext $run, array $config, string $path, array $query, int $limit): array
     {
         return $this->asanaClient($run, $config)->paginate($path, $query, $limit);
     }
@@ -105,7 +105,7 @@ abstract class AbstractAsanaNode implements ChecksConnectorCredential, DeclaresE
      *
      * @throws RuntimeException
      */
-    protected function workspace(Run $run, array $config): string
+    protected function workspace(RunContext $run, array $config): string
     {
         if (filled($config['workspace_id'] ?? null)) {
             return $this->gid($config, 'workspace_id', 'The workspace');

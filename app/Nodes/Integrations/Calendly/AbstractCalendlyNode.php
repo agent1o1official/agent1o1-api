@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\Calendly\CalendlyClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use Illuminate\Support\Facades\Cache;
@@ -30,7 +30,7 @@ abstract class AbstractCalendlyNode implements DeclaresEffect, DeclaresOutputSch
      *
      * @param  array<string, mixed>  $config
      */
-    protected function calendlyClient(Run $run, array $config): CalendlyClient
+    protected function calendlyClient(RunContext $run, array $config): CalendlyClient
     {
         return CalendlyClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -41,7 +41,7 @@ abstract class AbstractCalendlyNode implements DeclaresEffect, DeclaresOutputSch
      * @param  array<string, mixed>  $config
      * @return array{uri: string, name: ?string, email: ?string, timezone: ?string, scheduling_url: ?string, organization: ?string}
      */
-    protected function me(Run $run, array $config): array
+    protected function me(RunContext $run, array $config): array
     {
         return Cache::remember('calendly:me:'.sha1($this->resolveAccessToken($run, $config)), 300, function () use ($run, $config): array {
             $user = (array) ($this->calendlyClient($run, $config)->get('/users/me')['resource'] ?? []);

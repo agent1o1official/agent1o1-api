@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Support\FilePayload;
 
 #[Node('Download Signed Document', 'Downloads the signed document as one PDF, to file in Drive, attach to an email or keep as a record.', ActionEffect::Read)]
@@ -19,7 +19,7 @@ class DropboxSignDownloadFilesNode extends AbstractDropboxSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->requestId($config);
         $document = $this->dropboxSignClient($run, $config)->document("/signature_request/files/{$id}", ['file_type' => 'pdf']);

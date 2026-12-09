@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Exceptions\RunStateException;
 use App\Jobs\System\ExpireStaleWaitsJob;
 use App\Models\User;

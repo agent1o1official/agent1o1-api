@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Set Column Value', 'Sets one column of an item from plain text: a status label, a number, text, a date (2026-03-31).', ActionEffect::Write)]
 class MondaySetColumnNode extends AbstractMondayNode
@@ -21,7 +21,7 @@ class MondaySetColumnNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $item = (array) ($this->monday($run, $config, 'mutation ($board: ID!, $item: ID!, $column: String!, $value: String!, $labels: Boolean) { change_simple_column_value(board_id: $board, item_id: $item, column_id: $column, value: $value, create_labels_if_missing: $labels) { id name } }', [
             'board' => $this->numericId($config, 'board_id', 'The board'),

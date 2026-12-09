@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Person to Thread', 'Adds a person to a thread.', ActionEffect::Write)]
 class DiscordAddThreadMemberNode extends AbstractDiscordNode
@@ -18,7 +18,7 @@ class DiscordAddThreadMemberNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $thread = $this->id($config, 'channel_id', 'The thread');
         $user = $this->id($config, 'user_id', 'The person');

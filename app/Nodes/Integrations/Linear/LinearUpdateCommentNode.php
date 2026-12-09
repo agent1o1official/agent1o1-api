@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Linear;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Update Comment', 'Changes the text of a comment.', ActionEffect::Write)]
 class LinearUpdateCommentNode extends AbstractLinearNode
@@ -18,7 +18,7 @@ class LinearUpdateCommentNode extends AbstractLinearNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $data = $this->graphql($run, $config, 'mutation($id: String!, $input: CommentUpdateInput!) { commentUpdate(id: $id, input: $input) { success comment { '.self::COMMENT_FIELDS.' } } }', [
             'id' => $this->requiredString($config, 'comment_id', 'The comment id'),

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Delete Coupon', 'Deletes a coupon so it can\'t be used again. Customers who already have it keep it.', ActionEffect::Destructive)]
@@ -18,7 +18,7 @@ class StripeDeleteCouponNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $coupon = $this->requiredString($config, 'coupon_id', 'The coupon');
 

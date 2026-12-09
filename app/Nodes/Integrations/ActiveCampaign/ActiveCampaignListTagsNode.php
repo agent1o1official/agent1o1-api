@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Tags', 'Lists the account\'s tags, optionally matching a search.', ActionEffect::Read)]
 class ActiveCampaignListTagsNode extends AbstractActiveCampaignNode
@@ -17,7 +17,7 @@ class ActiveCampaignListTagsNode extends AbstractActiveCampaignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $tags = $this->listAll($run, $config, '/tags', 'tags', ['search' => filled($config['search'] ?? null) ? (string) $config['search'] : null], 1000);
 

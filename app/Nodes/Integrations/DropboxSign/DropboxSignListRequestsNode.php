@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\DropboxSign;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Signature Requests', 'Lists documents sent for signature, newest first. As a trigger it starts the flow for each document that is fully signed.', ActionEffect::Read)]
@@ -25,7 +25,7 @@ class DropboxSignListRequestsNode extends AbstractDropboxSignNode implements Sup
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $query = trim(match ($config['which'] ?? 'complete') {
             'complete' => 'complete:true',

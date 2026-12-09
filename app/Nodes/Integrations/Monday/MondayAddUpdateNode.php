@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Update', 'Posts an update (a comment) on an item.', ActionEffect::External)]
 class MondayAddUpdateNode extends AbstractMondayNode
@@ -18,7 +18,7 @@ class MondayAddUpdateNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $update = (array) ($this->monday($run, $config, 'mutation ($item: ID!, $body: String!) { create_update(item_id: $item, body: $body) { id text_body created_at creator { name } } }', ['item' => $this->numericId($config, 'item_id', 'The item'), 'body' => $this->requiredString($config, 'text', 'The update')])['create_update'] ?? []);
 

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Telegram;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get File', 'Looks up a file a person sent the bot (from a trigger\'s file_id) and, if asked, gives a link to download it.', ActionEffect::Read)]
 class TelegramGetFileNode extends AbstractTelegramNode
@@ -18,7 +18,7 @@ class TelegramGetFileNode extends AbstractTelegramNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $file = (array) $this->call($run, $config, 'getFile', ['file_id' => $this->requiredString($config, 'file_id', 'The file id')]);
         $path = $file['file_path'] ?? null;

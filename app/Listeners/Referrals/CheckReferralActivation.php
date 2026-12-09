@@ -2,10 +2,10 @@
 
 namespace App\Listeners\Referrals;
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
 use App\Enums\Referrals\ReferralActivationEvent;
 use App\Enums\Referrals\ReferralStatus;
-use App\Enums\RunStatus;
 use App\Events\Runs\RunCompleted;
 use App\Models\Agents\AgentSession;
 use App\Models\Referrals\Referral;

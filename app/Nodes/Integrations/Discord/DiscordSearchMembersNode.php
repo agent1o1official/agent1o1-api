@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Members', 'Finds members of a server whose username or nickname starts with some text.', ActionEffect::Read)]
 class DiscordSearchMembersNode extends AbstractDiscordNode
@@ -19,7 +19,7 @@ class DiscordSearchMembersNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $members = array_values(array_filter((array) $this->discord($run, $config, 'GET', "/guilds/{$guild}/members/search", query: ['query' => $this->requiredString($config, 'query', 'The search text'), 'limit' => $this->limit($config, 10, 1000)]), 'is_array'));

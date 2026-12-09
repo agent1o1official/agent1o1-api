@@ -4,8 +4,8 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 /**
  * Checks text against a policy before it goes anywhere: a user's message
@@ -47,7 +47,7 @@ class AiModerateNode extends AbstractAiNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $text = $this->requiredText($config, 'text', 'The text to check');
         $policy = trim((string) ($config['policy'] ?? '')) ?: 'Hate or harassment; threats or violence; sexual content; self-harm; illegal activity; personal data such as ID numbers, card numbers or passwords; spam or scams.';

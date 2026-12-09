@@ -2,7 +2,7 @@
 
 namespace App\Contracts;
 
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\RunContext;
 
 /**
  * A reader node that can also start a workflow: an "Activate as flow
@@ -45,7 +45,7 @@ interface SupportsTriggerMode
      * @param  array<string, mixed>  $item
      * @return array<string, mixed>
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array;
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array;
 
     /**
      * The node's name in Triggers & Events, named for the event rather than

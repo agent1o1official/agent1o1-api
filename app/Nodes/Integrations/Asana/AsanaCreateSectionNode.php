@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Section', 'Adds a section (column) to a project.', ActionEffect::Write)]
 class AsanaCreateSectionNode extends AbstractAsanaNode
@@ -19,7 +19,7 @@ class AsanaCreateSectionNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $section = (array) $this->asana($run, $config, 'POST', '/projects/'.$this->gid($config, 'project_id', 'The project').'/sections', [], ['name' => $this->requiredString($config, 'name', 'The name')])['data'];
 

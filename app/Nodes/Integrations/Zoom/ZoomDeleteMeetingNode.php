@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Meeting', 'Deletes a meeting, and can tell registered attendees it was cancelled.', ActionEffect::Destructive)]
 class ZoomDeleteMeetingNode extends AbstractZoomNode
@@ -18,7 +18,7 @@ class ZoomDeleteMeetingNode extends AbstractZoomNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
         $this->zoomClient($run, $config)->delete("/meetings/{$id}", ['cancel_meeting_reminder' => (bool) ($config['notify'] ?? true) ? 'true' : 'false']);

@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\GitHub\GitHubClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
@@ -32,7 +32,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function get(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function get(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'get', $endpoint, $config, $params);
     }
@@ -42,7 +42,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function post(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function post(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'post', $endpoint, $config, $params);
     }
@@ -52,7 +52,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function patch(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function patch(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'patch', $endpoint, $config, $params);
     }
@@ -62,7 +62,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function put(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function put(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'put', $endpoint, $config, $params);
     }
@@ -72,7 +72,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    protected function delete(Run $run, string $endpoint, array $config, array $params = []): array
+    protected function delete(RunContext $run, string $endpoint, array $config, array $params = []): array
     {
         return $this->call($run, 'delete', $endpoint, $config, $params);
     }
@@ -83,7 +83,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      *
      * @param  array<string, mixed>  $config
      */
-    protected function lastPage(Run $run, string $endpoint, array $config, int $perPage): int
+    protected function lastPage(RunContext $run, string $endpoint, array $config, int $perPage): int
     {
         $client = $this->gitHubClient($run, $config);
         $response = $client->ensureSuccessful($client->send('GET', $endpoint, ['per_page' => $perPage, 'page' => 1]), $endpoint);
@@ -125,7 +125,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      *
      * @param  array<string, mixed>  $config
      */
-    protected function gitHubClient(Run $run, array $config): GitHubClient
+    protected function gitHubClient(RunContext $run, array $config): GitHubClient
     {
         return GitHubClient::for($this->resolveApiCredentials($run, $config));
     }
@@ -139,7 +139,7 @@ abstract class AbstractGitHubNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
-    private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
+    private function call(RunContext $run, string $method, string $endpoint, array $config, array $params): array
     {
         $client = $this->gitHubClient($run, $config);
         $params = array_filter($params, fn (mixed $value): bool => $value !== null);

@@ -4,13 +4,13 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;
 use App\Contracts\NodeContract;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\NodeCategory;
-use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Services\Agents\KnowledgeBase;
@@ -56,7 +56,7 @@ class KnowledgeSaveNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $text = trim((string) ($config['text'] ?? ''));
         $source = trim((string) ($config['source'] ?? ''));
@@ -68,11 +68,11 @@ class KnowledgeSaveNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon
         $collection = filled($config['collection'] ?? null) ? trim((string) $config['collection']) : 'workflows';
 
         $chunks = $this->knowledgeBase->ingest(
-            Workspace::query()->findOrFail($run->workspace_id),
+            Workspace::query()->findOrFail($run->workspaceId()),
             $text,
             $source,
             $collection,
-            ['saved_by' => 'workflow', 'run_id' => $run->id],
+            ['saved_by' => 'workflow', 'run_id' => $run->runId()],
             replaceSource: (bool) ($config['replace'] ?? true),
         );
 

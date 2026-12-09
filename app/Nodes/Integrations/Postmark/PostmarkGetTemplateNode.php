@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Template', 'Reads a template: its subject and bodies, and the values it expects.', ActionEffect::Read)]
 class PostmarkGetTemplateNode extends AbstractPostmarkNode
@@ -17,7 +17,7 @@ class PostmarkGetTemplateNode extends AbstractPostmarkNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $template = (array) $this->postmark($run, $config, 'GET', '/templates/'.$this->pathPart($config, 'template', 'The template'));
 

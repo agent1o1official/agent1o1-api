@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Airtable;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Tables', 'Lists the tables of a base with their fields and views.', ActionEffect::Read)]
 class AirtableListTablesNode extends AbstractAirtableNode
@@ -17,7 +17,7 @@ class AirtableListTablesNode extends AbstractAirtableNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->airtable($run, $config, 'GET', '/meta/bases/'.$this->baseId($config).'/tables');
         $tables = array_values(array_filter((array) ($found['tables'] ?? []), 'is_array'));

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use RuntimeException;
 
 /**
@@ -41,7 +41,7 @@ class StripeCheckoutPaidNode extends StripeListEventsNode
      * The session next to the event, with what was bought. If Stripe can't be
      * asked for the items the run still starts, and says so.
      */
-    public function expandTriggerItem(Run $run, array $config, array $item): array
+    public function expandTriggerItem(RunContext $run, array $config, array $item): array
     {
         $session = (array) ($item['object'] ?? []);
         $item['session'] = $session;

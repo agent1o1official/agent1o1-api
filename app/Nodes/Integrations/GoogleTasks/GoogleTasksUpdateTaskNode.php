@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleTasks;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Task', 'Changes a task, or marks it done or not done. Fields you leave empty stay as they are.', ActionEffect::Write)]
@@ -26,7 +26,7 @@ class GoogleTasksUpdateTaskNode extends AbstractGoogleTasksNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = trim((string) ($config['status'] ?? ''));
 

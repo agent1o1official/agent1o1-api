@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Slack;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Files', 'Lists files shared in Slack, newest first.', ActionEffect::Read)]
@@ -34,7 +34,7 @@ class SlackListFilesNode extends AbstractSlackNode implements SupportsTriggerMod
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $channel = trim((string) ($config['channel'] ?? ''));
         $types = (string) ($config['types'] ?? 'all');

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Server', 'Gets a server\'s name, owner, member counts and settings.', ActionEffect::Read)]
 class DiscordGetGuildNode extends AbstractDiscordNode
@@ -17,7 +17,7 @@ class DiscordGetGuildNode extends AbstractDiscordNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $guild = $this->id($config, 'guild', 'The server');
         $info = (array) $this->discord($run, $config, 'GET', "/guilds/{$guild}", query: ['with_counts' => 'true']);

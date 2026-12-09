@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Delete Product', 'Deletes a product and its variants. This can\'t be undone.', ActionEffect::Destructive)]
 class ShopifyDeleteProductNode extends AbstractShopifyNode
@@ -17,7 +17,7 @@ class ShopifyDeleteProductNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->shopifyId($config, 'product_id', 'product id');
         $this->shopify($run, $config, 'DELETE', "/products/{$id}.json");

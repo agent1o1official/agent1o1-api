@@ -4,11 +4,11 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Integrations\Monday\MondayClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
@@ -47,7 +47,7 @@ abstract class AbstractMondayNode implements ChecksConnectorCredential, Declares
      *
      * @throws RuntimeException
      */
-    protected function monday(Run $run, array $config, string $query, array $variables = []): array
+    protected function monday(RunContext $run, array $config, string $query, array $variables = []): array
     {
         return MondayClient::for($this->resolveApiCredentials($run, $config))->query($query, $variables);
     }
@@ -117,7 +117,7 @@ abstract class AbstractMondayNode implements ChecksConnectorCredential, Declares
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    protected function readItems(Run $run, array $config, string $board, ?string $group, string $orderBy, int $limit): array
+    protected function readItems(RunContext $run, array $config, string $board, ?string $group, string $orderBy, int $limit): array
     {
         $params = ['order_by' => [['column_id' => $orderBy, 'direction' => 'desc']]];
 

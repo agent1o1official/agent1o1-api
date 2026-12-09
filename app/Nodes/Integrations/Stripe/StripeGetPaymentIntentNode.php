@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Stripe;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Payment Intent', 'Reads one payment, with its status.', ActionEffect::Read)]
 class StripeGetPaymentIntentNode extends AbstractStripeNode
@@ -17,7 +17,7 @@ class StripeGetPaymentIntentNode extends AbstractStripeNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->stripe($run, $config, 'GET', '/payment_intents/'.$this->stripeId($config, 'payment_intent_id', 'pi', 'payment intent id'));
     }

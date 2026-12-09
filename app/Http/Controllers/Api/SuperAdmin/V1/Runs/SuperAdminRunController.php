@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Runs;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\ReasonRequest;
 use App\Http\Resources\Api\SuperAdmin\V1\Runs\SuperAdminRunResource;

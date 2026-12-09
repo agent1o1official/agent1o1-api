@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailgun;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Validate Email', 'Checks whether an address can receive mail: deliverable, risky or not. Needs Mailgun\'s validation service on the plan.', ActionEffect::Read)]
 class MailgunValidateEmailNode extends AbstractMailgunNode
@@ -17,7 +17,7 @@ class MailgunValidateEmailNode extends AbstractMailgunNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $result = (array) $this->mailgun($run, $config, 'GET', '/v4/address/validate', query: ['address' => $this->email($config)]);
 

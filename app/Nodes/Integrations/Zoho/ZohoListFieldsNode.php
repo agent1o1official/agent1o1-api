@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoho;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Fields', 'Lists a module\'s fields with their API names, types and picklist values.', ActionEffect::Read)]
 class ZohoListFieldsNode extends AbstractZohoNode
@@ -17,7 +17,7 @@ class ZohoListFieldsNode extends AbstractZohoNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $module = $this->apiName((string) ($config['module'] ?? ''));
         $fields = array_values(array_filter((array) ($this->zoho($run, $config, 'GET', '/settings/fields', ['module' => $module])['fields'] ?? []), 'is_array'));

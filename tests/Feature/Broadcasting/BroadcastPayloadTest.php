@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Broadcasting\PayloadSize;
-use App\Enums\RunStatus;
 use App\Events\Agents\AgentTurnDelta;
 use App\Events\Pages\PageActivity;
 use App\Events\Runs\RunStateChanged;

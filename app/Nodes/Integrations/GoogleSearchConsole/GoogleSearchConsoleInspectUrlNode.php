@@ -4,9 +4,9 @@ namespace App\Nodes\Integrations\GoogleSearchConsole;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\GoogleSearchConsole\SearchConsoleInspectionClient;
-use App\Models\Runs\Run;
 
 #[Node('Inspect URL', 'Tells whether Google has indexed a page, and when it was last crawled.', ActionEffect::Read)]
 class GoogleSearchConsoleInspectUrlNode extends AbstractGoogleSearchConsoleNode
@@ -19,7 +19,7 @@ class GoogleSearchConsoleInspectUrlNode extends AbstractGoogleSearchConsoleNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = SearchConsoleInspectionClient::for($this->resolveApiCredentials($run, $config))->post('/urlInspection/index:inspect', [
             'inspectionUrl' => $config['inspection_url'],

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Salesforce;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Task', 'Creates a task.', ActionEffect::External)]
 class SalesforceCreateTaskNode extends AbstractSalesforceNode
@@ -25,7 +25,7 @@ class SalesforceCreateTaskNode extends AbstractSalesforceNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $fields = $this->writeFields($config, ['subject' => 'Subject', 'status' => 'Status', 'priority' => 'Priority', 'due_date' => 'ActivityDate', 'who_id' => 'WhoId', 'what_id' => 'WhatId', 'description' => 'Description', 'owner_id' => 'OwnerId']);
         $created = $this->salesforce($run, $config, 'POST', '/sobjects/Task', [], $fields);

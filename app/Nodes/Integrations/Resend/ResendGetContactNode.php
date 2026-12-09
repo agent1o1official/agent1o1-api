@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Contact', 'Reads a contact by email or id. Says whether they exist.', ActionEffect::Read)]
 class ResendGetContactNode extends AbstractResendNode
@@ -18,7 +18,7 @@ class ResendGetContactNode extends AbstractResendNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $response = $this->resendClient($run, $config)->send('GET', '/audiences/'.$this->pathPart($config, 'audience_id', 'The audience').'/contacts/'.$this->pathPart($config, 'contact', 'The contact'));
 

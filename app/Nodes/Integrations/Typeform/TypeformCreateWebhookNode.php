@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Typeform;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Webhook', 'Sends each new response of a form to a URL (create or update, by tag). Not needed for triggers: those are set up for you.', ActionEffect::Write)]
@@ -22,7 +22,7 @@ class TypeformCreateWebhookNode extends AbstractTypeformNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $form = $this->formId($config);
         $tag = $this->requiredString($config, 'tag', 'The tag');

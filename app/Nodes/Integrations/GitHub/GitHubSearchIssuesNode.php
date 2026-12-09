@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GitHub;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Issues and Pull Requests', 'Searches issues and pull requests with GitHub’s search syntax.', ActionEffect::Read)]
 class GitHubSearchIssuesNode extends AbstractGitHubNode
@@ -19,7 +19,7 @@ class GitHubSearchIssuesNode extends AbstractGitHubNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $result = $this->get($run, '/search/issues', $config, [
             'q' => $config['query'],

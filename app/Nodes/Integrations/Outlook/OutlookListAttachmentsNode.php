@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Outlook;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Attachments', 'Lists the files attached to a message.', ActionEffect::Read)]
 class OutlookListAttachmentsNode extends AbstractOutlookNode
@@ -17,7 +17,7 @@ class OutlookListAttachmentsNode extends AbstractOutlookNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = $this->get($run, '/me/messages/'.$this->pathId($config, 'message_id', 'The message').'/attachments', $config, ['$select' => 'id,name,contentType,size,isInline']);
         $attachments = array_map(fn (array $file): array => ['id' => $file['id'] ?? null, 'name' => $file['name'] ?? null, 'content_type' => $file['contentType'] ?? null, 'size' => $file['size'] ?? null, 'inline' => (bool) ($file['isInline'] ?? false)], array_values(array_filter((array) ($found['value'] ?? []), 'is_array')));

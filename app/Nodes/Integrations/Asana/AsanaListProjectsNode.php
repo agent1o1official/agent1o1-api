@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Projects', 'Lists the projects of a workspace.', ActionEffect::Read)]
 class AsanaListProjectsNode extends AbstractAsanaNode
@@ -19,7 +19,7 @@ class AsanaListProjectsNode extends AbstractAsanaNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $projects = $this->listAll($run, $config, '/projects', ['workspace' => $this->workspace($run, $config), 'archived' => (bool) ($config['include_archived'] ?? false) ? null : false, 'opt_fields' => 'name,notes,archived,color,permalink_url,owner.name,due_on'], $this->limit($config, 50));
 

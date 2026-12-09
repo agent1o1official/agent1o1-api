@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Public\V1;
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

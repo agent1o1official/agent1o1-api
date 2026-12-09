@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Search Members', 'Finds people by part of an email address or name, in one audience or all of them.', ActionEffect::Read)]
 class MailchimpSearchMembersNode extends AbstractMailchimpNode
@@ -18,7 +18,7 @@ class MailchimpSearchMembersNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $result = (array) $this->mailchimp($run, $config, 'GET', '/search-members', query: [
             'query' => $this->requiredString($config, 'query', 'The search text'),

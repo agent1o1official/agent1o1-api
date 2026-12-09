@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Kit;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add or Update Subscriber', 'Adds a subscriber, or updates their first name and fields if the email is already there. Safe to run twice.', ActionEffect::External)]
 class KitCreateOrUpdateSubscriberNode extends AbstractKitNode
@@ -20,7 +20,7 @@ class KitCreateOrUpdateSubscriberNode extends AbstractKitNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $state = (string) ($config['state'] ?? 'inactive');
         $subscriber = (array) data_get((array) $this->kit($run, $config, 'POST', '/subscribers', [

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCampaigns;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Send Campaign', 'Sends a campaign that is ready (a draft with its content and list set up in Zoho Campaigns).', ActionEffect::External)]
 class ZohoCampaignsSendCampaignNode extends AbstractZohoCampaignsNode
@@ -17,7 +17,7 @@ class ZohoCampaignsSendCampaignNode extends AbstractZohoCampaignsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $key = $this->key($config, 'campaign_key', 'The campaign');
 

@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\Linear;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List New Issues', 'Lists the issues created lately, newest first. As a trigger it starts the flow for each new issue.', ActionEffect::Read)]
@@ -30,7 +30,7 @@ class LinearListNewIssuesNode extends AbstractLinearNode implements SupportsTrig
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $since = now()->subMinutes((int) ($config['created_within_minutes'] ?? 1440))->toIso8601String();
 

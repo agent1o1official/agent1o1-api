@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\NodeRunStatus;
-use App\Enums\RunStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerType;
 use App\Exceptions\InsufficientCreditsException;

@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\DropboxSign;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Cancel Request', 'Cancels a document that has been sent but not fully signed. A completed request cannot be cancelled.', ActionEffect::Destructive)]
 class DropboxSignCancelRequestNode extends AbstractDropboxSignNode
@@ -17,7 +17,7 @@ class DropboxSignCancelRequestNode extends AbstractDropboxSignNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->requestId($config);
         $this->dropboxSignClient($run, $config)->post("/signature_request/cancel/{$id}", []);

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Workspaces', 'Lists the workspaces the user can see.', ActionEffect::Read)]
 class MondayListWorkspacesNode extends AbstractMondayNode
@@ -14,7 +14,7 @@ class MondayListWorkspacesNode extends AbstractMondayNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $workspaces = array_values(array_filter((array) ($this->monday($run, $config, '{ workspaces(limit: 100) { id name kind } }')['workspaces'] ?? []), 'is_array'));
 

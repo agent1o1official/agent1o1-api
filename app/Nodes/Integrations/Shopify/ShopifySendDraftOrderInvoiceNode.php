@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Shopify;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Send Draft Order Invoice', 'Emails the customer a link to pay a draft order.', ActionEffect::External)]
 class ShopifySendDraftOrderInvoiceNode extends AbstractShopifyNode
@@ -20,7 +20,7 @@ class ShopifySendDraftOrderInvoiceNode extends AbstractShopifyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->shopifyId($config, 'draft_order_id', 'draft order id');
         $invoice = $this->shopify($run, $config, 'POST', "/draft_orders/{$id}/send_invoice.json", ['draft_order_invoice' => $this->filled($config, ['to', 'subject', 'custom_message'])]);

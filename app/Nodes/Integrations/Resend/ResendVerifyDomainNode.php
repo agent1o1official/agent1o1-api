@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Resend;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Verify Domain', 'Asks Resend to check a domain\'s DNS records again.', ActionEffect::Write)]
 class ResendVerifyDomainNode extends AbstractResendNode
@@ -17,7 +17,7 @@ class ResendVerifyDomainNode extends AbstractResendNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $this->resend($run, $config, 'POST', '/domains/'.$this->pathPart($config, 'domain_id', 'The domain').'/verify');
 

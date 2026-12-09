@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Calendly;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Event', 'Gets one booked meeting’s details: when, where, who is hosting and whether it was cancelled.', ActionEffect::Read)]
 class CalendlyGetEventNode extends AbstractCalendlyNode
@@ -17,7 +17,7 @@ class CalendlyGetEventNode extends AbstractCalendlyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->idFrom($config, 'event', 'a booked meeting');
 

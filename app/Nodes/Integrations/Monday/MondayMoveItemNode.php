@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Monday;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Move Item to Group', 'Moves an item to another group of its board.', ActionEffect::Write)]
 class MondayMoveItemNode extends AbstractMondayNode
@@ -19,7 +19,7 @@ class MondayMoveItemNode extends AbstractMondayNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $item = (array) ($this->monday($run, $config, 'mutation ($item: ID!, $group: String!) { move_item_to_group(item_id: $item, group_id: $group) { id } }', ['item' => $this->numericId($config, 'item_id', 'The item'), 'group' => $this->shortId($config, 'group_id', 'The group')])['move_item_to_group'] ?? []);
 

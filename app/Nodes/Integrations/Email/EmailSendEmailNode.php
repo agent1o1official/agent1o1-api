@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Email;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Send Email', 'Sends an email through the connected SMTP server, with optional Cc, Bcc, Reply-To, HTML and attachments.', ActionEffect::External, type: 'email_send')]
@@ -24,7 +24,7 @@ class EmailSendEmailNode extends AbstractEmailNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $to = $this->addresses($config['to'] ?? null, 'To');
 

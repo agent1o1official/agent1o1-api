@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Notion;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Get Page Content', 'Reads the blocks of a page (or of a block), with the text of them as one string.', ActionEffect::Read)]
 class NotionListBlockChildrenNode extends AbstractNotionNode
@@ -19,7 +19,7 @@ class NotionListBlockChildrenNode extends AbstractNotionNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $limit = max(1, min(500, (int) ($config['limit'] ?? 100)));
         $blocks = $this->readChildren($run, $this->id($config, 'page', 'The page'), $config, ($config['include_nested'] ?? false) ? 3 : 1, $limit);
@@ -39,7 +39,7 @@ class NotionListBlockChildrenNode extends AbstractNotionNode
      * @param  array<string, mixed>  $config
      * @return list<array<string, mixed>>
      */
-    private function readChildren(Run $run, string $parentId, array $config, int $levels, int $limit, int $depth = 0): array
+    private function readChildren(RunContext $run, string $parentId, array $config, int $levels, int $limit, int $depth = 0): array
     {
         $blocks = [];
 

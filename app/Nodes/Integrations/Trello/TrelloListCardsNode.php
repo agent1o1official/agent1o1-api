@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Cards', 'Lists the cards in a list, or on a whole board.', ActionEffect::Read)]
 class TrelloListCardsNode extends AbstractTrelloNode
@@ -20,7 +20,7 @@ class TrelloListCardsNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = in_array($config['status'] ?? 'open', ['open', 'closed', 'all'], true) ? ($config['status'] ?? 'open') : 'open';
         $path = filled($config['list_id'] ?? null) ? '/lists/'.$this->id($config, 'list_id', 'The list').'/cards' : '/boards/'.$this->id($config, 'board_id', 'The board or the list').'/cards';

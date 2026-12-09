@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\ClickUp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Workspaces', 'Lists the workspaces the user belongs to, with their members.', ActionEffect::Read)]
 class ClickUpListWorkspacesNode extends AbstractClickUpNode
@@ -14,7 +14,7 @@ class ClickUpListWorkspacesNode extends AbstractClickUpNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $teams = array_values(array_filter((array) ($this->clickup($run, $config, 'GET', '/team')['teams'] ?? []), 'is_array'));
 

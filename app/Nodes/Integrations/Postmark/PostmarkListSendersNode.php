@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Postmark;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Sender Signatures', 'Lists the confirmed sender signatures. Needs the Account API token on the connection.', ActionEffect::Read)]
 class PostmarkListSendersNode extends AbstractPostmarkNode
@@ -14,7 +14,7 @@ class PostmarkListSendersNode extends AbstractPostmarkNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $found = (array) $this->postmark($run, $config, 'GET', '/senders', query: ['count' => 500, 'offset' => 0], account: true);
         $senders = array_values(array_filter((array) ($found['SenderSignatures'] ?? []), 'is_array'));

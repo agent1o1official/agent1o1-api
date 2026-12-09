@@ -5,9 +5,9 @@ namespace App\Nodes\Integrations\ActiveCampaign;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
 
 #[Node('List Deals', 'Lists deals, newest first, optionally of a pipeline, stage or status. As a trigger it starts the flow for each new deal.', ActionEffect::Read)]
@@ -25,7 +25,7 @@ class ActiveCampaignListDealsNode extends AbstractActiveCampaignNode implements 
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $status = ['open' => 0, 'won' => 1, 'lost' => 2][(string) ($config['status'] ?? 'any')] ?? null;
         $deals = $this->listAll($run, $config, '/deals', 'deals', [

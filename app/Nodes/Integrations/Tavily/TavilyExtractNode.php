@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Tavily;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use App\Services\Agents\UntrustedContent;
 use InvalidArgumentException;
 
@@ -35,7 +35,7 @@ class TavilyExtractNode extends AbstractTavilyNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $urls = array_values(array_filter($this->strings($config, 'urls'), fn (string $url): bool => preg_match('#^https?://#i', $url) === 1));
 

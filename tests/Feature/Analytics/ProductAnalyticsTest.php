@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Events\Runs\RunCompleted;
 use App\Events\Runs\RunFailed;
 use App\Jobs\Analytics\CapturePostHogEvent;

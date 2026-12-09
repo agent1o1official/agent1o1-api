@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoProjects;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Task Comment', 'Adds a comment to a task.', ActionEffect::External)]
 class ZohoProjectsAddTaskCommentNode extends AbstractZohoProjectsNode
@@ -19,7 +19,7 @@ class ZohoProjectsAddTaskCommentNode extends AbstractZohoProjectsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $project = $this->numericId($config, 'project_id', 'The project');
         $id = $this->numericId($config, 'task_id', 'The task');

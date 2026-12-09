@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\ZohoCliq;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Users', 'Lists the people in the organization.', ActionEffect::Read)]
 class ZohoCliqListUsersNode extends AbstractZohoCliqNode
@@ -17,7 +17,7 @@ class ZohoCliqListUsersNode extends AbstractZohoCliqNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $users = (array) ($this->cliq($run, $config, 'GET', '/users', ['limit' => $this->limit($config, 50)])['users'] ?? []);
 

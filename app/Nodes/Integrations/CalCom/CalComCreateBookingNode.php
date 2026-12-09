@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\CalCom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Create Booking', 'Books a meeting for someone at an open time and sends them the calendar invite.', ActionEffect::External)]
@@ -25,7 +25,7 @@ class CalComCreateBookingNode extends AbstractCalComNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $email = strtolower(trim((string) ($config['email'] ?? '')));
         $name = trim((string) ($config['name'] ?? ''));

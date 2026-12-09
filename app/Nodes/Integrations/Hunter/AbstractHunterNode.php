@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\Hunter;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\Hunter\HunterClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use InvalidArgumentException;
@@ -29,7 +29,7 @@ abstract class AbstractHunterNode implements DeclaresEffect, DeclaresOutputSchem
      *
      * @param  array<string, mixed>  $config
      */
-    protected function hunterClient(Run $run, array $config): HunterClient
+    protected function hunterClient(RunContext $run, array $config): HunterClient
     {
         return HunterClient::for($this->resolveApiCredentials($run, $config));
     }

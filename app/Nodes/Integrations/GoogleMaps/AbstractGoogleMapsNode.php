@@ -3,11 +3,11 @@
 namespace App\Nodes\Integrations\GoogleMaps;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
 use App\Integrations\GoogleMaps\GoogleMapsClient;
-use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use RuntimeException;
@@ -34,7 +34,7 @@ abstract class AbstractGoogleMapsNode implements DeclaresEffect, DeclaresOutputS
      *
      * @param  array<string, mixed>  $config
      */
-    protected function googleMapsClient(Run $run, array $config): GoogleMapsClient
+    protected function googleMapsClient(RunContext $run, array $config): GoogleMapsClient
     {
         return GoogleMapsClient::for($this->resolveApiCredentials($run, $config));
     }

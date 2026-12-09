@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleSheets;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Clear Range', 'Empties the values in a range. Formatting is kept.', ActionEffect::Destructive)]
 class GoogleSheetsClearRangeNode extends AbstractGoogleSheetsNode
@@ -18,7 +18,7 @@ class GoogleSheetsClearRangeNode extends AbstractGoogleSheetsNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         return $this->post($run, $this->valuesPath($config).':clear', $config);
     }

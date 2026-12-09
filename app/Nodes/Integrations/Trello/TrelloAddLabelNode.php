@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Trello;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Add Label to Card', 'Puts a label on a card.', ActionEffect::Write)]
 class TrelloAddLabelNode extends AbstractTrelloNode
@@ -19,7 +19,7 @@ class TrelloAddLabelNode extends AbstractTrelloNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->id($config, 'card_id', 'The card');
         $label = $this->id($config, 'label_id', 'The label');

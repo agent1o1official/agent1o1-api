@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\GoogleDrive;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Copy File', 'Makes a copy of a file, for example to fill in a template.', ActionEffect::Write)]
 class GoogleDriveCopyFileNode extends AbstractGoogleDriveNode
@@ -19,7 +19,7 @@ class GoogleDriveCopyFileNode extends AbstractGoogleDriveNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $parent = trim((string) ($config['parent_id'] ?? ''));
         $name = trim((string) ($config['name'] ?? ''));

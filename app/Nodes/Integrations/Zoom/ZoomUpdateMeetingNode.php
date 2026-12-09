@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Zoom;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 use InvalidArgumentException;
 
 #[Node('Update Meeting', 'Changes a meeting’s topic, time, length or agenda. Only what you fill in changes; the join link stays the same.', ActionEffect::Write)]
@@ -23,7 +23,7 @@ class ZoomUpdateMeetingNode extends AbstractZoomNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $id = $this->meetingId($config);
 

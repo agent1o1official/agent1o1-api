@@ -4,9 +4,9 @@ namespace App\Nodes\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\HasIcon;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('AI Summarize', 'Summarizes long text, such as a document, thread or transcript, at the length and in the style you choose.', ActionEffect::Read)]
 class AiSummarizeNode extends AbstractAiNode implements HasIcon
@@ -52,7 +52,7 @@ class AiSummarizeNode extends AbstractAiNode implements HasIcon
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $text = $this->requiredText($config, 'text', 'The text to summarize');
         $style = self::STYLES[$config['style'] ?? 'bullets'] ?? self::STYLES['bullets'];

@@ -3,8 +3,8 @@
 namespace App\Nodes\Integrations\Asana;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('List Workspaces', 'Lists the workspaces and organisations the user belongs to.', ActionEffect::Read)]
 class AsanaListWorkspacesNode extends AbstractAsanaNode
@@ -14,7 +14,7 @@ class AsanaListWorkspacesNode extends AbstractAsanaNode
         return [];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $workspaces = $this->listAll($run, $config, '/workspaces', ['opt_fields' => 'name,is_organization'], 100);
 

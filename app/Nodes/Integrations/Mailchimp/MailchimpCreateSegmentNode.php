@@ -4,8 +4,8 @@ namespace App\Nodes\Integrations\Mailchimp;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\RunContext;
 use App\Enums\Agents\ActionEffect;
-use App\Models\Runs\Run;
 
 #[Node('Create Segment', 'Creates a tag (a static segment), optionally with some people in it.', ActionEffect::Write)]
 class MailchimpCreateSegmentNode extends AbstractMailchimpNode
@@ -19,7 +19,7 @@ class MailchimpCreateSegmentNode extends AbstractMailchimpNode
         ];
     }
 
-    public function execute(Run $run, array $config, array $context): array
+    public function execute(RunContext $run, array $config, array $context): array
     {
         $emails = array_map(fn (string $email): string => $this->email(['e' => $email], 'e'), $this->csv($config['emails'] ?? null));
         $segment = (array) $this->mailchimp($run, $config, 'POST', '/lists/'.$this->listId($config).'/segments', ['name' => $this->requiredString($config, 'name', 'The name'), 'static_segment' => $emails]);
