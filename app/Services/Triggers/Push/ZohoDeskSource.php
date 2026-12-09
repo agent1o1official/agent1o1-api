@@ -3,12 +3,11 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\CrmAccessTokens;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use stdClass;
 
@@ -59,8 +58,8 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        [$http, $base] = $this->client($this->credentialOf($watch));
-        $response = $http->get("{$base}/webhooks/".rawurlencode((string) $watch->external_id));
+        $http = $this->client($this->credentialOf($watch));
+        $response = $http->send('GET', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() === 404 || ($response->successful() && $response->json('isEnabled') === false)) {
             $this->register($watch);
@@ -74,8 +73,8 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        [$http, $base] = $this->client($this->credentialOf($watch));
-        $response = $http->delete("{$base}/webhooks/".rawurlencode((string) $watch->external_id));
+        $http = $this->client($this->credentialOf($watch));
+        $response = $http->send('DELETE', '/webhooks/'.rawurlencode((string) $watch->external_id));
 
         if ($response->status() !== 404) {
             $this->ok($response);
@@ -87,11 +86,11 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
      */
     private function register(ProviderWatch $watch): void
     {
-        [$http, $base] = $this->client($this->credentialOf($watch));
+        $http = $this->client($this->credentialOf($watch));
         $old = $watch->external_id;
 
-        $this->registerUrl($watch, function (string $url) use ($watch, $http, $base): void {
-            $response = $this->ok($http->post("{$base}/webhooks", ['name' => 'Workflows '.$watch->resource_key, 'url' => $url, 'subscriptions' => [$watch->resource_key => new stdClass]]));
+        $this->registerUrl($watch, function (string $url) use ($watch, $http): void {
+            $response = $this->ok($http->send('POST', '/webhooks', body: ['name' => 'Workflows '.$watch->resource_key, 'url' => $url, 'subscriptions' => [$watch->resource_key => new stdClass]]));
 
             if (! filled($response->json('id'))) {
                 throw new WatchRefusedException('Zoho Desk did not create the webhook.');
@@ -102,7 +101,7 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
 
         // The old webhook, if there was one, points at a token that no longer exists.
         if ($old !== null && $old !== '' && $old !== $watch->external_id) {
-            $http->delete("{$base}/webhooks/".rawurlencode((string) $old));
+            $http->send('DELETE', '/webhooks/'.rawurlencode((string) $old));
         }
 
         $watch->expires_at = null;
@@ -110,13 +109,11 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
     }
 
     /**
-     * An authorised client for the account, and the API root of its data center.
-     *
-     * @return array{0: PendingRequest, 1: string}
+     * An authorised client for the account, in its data center.
      *
      * @throws WatchRefusedException when the connection lacks the organization id
      */
-    private function client(ConnectorCredential $credential): array
+    private function client(ConnectorCredential $credential): ZohoDeskClient
     {
         $data = (array) $credential->data;
         $org = trim((string) ($data['org_id'] ?? ''));
@@ -131,6 +128,6 @@ class ZohoDeskSource extends AbstractTokenWatchedSource
             throw new WatchRefusedException($exception->getMessage());
         }
 
-        return [Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token'], 'orgId' => $org])->acceptJson()->timeout(30), $login['base']];
+        return ZohoDeskClient::withToken($login['token'], ['base' => $login['base'], 'org_id' => $org]);
     }
 }
