@@ -2,9 +2,10 @@
 
 namespace App\Services\Channels\Discord;
 
+use Agent1o1\ApiClient\BodyFormat;
+use App\Integrations\Discord\DiscordAppClient;
 use App\Services\Channels\ChannelApiException;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The Discord API calls agents need: as the bot (posting in channels and
@@ -13,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class DiscordApi
 {
-    public const string BASE = 'https://discord.com/api/v10/';
-
     public const int MAX_CONTENT = 2000;
 
     /**
@@ -70,7 +69,7 @@ class DiscordApi
      */
     public function guildFromInstallCode(string $code, string $redirectUri): ?array
     {
-        $response = Http::asForm()->timeout(15)->post(self::BASE.'oauth2/token', [
+        $response = DiscordAppClient::withToken('')->withTimeout(15)->withBodyFormat(BodyFormat::Form)->send('POST', '/oauth2/token', body: [
             'client_id' => config('channels.discord.application_id'),
             'client_secret' => config('channels.discord.client_secret'),
             'grant_type' => 'authorization_code',
@@ -98,9 +97,7 @@ class DiscordApi
      */
     private function call(?string $botToken, string $method, string $path, array $body = []): Response
     {
-        $request = Http::timeout(15)->asJson()->withHeaders(array_filter(['Authorization' => $botToken === null ? null : "Bot {$botToken}"]));
-
-        $response = $method === 'get' ? $request->get(self::BASE.$path) : $request->{$method}(self::BASE.$path, $body);
+        $response = DiscordAppClient::withToken((string) $botToken)->withTimeout(15)->send(strtoupper($method), '/'.$path, body: $method === 'get' ? null : $body);
 
         if ($response->status() === 429) {
             throw new ChannelApiException('discord', $path, 'ratelimited', max(1, (int) ceil((float) $response->json('retry_after', 1))));

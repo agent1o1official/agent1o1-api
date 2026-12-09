@@ -5,6 +5,7 @@ namespace App\Services\Channels\Discord;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
 use App\Enums\Channels\Channel;
+use App\Integrations\Web\LinkClient;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\DiscordGuild;
@@ -18,7 +19,6 @@ use App\Services\Channels\ChannelText;
 use App\Services\Channels\InboundMessage;
 use App\Services\Channels\SealedValues;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -277,7 +277,7 @@ class DiscordAdapter implements ChannelAdapter, DownloadsFiles
             throw new ChannelApiException('discord', 'attachment', 'invalid_url');
         }
 
-        $response = Http::timeout(20)->withOptions(['allow_redirects' => false])->get($file->ref);
+        $response = LinkClient::withToken('')->withTimeout(20)->withoutRedirects()->send('GET', $file->ref);
 
         if (! $response->successful()) {
             throw new ChannelApiException('discord', 'attachment', "http_{$response->status()}");
