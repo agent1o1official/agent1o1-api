@@ -67,7 +67,7 @@ class GitHubOptions extends HttpOptionsSource
      */
     private function owners(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $orgs = $this->getJsonFrom(GitHubClient::withToken((string) $query->token), '/user/orgs', ['per_page' => self::PER_PAGE]);
+        $orgs = $this->callClient(GitHubClient::withToken((string) $query->token), '/user/orgs', ['per_page' => self::PER_PAGE]);
 
         $options = collect($orgs)
             ->filter(fn (mixed $org): bool => is_array($org) && isset($org['login']) && $query->matches((string) $org['login']))
@@ -84,7 +84,7 @@ class GitHubOptions extends HttpOptionsSource
     private function list(NodeOptionsQuery $query, string $path, array $params, string $valueKey, callable $toOption): NodeOptionsPage
     {
         $page = $this->intCursor($query);
-        $items = $this->getJsonFrom(GitHubClient::withToken((string) $query->token), $path, [...$params, 'per_page' => self::PER_PAGE, 'page' => $page]);
+        $items = $this->callClient(GitHubClient::withToken((string) $query->token), $path, [...$params, 'per_page' => self::PER_PAGE, 'page' => $page]);
 
         $options = collect($items)
             ->filter(fn (mixed $item): bool => is_array($item) && isset($item[$valueKey]))

@@ -268,8 +268,13 @@ abstract class ApiClient
 
         if ($body !== null) {
             $format = $this->bodyFormatOverride ?? $this->bodyFormat();
-            $request = $format->apply($request);
-            $options[$format->option()] = $this->encodeBody($body);
+
+            if ($format === BodyFormat::Json) {
+                $request = $request->withBody(json_encode($this->encodeBody($body), JSON_THROW_ON_ERROR), 'application/json');
+            } else {
+                $request = $format->apply($request);
+                $options[$format->option()] = $this->encodeBody($body);
+            }
         }
 
         try {

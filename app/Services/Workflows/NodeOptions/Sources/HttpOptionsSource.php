@@ -55,26 +55,27 @@ abstract class HttpOptionsSource implements OptionsSource
     }
 
     /**
-     * A GET through an API client, with this source's timeout and messages.
+     * A request through an API client, with this source's timeout and messages.
      *
-     * @param  array<string, mixed>  $params
+     * @param  array<string, mixed>  $query
+     * @param  array<mixed>|null  $body
      * @return array<mixed>
      *
      * @throws ConnectorException
      */
-    protected function getJsonFrom(ApiClient $client, string $path, array $params = []): array
+    protected function callClient(ApiClient $client, string $path, array $query = [], string $method = 'GET', ?array $body = null): array
     {
         try {
-            $response = $client->withTimeout(self::TIMEOUT_SECONDS)->send('GET', $path, $params);
+            $response = $client->withTimeout(self::TIMEOUT_SECONDS)->send($method, $path, $query, $body);
         } catch (ApiUnreachable) {
             throw new ConnectorException("Couldn't reach {$this->appName()}. Try again in a moment.");
         }
 
         $this->ensureSuccessful($response, $client->url($path));
 
-        $body = $response->json();
+        $decoded = $response->json();
 
-        return is_array($body) ? $body : [];
+        return is_array($decoded) ? $decoded : [];
     }
 
     /**

@@ -54,7 +54,7 @@ class AsanaOptions extends HttpOptionsSource
             $params['archived'] = 'false';
         }
 
-        $body = $this->getJsonFrom(AsanaClient::withToken((string) $query->token), $path, $params);
+        $body = $this->callClient(AsanaClient::withToken((string) $query->token), $path, $params);
         $items = collect($body['data'] ?? [])->filter(fn (mixed $item): bool => is_array($item) && isset($item['gid']) && $query->matches((string) ($item['name'] ?? '')));
 
         return new NodeOptionsPage(
@@ -75,7 +75,7 @@ class AsanaOptions extends HttpOptionsSource
 
     private function firstWorkspace(NodeOptionsQuery $query): ?string
     {
-        $gid = data_get($this->getJsonFrom(AsanaClient::withToken((string) $query->token), '/workspaces', ['limit' => 1]), 'data.0.gid');
+        $gid = data_get($this->callClient(AsanaClient::withToken((string) $query->token), '/workspaces', ['limit' => 1]), 'data.0.gid');
 
         return $gid === null ? null : (string) $gid;
     }
