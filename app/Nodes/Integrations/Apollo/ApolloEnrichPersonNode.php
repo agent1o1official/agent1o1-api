@@ -59,7 +59,7 @@ class ApolloEnrichPersonNode extends AbstractApolloNode
 
         $domain = $this->domain($company);
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/people/match', array_filter([
+        $body = $this->apolloClient($run, $config)->post('/people/match', array_filter([
             'email' => $email ?: null,
             'linkedin_url' => $linkedin ?: null,
             'first_name' => $first ?: null,

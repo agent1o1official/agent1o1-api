@@ -46,7 +46,7 @@ class ApolloEnrichCompanyNode extends AbstractApolloNode
             throw new InvalidArgumentException('Give a company domain such as acme.com.');
         }
 
-        $organization = (array) ($this->call($run, $config, 'GET', self::API_URL.'/organizations/enrich', query: ['domain' => $domain])['organization'] ?? []);
+        $organization = (array) ($this->apolloClient($run, $config)->get('/organizations/enrich', ['domain' => $domain])['organization'] ?? []);
 
         return [
             'found' => $organization !== [],

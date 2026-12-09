@@ -6,8 +6,10 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\Apollo\ApolloClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared by the Apollo nodes: enrich a person or a company with what Apollo
@@ -17,19 +19,17 @@ use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 #[Integration(key: 'apollo', name: 'Apollo')]
 abstract class AbstractApolloNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.apollo.io/api/v1';
-
-    protected function serviceName(): string
+    /**
+     * The Apollo client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function apolloClient(Run $run, array $config): ApolloClient
     {
-        return 'Apollo';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'x-api-key' => $key, 'Cache-Control' => 'no-cache'], $query];
+        return ApolloClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
