@@ -4,15 +4,14 @@ namespace App\Services\Billing\Gateways\Razorpay;
 
 use App\Enums\Billing\PaymentGateway;
 use App\Exceptions\Billing\PaymentGatewayException;
+use App\Integrations\Razorpay\RazorpayApiClient;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * A thin client for Razorpay's REST API (https://razorpay.com/docs/api),
- * built on Laravel's HTTP client so tests fake it with `Http::fake()` and no
- * SDK is needed. Every failure surfaces as `PaymentGatewayException` with
+ * sent through `RazorpayApiClient` so tests fake it with `Http::fake()` and
+ * no SDK is needed. Every failure surfaces as `PaymentGatewayException` with
  * Razorpay's own error description.
  */
 class RazorpayClient
@@ -23,7 +22,7 @@ class RazorpayClient
      */
     public function post(string $path, array $payload = []): array
     {
-        return $this->send(fn (PendingRequest $request): Response => $request->post($path, $payload));
+        return $this->decode($this->call('POST', $path, body: $payload));
     }
 
     /**
@@ -32,7 +31,7 @@ class RazorpayClient
      */
     public function patch(string $path, array $payload = []): array
     {
-        return $this->send(fn (PendingRequest $request): Response => $request->patch($path, $payload));
+        return $this->decode($this->call('PATCH', $path, body: $payload));
     }
 
     /**
@@ -41,7 +40,7 @@ class RazorpayClient
      */
     public function get(string $path, array $query = []): array
     {
-        return $this->send(fn (PendingRequest $request): Response => $request->get($path, $query));
+        return $this->decode($this->call('GET', $path, $query));
     }
 
     /**
@@ -53,11 +52,7 @@ class RazorpayClient
      */
     public function find(string $path, array $query = []): ?array
     {
-        try {
-            $response = $this->request()->get($path, $query);
-        } catch (ConnectionException $exception) {
-            throw new PaymentGatewayException(PaymentGateway::Razorpay, 'Razorpay could not be reached.', null, $exception);
-        }
+        $response = $this->call('GET', $path, $query);
 
         if (in_array($response->status(), [400, 404], true)) {
             return null;
@@ -67,18 +62,16 @@ class RazorpayClient
     }
 
     /**
-     * @param  callable(PendingRequest): Response  $call
-     * @return array<string, mixed>
+     * @param  array<string, mixed>  $query
+     * @param  array<string, mixed>|null  $body
      */
-    private function send(callable $call): array
+    private function call(string $method, string $path, array $query = [], ?array $body = null): Response
     {
         try {
-            $response = $call($this->request());
+            return RazorpayApiClient::platform()->send($method, $path, $query, $body);
         } catch (ConnectionException $exception) {
             throw new PaymentGatewayException(PaymentGateway::Razorpay, 'Razorpay could not be reached.', null, $exception);
         }
-
-        return $this->decode($response);
     }
 
     /**
@@ -95,17 +88,5 @@ class RazorpayClient
         }
 
         return (array) $response->json();
-    }
-
-    private function request(): PendingRequest
-    {
-        return Http::baseUrl(rtrim((string) config('payments.gateways.razorpay.base_url'), '/'))
-            ->withBasicAuth(
-                (string) config('payments.gateways.razorpay.key_id'),
-                (string) config('payments.gateways.razorpay.key_secret'),
-            )
-            ->acceptJson()
-            ->asJson()
-            ->timeout((int) config('payments.gateways.razorpay.timeout', 20));
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Integrations\GitHub;
 
 use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\ApiClient\Authentication;
 use Agent1o1\ApiClient\Errors\ErrorFormat;
 use Illuminate\Http\Client\PendingRequest;
 use stdClass;
@@ -21,6 +22,15 @@ class GitHubClient extends ApiClient
     protected function baseUrl(): string
     {
         return 'https://api.github.com';
+    }
+
+    /**
+     * Without a token, GitHub is asked anonymously, which reaches public
+     * repositories at a lower rate limit.
+     */
+    protected function authentication(): Authentication
+    {
+        return $this->credentials->token === '' ? Authentication::none() : Authentication::bearer($this->credentials->token);
     }
 
     protected function errorFormat(): ErrorFormat

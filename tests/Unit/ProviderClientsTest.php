@@ -1,12 +1,16 @@
 <?php
 
+use App\Services\Http\GuardedHttp;
+use App\Services\SuperAdmin\System\Checks\ReverbCheck;
 use Illuminate\Support\Facades\Http;
 
-arch('integrations, dropdowns, push triggers and channels call providers through their API clients')
+arch('integrations and services call providers through their API clients')
     ->expect([
         'App\Nodes\Integrations',
-        'App\Services\Workflows\NodeOptions\Sources',
-        'App\Services\Triggers\Push',
-        'App\Services\Channels',
+        'App\Services',
     ])
-    ->not->toUse(Http::class);
+    ->not->toUse(Http::class)
+    ->ignoring([
+        GuardedHttp::class,
+        ReverbCheck::class,
+    ]);

@@ -3,11 +3,10 @@
 namespace App\Services\Agents\Skills;
 
 use App\Exceptions\SkillPublishBlocked;
+use App\Integrations\GitHub\GitHubClient;
 use App\Models\Agents\SkillSource;
 use App\Services\Connectors\ConnectorTokens;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use PharData;
 use RecursiveIteratorIterator;
@@ -23,8 +22,6 @@ use Throwable;
  */
 class GitHubSkillRepository
 {
-    private const string BASE_URL = 'https://api.github.com';
-
     /** Largest archive downloaded, in bytes. */
     public const int MAX_ARCHIVE_BYTES = 25 * 1024 * 1024;
 
@@ -66,11 +63,7 @@ class GitHubSkillRepository
         $archive = tempnam(sys_get_temp_dir(), 'skills-').'.tar.gz';
 
         try {
-            $body = $this->request($source)
-                ->timeout(120)
-                ->get(self::BASE_URL."/repos/{$source->repo}/tarball/{$sha}")
-                ->throw(fn (Response $response) => throw $this->failure($source, $response))
-                ->body();
+            $body = $this->checked($source, $this->client($source)->withTimeout(120)->send('GET', "/repos/{$source->repo}/tarball/{$sha}"))->body();
 
             if (strlen($body) > self::MAX_ARCHIVE_BYTES) {
                 throw new RuntimeException('The repository is larger than '.(self::MAX_ARCHIVE_BYTES / 1024 / 1024).' MB. Keep skills in a smaller repository.');
@@ -215,11 +208,11 @@ class GitHubSkillRepository
 
     public function forkReady(SkillSource $source): bool
     {
-        $response = $this->request($source)->get(self::BASE_URL."/repos/{$source->repo}/branches/".rawurlencode((string) $source->branch));
+        $response = $this->client($source)->send('GET', "/repos/{$source->repo}/branches/".rawurlencode((string) $source->branch));
         if ($response->status() === 404 || $response->status() === 409) {
             return false;
         }
-        $response->throw(fn (Response $response) => throw $this->failure($source, $response));
+        $this->checked($source, $response);
 
         return filled($response->json('commit.sha'));
     }
@@ -280,28 +273,39 @@ class GitHubSkillRepository
     /** @param array<string, mixed> $data */
     private function write(SkillSource $source, string $method, string $endpoint, array $data): Response
     {
-        return $this->request($source)
-            ->send($method, self::BASE_URL."/repos/{$source->repo}/{$endpoint}", ['json' => $data])
-            ->throw(function (Response $response) use ($source): void {
-                if (in_array($response->status(), [401, 403, 404, 422], true) && $response->header('X-RateLimit-Remaining') !== '0') {
-                    throw new SkillPublishBlocked('Cannot publish to GitHub: '.Str::limit((string) ($response->json('message') ?? 'Reconnect GitHub or choose a writable repository and branch.'), 300));
-                }
-                throw $this->failure($source, $response);
-            });
+        $response = $this->client($source)->send($method, "/repos/{$source->repo}/{$endpoint}", body: $data);
+
+        if ($response->failed() && in_array($response->status(), [401, 403, 404, 422], true) && $response->header('X-RateLimit-Remaining') !== '0') {
+            throw new SkillPublishBlocked('Cannot publish to GitHub: '.Str::limit((string) ($response->json('message') ?? 'Reconnect GitHub or choose a writable repository and branch.'), 300));
+        }
+
+        return $this->checked($source, $response);
     }
 
     private function get(SkillSource $source, string $endpoint): Response
     {
-        return $this->request($source)
-            ->get(self::BASE_URL.$endpoint)
-            ->throw(fn (Response $response) => throw $this->failure($source, $response));
+        return $this->checked($source, $this->client($source)->send('GET', $endpoint));
     }
 
-    private function request(SkillSource $source): PendingRequest
+    /**
+     * GitHub as the source's connected account, or anonymously for a public
+     * repository with no account.
+     */
+    private function client(SkillSource $source): GitHubClient
     {
-        $request = Http::withHeaders(['Accept' => 'application/vnd.github+json', 'X-GitHub-Api-Version' => '2022-11-28'])->connectTimeout(10)->timeout(30);
+        return GitHubClient::withToken($source->credential === null ? '' : $this->tokens->accessToken($source->credential));
+    }
 
-        return $source->credential === null ? $request : $request->withToken($this->tokens->accessToken($source->credential));
+    /**
+     * The response, unless GitHub refused: then what went wrong, in words.
+     */
+    private function checked(SkillSource $source, Response $response): Response
+    {
+        if ($response->failed()) {
+            throw $this->failure($source, $response);
+        }
+
+        return $response;
     }
 
     /**
