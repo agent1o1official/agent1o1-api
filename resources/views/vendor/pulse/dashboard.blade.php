@@ -3,6 +3,8 @@
 
     <livewire:pulse.ai-activity cols="full" />
 
+    <livewire:pulse.provider-calls cols="full" />
+
     <livewire:reverb.connections cols="full" />
 
     <livewire:reverb.messages cols="full" />

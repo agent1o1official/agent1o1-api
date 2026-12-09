@@ -3,6 +3,7 @@
 namespace Agent1o1\ApiClient;
 
 use Agent1o1\ApiClient\Errors\ErrorFormat;
+use Agent1o1\ApiClient\Events\ApiCallFinished;
 use Agent1o1\ApiClient\Exceptions\ApiRateLimited;
 use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
 use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
@@ -14,6 +15,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\LazyCollection;
 use LogicException;
@@ -360,11 +362,35 @@ abstract class ApiClient
             }
         }
 
+        $started = hrtime(true);
+
         try {
-            return $request->send(strtoupper($method), $url, $options);
+            $response = $request->send(strtoupper($method), $url, $options);
         } catch (ConnectionException $e) {
+            $this->reportCall($method, $url, null, $started);
+
             throw new ApiUnreachable($this->unreachableMessage($e), 0, $e);
         }
+
+        $this->reportCall($method, $url, $response, $started);
+
+        return $response;
+    }
+
+    /**
+     * Tells the app how the call went: see ApiCallFinished.
+     */
+    private function reportCall(string $method, string $url, ?Response $response, int|float $started): void
+    {
+        Event::dispatch(new ApiCallFinished(
+            client: $this->name(),
+            clientClass: static::class,
+            method: strtoupper($method),
+            host: (string) parse_url($url, PHP_URL_HOST),
+            status: $response?->status(),
+            failed: $response === null || $this->isFailure($response),
+            milliseconds: (hrtime(true) - $started) / 1e6,
+        ));
     }
 
     /**
@@ -377,7 +403,9 @@ abstract class ApiClient
      */
     public function getMany(array $paths): array
     {
-        return Http::pool(function (Pool $pool) use ($paths): array {
+        $started = hrtime(true);
+
+        $responses = Http::pool(function (Pool $pool) use ($paths): array {
             $requests = [];
 
             foreach ($paths as $key => $path) {
@@ -387,6 +415,12 @@ abstract class ApiClient
 
             return $requests;
         });
+
+        foreach ($responses as $key => $response) {
+            $this->reportCall('GET', $this->url($paths[$key]), $response instanceof Response ? $response : null, $started);
+        }
+
+        return $responses;
     }
 
     /**

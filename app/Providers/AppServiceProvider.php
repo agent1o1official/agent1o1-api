@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Ai\Observability\AiActivityCard;
+use App\Integrations\Observability\ProviderCallsCard;
 use App\Ai\Observability\AiCallContext;
 use App\Ai\Observability\AiCallRecorder;
 use App\Ai\Support\RetriesProviderConnections;
@@ -428,6 +429,7 @@ class AppServiceProvider extends ServiceProvider
     private function configurePulseCards(): void
     {
         Livewire::component('pulse.ai-activity', AiActivityCard::class);
+        Livewire::component('pulse.provider-calls', ProviderCallsCard::class);
     }
 
     private function configureObservers(): void

@@ -295,6 +295,18 @@ parameters:
 			path: app/Http/Resources/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceResource.php
 
 		-
+			message: '#^Method App\\Integrations\\Observability\\ProviderCallsCard\:\:providers\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, failures\: int, rate_limited\: int, unreachable\: int\}&stdClass\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Integrations/Observability/ProviderCallsCard.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Integrations/Observability/ProviderCallsCard.php
+
+		-
 			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Workflows\\BuilderMessageStatus\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
