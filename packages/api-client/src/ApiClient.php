@@ -17,6 +17,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\LazyCollection;
 use LogicException;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * One external API: where it is, how to log in, how it words errors and how
@@ -356,13 +357,13 @@ abstract class ApiClient
 
     /**
      * Sends a body that is already encoded (a file, a multipart/related
-     * upload), and returns the response as it came.
+     * upload, a stream), and returns the response as it came.
      *
      * @param  array<string, mixed>  $query
      *
      * @throws ApiUnreachable
      */
-    public function sendBody(string $method, string $path, string $content, string $contentType, array $query = []): Response
+    public function sendBody(string $method, string $path, StreamInterface|string $content, string $contentType, array $query = []): Response
     {
         return $this->sendWith($this->pendingRequest()->withBody($content, $contentType), $method, $path, $query, null, []);
     }
