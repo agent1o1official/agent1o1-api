@@ -2,6 +2,8 @@
 
 namespace App\Services\Triggers\Push;
 
+use App\Integrations\Outlook\OutlookClient;
+use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use Illuminate\Http\Client\RequestException;
@@ -18,8 +20,6 @@ use Illuminate\Support\Carbon;
  */
 class OutlookMessageSource extends AbstractWatchedSource
 {
-    private const string API = 'https://graph.microsoft.com/v1.0';
-
     /**
      * Graph's longest lifetime for a mail subscription is 4230 minutes.
      */
@@ -55,11 +55,11 @@ class OutlookMessageSource extends AbstractWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        $http = $this->http($this->credentialOf($watch));
+        $http = $this->outlook($this->credentialOf($watch));
         $expires = now()->addMinutes(self::LIFETIME_MINUTES);
 
         try {
-            $this->ok($http->patch(self::API.'/subscriptions/'.$watch->external_id, ['expirationDateTime' => $expires->toIso8601ZuluString()]));
+            $this->ok($http->send('PATCH', '/subscriptions/'.$watch->external_id, body: ['expirationDateTime' => $expires->toIso8601ZuluString()]));
         } catch (RequestException $exception) {
             if ($exception->response->status() !== 404) {
                 throw $exception;
@@ -77,7 +77,7 @@ class OutlookMessageSource extends AbstractWatchedSource
     public function deleteWatch(ProviderWatch $watch): void
     {
         if ($watch->external_id !== null) {
-            $this->http($this->credentialOf($watch))->delete(self::API.'/subscriptions/'.$watch->external_id);
+            $this->outlook($this->credentialOf($watch))->send('DELETE', '/subscriptions/'.$watch->external_id);
         }
     }
 
@@ -96,7 +96,7 @@ class OutlookMessageSource extends AbstractWatchedSource
         $expires = Carbon::now()->addMinutes(self::LIFETIME_MINUTES);
         $secret = $this->newSecret();
 
-        $body = $this->ok($this->http($this->credentialOf($watch))->post(self::API.'/subscriptions', [
+        $body = $this->ok($this->outlook($this->credentialOf($watch))->send('POST', '/subscriptions', body: [
             'changeType' => $isCalendar ? 'created,updated,deleted' : 'created',
             'notificationUrl' => $this->callbackUrl(),
             'lifecycleNotificationUrl' => $this->callbackUrl(),
@@ -116,5 +116,10 @@ class OutlookMessageSource extends AbstractWatchedSource
         $folder = $this->nodeConfig($trigger)['folder'] ?? null;
 
         return is_string($folder) && $folder !== '' ? $folder : 'inbox';
+    }
+
+    private function outlook(ConnectorCredential $credential): OutlookClient
+    {
+        return OutlookClient::withToken($this->tokens->accessToken($credential))->withTimeout(20);
     }
 }
