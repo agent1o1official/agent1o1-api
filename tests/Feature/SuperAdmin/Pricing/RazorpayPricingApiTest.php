@@ -87,19 +87,19 @@ it('replaces a razorpay plan whose amount no longer matches the price', function
 
 it('links razorpay plans created by hand after checking their amount', function () {
     Http::fake([
-        'api.razorpay.com/v1/plans/plan_rzp_ok' => Http::response(['id' => 'plan_rzp_ok', 'item' => ['amount' => 2900, 'currency' => 'USD']]),
-        'api.razorpay.com/v1/plans/plan_rzp_wrong' => Http::response(['id' => 'plan_rzp_wrong', 'item' => ['amount' => 100, 'currency' => 'USD']]),
+        'api.razorpay.com/v1/plans/plan_RzpOk01' => Http::response(['id' => 'plan_RzpOk01', 'item' => ['amount' => 2900, 'currency' => 'USD']]),
+        'api.razorpay.com/v1/plans/plan_RzpWrong01' => Http::response(['id' => 'plan_RzpWrong01', 'item' => ['amount' => 100, 'currency' => 'USD']]),
     ]);
 
     $url = saUrl("pricing/plans/{$this->plan->id}/razorpay");
 
     $this->withHeaders($this->headers)
-        ->putJson($url, stepUp($this->finance, ['plans' => ['monthly' => 'plan_rzp_ok'], 'reason' => 'Created in the dashboard']))
+        ->putJson($url, stepUp($this->finance, ['plans' => ['monthly' => 'plan_RzpOk01'], 'reason' => 'Created in the dashboard']))
         ->assertOk()
-        ->assertJsonPath('data.razorpay.plans.monthly', 'plan_rzp_ok');
+        ->assertJsonPath('data.razorpay.plans.monthly', 'plan_RzpOk01');
 
     $this->withHeaders($this->headers)
-        ->putJson($url, stepUp($this->finance, ['plans' => ['yearly' => 'plan_rzp_wrong'], 'reason' => 'Created in the dashboard']))
+        ->putJson($url, stepUp($this->finance, ['plans' => ['yearly' => 'plan_RzpWrong01'], 'reason' => 'Created in the dashboard']))
         ->assertStatus(422);
 
     expect($this->plan->fresh()->razorpay_plan_id_yearly)->toBeNull();
