@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Klaviyo\KlaviyoClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,7 +15,6 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -35,12 +35,15 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://a.klaviyo.com/api';
-
     /**
-     * The API revision every call asks for.
+     * The Klaviyo client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
      */
-    private const string REVISION = '2024-10-15';
+    protected function klaviyoClient(Run $run, array $config): KlaviyoClient
+    {
+        return KlaviyoClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call Klaviyo and return the decoded body (null for "no content").
@@ -53,20 +56,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      */
     protected function klaviyo(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): mixed
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body;
-        }
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Klaviyo-API-Key '.$this->resolveAccessToken($run, $config),
-            'revision' => self::REVISION,
-            'Accept' => 'application/vnd.api+json',
-            'Content-Type' => 'application/vnd.api+json',
-        ])->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
-
-        return $this->decode($response);
+        return $this->decode($this->klaviyoClient($run, $config)->send($method, $path, $query, $body));
     }
 
     /**
@@ -74,20 +64,9 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      */
     protected function decode(Response $response): mixed
     {
-        if ($response->successful()) {
-            return $response->status() === 204 || $response->body() === '' ? null : $response->json();
-        }
+        KlaviyoClient::check($response);
 
-        $errors = collect((array) $response->json('errors'))->map(fn (mixed $error): string => is_array($error) ? trim((string) ($error['detail'] ?? $error['title'] ?? '')) : '')->filter()->unique()->implode('; ');
-        $message = $errors !== '' ? $errors : "HTTP {$response->status()}";
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Klaviyo: the API key was refused.',
-            $response->status() === 403 => ' The API key needs more access (give it the scope this step uses).',
-            $response->status() === 429 => ' Klaviyo is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("Klaviyo error: {$message}".(str_ends_with($message, '.') ? '' : '.').$hint);
+        return $response->status() === 204 || $response->body() === '' ? null : $response->json();
     }
 
     /**
@@ -341,7 +320,7 @@ abstract class AbstractKlaviyoNode implements ChecksConnectorCredential, Declare
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['Authorization' => 'Klaviyo-API-Key '.$check->apiKey(), 'revision' => '2024-10-15'])->get('https://a.klaviyo.com/api/accounts/');
+        $response = KlaviyoClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/accounts/');
 
         return $check->fromResponse($response, $response->json('data.0.attributes.contact_information.organization_name'));
     }

@@ -2,11 +2,10 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Klaviyo\KlaviyoClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * The account's lists, segments, metrics and flows. Klaviyo takes the private key
@@ -16,8 +15,6 @@ use Illuminate\Support\Facades\Http;
  */
 class KlaviyoOptions extends HttpOptionsSource
 {
-    private const string API = 'https://a.klaviyo.com/api';
-
     /**
      * Each source's path and what an item is called.
      *
@@ -40,15 +37,10 @@ class KlaviyoOptions extends HttpOptionsSource
         return 'Klaviyo';
     }
 
-    protected function http(NodeOptionsQuery $query): PendingRequest
-    {
-        return Http::withHeaders(['Authorization' => 'Klaviyo-API-Key '.$query->token, 'revision' => '2024-10-15', 'Accept' => 'application/vnd.api+json'])->timeout(self::TIMEOUT_SECONDS);
-    }
-
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         [$path, $label] = self::COLLECTIONS[$source];
-        $body = $this->getJson($query, self::API.$path, ['page[cursor]' => $query->cursor]);
+        $body = $this->callClient(KlaviyoClient::withToken((string) $query->token), $path, ['page[cursor]' => $query->cursor]);
         $next = data_get($body, 'links.next');
         $cursor = null;
 
