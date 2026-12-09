@@ -2,7 +2,7 @@
 
 namespace App\Integrations\Observability;
 
-use Agent1o1\ApiClient\Events\ApiCallFinished;
+use Agent1o1\Toolbox\Http\Events\ApiCallFinished;
 use Laravel\Pulse\Facades\Pulse;
 
 /**

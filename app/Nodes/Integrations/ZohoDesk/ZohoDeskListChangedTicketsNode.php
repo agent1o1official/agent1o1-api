@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\ZohoDesk;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('List Changed Tickets', 'Lists the tickets changed lately, newest first. As a trigger it starts the flow each time one changes. Instant, with a check every few minutes.', ActionEffect::Read)]

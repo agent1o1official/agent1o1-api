@@ -2,10 +2,10 @@
 
 namespace App\Integrations\Asana;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Errors\ErrorFormat;
-use Agent1o1\ApiClient\Pagination\CursorPagination;
-use Agent1o1\ApiClient\Pagination\Pagination;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Errors\ErrorFormat;
+use Agent1o1\Toolbox\Http\Pagination\CursorPagination;
+use Agent1o1\Toolbox\Http\Pagination\Pagination;
 
 /**
  * Asana's REST API. The personal access token or OAuth token goes in a bearer

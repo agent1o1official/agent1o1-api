@@ -2,7 +2,7 @@
 
 namespace App\Nodes\InputsOutputs;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\HasIcon;

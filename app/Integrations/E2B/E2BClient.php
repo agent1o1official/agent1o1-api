@@ -2,8 +2,8 @@
 
 namespace App\Integrations\E2B;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * E2B's control plane, which creates sandboxes and keeps them alive, with

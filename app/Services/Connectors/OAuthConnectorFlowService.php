@@ -2,7 +2,7 @@
 
 namespace App\Services\Connectors;
 
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\BodyFormat;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\Toolbox\Http\ApiClient;
 use App\Integrations\GoogleDrive\GoogleDriveClient;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

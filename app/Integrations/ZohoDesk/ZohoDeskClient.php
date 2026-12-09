@@ -2,7 +2,7 @@
 
 namespace App\Integrations\ZohoDesk;
 
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\Authentication;
 use App\Integrations\Zoho\ZohoClient;
 use Illuminate\Http\Client\Response;
 

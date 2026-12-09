@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows;
 
-use Agent1o1\NodeKit\Lock\DescribesNodes;
+use Agent1o1\Toolbox\Nodes\Lock\DescribesNodes;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;

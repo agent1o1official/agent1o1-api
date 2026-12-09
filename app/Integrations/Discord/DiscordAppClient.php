@@ -2,7 +2,7 @@
 
 namespace App\Integrations\Discord;
 
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * The Discord API for the agents' own Discord app. It sends the bot token

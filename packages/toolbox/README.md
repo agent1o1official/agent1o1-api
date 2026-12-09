@@ -4,6 +4,13 @@ Every action the platform can perform: integrations, data steps, the node framew
 
 A private package of the Agent1o1 platform. The app installs it from `packages/toolbox` through a Composer path repository.
 
+## Contents
+
+- `Http`: the client every integration calls a provider through: authentication, query strings, retries, pagination, error formats and streamed downloads (`Agent1o1\Toolbox\Http`).
+- `Nodes`: the node framework: `#[Node]`, `#[Integration]` and `#[Trigger]` attributes, config schemas, discovery, the node lock, and the `nodes:list`, `nodes:cache`, `nodes:clear`, `nodes:lock` and `nodes:check` commands (`Agent1o1\Toolbox\Nodes`).
+
+Its settings live under `toolbox.nodes` (`config/toolbox.php`): the folders to scan for nodes, the interfaces whose classes are discovered with them, the cache file and the lock file.
+
 ## Dependencies
 
 None from the app or from the other Agent1o1 packages. `inference`, `workflows` and `agents` build on this package, never the other way round. `tests/ArchTest.php` enforces this.

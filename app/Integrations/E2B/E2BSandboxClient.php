@@ -2,8 +2,8 @@
 
 namespace App\Integrations\E2B;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * One E2B sandbox, called at its own host by full URL, with the sandbox's

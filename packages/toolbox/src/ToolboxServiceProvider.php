@@ -2,7 +2,16 @@
 
 namespace Agent1o1\Toolbox;
 
+use Agent1o1\Toolbox\Nodes\Console\CacheNodesCommand;
+use Agent1o1\Toolbox\Nodes\Console\CheckNodesCommand;
+use Agent1o1\Toolbox\Nodes\Console\ClearNodesCommand;
+use Agent1o1\Toolbox\Nodes\Console\ListNodesCommand;
+use Agent1o1\Toolbox\Nodes\Console\LockNodesCommand;
+use Agent1o1\Toolbox\Nodes\Discovery\NodeDiscoverer;
+use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
+use Agent1o1\Toolbox\Nodes\Lock\NodeLock;
 use Composer\InstalledVersions;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,6 +23,20 @@ class ToolboxServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/toolbox.php', 'toolbox');
+
+        $this->app->singleton(NodeManifest::class, fn ($app): NodeManifest => new NodeManifest(
+            new NodeDiscoverer(
+                $app['config']->get('toolbox.nodes.paths', []),
+                $app['config']->get('toolbox.nodes.implementations', []),
+            ),
+            $app->make(Filesystem::class),
+            $app['config']->get('toolbox.nodes.cache_path'),
+        ));
+
+        $this->app->singleton(NodeLock::class, fn ($app): NodeLock => new NodeLock(
+            $app->make(Filesystem::class),
+            $app['config']->get('toolbox.nodes.lock_path'),
+        ));
     }
 
     /**
@@ -26,6 +49,16 @@ class ToolboxServiceProvider extends ServiceProvider
         }
 
         $this->publishes([__DIR__.'/../config/toolbox.php' => config_path('toolbox.php')], 'toolbox-config');
+
+        $this->commands([
+            CacheNodesCommand::class,
+            ClearNodesCommand::class,
+            ListNodesCommand::class,
+            LockNodesCommand::class,
+            CheckNodesCommand::class,
+        ]);
+
+        $this->optimizes(optimize: 'nodes:cache', clear: 'nodes:clear', key: 'nodes');
 
         AboutCommand::add('Agent1o1', fn (): array => [
             'Toolbox' => InstalledVersions::getPrettyVersion('agent1o1/toolbox'),

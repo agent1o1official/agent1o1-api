@@ -2,8 +2,8 @@
 
 namespace App\Integrations\Web;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * Fetches a URL that is no one provider's API, such as a link a person gave

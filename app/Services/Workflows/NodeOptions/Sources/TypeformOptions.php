@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
-use Agent1o1\ApiClient\ApiCredentials;
+use Agent1o1\Toolbox\Http\ApiCredentials;
 use App\Integrations\Typeform\TypeformClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;

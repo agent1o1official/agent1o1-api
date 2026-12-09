@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\SupportsTriggerMode;
 use App\Enums\Triggers\TriggerNodeType;
 use App\Services\Workflows\NodeRegistry;

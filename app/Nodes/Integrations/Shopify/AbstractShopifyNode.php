@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
-use Agent1o1\NodeKit\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;

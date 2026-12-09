@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Integrations\GoogleAnalytics;
 
-use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Integrations\GoogleAnalytics\GoogleAnalyticsAdminClient;
 use App\Models\Runs\Run;

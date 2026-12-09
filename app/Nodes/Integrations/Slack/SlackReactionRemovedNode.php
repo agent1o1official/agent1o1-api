@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Slack;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Contracts\Triggers\NeedsPushDelivery;
 use App\Models\Runs\Run;
 

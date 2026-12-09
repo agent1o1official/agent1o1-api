@@ -1,6 +1,6 @@
 <?php
 
-use Agent1o1\NodeKit\Lock\DescribesNodes;
+use Agent1o1\Toolbox\Nodes\Lock\DescribesNodes;
 
 it('records node contracts by their short names', function () {
     $described = app(DescribesNodes::class)->describeNodes();

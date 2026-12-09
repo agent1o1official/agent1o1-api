@@ -1,7 +1,7 @@
 <?php
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use App\Integrations\Monday\MondayClient;
 use App\Integrations\Pipedrive\PipedriveClient;
 use App\Integrations\Slack\SlackClient;

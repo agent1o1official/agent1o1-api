@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\BodyFormat;
 use App\Http\Controllers\Controller;
 use App\Integrations\Slack\SlackClient;
 use App\Models\Assistant\AssistantSlackInstall;

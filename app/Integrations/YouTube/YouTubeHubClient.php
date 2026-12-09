@@ -2,9 +2,9 @@
 
 namespace App\Integrations\YouTube;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
+use Agent1o1\Toolbox\Http\BodyFormat;
 
 /**
  * The WebSub hub YouTube publishes channel feeds through. It takes form

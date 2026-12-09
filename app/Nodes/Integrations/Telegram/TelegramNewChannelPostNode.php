@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('New Channel Post', 'Starts a flow when a post is published in a channel the bot is an admin of. Needs instant delivery.', ActionEffect::Read)]

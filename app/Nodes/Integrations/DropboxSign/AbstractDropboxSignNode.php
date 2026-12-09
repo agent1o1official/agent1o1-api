@@ -2,9 +2,9 @@
 
 namespace App\Nodes\Integrations\DropboxSign;
 
-use Agent1o1\ApiClient\BodyFormat;
-use Agent1o1\NodeKit\Attributes\Integration;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;

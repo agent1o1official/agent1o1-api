@@ -2,8 +2,8 @@
 
 namespace App\Integrations\Razorpay;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * Razorpay's REST API, as the platform's own account: basic auth with the

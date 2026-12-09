@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('Message Edited', 'Starts a flow when someone edits a message the bot can see. Needs instant delivery.', ActionEffect::Read)]

@@ -1,6 +1,6 @@
 <?php
 
-use Agent1o1\ApiClient\Events\ApiCallFinished;
+use Agent1o1\Toolbox\Http\Events\ApiCallFinished;
 use App\Integrations\Observability\ProviderCallsCard;
 use App\Integrations\Observability\ProviderCallsRecorder;
 use App\Integrations\Slack\SlackClient;

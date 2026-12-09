@@ -23,7 +23,12 @@
     },
     "require": {
         "php": "^8.5",
-        "illuminate/support": "^13.0"
+        "illuminate/console": "^13.0",
+        "illuminate/filesystem": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0",
+        "psr/http-message": "^2.0",
+        "symfony/finder": "^7.4|^8.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.14",

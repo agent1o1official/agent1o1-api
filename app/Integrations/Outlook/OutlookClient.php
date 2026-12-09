@@ -2,8 +2,8 @@
 
 namespace App\Integrations\Outlook;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Errors\ErrorFormat;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Errors\ErrorFormat;
 use Illuminate\Http\Client\PendingRequest;
 
 /**

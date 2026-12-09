@@ -2,10 +2,10 @@
 
 namespace App\Nodes\Integrations\Asana;
 
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
-use Agent1o1\NodeKit\Attributes\Integration;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;

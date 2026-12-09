@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Mailchimp;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('List Unsubscribes', 'Lists the people who unsubscribed lately, newest first. As a trigger it starts the flow for each unsubscribe.', ActionEffect::Read)]

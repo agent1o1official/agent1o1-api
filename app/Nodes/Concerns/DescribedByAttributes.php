@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Concerns;
 
-use Agent1o1\NodeKit\Concerns\ReadsNodeAttributes;
-use Agent1o1\NodeKit\Schema\NodeSchema;
+use Agent1o1\Toolbox\Nodes\Concerns\ReadsNodeAttributes;
+use Agent1o1\Toolbox\Nodes\Schema\NodeSchema;
 use App\Enums\Agents\ActionEffect;
 use LogicException;
 

@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Integrations\Salesforce;
 
-use Agent1o1\NodeKit\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Services\Connectors\CrmAccessTokens;

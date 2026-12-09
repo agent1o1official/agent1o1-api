@@ -2,9 +2,9 @@
 
 namespace App\Integrations\Cloudflare;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
+use Agent1o1\Toolbox\Http\BodyFormat;
 
 /**
  * Cloudflare Turnstile's verification endpoint: the site's secret goes in

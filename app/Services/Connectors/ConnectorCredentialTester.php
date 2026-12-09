@@ -2,7 +2,7 @@
 
 namespace App\Services\Connectors;
 
-use Agent1o1\NodeKit\Discovery\NodeManifest;
+use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use App\Contracts\ChecksConnectorCredential;
 use App\Exceptions\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;

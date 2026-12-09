@@ -2,9 +2,9 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
-use Agent1o1\ApiClient\ApiCredentials;
-use Agent1o1\NodeKit\Attributes\Integration;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Http\ApiCredentials;
+use Agent1o1\Toolbox\Nodes\Attributes\Integration;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;

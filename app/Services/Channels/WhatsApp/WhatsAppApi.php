@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\WhatsApp;
 
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use App\Integrations\WhatsApp\WhatsAppClient;
 use App\Models\Channels\WhatsAppNumber;
 use App\Services\Channels\ChannelApiException;

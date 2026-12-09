@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Integrations\Discord;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use Illuminate\Support\Str;
 use InvalidArgumentException;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use Agent1o1\NodeKit\Discovery\NodeManifest;
+use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use App\Contracts\Triggers\ProviderIngress;
 use App\Contracts\Triggers\PushTriggerSource;
 use App\Models\Triggers\Trigger;
@@ -10,7 +10,7 @@ use Illuminate\Contracts\Container\Container;
 
 /**
  * The providers that can push events to triggers: one source and one ingress
- * each. Both are discovered in this folder (see `config/node-kit.php`), so a
+ * each. Both are discovered in this folder (see `config/toolbox.php`), so a
  * new provider only needs its two classes.
  */
 class PushSources

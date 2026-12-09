@@ -2,7 +2,7 @@
 
 namespace App\Integrations\ZohoCampaigns;
 
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\BodyFormat;
 use App\Integrations\Zoho\ZohoClient;
 use Illuminate\Http\Client\Response;
 

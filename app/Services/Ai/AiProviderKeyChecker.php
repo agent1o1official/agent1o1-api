@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai;
 
-use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
 use App\Enums\Ai\AiProviderCredentialStatus;
 use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\AiProviderCredential;

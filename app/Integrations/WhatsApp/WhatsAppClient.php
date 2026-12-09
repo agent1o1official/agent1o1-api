@@ -2,8 +2,8 @@
 
 namespace App\Integrations\WhatsApp;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Errors\ErrorFormat;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Errors\ErrorFormat;
 
 /**
  * Meta's WhatsApp Cloud API on the Graph API, with a business number's

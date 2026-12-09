@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "53f297f4d61dc743a3d457f612ce655b",
+    "content-hash": "549fffc30d89b39760a639ba3a7743ea",
     "packages": [
         {
             "name": "agent1o1/agents",
@@ -71,76 +71,6 @@
                 "agents",
                 "ai",
                 "laravel"
-            ],
-            "support": {
-                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
-                "source": "https://github.com/agent1o1official/agent1o1-api"
-            },
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
-            "name": "agent1o1/api-client",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "packages/api-client",
-                "reference": "3a03272e9f43f41613b13a39dadd3cd93fbbc84f"
-            },
-            "require": {
-                "illuminate/http": "^13.0",
-                "illuminate/support": "^13.0",
-                "php": "^8.5",
-                "psr/http-message": "^2.0"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.14",
-                "laravel/pint": "^1.27",
-                "orchestra/testbench": "^11.0",
-                "pestphp/pest": "^5.3",
-                "pestphp/pest-plugin-laravel": "^5.0"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Agent1o1\\ApiClient\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Agent1o1\\ApiClient\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "analyse": [
-                    "vendor/bin/phpstan analyse"
-                ],
-                "format": [
-                    "vendor/bin/pint"
-                ],
-                "test": [
-                    "vendor/bin/pest"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Agent1o1",
-                    "homepage": "https://github.com/agent1o1official"
-                }
-            ],
-            "description": "One class per external API: base URL, login, errors, paging and retries, on Laravel's HTTP client.",
-            "homepage": "https://github.com/agent1o1official/agent1o1-api",
-            "keywords": [
-                "api",
-                "http-client",
-                "laravel",
-                "pagination",
-                "retries"
             ],
             "support": {
                 "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
@@ -227,94 +157,21 @@
             }
         },
         {
-            "name": "agent1o1/node-kit",
-            "version": "1.0.0",
-            "dist": {
-                "type": "path",
-                "url": "packages/node-kit",
-                "reference": "1a83d5e2177fd0405e28ea3136b4dbfbbb54ddf2"
-            },
-            "require": {
-                "illuminate/console": "^13.0",
-                "illuminate/filesystem": "^13.0",
-                "illuminate/support": "^13.0",
-                "php": "^8.5",
-                "symfony/finder": "^7.4|^8.0"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.14",
-                "laravel/pint": "^1.27",
-                "orchestra/testbench": "^11.0",
-                "pestphp/pest": "^5.3",
-                "pestphp/pest-plugin-laravel": "^5.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "Agent1o1\\NodeKit\\NodeKitServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Agent1o1\\NodeKit\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "Agent1o1\\NodeKit\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "analyse": [
-                    "vendor/bin/phpstan analyse"
-                ],
-                "format": [
-                    "vendor/bin/pint"
-                ],
-                "test": [
-                    "vendor/bin/pest"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Agent1o1",
-                    "homepage": "https://github.com/agent1o1official"
-                }
-            ],
-            "description": "Declare workflow nodes with attributes: names, schemas, discovery and a lock file that keeps node types stable.",
-            "homepage": "https://github.com/agent1o1official/agent1o1-api",
-            "keywords": [
-                "attributes",
-                "discovery",
-                "laravel",
-                "nodes",
-                "workflow"
-            ],
-            "support": {
-                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
-                "source": "https://github.com/agent1o1official/agent1o1-api"
-            },
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
-        },
-        {
             "name": "agent1o1/toolbox",
             "version": "1.0.0",
             "dist": {
                 "type": "path",
                 "url": "packages/toolbox",
-                "reference": "8e76b3970380d72730ff959bf37cf20f66295eb8"
+                "reference": "95e20d4e94f1236761de5aa08d4aaa94c6fd4a4b"
             },
             "require": {
+                "illuminate/console": "^13.0",
+                "illuminate/filesystem": "^13.0",
+                "illuminate/http": "^13.0",
                 "illuminate/support": "^13.0",
-                "php": "^8.5"
+                "php": "^8.5",
+                "psr/http-message": "^2.0",
+                "symfony/finder": "^7.4|^8.0"
             },
             "require-dev": {
                 "larastan/larastan": "^3.14",

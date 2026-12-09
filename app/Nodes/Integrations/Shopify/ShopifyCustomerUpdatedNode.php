@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('Customer Updated', 'Lists customers that changed lately. As a trigger it starts the flow each time a customer changes, instantly.', ActionEffect::Read)]

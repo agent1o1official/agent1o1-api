@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Models;
 
-use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
 use App\Integrations\AiProviders\AiProviderClient;
 use App\Models\Ai\AiEndpoint;
 use App\Models\Ai\ModelRoute;

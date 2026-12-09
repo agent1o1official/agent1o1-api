@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Slack;
 
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\BodyFormat;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Integrations\Slack\SlackClient;
 use App\Services\Channels\ChannelText;

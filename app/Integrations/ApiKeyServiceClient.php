@@ -2,13 +2,13 @@
 
 namespace App\Integrations;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\DownloadedFile;
-use Agent1o1\ApiClient\Errors\ErrorFormat;
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
-use Agent1o1\ApiClient\Exceptions\ResponseTooLarge;
-use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\DownloadedFile;
+use Agent1o1\Toolbox\Http\Errors\ErrorFormat;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Http\Exceptions\ResponseTooLarge;
+use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
 use App\Nodes\Support\FilePayload;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;

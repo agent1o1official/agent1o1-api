@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Telegram;
 
-use Agent1o1\ApiClient\BodyFormat;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use App\Integrations\Telegram\TelegramClient;
 use App\Integrations\Web\LinkClient;
 use App\Services\Channels\ChannelApiException;

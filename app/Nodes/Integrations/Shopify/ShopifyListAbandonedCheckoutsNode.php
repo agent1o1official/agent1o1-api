@@ -2,9 +2,9 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('List Abandoned Checkouts', 'Lists checkouts customers started and did not finish, newest first, with their cart and email. As a trigger it starts the flow once for each abandoned checkout (Shopify has no webhook for it, so it checks every few minutes).', ActionEffect::Read)]

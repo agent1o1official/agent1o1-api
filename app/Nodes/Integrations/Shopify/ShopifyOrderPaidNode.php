@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('Order Paid', 'Lists orders that have been paid, most recently changed first. As a trigger it starts the flow once for each order when it is paid, instantly.', ActionEffect::Read)]

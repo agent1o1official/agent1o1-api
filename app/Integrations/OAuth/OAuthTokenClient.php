@@ -2,10 +2,10 @@
 
 namespace App\Integrations\OAuth;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
-use Agent1o1\ApiClient\BodyFormat;
-use Agent1o1\ApiClient\Retries\RetryPolicy;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
+use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Http\Retries\RetryPolicy;
 use Illuminate\Http\Client\PendingRequest;
 
 /**

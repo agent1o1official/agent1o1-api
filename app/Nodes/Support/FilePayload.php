@@ -2,7 +2,7 @@
 
 namespace App\Nodes\Support;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Services\Http\GuardedHttp;
 use App\Services\Http\SsrfGuard;
 use InvalidArgumentException;

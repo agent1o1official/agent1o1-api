@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions;
 
-use Agent1o1\NodeKit\Discovery\NodeManifest;
+use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use App\Exceptions\ConnectorException;
 use App\Models\Connectors\Connector;
 use App\Models\User;
@@ -18,7 +18,7 @@ use RuntimeException;
  * Fills a node field's dropdown in the workflow editor: the spreadsheets,
  * tabs, channels, repos, labels… the member would otherwise have to copy
  * IDs for. The field must declare `x-options` in its node's
- * `configSchema()` (see `Agent1o1\NodeKit\Schema\Field::dynamic()`); the source
+ * `configSchema()` (see `Agent1o1\Toolbox\Nodes\Schema\Field::dynamic()`); the source
  * is read from the schema, never from the request, so a caller can only
  * load lists some node actually offers.
  *

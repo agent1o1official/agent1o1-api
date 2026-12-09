@@ -2,10 +2,10 @@
 
 namespace App\Integrations\Google;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Errors\ErrorFormat;
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Errors\ErrorFormat;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use stdClass;
 
 /**

@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Enums\NodeCategory;
 use App\Enums\Workflows\FlowControlNodeType;
 

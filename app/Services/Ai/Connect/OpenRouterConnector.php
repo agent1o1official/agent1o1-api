@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai\Connect;
 
-use Agent1o1\ApiClient\BodyFormat;
+use Agent1o1\Toolbox\Http\BodyFormat;
 use App\Contracts\Ai\AiProviderConnector;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Exceptions\AiProviderConnectException;

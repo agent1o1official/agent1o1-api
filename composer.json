@@ -11,9 +11,7 @@
     "require": {
         "php": "^8.5",
         "agent1o1/agents": "^1.0",
-        "agent1o1/api-client": "^1.0",
         "agent1o1/inference": "^1.0",
-        "agent1o1/node-kit": "^1.0",
         "agent1o1/toolbox": "^1.0",
         "agent1o1/workflows": "^1.0",
         "dompdf/dompdf": "^3.1",
@@ -67,8 +65,6 @@
     "autoload-dev": {
         "psr-4": {
             "Tests\\": "tests/",
-            "Agent1o1\\ApiClient\\Tests\\": "packages/api-client/tests/",
-            "Agent1o1\\NodeKit\\Tests\\": "packages/node-kit/tests/",
             "Agent1o1\\Toolbox\\Tests\\": "packages/toolbox/tests/",
             "Agent1o1\\Inference\\Tests\\": "packages/inference/tests/",
             "Agent1o1\\Workflows\\Tests\\": "packages/workflows/tests/",

@@ -2,8 +2,8 @@
 
 namespace App\Integrations\YouTube;
 
-use Agent1o1\ApiClient\Exceptions\ApiRequestFailed;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;

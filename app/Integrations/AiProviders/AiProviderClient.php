@@ -2,8 +2,8 @@
 
 namespace App\Integrations\AiProviders;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * An AI provider's own API (OpenAI, Anthropic, Gemini, Azure and the

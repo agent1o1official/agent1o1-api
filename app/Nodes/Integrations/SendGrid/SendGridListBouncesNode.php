@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\SendGrid;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('List Bounces', 'Lists the addresses that bounced, newest first. As a trigger it starts the flow for each new one. Checks every few minutes.', ActionEffect::Read)]

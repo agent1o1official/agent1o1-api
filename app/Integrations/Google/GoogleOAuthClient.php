@@ -2,8 +2,8 @@
 
 namespace App\Integrations\Google;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Authentication;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Authentication;
 
 /**
  * Google's OAuth endpoints, which read the token from the query.

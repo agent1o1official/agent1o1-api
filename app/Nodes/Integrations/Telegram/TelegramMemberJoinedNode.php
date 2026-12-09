@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Telegram;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('Member Joined', 'Starts a flow when someone joins a group the bot is in. Needs instant delivery.', ActionEffect::Read)]

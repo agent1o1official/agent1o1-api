@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
-use Agent1o1\ApiClient\ApiCredentials;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Http\ApiCredentials;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Models\Runs\Run;
 use App\Services\Connectors\ConnectorCredentialResolver;
 

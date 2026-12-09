@@ -2,8 +2,8 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
-use Agent1o1\NodeKit\Attributes\Trigger;
-use Agent1o1\NodeKit\Metadata\NodeMetadata;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Metadata\NodeMetadata;
 use App\Models\Runs\Run;
 use LogicException;
 

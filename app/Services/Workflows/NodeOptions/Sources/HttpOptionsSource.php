@@ -2,8 +2,8 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
-use Agent1o1\ApiClient\ApiClient;
-use Agent1o1\ApiClient\Exceptions\ApiUnreachable;
+use Agent1o1\Toolbox\Http\ApiClient;
+use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
 use App\Exceptions\ConnectorException;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\OptionsSource;

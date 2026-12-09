@@ -2,7 +2,7 @@
 
 namespace App\Nodes\TriggersEvents;
 
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Enums\Triggers\TriggerNodeType;
 
 /**

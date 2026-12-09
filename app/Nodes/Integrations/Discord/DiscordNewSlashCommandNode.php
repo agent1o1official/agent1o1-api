@@ -2,9 +2,9 @@
 
 namespace App\Nodes\Integrations\Discord;
 
-use Agent1o1\NodeKit\Attributes\Node;
-use Agent1o1\NodeKit\Attributes\Trigger;
-use Agent1o1\NodeKit\Schema\Field;
+use Agent1o1\Toolbox\Nodes\Attributes\Node;
+use Agent1o1\Toolbox\Nodes\Attributes\Trigger;
+use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Enums\Agents\ActionEffect;
 
 #[Node('Slash Command Used', 'Starts a flow when someone uses one of the bot\'s slash commands. Add a command with "Register Slash Command". Needs instant delivery (the bot\'s Interactions URL), and the connection must hold the Application ID and Public key.', ActionEffect::Read)]

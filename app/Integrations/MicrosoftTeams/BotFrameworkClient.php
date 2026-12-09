@@ -2,7 +2,7 @@
 
 namespace App\Integrations\MicrosoftTeams;
 
-use Agent1o1\ApiClient\ApiClient;
+use Agent1o1\Toolbox\Http\ApiClient;
 
 /**
  * The Bot Framework Connector API, as the platform's Teams bot. Each
