@@ -3,11 +3,10 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Monday\MondayClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
@@ -21,8 +20,6 @@ use Throwable;
  */
 class MondaySource extends AbstractTokenWatchedSource
 {
-    private const string API = 'https://api.monday.com/v2';
-
     /**
      * The webhook events of each kind.
      *
@@ -151,7 +148,7 @@ class MondaySource extends AbstractTokenWatchedSource
      */
     private function graphql(ConnectorCredential $credential, string $query, array $variables, bool $ignoreMissing = false): array
     {
-        $response = $this->mondayHttp($credential)->post(self::API, ['query' => $query, 'variables' => (object) $variables]);
+        $response = $this->mondayHttp($credential)->send('POST', '', body: ['query' => $query, 'variables' => (object) $variables]);
         $message = $response->json('error_message') ?? $response->json('errors.0.message');
 
         if ($message !== null && $ignoreMissing) {
@@ -165,8 +162,8 @@ class MondaySource extends AbstractTokenWatchedSource
         return (array) ($this->ok($response)->json('data') ?? []);
     }
 
-    private function mondayHttp(ConnectorCredential $credential): PendingRequest
+    private function mondayHttp(ConnectorCredential $credential): MondayClient
     {
-        return Http::withHeaders(['Authorization' => $this->tokens->accessToken($credential), 'API-Version' => '2024-10'])->acceptJson()->timeout(30);
+        return MondayClient::withToken($this->tokens->accessToken($credential));
     }
 }

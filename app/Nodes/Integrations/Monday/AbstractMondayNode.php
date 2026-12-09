@@ -7,13 +7,13 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Monday\MondayClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -33,10 +33,6 @@ abstract class AbstractMondayNode implements ChecksConnectorCredential, Declares
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.monday.com/v2';
-
-    private const string API_VERSION = '2024-10';
-
     /**
      * The fields every item node asks for.
      */
@@ -53,26 +49,7 @@ abstract class AbstractMondayNode implements ChecksConnectorCredential, Declares
      */
     protected function monday(Run $run, array $config, string $query, array $variables = []): array
     {
-        $response = Http::withHeaders(['Authorization' => $this->resolveAccessToken($run, $config), 'API-Version' => self::API_VERSION])
-            ->acceptJson()->timeout(30)
-            ->post(self::API_URL, ['query' => $query, 'variables' => (object) $variables]);
-
-        $errors = $response->json('errors');
-        $message = $response->json('error_message') ?? (is_array($errors) ? ($errors[0]['message'] ?? null) : null);
-
-        if ($response->failed() || $message !== null) {
-            $code = $response->json('error_code') ?? (is_array($errors) ? ($errors[0]['extensions']['code'] ?? null) : null);
-            $hint = match (true) {
-                $response->status() === 401 || $code === 'UserUnauthorizedException' => ' Reconnect monday.com: the token was refused.',
-                $response->status() === 429 || in_array($code, ['ComplexityException', 'RateLimitExceeded'], true) => ' monday.com is limiting the account; try again in a moment.',
-                default => '',
-            };
-            $text = (string) ($message ?? "HTTP {$response->status()}");
-
-            throw new RuntimeException("monday.com error: {$text}".($code ? " ({$code})" : '').(str_ends_with($text, '.') ? '' : '.').$hint);
-        }
-
-        return (array) ($response->json('data') ?? []);
+        return MondayClient::for($this->resolveApiCredentials($run, $config))->query($query, $variables);
     }
 
     /**
@@ -215,7 +192,7 @@ abstract class AbstractMondayNode implements ChecksConnectorCredential, Declares
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withHeaders(['Authorization' => $check->apiKey(), 'API-Version' => self::API_VERSION])->post('https://api.monday.com/v2', ['query' => '{ me { name email } }']);
+        $response = MondayClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('POST', '', body: ['query' => '{ me { name email } }']);
 
         // monday answers a bad token with 200 and an errors list.
         if ($response->successful() && $response->json('errors') !== null) {
