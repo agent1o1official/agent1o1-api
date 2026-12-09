@@ -47,7 +47,7 @@ class TavilyExtractNode extends AbstractTavilyNode
             throw new InvalidArgumentException('Read at most '.self::MAX_URLS.' pages at a time.');
         }
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/extract', [
+        $body = $this->tavilyClient($run, $config)->post('/extract', [
             'urls' => $urls,
             'extract_depth' => ($config['depth'] ?? 'basic') === 'advanced' ? 'advanced' : 'basic',
         ]);

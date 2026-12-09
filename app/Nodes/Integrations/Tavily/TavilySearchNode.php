@@ -49,7 +49,7 @@ class TavilySearchNode extends AbstractTavilyNode
         }
 
         $topic = ($config['topic'] ?? 'general') === 'news' ? 'news' : 'general';
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/search', array_filter([
+        $body = $this->tavilyClient($run, $config)->post('/search', array_filter([
             'query' => mb_substr($query, 0, 400),
             'topic' => $topic,
             'search_depth' => ($config['depth'] ?? 'basic') === 'advanced' ? 'advanced' : 'basic',

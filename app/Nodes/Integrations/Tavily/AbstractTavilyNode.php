@@ -6,8 +6,10 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\DeclaresOutputSchema;
 use App\Contracts\NodeContract;
+use App\Integrations\Tavily\TavilyClient;
+use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
-use App\Nodes\Integrations\Concerns\CallsApiKeyService;
+use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 
 /**
  * Shared by the Tavily nodes: a search API built for AI, which returns the
@@ -17,19 +19,17 @@ use App\Nodes\Integrations\Concerns\CallsApiKeyService;
 #[Integration(key: 'tavily', name: 'Tavily')]
 abstract class AbstractTavilyNode implements DeclaresEffect, DeclaresOutputSchema, NodeContract
 {
-    use CallsApiKeyService;
     use DescribedByAttributes;
+    use ResolvesConnectorCredential;
 
-    protected const string API_URL = 'https://api.tavily.com';
-
-    protected function serviceName(): string
+    /**
+     * The Tavily client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function tavilyClient(Run $run, array $config): TavilyClient
     {
-        return 'Tavily';
-    }
-
-    protected function authenticate(string $key, array $headers, array $query): array
-    {
-        return [[...$headers, 'Authorization' => 'Bearer '.$key], $query];
+        return TavilyClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
