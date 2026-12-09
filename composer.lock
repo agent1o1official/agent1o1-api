@@ -4,8 +4,83 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cfb6b60286b9f7b90a031db31f7f857b",
+    "content-hash": "53f297f4d61dc743a3d457f612ce655b",
     "packages": [
+        {
+            "name": "agent1o1/agents",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/agents",
+                "reference": "ffea390d2f48a0372bddc63c952bca8edf167677"
+            },
+            "require": {
+                "agent1o1/inference": "^1.0",
+                "agent1o1/toolbox": "^1.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.14",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Agent1o1\\Agents\\AgentsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\Agents\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Agent1o1\\Agents\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "analyse": [
+                    "vendor/bin/phpstan analyse"
+                ],
+                "format": [
+                    "vendor/bin/pint"
+                ],
+                "test": [
+                    "vendor/bin/pest"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Agent1o1",
+                    "homepage": "https://github.com/agent1o1official"
+                }
+            ],
+            "description": "Runs AI agents: the turn loop, tools, approvals, knowledge, skills, evaluations and reflection.",
+            "homepage": "https://github.com/agent1o1official/agent1o1-api",
+            "keywords": [
+                "agents",
+                "ai",
+                "laravel"
+            ],
+            "support": {
+                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
+                "source": "https://github.com/agent1o1official/agent1o1-api"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
         {
             "name": "agent1o1/api-client",
             "version": "1.0.0",
@@ -66,6 +141,81 @@
                 "laravel",
                 "pagination",
                 "retries"
+            ],
+            "support": {
+                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
+                "source": "https://github.com/agent1o1official/agent1o1-api"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "agent1o1/inference",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/inference",
+                "reference": "7f8f0ce9a41375f5a3d3af6fafeb0f3a529b68cb"
+            },
+            "require": {
+                "agent1o1/toolbox": "^1.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.14",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Agent1o1\\Inference\\InferenceServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\Inference\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Agent1o1\\Inference\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "analyse": [
+                    "vendor/bin/phpstan analyse"
+                ],
+                "format": [
+                    "vendor/bin/pint"
+                ],
+                "test": [
+                    "vendor/bin/pest"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Agent1o1",
+                    "homepage": "https://github.com/agent1o1official"
+                }
+            ],
+            "description": "Every AI model call: model routing, keys, prices, spend limits and usage, plus the AI steps.",
+            "homepage": "https://github.com/agent1o1official/agent1o1-api",
+            "keywords": [
+                "ai",
+                "laravel",
+                "llm",
+                "models"
             ],
             "support": {
                 "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
@@ -144,6 +294,155 @@
                 "laravel",
                 "nodes",
                 "workflow"
+            ],
+            "support": {
+                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
+                "source": "https://github.com/agent1o1official/agent1o1-api"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "agent1o1/toolbox",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/toolbox",
+                "reference": "8e76b3970380d72730ff959bf37cf20f66295eb8"
+            },
+            "require": {
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.14",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Agent1o1\\Toolbox\\ToolboxServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\Toolbox\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Agent1o1\\Toolbox\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "analyse": [
+                    "vendor/bin/phpstan analyse"
+                ],
+                "format": [
+                    "vendor/bin/pint"
+                ],
+                "test": [
+                    "vendor/bin/pest"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Agent1o1",
+                    "homepage": "https://github.com/agent1o1official"
+                }
+            ],
+            "description": "Every action the platform can perform: integrations, data steps, the node framework and the HTTP client.",
+            "homepage": "https://github.com/agent1o1official/agent1o1-api",
+            "keywords": [
+                "http-client",
+                "integrations",
+                "laravel",
+                "nodes"
+            ],
+            "support": {
+                "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
+                "source": "https://github.com/agent1o1official/agent1o1-api"
+            },
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "agent1o1/workflows",
+            "version": "1.0.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/workflows",
+                "reference": "9db2e07e5a657a5e28843812aaead6583786c8b7"
+            },
+            "require": {
+                "agent1o1/inference": "^1.0",
+                "agent1o1/toolbox": "^1.0",
+                "illuminate/support": "^13.0",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.14",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-laravel": "^5.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Agent1o1\\Workflows\\WorkflowsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Agent1o1\\Workflows\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Agent1o1\\Workflows\\Tests\\": "tests/"
+                }
+            },
+            "scripts": {
+                "analyse": [
+                    "vendor/bin/phpstan analyse"
+                ],
+                "format": [
+                    "vendor/bin/pint"
+                ],
+                "test": [
+                    "vendor/bin/pest"
+                ]
+            },
+            "license": [
+                "proprietary"
+            ],
+            "authors": [
+                {
+                    "name": "Agent1o1",
+                    "homepage": "https://github.com/agent1o1official"
+                }
+            ],
+            "description": "Runs workflow graphs: validation, execution, runs and node runs.",
+            "homepage": "https://github.com/agent1o1official/agent1o1-api",
+            "keywords": [
+                "automation",
+                "laravel",
+                "workflows"
             ],
             "support": {
                 "issues": "https://github.com/agent1o1official/agent1o1-api/issues",
@@ -15677,5 +15976,5 @@
         "php": "^8.5"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

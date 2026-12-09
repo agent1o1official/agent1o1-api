@@ -17,12 +17,28 @@
         <testsuite name="NodeKit">
             <directory>packages/node-kit/tests</directory>
         </testsuite>
+        <testsuite name="Toolbox">
+            <directory>packages/toolbox/tests</directory>
+        </testsuite>
+        <testsuite name="Inference">
+            <directory>packages/inference/tests</directory>
+        </testsuite>
+        <testsuite name="Workflows">
+            <directory>packages/workflows/tests</directory>
+        </testsuite>
+        <testsuite name="Agents">
+            <directory>packages/agents/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
             <directory>packages/node-kit/src</directory>
             <directory>packages/api-client/src</directory>
+            <directory>packages/toolbox/src</directory>
+            <directory>packages/inference/src</directory>
+            <directory>packages/workflows/src</directory>
+            <directory>packages/agents/src</directory>
         </include>
     </source>
     <php>

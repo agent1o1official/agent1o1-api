@@ -1,0 +1,28 @@
+preset: package
+
+namespace: Agent1o1\Toolbox
+user-auth-model: App\Models\User
+
+paths:
+  src: src
+  resource: resources
+
+factory:
+  path: database/factories
+  namespace: Agent1o1\Toolbox\Database\Factories
+
+migration:
+  path: database/migrations
+  prefix: ''
+
+console:
+  namespace: Agent1o1\Toolbox\Console
+
+model:
+  namespace: Agent1o1\Toolbox\Models
+
+provider:
+  namespace: Agent1o1\Toolbox
+
+testing:
+  namespace: Agent1o1\Toolbox\Tests

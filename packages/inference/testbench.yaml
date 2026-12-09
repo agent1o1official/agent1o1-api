@@ -1,0 +1,4 @@
+laravel: '@testbench'
+
+providers:
+  - Agent1o1\Inference\InferenceServiceProvider

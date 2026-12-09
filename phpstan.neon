@@ -7,6 +7,10 @@ parameters:
         - app
         - packages/node-kit/src
         - packages/api-client/src
+        - packages/toolbox/src
+        - packages/inference/src
+        - packages/workflows/src
+        - packages/agents/src
     level: 5
     # Read each model's casts() body, so enum, date and array casts get their
     # real types. Without it Larastan sees every cast as the column's raw type

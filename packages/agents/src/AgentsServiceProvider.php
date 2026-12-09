@@ -1,0 +1,36 @@
+<?php
+
+namespace Agent1o1\Agents;
+
+use Composer\InstalledVersions;
+use Illuminate\Foundation\Console\AboutCommand;
+use Illuminate\Support\ServiceProvider;
+
+class AgentsServiceProvider extends ServiceProvider
+{
+    /**
+     * Register services.
+     */
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/agents.php', 'agents');
+    }
+
+    /**
+     * Bootstrap services.
+     */
+    public function boot(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        $this->publishes([__DIR__.'/../config/agents.php' => config_path('agents.php')], 'agents-config');
+
+        AboutCommand::add('Agent1o1', fn (): array => [
+            'Agents' => InstalledVersions::getPrettyVersion('agent1o1/agents'),
+        ]);
+    }
+}
