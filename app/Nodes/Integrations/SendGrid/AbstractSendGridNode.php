@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\SendGrid\SendGridClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -14,10 +15,8 @@ use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the SendGrid
@@ -34,7 +33,15 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
-    private const string API_URL = 'https://api.sendgrid.com/v3';
+    /**
+     * The SendGrid client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function sendGridClient(Run $run, array $config): SendGridClient
+    {
+        return SendGridClient::for($this->resolveApiCredentials($run, $config));
+    }
 
     /**
      * Call SendGrid and return the decoded body (null for "no content").
@@ -64,13 +71,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      */
     protected function sendgridResponse(Run $run, array $config, string $method, string $path, ?array $body = null, array $query = []): Response
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
-
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $this->withoutNulls($body);
-        }
-
-        return Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        return $this->sendGridClient($run, $config)->send($method, $path, $query, $body);
     }
 
     /**
@@ -78,21 +79,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $first = (array) ($response->json('errors.0') ?? []);
-        $message = (string) ($first['message'] ?? "HTTP {$response->status()}");
-        $field = $first['field'] ?? null;
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect SendGrid: the API key was refused.',
-            $response->status() === 403 => ' The API key does not have the access this needs; edit its permissions in SendGrid.',
-            $response->status() === 429 => ' SendGrid is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException("SendGrid error: {$message}".($field ? " ({$field})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        SendGridClient::check($response);
     }
 
     /**
@@ -240,7 +227,7 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->apiKey())->get('https://api.sendgrid.com/v3/user/account');
+        $response = SendGridClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/user/account');
 
         // Only a refusal of the key itself is a failure.
         return $response->status() === 403
