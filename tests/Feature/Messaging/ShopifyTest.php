@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Enums\Agents\ActionEffect;
 use App\Enums\Triggers\SubscriptionStatus;
-use App\Exceptions\ConnectorException;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Jobs\Triggers\SyncTriggerSubscription;

@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Exceptions\AiProviderConnectException;
 use App\Exceptions\Billing\PaymentGatewayException;
 use App\Exceptions\Billing\PaymentGatewayUnavailableException;
 use App\Exceptions\Billing\PaymentsUnavailableException;
 use App\Exceptions\Billing\UnsupportedGatewayOperationException;
 use App\Exceptions\BillingAccountNotFoundException;
-use App\Exceptions\ConnectorException;
 use App\Exceptions\CostLimitReachedException;
 use App\Exceptions\FeatureNotAvailableException;
 use App\Exceptions\InsufficientCreditsException;

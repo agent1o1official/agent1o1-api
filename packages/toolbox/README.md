@@ -7,6 +7,8 @@ A private package of the Agent1o1 platform. The app installs it from `packages/t
 ## Contents
 
 - `Http`: the client every integration calls a provider through: authentication, query strings, retries, pagination, error formats and streamed downloads (`Agent1o1\Toolbox\Http`).
+- `Credentials`: `ResolvesCredentials`, how a node finds and logs in with the connected account a step uses (the app implements it, always scoped to the workspace); `CredentialCheck` and `CredentialCheckResult` for testing an account; and `CrmAccessTokens` for the Salesforce and Zoho logins (`Agent1o1\Toolbox\Credentials`).
+- `Integrations`: `ConnectorException` for connected-app errors, and the shared `OAuth\OAuthTokenClient` (`Agent1o1\Toolbox\Integrations`).
 - `Runs`: `RunContext`, what a node may know about the run it executes in (its id, workspace, who started it and how), and `RunStatus`. The app's run model implements `RunContext`, so nodes never depend on how runs are stored (`Agent1o1\Toolbox\Runs`).
 - `Nodes`: the node framework: `#[Node]`, `#[Integration]` and `#[Trigger]` attributes, config schemas, discovery, the node lock, and the `nodes:list`, `nodes:cache`, `nodes:clear`, `nodes:lock` and `nodes:check` commands (`Agent1o1\Toolbox\Nodes`).
 

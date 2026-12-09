@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services\Connectors;
+namespace Agent1o1\Toolbox\Credentials;
 
-use App\Integrations\OAuth\OAuthTokenClient;
+use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;

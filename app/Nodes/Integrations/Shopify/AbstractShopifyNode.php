@@ -2,6 +2,8 @@
 
 namespace App\Nodes\Integrations\Shopify;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
@@ -11,8 +13,6 @@ use App\Integrations\Shopify\ShopifyClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use InvalidArgumentException;
 use RuntimeException;

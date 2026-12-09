@@ -3,7 +3,7 @@
 namespace App\Services\Workflows\NodeOptions\Sources;
 
 use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Integrations\Shopify\ShopifyClient;
 use App\Nodes\Integrations\Shopify\AbstractShopifyNode;
 use App\Services\Workflows\NodeOptions\NodeOption;

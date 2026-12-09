@@ -2,9 +2,9 @@
 
 namespace App\Contracts;
 
-use App\Exceptions\ConnectorException;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Illuminate\Http\Client\ConnectionException;
 
 /**

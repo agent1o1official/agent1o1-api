@@ -2,6 +2,8 @@
 
 namespace App\Nodes\Integrations\Postmark;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use Agent1o1\Toolbox\Http\ApiCredentials;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
@@ -13,8 +15,6 @@ use App\Integrations\Postmark\PostmarkClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;

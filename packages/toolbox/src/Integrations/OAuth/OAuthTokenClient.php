@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Integrations\OAuth;
+namespace Agent1o1\Toolbox\Integrations\OAuth;
 
 use Agent1o1\Toolbox\Http\ApiClient;
 use Agent1o1\Toolbox\Http\Authentication;

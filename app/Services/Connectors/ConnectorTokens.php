@@ -2,7 +2,7 @@
 
 namespace App\Services\Connectors;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -64,7 +64,7 @@ class ConnectorTokens
     {
         if (! $credential->canRefresh()) {
             if ($credential->isExpired()) {
-                throw ConnectorException::needsReconnect($credential);
+                throw ConnectorException::needsReconnect($credential->connector?->name, $credential->name);
             }
 
             return $credential;
@@ -90,7 +90,7 @@ class ConnectorTokens
                 }
 
                 if ($current->isExpired()) {
-                    throw ConnectorException::needsReconnect($current);
+                    throw ConnectorException::needsReconnect($current->connector?->name, $current->name);
                 }
 
                 return $current;

@@ -2,15 +2,15 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
+use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
 use App\Integrations\ZohoBooks\ZohoBooksClient;
 use App\Integrations\ZohoCampaigns\ZohoCampaignsClient;
 use App\Integrations\ZohoCliq\ZohoCliqClient;
 use App\Integrations\ZohoDesk\ZohoDeskClient;
 use App\Integrations\ZohoMail\ZohoMailClient;
 use App\Integrations\ZohoProjects\ZohoProjectsClient;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
-use App\Services\Connectors\CrmAccessTokens;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -27,7 +27,7 @@ trait ChecksZohoAppCredential
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
         $check->apiKey();
-        $zohoApp = substr((string) $check->credential->connector?->key, 5);
+        $zohoApp = substr($check->connectorKey, 5);
 
         try {
             $login = app(CrmAccessTokens::class)->zohoApp($check->data(), $zohoApp);

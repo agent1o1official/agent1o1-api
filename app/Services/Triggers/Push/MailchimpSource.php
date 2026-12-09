@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Integrations\Mailchimp\MailchimpClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;

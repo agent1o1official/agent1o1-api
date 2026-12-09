@@ -2,6 +2,7 @@
 
 namespace App\Nodes\Integrations\ZohoProjects;
 
+use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
@@ -13,7 +14,6 @@ use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;

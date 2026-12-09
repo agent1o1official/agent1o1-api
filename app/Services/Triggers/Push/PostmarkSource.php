@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Exceptions\WatchRefusedException;
 use App\Integrations\Postmark\PostmarkClient;
 use App\Models\Connectors\ConnectorCredential;

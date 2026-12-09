@@ -2,6 +2,7 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
@@ -27,7 +28,7 @@ use RuntimeException;
  * `Run::triggered_by`) and the editor's dynamic field options
  * (`NodeOptionsService`, acting user = the member editing the node).
  */
-class ConnectorCredentialResolver
+class ConnectorCredentialResolver implements ResolvesCredentials
 {
     public function __construct(private readonly ConnectorTokens $tokens) {}
 

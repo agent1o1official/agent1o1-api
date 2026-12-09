@@ -1,6 +1,6 @@
 <?php
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Jobs\Connectors\RefreshConnectorCredentialJob;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;

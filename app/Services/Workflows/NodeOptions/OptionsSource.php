@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Illuminate\Validation\ValidationException;
 
 /**

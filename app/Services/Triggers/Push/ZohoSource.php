@@ -2,12 +2,12 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
 use App\Exceptions\WatchRefusedException;
 use App\Integrations\Zoho\ZohoCrmClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
-use App\Services\Connectors\CrmAccessTokens;
 
 /**
  * Zoho CRM triggers through its notification channels.

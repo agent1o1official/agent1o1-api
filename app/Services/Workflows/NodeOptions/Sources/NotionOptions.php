@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Integrations\Notion\NotionClient;
 use App\Nodes\Integrations\Notion\AbstractNotionNode;
 use App\Services\Workflows\NodeOptions\NodeOption;

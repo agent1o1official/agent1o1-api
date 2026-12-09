@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public\V1\Connectors;
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Public\V1\StoreConnectorCredentialRequest;
 use App\Http\Resources\Api\Public\V1\ConnectorCredentialResource;
@@ -57,7 +57,7 @@ class ConnectorCredentialController extends Controller
         }
 
         if (($missing = $connector->missingFields((array) $request->validated('data'))) !== []) {
-            throw ConnectorException::missingFields($connector, $missing);
+            throw ConnectorException::missingFields($connector->name, $missing);
         }
 
         $credential = $this->apiKeyWorkspace($request)->connectorCredentials()->create($request->validated());

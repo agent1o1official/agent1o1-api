@@ -2,12 +2,12 @@
 
 namespace App\Services\Workflows\NodeOptions;
 
+use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
-use App\Exceptions\ConnectorException;
 use App\Models\Connectors\Connector;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Connectors\ConnectorCredentialResolver;
 use App\Services\Workflows\NodeRegistry;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -44,7 +44,7 @@ class NodeOptionsService
 
     public function __construct(
         private readonly NodeRegistry $registry,
-        private readonly ConnectorCredentialResolver $credentials,
+        private readonly ResolvesCredentials $credentials,
         private readonly NodeManifest $manifest,
     ) {}
 

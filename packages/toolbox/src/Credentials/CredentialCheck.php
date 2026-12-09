@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Services\Connectors;
+namespace Agent1o1\Toolbox\Credentials;
 
-use App\Exceptions\ConnectorException;
-use App\Models\Connectors\ConnectorCredential;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Closure;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -15,10 +15,16 @@ final readonly class CredentialCheck
 {
     public const int TIMEOUT_SECONDS = 10;
 
+    /**
+     * @param  array<string, mixed>  $data  The account's stored fields.
+     * @param  string  $connectorKey  The connector the account belongs to, such as `zoho_books`.
+     * @param  Closure(): string  $accessToken  A usable access token, refreshed first when it needs it, exactly as a run would get it.
+     */
     public function __construct(
-        public ConnectorCredential $credential,
+        private array $data,
         public string $appName,
-        private ConnectorTokens $tokens,
+        public string $connectorKey,
+        private Closure $accessToken,
     ) {}
 
     /**
@@ -26,7 +32,7 @@ final readonly class CredentialCheck
      */
     public function value(string $field): string
     {
-        return (string) (((array) $this->credential->data)[$field] ?? '');
+        return (string) ($this->data[$field] ?? '');
     }
 
     /**
@@ -34,7 +40,7 @@ final readonly class CredentialCheck
      */
     public function data(): array
     {
-        return (array) $this->credential->data;
+        return $this->data;
     }
 
     /**
@@ -57,7 +63,7 @@ final readonly class CredentialCheck
      */
     public function accessToken(): string
     {
-        return $this->tokens->accessToken($this->credential, markUsed: false);
+        return ($this->accessToken)();
     }
 
     /**

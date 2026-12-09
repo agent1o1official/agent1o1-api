@@ -1,6 +1,6 @@
 <?php
 
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Models\Agents\Agent;
 use App\Models\User;
 use App\Models\Workflows\Workflow;

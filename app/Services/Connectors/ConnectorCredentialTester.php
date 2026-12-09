@@ -2,9 +2,11 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
 use App\Contracts\ChecksConnectorCredential;
-use App\Exceptions\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Str;
@@ -51,7 +53,12 @@ class ConnectorCredentialTester
     private function check(ConnectorCredential $credential): CredentialCheckResult
     {
         $credential->loadMissing('connector');
-        $check = new CredentialCheck($credential, $credential->connector->name ?? 'This app', $this->tokens);
+        $check = new CredentialCheck(
+            (array) $credential->data,
+            $credential->connector->name ?? 'This app',
+            $credential->connector->key ?? '',
+            fn (): string => $this->tokens->accessToken($credential, markUsed: false),
+        );
         $integration = $this->manifest->integration($credential->connector->key ?? '');
 
         try {

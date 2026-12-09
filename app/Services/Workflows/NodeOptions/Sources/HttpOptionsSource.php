@@ -4,7 +4,7 @@ namespace App\Services\Workflows\NodeOptions\Sources;
 
 use Agent1o1\Toolbox\Http\ApiClient;
 use Agent1o1\Toolbox\Http\Exceptions\ApiUnreachable;
-use App\Exceptions\ConnectorException;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
 use App\Services\Workflows\NodeOptions\OptionsSource;
 use Illuminate\Http\Client\Response;

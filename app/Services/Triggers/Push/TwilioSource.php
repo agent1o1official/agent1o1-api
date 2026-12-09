@@ -2,9 +2,9 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Contracts\SupportsTriggerMode;
 use App\Contracts\Triggers\ItemPushSource;
-use App\Exceptions\ConnectorException;
 use App\Exceptions\WatchRefusedException;
 use App\Integrations\Twilio\TwilioClient;
 use App\Models\Connectors\ConnectorCredential;

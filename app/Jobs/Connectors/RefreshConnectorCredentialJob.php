@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Connectors;
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Enums\Queue;
-use App\Exceptions\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
 use App\Notifications\Connectors\ConnectorCredentialExpiredNotification;
 use App\Services\Connectors\ConnectorTokens;
@@ -44,7 +44,7 @@ class RefreshConnectorCredentialJob implements ShouldQueue
         // The provider rejected the refresh token: retrying won't help, so
         // fail now and let `failed()` tell the admins to reconnect.
         if (filled($refreshed->data['refresh_token'] ?? null) && ! $refreshed->canRefresh()) {
-            $this->fail(ConnectorException::needsReconnect($refreshed));
+            $this->fail(ConnectorException::needsReconnect($refreshed->connector?->name, $refreshed->name));
         }
     }
 

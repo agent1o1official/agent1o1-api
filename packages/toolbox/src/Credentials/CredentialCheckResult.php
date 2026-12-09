@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Connectors;
+namespace Agent1o1\Toolbox\Credentials;
 
 /**
  * The outcome of checking a connected account, and whose account it is when

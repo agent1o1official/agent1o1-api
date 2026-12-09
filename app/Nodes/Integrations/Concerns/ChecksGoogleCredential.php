@@ -2,9 +2,9 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use App\Integrations\Google\GoogleOAuthClient;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
 
 /**
  * For the integration classes that implement `ChecksConnectorCredential`.

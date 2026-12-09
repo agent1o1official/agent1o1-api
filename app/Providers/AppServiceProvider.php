@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallContext;
 use App\Ai\Observability\AiCallRecorder;
@@ -69,6 +70,7 @@ use App\Services\Auth\Grants\SocialExchangeGrant;
 use App\Services\Billing\Gateways\GatewayManager;
 use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\ChannelSettings;
+use App\Services\Connectors\ConnectorCredentialResolver;
 use App\Services\Notifications\PreferenceResolver;
 use App\Services\SuperAdmin\System\ScheduledCommandRecorder;
 use App\Services\Triggers\TargetRunStarter;
@@ -101,6 +103,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(RunStarter::class, TargetRunStarter::class);
+        $this->app->bind(ResolvesCredentials::class, ConnectorCredentialResolver::class);
         $this->app->singleton(OperatorEndpoints::class);
         $this->app->scoped(AiCallContext::class);
         $this->app->scoped(AiProviderSettings::class);

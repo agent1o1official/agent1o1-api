@@ -2,6 +2,8 @@
 
 namespace App\Nodes\Integrations\Email;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
@@ -10,8 +12,6 @@ use App\Contracts\NodeContract;
 use App\Integrations\Web\LinkClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\SmtpMailer;
 use Illuminate\Support\Str;
 use InvalidArgumentException;

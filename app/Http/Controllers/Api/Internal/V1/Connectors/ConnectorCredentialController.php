@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Connectors;
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Enums\Workspaces\AuditAction;
 use App\Enums\Workspaces\Permission;
-use App\Exceptions\ConnectorException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Connectors\DestroyConnectorCredentialRequest;
 use App\Http\Requests\Api\Internal\V1\Connectors\StoreConnectorCredentialRequest;
@@ -57,7 +57,7 @@ class ConnectorCredentialController extends Controller
         }
 
         if (($missing = $connector->missingFields((array) $request->validated('data'))) !== []) {
-            throw ConnectorException::missingFields($connector, $missing);
+            throw ConnectorException::missingFields($connector->name, $missing);
         }
 
         $credential = $workspace->connectorCredentials()->create([
@@ -79,7 +79,7 @@ class ConnectorCredentialController extends Controller
         $this->ensureVisible($request, $connectorCredential);
 
         if ($request->has('data') && ($connector = $connectorCredential->connector) !== null && ($missing = $connector->missingFields((array) $request->validated('data'))) !== []) {
-            throw ConnectorException::missingFields($connector, $missing);
+            throw ConnectorException::missingFields($connector->name, $missing);
         }
 
         $connectorCredential->update($request->validated());

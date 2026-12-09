@@ -2,16 +2,17 @@
 
 namespace App\Nodes\Integrations\Concerns;
 
+use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use Agent1o1\Toolbox\Http\ApiCredentials;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Services\Connectors\ConnectorCredentialResolver;
 
 /**
  * Shared by every integration node to turn a step's `config` into a usable
- * access token, tenant-scoped by the executing `Run`: see
- * `ConnectorCredentialResolver` for the lookup and default rules. A node's
- * `category()` doubles as its connector key.
+ * access token, tenant-scoped by the run it executes in: see
+ * `ResolvesCredentials` (the app's `ConnectorCredentialResolver`) for the
+ * lookup and default rules. A node's `category()` doubles as its connector
+ * key.
  */
 trait ResolvesConnectorCredential
 {
@@ -20,7 +21,7 @@ trait ResolvesConnectorCredential
      */
     protected function resolveAccessToken(RunContext $run, array $config): string
     {
-        return app(ConnectorCredentialResolver::class)->accessToken(
+        return app(ResolvesCredentials::class)->accessToken(
             $this->category(),
             $run->workspaceId(),
             $run->triggeredById(),
@@ -51,7 +52,7 @@ trait ResolvesConnectorCredential
      */
     protected function resolveCredentialData(RunContext $run, array $config): array
     {
-        return app(ConnectorCredentialResolver::class)->credentialData(
+        return app(ResolvesCredentials::class)->credentialData(
             $this->category(),
             $run->workspaceId(),
             $run->triggeredById(),

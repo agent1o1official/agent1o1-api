@@ -2,10 +2,10 @@
 
 namespace App\Services\Triggers;
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Contracts\KeepsTriggerState;
 use App\Contracts\SchedulesTriggerPolls;
 use App\Contracts\SupportsTriggerMode;
-use App\Exceptions\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;

@@ -3,10 +3,10 @@
 namespace App\Services\Ai\Connect;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
 use App\Contracts\Ai\AiProviderConnector;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Exceptions\AiProviderConnectException;
-use App\Integrations\OAuth\OAuthTokenClient;
 use App\Models\Ai\AiProviderCredential;
 use App\Services\Ai\AiProviderSettings;
 use Illuminate\Http\Client\ConnectionException;

@@ -2,6 +2,9 @@
 
 namespace App\Nodes\Integrations\Zoho;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
+use Agent1o1\Toolbox\Credentials\CrmAccessTokens;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
@@ -12,9 +15,6 @@ use App\Integrations\Zoho\ZohoCrmClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
-use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
 use InvalidArgumentException;
 use RuntimeException;

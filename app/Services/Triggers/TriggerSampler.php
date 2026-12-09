@@ -2,8 +2,8 @@
 
 namespace App\Services\Triggers;
 
+use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Enums\Triggers\TriggerType;
-use App\Exceptions\ConnectorException;
 use App\Models\Triggers\Trigger;
 use InvalidArgumentException;
 

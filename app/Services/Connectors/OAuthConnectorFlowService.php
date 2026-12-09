@@ -3,11 +3,11 @@
 namespace App\Services\Connectors;
 
 use Agent1o1\Toolbox\Http\BodyFormat;
+use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
-use App\Exceptions\ConnectorException;
-use App\Integrations\OAuth\OAuthTokenClient;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Connectors\OAuthConnectorState;
@@ -48,7 +48,7 @@ class OAuthConnectorFlowService
         }
 
         if (! $connector->isConfigured()) {
-            throw ConnectorException::notConfigured($connector);
+            throw ConnectorException::notConfigured($connector->name);
         }
 
         $state = Str::random(40);
@@ -288,7 +288,7 @@ class OAuthConnectorFlowService
         $value = $connector->oauthConfig($key);
 
         if (! is_string($value) || $value === '') {
-            throw ConnectorException::notConfigured($connector);
+            throw ConnectorException::notConfigured($connector->name);
         }
 
         return $value;

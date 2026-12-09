@@ -2,6 +2,8 @@
 
 namespace App\Nodes\Integrations\GitHub;
 
+use Agent1o1\Toolbox\Credentials\CredentialCheck;
+use Agent1o1\Toolbox\Credentials\CredentialCheckResult;
 use Agent1o1\Toolbox\Nodes\Attributes\Integration;
 use Agent1o1\Toolbox\Runs\RunContext;
 use App\Contracts\ChecksConnectorCredential;
@@ -10,8 +12,6 @@ use App\Contracts\NodeContract;
 use App\Integrations\GitHub\GitHubClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use App\Services\Connectors\CredentialCheck;
-use App\Services\Connectors\CredentialCheckResult;
 use InvalidArgumentException;
 
 /**
