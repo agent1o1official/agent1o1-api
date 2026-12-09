@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Zoho\ZohoCrmClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +16,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\CrmAccessTokens;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -77,13 +77,8 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
     protected function zohoResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         $login = app(CrmAccessTokens::class)->zoho($this->resolveCredentialData($run, $config));
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
 
-        if ($body !== null) {
-            $options['json'] = $body;
-        }
-
-        return Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30)->send(strtoupper($method), $login['api'].'/crm/v7'.$path, $options);
+        return ZohoCrmClient::withToken($login['token'], ['base' => $login['api']])->send($method, $path, $query, $body);
     }
 
     /**
@@ -91,20 +86,7 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $code = $response->json('code');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Zoho: the token was refused.',
-            $response->status() === 403 => ' The Zoho user is not allowed to do that, or the refresh token lacks the scope.',
-            $response->status() === 429 => ' Zoho is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Zoho error: '.mb_substr($message, 0, 400).($code ? " ({$code})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        ZohoCrmClient::check($response);
     }
 
     /**
@@ -303,7 +285,9 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
             return $check->failed($e->getMessage());
         }
 
-        $response = $check->http()->withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->get($login['api'].'/crm/v7/users', ['type' => 'CurrentUser']);
+        $response = ZohoCrmClient::withToken($login['token'], ['base' => $login['api']])
+            ->withTimeout(CredentialCheck::TIMEOUT_SECONDS)
+            ->send('GET', '/users', ['type' => 'CurrentUser']);
 
         return $check->fromResponse($response, $response->json('users.0.email'));
     }

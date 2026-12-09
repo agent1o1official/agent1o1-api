@@ -3,12 +3,11 @@
 namespace App\Services\Triggers\Push;
 
 use App\Exceptions\WatchRefusedException;
+use App\Integrations\Zoho\ZohoCrmClient;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Services\Connectors\CrmAccessTokens;
-use Illuminate\Http\Client\PendingRequest;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Zoho CRM triggers through its notification channels.
@@ -68,8 +67,8 @@ class ZohoSource extends AbstractTokenWatchedSource
      */
     public function renewWatch(ProviderWatch $watch): void
     {
-        [$http, $api] = $this->client($this->credentialOf($watch));
-        $response = $http->put("{$api}/crm/v7/actions/watch", ['watch' => [['channel_id' => (string) $watch->external_id, 'events' => [$watch->resource_key], 'channel_expiry' => $this->expiry(), 'token' => $this->tokenOf($watch), 'notify_url' => $this->urlOf($watch)]]]);
+        $http = $this->client($this->credentialOf($watch));
+        $response = $http->send('PUT', '/actions/watch', body: ['watch' => [['channel_id' => (string) $watch->external_id, 'events' => [$watch->resource_key], 'channel_expiry' => $this->expiry(), 'token' => $this->tokenOf($watch), 'notify_url' => $this->urlOf($watch)]]]);
 
         if (! $response->successful() || $response->json('watch.0.status') !== 'success') {
             $this->register($watch);
@@ -82,8 +81,8 @@ class ZohoSource extends AbstractTokenWatchedSource
 
     public function deleteWatch(ProviderWatch $watch): void
     {
-        [$http, $api] = $this->client($this->credentialOf($watch));
-        $response = $http->delete("{$api}/crm/v7/actions/watch?channel_ids=".rawurlencode((string) $watch->external_id));
+        $http = $this->client($this->credentialOf($watch));
+        $response = $http->send('DELETE', '/actions/watch', ['channel_ids' => (string) $watch->external_id]);
 
         if (! in_array($response->status(), [404, 400], true)) {
             $this->ok($response);
@@ -95,11 +94,11 @@ class ZohoSource extends AbstractTokenWatchedSource
      */
     private function register(ProviderWatch $watch): void
     {
-        [$http, $api] = $this->client($this->credentialOf($watch));
+        $http = $this->client($this->credentialOf($watch));
         $channel = (string) random_int(100000000000000, 999999999999999);
 
-        $this->registerUrl($watch, function (string $url) use ($watch, $http, $api, $channel): void {
-            $response = $this->ok($http->post("{$api}/crm/v7/actions/watch", ['watch' => [['channel_id' => $channel, 'events' => [$watch->resource_key], 'channel_expiry' => $this->expiry(), 'token' => hash('sha256', $url), 'notify_url' => $url]]]));
+        $this->registerUrl($watch, function (string $url) use ($watch, $http, $channel): void {
+            $response = $this->ok($http->send('POST', '/actions/watch', body: ['watch' => [['channel_id' => $channel, 'events' => [$watch->resource_key], 'channel_expiry' => $this->expiry(), 'token' => hash('sha256', $url), 'notify_url' => $url]]]));
 
             if ($response->json('watch.0.status') !== 'success') {
                 throw new WatchRefusedException('Zoho refused the notification channel: '.($response->json('watch.0.message') ?? 'no reason given').'.');
@@ -128,14 +127,12 @@ class ZohoSource extends AbstractTokenWatchedSource
     }
 
     /**
-     * An authorised client for the account, and the API root of its data center.
-     *
-     * @return array{0: PendingRequest, 1: string}
+     * An authorised client for the account, in its data center.
      */
-    private function client(ConnectorCredential $credential): array
+    private function client(ConnectorCredential $credential): ZohoCrmClient
     {
         $login = app(CrmAccessTokens::class)->zoho((array) $credential->data);
 
-        return [Http::withHeaders(['Authorization' => 'Zoho-oauthtoken '.$login['token']])->acceptJson()->timeout(30), $login['api']];
+        return ZohoCrmClient::withToken($login['token'], ['base' => $login['api']]);
     }
 }
