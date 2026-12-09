@@ -12,6 +12,7 @@ use Agent1o1\ApiClient\Pagination\Pagination;
 use Agent1o1\ApiClient\Retries\RetryPolicy;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\LazyCollection;
@@ -153,6 +154,15 @@ abstract class ApiClient
     protected function unreachableMessage(ConnectionException $exception): string
     {
         return $exception->getMessage();
+    }
+
+    /**
+     * Whether requests say they accept JSON; some APIs are called without
+     * an Accept header.
+     */
+    protected function acceptsJson(): bool
+    {
+        return true;
     }
 
     /**
@@ -323,6 +333,41 @@ abstract class ApiClient
     }
 
     /**
+     * Several GETs at once, each a path (with its own query string if it
+     * needs one), keyed as given. A request that could not connect comes
+     * back as its exception; nothing throws.
+     *
+     * @param  array<array-key, string>  $paths
+     * @return array<array-key, Response|ConnectionException>
+     */
+    public function getMany(array $paths): array
+    {
+        return Http::pool(function (Pool $pool) use ($paths): array {
+            $requests = [];
+
+            foreach ($paths as $key => $path) {
+                [$request] = $this->authentication()->apply($this->pendingRequest(base: $pool->as((string) $key)), []);
+                $requests[] = $request->get($this->url($path));
+            }
+
+            return $requests;
+        });
+    }
+
+    /**
+     * Sends a body that is already encoded (a file, a multipart/related
+     * upload), and returns the response as it came.
+     *
+     * @param  array<string, mixed>  $query
+     *
+     * @throws ApiUnreachable
+     */
+    public function sendBody(string $method, string $path, string $content, string $contentType, array $query = []): Response
+    {
+        return $this->sendWith($this->pendingRequest()->withBody($content, $contentType), $method, $path, $query, null, []);
+    }
+
+    /**
      * Returns the response when it is a success, and otherwise throws the
      * error in the client's own words. `$path` is what was asked for, for
      * clients whose errors name it.
@@ -442,11 +487,11 @@ abstract class ApiClient
      * The request every call starts from; `prepare()` comes last, so a
      * client can replace the Accept header.
      */
-    private function pendingRequest(bool $acceptJson = true): PendingRequest
+    private function pendingRequest(bool $acceptJson = true, ?PendingRequest $base = null): PendingRequest
     {
-        $request = Http::timeout($this->timeoutOverride ?? $this->timeout());
+        $request = ($base ?? Http::createPendingRequest())->timeout($this->timeoutOverride ?? $this->timeout());
 
-        if ($acceptJson) {
+        if ($acceptJson && $this->acceptsJson()) {
             $request = $request->acceptJson();
         }
 

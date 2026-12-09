@@ -160,3 +160,18 @@ it('returns GraphQL data and fails on errors sent with HTTP 200', function () {
     expect($client->graphql('{ viewer { name } }', path: '/graphql'))->toBe(['viewer' => ['name' => 'Ada']])
         ->and(fn () => $client->graphql('{ secret }', path: '/graphql'))->toThrow(ApiRequestFailed::class);
 });
+
+it('sends several GETs at once, authenticated and keyed as given', function () {
+    Http::fake([
+        'api.example.test/v1/tasks/1' => Http::response(['id' => 1]),
+        'api.example.test/v1/tasks/2' => Http::response(['id' => 2]),
+    ]);
+
+    $responses = ExampleClient::withToken('secret')->getMany(['first' => '/tasks/1', 'second' => '/tasks/2']);
+
+    expect($responses['first']->json('id'))->toBe(1)
+        ->and($responses['second']->json('id'))->toBe(2);
+    Http::assertSentCount(2);
+    Http::assertSent(fn (Request $request): bool => $request->hasHeader('Authorization', 'Bearer secret')
+        && $request->hasHeader('Accept', 'application/json'));
+});
