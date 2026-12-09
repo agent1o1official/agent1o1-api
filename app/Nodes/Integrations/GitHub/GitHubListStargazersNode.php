@@ -9,8 +9,6 @@ use App\Contracts\SupportsTriggerMode;
 use App\Enums\Agents\ActionEffect;
 use App\Models\Runs\Run;
 use App\Nodes\Integrations\Concerns\ActsAsTrigger;
-use Illuminate\Support\Facades\Http;
-use RuntimeException;
 
 /**
  * The people who starred a repository, newest last.
@@ -41,20 +39,14 @@ class GitHubListStargazersNode extends AbstractGitHubNode implements SupportsTri
         $repo = $this->repo($config);
         $endpoint = "/repos/{$repo}/stargazers";
         $last = $this->lastPage($run, $endpoint, $config, self::PER_PAGE);
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->gitHubClient($run, $config);
 
         $stargazers = [];
 
         // The last page may hold only a few, so the one before it fills the gap.
         foreach ($last > 1 ? [$last - 1, $last] : [1] as $page) {
             // The star+json type adds the time of each star, which the plain list leaves out.
-            $response = Http::withToken($token)
-                ->withHeaders(['Accept' => 'application/vnd.github.star+json', 'X-GitHub-Api-Version' => '2022-11-28'])
-                ->get("https://api.github.com{$endpoint}", ['per_page' => self::PER_PAGE, 'page' => $page]);
-
-            if ($response->failed()) {
-                throw new RuntimeException("GitHub API error [{$endpoint}]: ".($response->json('message') ?? $response->body()));
-            }
+            $response = $client->ensureSuccessful($client->send('GET', $endpoint, ['per_page' => self::PER_PAGE, 'page' => $page], headers: ['Accept' => 'application/vnd.github.star+json']), $endpoint);
 
             foreach ((array) $response->json() as $entry) {
                 if (is_array($entry) && isset($entry['user']['login'])) {
