@@ -29,7 +29,7 @@ class CalComListBookingsNode extends AbstractCalComNode implements SupportsTrigg
     {
         $status = in_array($config['status'] ?? 'upcoming', ['upcoming', 'past', 'cancelled', 'unconfirmed'], true) ? $config['status'] ?? 'upcoming' : 'upcoming';
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/bookings', query: [
+        $body = $this->calComClient($run, $config)->request('GET', '/bookings', query: [
             'status' => $status,
             'attendeeEmail' => filled($config['attendee_email'] ?? null) ? strtolower(trim((string) $config['attendee_email'])) : null,
             'take' => max(1, min(100, (int) ($config['limit'] ?? 25))),

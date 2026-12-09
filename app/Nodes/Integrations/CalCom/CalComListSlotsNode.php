@@ -24,7 +24,7 @@ class CalComListSlotsNode extends AbstractCalComNode
         $zone = trim((string) ($config['timezone'] ?? '')) ?: 'UTC';
         $start = now()->utc();
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/slots', query: [
+        $body = $this->calComClient($run, $config)->request('GET', '/slots', query: [
             'eventTypeId' => $this->eventTypeId($config),
             'start' => $start->format('Y-m-d'),
             'end' => $start->copy()->addDays(max(1, min(31, (int) ($config['days'] ?? 7))))->format('Y-m-d'),

@@ -27,7 +27,7 @@ class CalComCancelBookingNode extends AbstractCalComNode
             throw new InvalidArgumentException('That is not a booking ID. Use the ID from List Bookings.');
         }
 
-        $this->call($run, $config, 'POST', self::API_URL."/bookings/{$id}/cancel", array_filter(['cancellationReason' => filled($config['reason'] ?? null) ? mb_substr(trim((string) $config['reason']), 0, 1000) : null], fn (mixed $value): bool => $value !== null) ?: ['cancellationReason' => ''], headers: $this->version(self::BOOKINGS_VERSION));
+        $this->calComClient($run, $config)->request('POST', "/bookings/{$id}/cancel", body: array_filter(['cancellationReason' => filled($config['reason'] ?? null) ? mb_substr(trim((string) $config['reason']), 0, 1000) : null], fn (mixed $value): bool => $value !== null) ?: ['cancellationReason' => ''], headers: $this->version(self::BOOKINGS_VERSION));
 
         return ['booking_id' => $id, 'cancelled' => true];
     }

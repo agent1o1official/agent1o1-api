@@ -42,7 +42,7 @@ class CalComCreateBookingNode extends AbstractCalComNode
         $zone = trim((string) ($config['attendee_timezone'] ?? '')) ?: (trim((string) ($config['timezone'] ?? '')) ?: 'UTC');
         $guests = array_values(array_filter(array_map(fn (mixed $guest): string => strtolower(trim((string) $guest)), is_array($config['guests'] ?? null) ? $config['guests'] : []), fn (string $guest): bool => filter_var($guest, FILTER_VALIDATE_EMAIL) !== false));
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/bookings', array_filter([
+        $body = $this->calComClient($run, $config)->request('POST', '/bookings', body: array_filter([
             'start' => $start->format('Y-m-d\TH:i:s.000\Z'),
             'eventTypeId' => $this->eventTypeId($config),
             'attendee' => ['name' => $name, 'email' => $email, 'timeZone' => in_array($zone, timezone_identifiers_list(), true) ? $zone : 'UTC'],

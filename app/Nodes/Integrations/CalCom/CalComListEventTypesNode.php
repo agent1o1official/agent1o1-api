@@ -16,7 +16,7 @@ class CalComListEventTypesNode extends AbstractCalComNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/event-types', headers: $this->version(self::EVENT_TYPES_VERSION));
+        $body = $this->calComClient($run, $config)->request('GET', '/event-types', headers: $this->version(self::EVENT_TYPES_VERSION));
 
         $types = array_map(fn (mixed $type): array => [
             'event_type_id' => $type['id'] ?? null,
