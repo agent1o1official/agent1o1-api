@@ -2,9 +2,9 @@
 
 namespace App\Services\Connectors;
 
+use App\Integrations\OAuth\OAuthTokenClient;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -161,7 +161,7 @@ class CrmAccessTokens
     private function request(string $url, array $form, string $app): array
     {
         try {
-            $response = Http::asForm()->acceptJson()->timeout(20)->post($url, $form);
+            $response = OAuthTokenClient::withToken('')->withTimeout(20)->send('POST', $url, body: $form);
         } catch (ConnectionException) {
             throw new RuntimeException("Couldn't reach {$app} to log in. Try again in a moment.");
         }

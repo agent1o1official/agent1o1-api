@@ -4,9 +4,7 @@ namespace App\Services\Connectors;
 
 use App\Exceptions\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * One check of a connected account, handed to the integration's
@@ -60,14 +58,6 @@ final readonly class CredentialCheck
     public function accessToken(): string
     {
         return $this->tokens->accessToken($this->credential, markUsed: false);
-    }
-
-    /**
-     * A JSON request with the check's timeout.
-     */
-    public function http(): PendingRequest
-    {
-        return Http::acceptJson()->timeout(self::TIMEOUT_SECONDS);
     }
 
     /**
