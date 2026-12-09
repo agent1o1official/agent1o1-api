@@ -7,12 +7,12 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Web\LinkClient;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use App\Services\Connectors\SmtpMailer;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
@@ -165,7 +165,7 @@ abstract class AbstractEmailNode implements ChecksConnectorCredential, DeclaresE
                 throw new InvalidArgumentException("Attachment \"{$url}\" must be a link starting with http:// or https://.");
             }
 
-            $response = Http::timeout(30)->get($url);
+            $response = LinkClient::withToken('')->send('GET', $url);
 
             if ($response->failed()) {
                 throw new InvalidArgumentException("Could not download the attachment {$url} (HTTP {$response->status()}).");
