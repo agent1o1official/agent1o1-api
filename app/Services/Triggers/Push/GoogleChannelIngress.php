@@ -8,22 +8,16 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Notifications from a Google push channel (Drive, Calendar). They are plain
- * headers with no body: the channel id and the token we chose for it.
+ * Notifications from a Google push channel (Drive, Calendar, Sheets, Docs).
+ * They are plain headers with no body: the channel id and the token we
+ * chose for it. Each Google app has its own subclass naming its provider.
  */
-class GoogleChannelIngress implements ProviderIngress
+abstract class GoogleChannelIngress implements ProviderIngress
 {
-    public function __construct(private readonly string $provider) {}
-
-    public function provider(): string
-    {
-        return $this->provider;
-    }
-
     public function verify(Request $request): bool
     {
         $watch = ProviderWatch::query()
-            ->where('provider', $this->provider)
+            ->where('provider', $this->provider())
             ->where('external_id', (string) $request->header('X-Goog-Channel-ID'))
             ->first();
 

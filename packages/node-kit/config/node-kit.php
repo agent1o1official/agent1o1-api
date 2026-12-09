@@ -18,6 +18,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Implementations
+    |--------------------------------------------------------------------------
+    |
+    | Interfaces whose concrete classes are discovered and cached with the
+    | nodes, each with the folders to scan (namespace => folder). Read them
+    | with `NodeManifest::implementations()`.
+    |
+    */
+
+    'implementations' => [],
+
+    /*
+    |--------------------------------------------------------------------------
     | Cache file
     |--------------------------------------------------------------------------
     |

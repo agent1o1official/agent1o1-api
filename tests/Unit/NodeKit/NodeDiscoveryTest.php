@@ -5,15 +5,22 @@ use Agent1o1\NodeKit\Discovery\NodeManifest;
 use Agent1o1\NodeKit\Metadata\NodeMetadata;
 use Illuminate\Filesystem\Filesystem;
 use Tests\Unit\NodeKit\Fixtures\AskAiNode;
+use Tests\Unit\NodeKit\Fixtures\Chat\AbstractChatNode;
 use Tests\Unit\NodeKit\Fixtures\Chat\ChatListEditedMessagesNode;
 use Tests\Unit\NodeKit\Fixtures\Chat\ChatListNewMessagesNode;
 use Tests\Unit\NodeKit\Fixtures\Chat\ChatSendMessageNode;
+use Tests\Unit\NodeKit\Plugins\ChatPlugin;
+use Tests\Unit\NodeKit\Plugins\MailPlugin;
+use Tests\Unit\NodeKit\Plugins\Plugin;
 
 beforeEach(function () {
     NodeMetadata::flush();
     $this->cachePath = sys_get_temp_dir().'/node-kit-test-'.uniqid().'.php';
     $this->manifest = new NodeManifest(
-        new NodeDiscoverer(['Tests\\Unit\\NodeKit\\Fixtures' => __DIR__.'/Fixtures']),
+        new NodeDiscoverer(
+            ['Tests\\Unit\\NodeKit\\Fixtures' => __DIR__.'/Fixtures'],
+            [Plugin::class => ['Tests\\Unit\\NodeKit\\Plugins' => __DIR__.'/Plugins']],
+        ),
         new Filesystem,
         $this->cachePath,
     );
@@ -54,6 +61,29 @@ it('scans again once the cache is cleared', function () {
     expect(file_exists($this->cachePath))->toBeFalse()
         ->and($this->manifest->isCached())->toBeFalse()
         ->and($this->manifest->classes())->toHaveCount(4);
+});
+
+it('finds the class that declares each integration', function () {
+    expect($this->manifest->integrations())->toBe(['chat_app' => AbstractChatNode::class])
+        ->and($this->manifest->integration('chat_app'))->toBe(AbstractChatNode::class)
+        ->and($this->manifest->integration('mail'))->toBeNull();
+});
+
+it('finds the concrete classes implementing a configured interface', function () {
+    expect($this->manifest->implementations(Plugin::class))->toBe([ChatPlugin::class, MailPlugin::class]);
+});
+
+it('refuses an interface that is not configured for discovery', function () {
+    $this->manifest->implementations(Countable::class);
+})->throws(LogicException::class, 'is not listed in node-kit.implementations');
+
+it('keeps integrations and implementations in the cache', function () {
+    $this->manifest->cache();
+
+    $fromCache = new NodeManifest(new NodeDiscoverer([]), new Filesystem, $this->cachePath);
+
+    expect($fromCache->integrations())->toBe(['chat_app' => AbstractChatNode::class])
+        ->and($fromCache->implementations(Plugin::class))->toBe([ChatPlugin::class, MailPlugin::class]);
 });
 
 it('refuses two classes that claim the same type', function () {

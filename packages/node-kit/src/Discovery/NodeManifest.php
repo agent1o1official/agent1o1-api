@@ -4,17 +4,16 @@ namespace Agent1o1\NodeKit\Discovery;
 
 use Agent1o1\NodeKit\Metadata\NodeMetadata;
 use Illuminate\Filesystem\Filesystem;
+use LogicException;
 
 /**
- * The discovered nodes, read from the cache file when there is one and found
- * by scanning otherwise. Scanned at most once per process.
+ * The discovered nodes, integrations and interface implementations, read
+ * from the cache file when there is one and found by scanning otherwise.
+ * Scanned at most once per process.
  */
 final class NodeManifest
 {
-    /**
-     * @var array<string, NodeMetadata>|null
-     */
-    private ?array $nodes = null;
+    private ?Discovery $discovery = null;
 
     public function __construct(
         private readonly NodeDiscoverer $discoverer,
@@ -37,7 +36,45 @@ final class NodeManifest
      */
     public function nodes(): array
     {
-        return $this->nodes ??= $this->isCached() ? $this->readCache() : $this->discoverer->discover();
+        return $this->discovery()->nodes;
+    }
+
+    /**
+     * Every class carrying #[Integration], keyed and sorted by integration key.
+     *
+     * @return array<string, class-string>
+     */
+    public function integrations(): array
+    {
+        return $this->discovery()->integrations;
+    }
+
+    /**
+     * The class carrying #[Integration] for a key, if any.
+     *
+     * @return class-string|null
+     */
+    public function integration(string $key): ?string
+    {
+        return $this->integrations()[$key] ?? null;
+    }
+
+    /**
+     * The concrete classes implementing an interface listed under
+     * `node-kit.implementations`, sorted by name.
+     *
+     * @template T of object
+     *
+     * @param  class-string<T>  $interface
+     * @return list<class-string<T>>
+     *
+     * @throws LogicException when the interface isn't configured for discovery
+     */
+    public function implementations(string $interface): array
+    {
+        /** @var list<class-string<T>> */
+        return $this->discovery()->implementations[$interface]
+            ?? throw new LogicException("[{$interface}] is not listed in node-kit.implementations, so its classes aren't discovered.");
     }
 
     public function isCached(): bool
@@ -53,15 +90,12 @@ final class NodeManifest
     public function cache(): array
     {
         $this->clear();
-        $nodes = $this->discoverer->discover();
+        $discovery = $this->discoverer->scan();
 
         $this->files->ensureDirectoryExists(dirname($this->cachePath));
-        $this->files->put(
-            $this->cachePath,
-            '<?php return '.var_export(array_map(fn (NodeMetadata $metadata): array => $metadata->toArray(), $nodes), true).';'.PHP_EOL,
-        );
+        $this->files->put($this->cachePath, '<?php return '.var_export($discovery->toArray(), true).';'.PHP_EOL);
 
-        return $this->nodes = $nodes;
+        return ($this->discovery = $discovery)->nodes;
     }
 
     /**
@@ -73,20 +107,14 @@ final class NodeManifest
             $this->files->delete($this->cachePath);
         }
 
-        $this->nodes = null;
+        $this->discovery = null;
         NodeMetadata::flush();
     }
 
-    /**
-     * @return array<string, NodeMetadata>
-     */
-    private function readCache(): array
+    private function discovery(): Discovery
     {
-        return array_map(function (array $data): NodeMetadata {
-            $metadata = NodeMetadata::fromArray($data);
-            NodeMetadata::remember($metadata);
-
-            return $metadata;
-        }, require $this->cachePath);
+        return $this->discovery ??= $this->isCached()
+            ? Discovery::fromArray(require $this->cachePath)
+            : $this->discoverer->scan();
     }
 }

@@ -20,7 +20,10 @@ class NodeKitServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/node-kit.php', 'node-kit');
 
         $this->app->singleton(NodeManifest::class, fn ($app): NodeManifest => new NodeManifest(
-            new NodeDiscoverer($app['config']->get('node-kit.paths', [])),
+            new NodeDiscoverer(
+                $app['config']->get('node-kit.paths', []),
+                $app['config']->get('node-kit.implementations', []),
+            ),
             $app->make(Filesystem::class),
             $app['config']->get('node-kit.cache_path'),
         ));
