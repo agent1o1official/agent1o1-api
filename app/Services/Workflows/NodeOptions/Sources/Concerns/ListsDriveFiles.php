@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources\Concerns;
 
+use App\Integrations\GoogleDrive\GoogleDriveClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -15,8 +16,6 @@ use Illuminate\Support\Str;
  */
 trait ListsDriveFiles
 {
-    private const string DRIVE_FILES_URL = 'https://www.googleapis.com/drive/v3/files';
-
     private const int DRIVE_PAGE_SIZE = 50;
 
     protected function driveFiles(NodeOptionsQuery $query, ?string $mimeType = null): NodeOptionsPage
@@ -32,7 +31,7 @@ trait ListsDriveFiles
             $conditions[] = "name contains '".addcslashes($query->search, "\\'")."'";
         }
 
-        $body = $this->getJson($query, self::DRIVE_FILES_URL, [
+        $body = $this->callClient(GoogleDriveClient::withToken((string) $query->token), '/files', [
             'q' => implode(' and ', $conditions),
             'orderBy' => 'modifiedTime desc',
             'pageSize' => self::DRIVE_PAGE_SIZE,

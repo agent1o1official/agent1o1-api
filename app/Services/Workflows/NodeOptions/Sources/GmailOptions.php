@@ -2,12 +2,11 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\Gmail\GmailClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
-use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Gmail labels, recent messages and recent threads. A search is passed to
@@ -15,8 +14,6 @@ use Illuminate\Support\Facades\Http;
  */
 class GmailOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://gmail.googleapis.com/gmail/v1/users/me';
-
     private const int PAGE_SIZE = 15;
 
     public function sources(): array
@@ -44,7 +41,7 @@ class GmailOptions extends HttpOptionsSource
      */
     private function labels(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/labels');
+        $body = $this->callClient(GmailClient::withToken((string) $query->token), '/users/me/labels');
 
         $options = collect($body['labels'] ?? [])
             ->filter(fn (array $label): bool => isset($label['id']) && $query->matches((string) ($label['name'] ?? '')))
@@ -68,7 +65,7 @@ class GmailOptions extends HttpOptionsSource
      */
     private function messages(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/messages', [
+        $body = $this->callClient(GmailClient::withToken((string) $query->token), '/users/me/messages', [
             'q' => $query->search,
             'maxResults' => self::PAGE_SIZE,
             'pageToken' => $query->cursor,
@@ -76,15 +73,12 @@ class GmailOptions extends HttpOptionsSource
 
         $ids = collect($body['messages'] ?? [])->pluck('id')->filter()->map(fn (mixed $id): string => (string) $id)->values()->all();
 
-        $responses = $ids === [] ? [] : Http::pool(fn (Pool $pool): array => array_map(
+        $paths = array_map(
             // Repeated `metadataHeaders` keys, which an array query param would turn into `metadataHeaders[0]`.
-            fn (string $id) => $pool->as($id)
-                ->withToken((string) $query->token)
-                ->acceptJson()
-                ->timeout(self::TIMEOUT_SECONDS)
-                ->get(self::BASE_URL.'/messages/'.rawurlencode($id).'?format=metadata&metadataHeaders=Subject&metadataHeaders=From'),
-            $ids,
-        ));
+            fn (string $id): string => '/users/me/messages/'.rawurlencode($id).'?format=metadata&metadataHeaders=Subject&metadataHeaders=From',
+            array_combine($ids, $ids),
+        );
+        $responses = $paths === [] ? [] : GmailClient::withToken((string) $query->token)->withTimeout(self::TIMEOUT_SECONDS)->getMany($paths);
 
         $options = array_map(function (string $id) use ($responses): NodeOption {
             $response = $responses[$id] ?? null;
@@ -100,7 +94,7 @@ class GmailOptions extends HttpOptionsSource
 
     private function threads(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/threads', [
+        $body = $this->callClient(GmailClient::withToken((string) $query->token), '/users/me/threads', [
             'q' => $query->search,
             'maxResults' => self::PAGE_SIZE,
             'pageToken' => $query->cursor,

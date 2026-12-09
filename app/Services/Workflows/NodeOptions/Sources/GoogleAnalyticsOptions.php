@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GoogleAnalytics\GoogleAnalyticsAdminClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -12,8 +13,6 @@ use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
  */
 class GoogleAnalyticsOptions extends HttpOptionsSource
 {
-    private const string ACCOUNT_SUMMARIES_URL = 'https://analyticsadmin.googleapis.com/v1beta/accountSummaries';
-
     public function sources(): array
     {
         return ['google_analytics.properties'];
@@ -26,7 +25,7 @@ class GoogleAnalyticsOptions extends HttpOptionsSource
 
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::ACCOUNT_SUMMARIES_URL, ['pageSize' => 200, 'pageToken' => $query->cursor]);
+        $body = $this->callClient(GoogleAnalyticsAdminClient::withToken((string) $query->token), '/accountSummaries', ['pageSize' => 200, 'pageToken' => $query->cursor]);
 
         $options = collect($body['accountSummaries'] ?? [])
             ->filter(fn (mixed $account): bool => is_array($account))

@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GoogleTasks\GoogleTasksClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -12,8 +13,6 @@ use Illuminate\Support\Carbon;
  */
 class GoogleTasksOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://tasks.googleapis.com/tasks/v1';
-
     private const int PAGE_SIZE = 100;
 
     public function sources(): array
@@ -36,7 +35,7 @@ class GoogleTasksOptions extends HttpOptionsSource
      */
     private function lists(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/users/@me/lists', [
+        $body = $this->callClient(GoogleTasksClient::withToken((string) $query->token), '/users/@me/lists', [
             'maxResults' => self::PAGE_SIZE,
             'pageToken' => $query->cursor,
         ]);
@@ -56,7 +55,7 @@ class GoogleTasksOptions extends HttpOptionsSource
     {
         $listId = rawurlencode((string) $query->configString('task_list_id', '@default'));
 
-        $body = $this->getJson($query, self::BASE_URL."/lists/{$listId}/tasks", [
+        $body = $this->callClient(GoogleTasksClient::withToken((string) $query->token), "/lists/{$listId}/tasks", [
             'maxResults' => self::PAGE_SIZE,
             'showCompleted' => 'false',
             'pageToken' => $query->cursor,

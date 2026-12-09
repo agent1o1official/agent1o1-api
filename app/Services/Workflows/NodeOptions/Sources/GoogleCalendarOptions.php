@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\GoogleCalendar\GoogleCalendarClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -11,8 +12,6 @@ use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
  */
 class GoogleCalendarOptions extends HttpOptionsSource
 {
-    private const string BASE_URL = 'https://www.googleapis.com/calendar/v3';
-
     private const int EVENTS_PAGE_SIZE = 50;
 
     public function sources(): array
@@ -36,7 +35,7 @@ class GoogleCalendarOptions extends HttpOptionsSource
      */
     private function calendars(NodeOptionsQuery $query): NodeOptionsPage
     {
-        $body = $this->getJson($query, self::BASE_URL.'/users/me/calendarList', [
+        $body = $this->callClient(GoogleCalendarClient::withToken((string) $query->token), '/users/me/calendarList', [
             'maxResults' => 250,
             'pageToken' => $query->cursor,
         ]);
@@ -60,7 +59,7 @@ class GoogleCalendarOptions extends HttpOptionsSource
     {
         $calendarId = rawurlencode((string) $query->configString('calendar_id', 'primary'));
 
-        $body = $this->getJson($query, self::BASE_URL."/calendars/{$calendarId}/events", [
+        $body = $this->callClient(GoogleCalendarClient::withToken((string) $query->token), "/calendars/{$calendarId}/events", [
             'timeMin' => now()->toRfc3339String(),
             'singleEvents' => 'true',
             'orderBy' => 'startTime',
