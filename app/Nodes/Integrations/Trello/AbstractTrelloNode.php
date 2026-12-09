@@ -2,11 +2,13 @@
 
 namespace App\Nodes\Integrations\Trello;
 
+use Agent1o1\ApiClient\ApiCredentials;
 use Agent1o1\NodeKit\Attributes\Integration;
 use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\Trello\TrelloClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,7 +17,6 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -32,8 +33,6 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
     use DescribedByAttributes;
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.trello.com/1';
 
     /**
      * Call Trello and return the decoded body.
@@ -64,14 +63,8 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
     protected function trelloResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
         [$appKey, $token] = $this->login($run, $config);
-        $query = array_map(fn (mixed $value): mixed => is_bool($value) ? ($value ? 'true' : 'false') : $value, array_filter($query, fn (mixed $value): bool => $value !== null));
-        $options = ['query' => ['key' => $appKey, 'token' => $token, ...$query]];
 
-        if ($body !== null) {
-            $options['json'] = array_filter($body, fn (mixed $value): bool => $value !== null);
-        }
-
-        return Http::acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+        return TrelloClient::for(new ApiCredentials($token, ['app_key' => $appKey]))->send($method, $path, $query, $body);
     }
 
     /**
@@ -96,18 +89,7 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = trim((string) ($response->json('message') ?? $response->json('error') ?? $response->body())) ?: "HTTP {$response->status()}";
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect Trello: the key or token was refused, or it has no access to this.',
-            $response->status() === 429 => ' Trello is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('Trello error: '.mb_substr($message, 0, 300).(str_ends_with($message, '.') ? '' : '.').$hint);
+        TrelloClient::check($response);
     }
 
     /**
@@ -242,7 +224,7 @@ abstract class AbstractTrelloNode implements ChecksConnectorCredential, Declares
             return $check->failed("{$check->appName} needs the API key as well as the token.");
         }
 
-        $response = $check->http()->get('https://api.trello.com/1/members/me', ['key' => $appKey, 'token' => $key, 'fields' => 'fullName,username']);
+        $response = TrelloClient::for(new ApiCredentials($key, ['app_key' => $appKey]))->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/members/me', ['fields' => 'fullName,username']);
 
         return $check->fromResponse($response, $response->json('username') ?? $response->json('fullName'));
     }
