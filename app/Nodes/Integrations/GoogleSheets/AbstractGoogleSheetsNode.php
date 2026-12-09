@@ -6,11 +6,11 @@ use Agent1o1\NodeKit\Attributes\Integration;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\GoogleSheets\GoogleSheetsClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Integrations\Concerns\ChecksGoogleCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 /**
@@ -25,8 +25,6 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
     use ChecksGoogleCredential;
     use DescribedByAttributes;
     use ResolvesConnectorCredential;
-
-    private const string BASE_URL = 'https://sheets.googleapis.com/v4';
 
     /**
      * `/spreadsheets/{id}/values/{range}` with both segments URL-encoded: a
@@ -122,8 +120,17 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
     }
 
     /**
-     * Sheets signals failure via a normal HTTP status code, with the error
-     * detail under `error.message` in the JSON body, same as Gmail/Drive.
+     * The GoogleSheets client, logged in as the step's account.
+     *
+     * @param  array<string, mixed>  $config
+     */
+    protected function googleSheetsClient(Run $run, array $config): GoogleSheetsClient
+    {
+        return GoogleSheetsClient::for($this->resolveApiCredentials($run, $config));
+    }
+
+    /**
+     * Failures are worded by the client, naming the endpoint.
      *
      * @param  array<string, mixed>  $config
      * @param  array<string, mixed>  $params
@@ -131,24 +138,15 @@ abstract class AbstractGoogleSheetsNode implements ChecksConnectorCredential, De
      */
     private function call(Run $run, string $method, string $endpoint, array $config, array $params): array
     {
-        $token = $this->resolveAccessToken($run, $config);
+        $client = $this->googleSheetsClient($run, $config);
 
-        $request = Http::withToken($token);
-        $response = match ($method) {
-            'get' => $request->get(self::BASE_URL.$endpoint, $params),
-            'put' => $request->asJson()->put(self::BASE_URL.$endpoint, $params),
-            // Some endpoints (clear) require a body-less POST: `[]` would be refused.
+        // Some endpoints (clear) require a body-less POST: `[]` would be refused.
+        return match ($method) {
+            'get' => $client->get($endpoint, $params),
+            'put' => $client->put($endpoint, $params),
             default => $params === []
-                ? $request->withBody('', 'application/json')->post(self::BASE_URL.$endpoint)
-                : $request->asJson()->post(self::BASE_URL.$endpoint, $params),
+                ? $client->request('POST', $endpoint, headers: ['Content-Type' => 'application/json'])
+                : $client->post($endpoint, $params),
         };
-
-        if ($response->failed()) {
-            $message = $response->json('error.message') ?? $response->body();
-
-            throw new RuntimeException("Google Sheets API error [{$endpoint}]: {$message}");
-        }
-
-        return $response->json() ?? [];
     }
 }
