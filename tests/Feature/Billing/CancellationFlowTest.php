@@ -87,7 +87,8 @@ function stubStripeForCancellation(array $existingCoupons = [], array $existingD
 /**
  * A workspace on a paid plan, signed in as its owner.
  *
- * @param  array<string, mixed>  $subscription  Overrides for the subscription row.
+ * @param  array<string, mixed>  $subscription  Overrides for the subscription row, force-filled:
+ *                                              `created_at` and `dunning_started_at` are not mass assignable.
  */
 function cancellationWorkspace(string $interval = 'monthly', array $subscription = []): Workspace
 {
@@ -101,7 +102,7 @@ function cancellationWorkspace(string $interval = 'monthly', array $subscription
         'stripe_price_id_yearly' => 'price_pro_yearly',
     ]);
 
-    Subscription::query()->create(array_merge([
+    (new Subscription)->forceFill(array_merge([
         'workspace_id' => $workspace->id,
         'plan_id' => $plan->id,
         'type' => 'default',
@@ -109,7 +110,7 @@ function cancellationWorkspace(string $interval = 'monthly', array $subscription
         'gateway_id' => 'sub_cancellation',
         'status' => 'active',
         'gateway_price' => "price_pro_{$interval}",
-    ], $subscription));
+    ], $subscription))->save();
 
     Passport::actingAs($workspace->owner);
 
