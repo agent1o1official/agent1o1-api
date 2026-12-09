@@ -4,8 +4,8 @@ namespace App\Ai\Agents\Concerns;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
-use Laravel\Ai\Tools\ToolNameResolver;
 use Laravel\Ai\ToolChoice;
+use Laravel\Ai\Tools\ToolNameResolver;
 
 /**
  * For a one-shot agent whose answer is a structured result described by a

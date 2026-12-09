@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Ai\Observability\AiActivityCard;
-use App\Integrations\Observability\ProviderCallsCard;
 use App\Ai\Observability\AiCallContext;
 use App\Ai\Observability\AiCallRecorder;
 use App\Ai\Support\RetriesProviderConnections;
@@ -11,6 +10,7 @@ use App\Authorization\WorkspaceContext;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
+use App\Integrations\Observability\ProviderCallsCard;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentMessage;
