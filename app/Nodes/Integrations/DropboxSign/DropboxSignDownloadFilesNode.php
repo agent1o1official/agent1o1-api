@@ -22,10 +22,10 @@ class DropboxSignDownloadFilesNode extends AbstractDropboxSignNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->requestId($config);
-        $document = $this->download($run, $config, self::API_URL."/signature_request/files/{$id}", ['file_type' => 'pdf']);
+        $document = $this->dropboxSignClient($run, $config)->document("/signature_request/files/{$id}", ['file_type' => 'pdf']);
 
         $name = preg_replace('/[^\w. -]/u', '_', trim((string) ($config['filename'] ?? ''))) ?: "signed-{$id}.pdf";
-        $file = FilePayload::make($document['content'], str_ends_with(strtolower($name), '.pdf') ? $name : $name.'.pdf', 'application/pdf');
+        $file = FilePayload::make($document->content, str_ends_with(strtolower($name), '.pdf') ? $name : $name.'.pdf', 'application/pdf');
 
         return ['file' => $file, 'size' => $file['size'], 'signature_request_id' => $id];
     }

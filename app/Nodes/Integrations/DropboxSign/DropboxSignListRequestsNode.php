@@ -33,7 +33,7 @@ class DropboxSignListRequestsNode extends AbstractDropboxSignNode implements Sup
             default => '',
         }.' '.trim((string) ($config['search'] ?? '')));
 
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/signature_request/list', query: [
+        $body = $this->dropboxSignClient($run, $config)->get('/signature_request/list', [
             'page_size' => max(1, min(100, (int) ($config['limit'] ?? 25))),
             'query' => $query !== '' ? $query : null,
         ]);

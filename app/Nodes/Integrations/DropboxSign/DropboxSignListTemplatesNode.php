@@ -20,7 +20,7 @@ class DropboxSignListTemplatesNode extends AbstractDropboxSignNode
 
     public function execute(Run $run, array $config, array $context): array
     {
-        $body = $this->call($run, $config, 'GET', self::API_URL.'/template/list', query: [
+        $body = $this->dropboxSignClient($run, $config)->get('/template/list', [
             'page_size' => max(1, min(100, (int) ($config['limit'] ?? 25))),
             'query' => filled($config['search'] ?? null) ? 'title:'.trim((string) $config['search']) : null,
         ]);

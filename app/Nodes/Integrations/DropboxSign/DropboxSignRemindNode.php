@@ -28,7 +28,7 @@ class DropboxSignRemindNode extends AbstractDropboxSignNode
             throw new InvalidArgumentException("“{$email}” is not an email address.");
         }
 
-        $this->call($run, $config, 'POST', self::API_URL."/signature_request/remind/{$id}", ['email_address' => $email]);
+        $this->dropboxSignClient($run, $config)->post("/signature_request/remind/{$id}", ['email_address' => $email]);
 
         return ['signature_request_id' => $id, 'reminded' => $email];
     }

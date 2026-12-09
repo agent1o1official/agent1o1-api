@@ -20,7 +20,7 @@ class DropboxSignCancelRequestNode extends AbstractDropboxSignNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->requestId($config);
-        $this->call($run, $config, 'POST', self::API_URL."/signature_request/cancel/{$id}", []);
+        $this->dropboxSignClient($run, $config)->post("/signature_request/cancel/{$id}", []);
 
         return ['signature_request_id' => $id, 'cancelled' => true];
     }

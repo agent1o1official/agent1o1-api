@@ -20,7 +20,7 @@ class DropboxSignGetRequestNode extends AbstractDropboxSignNode
     public function execute(Run $run, array $config, array $context): array
     {
         $id = $this->requestId($config);
-        $request = $this->shapeRequest((array) ($this->call($run, $config, 'GET', self::API_URL."/signature_request/{$id}")['signature_request'] ?? []));
+        $request = $this->shapeRequest((array) ($this->dropboxSignClient($run, $config)->get("/signature_request/{$id}")['signature_request'] ?? []));
 
         return [...$request, 'result' => $request['status']];
     }

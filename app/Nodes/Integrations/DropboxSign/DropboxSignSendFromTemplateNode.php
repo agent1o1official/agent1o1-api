@@ -34,7 +34,7 @@ class DropboxSignSendFromTemplateNode extends AbstractDropboxSignNode
         $signers = $this->signers($config, needRole: true);
         $custom = is_array($config['custom_fields'] ?? null) ? $config['custom_fields'] : [];
 
-        $body = $this->call($run, $config, 'POST', self::API_URL.'/signature_request/send_with_template', array_filter([
+        $body = $this->dropboxSignClient($run, $config)->post('/signature_request/send_with_template', array_filter([
             'template_ids' => [$templateId],
             'signers' => array_map(fn (array $signer): array => ['role' => $signer['role'], 'name' => $signer['name'], 'email_address' => $signer['email_address']], $signers),
             'subject' => filled($config['subject'] ?? null) ? mb_substr(trim((string) $config['subject']), 0, 255) : null,
