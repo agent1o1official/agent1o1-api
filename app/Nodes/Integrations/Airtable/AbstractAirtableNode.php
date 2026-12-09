@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -28,6 +29,7 @@ use RuntimeException;
 abstract class AbstractAirtableNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.airtable.com/v0';
@@ -217,16 +219,6 @@ abstract class AbstractAirtableNode implements ChecksConnectorCredential, Declar
         $name = trim($name);
 
         return $name !== '' && ! str_contains($name, '}') ? '{'.$name.'}' : throw new InvalidArgumentException('Give the name of the field, without braces.');
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**

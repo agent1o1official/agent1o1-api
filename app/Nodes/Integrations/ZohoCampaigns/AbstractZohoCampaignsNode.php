@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
@@ -30,6 +31,7 @@ abstract class AbstractZohoCampaignsNode implements ChecksConnectorCredential, D
 {
     use ChecksZohoAppCredential;
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
@@ -127,16 +129,6 @@ abstract class AbstractZohoCampaignsNode implements ChecksConnectorCredential, D
         $email = strtolower(trim((string) ($config[$key] ?? '')));
 
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : throw new InvalidArgumentException($email === '' ? 'The email address is required.' : "\"{$email}\" is not an email address.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**

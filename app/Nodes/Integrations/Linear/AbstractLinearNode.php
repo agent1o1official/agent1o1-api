@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -36,6 +37,7 @@ use Throwable;
 abstract class AbstractLinearNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.linear.app/graphql';
@@ -146,20 +148,6 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
         if (data_get($data, "{$mutation}.success") !== true) {
             throw new RuntimeException("Linear did not {$what}.");
         }
-    }
-
-    /**
-     * An id from a config field.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**
@@ -275,16 +263,6 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
         $id = data_get($this->graphql($run, $config, 'query($id: String!) { issue(id: $id) { id } }', ['id' => $issue]), 'issue.id');
 
         return is_string($id) ? $id : throw new InvalidArgumentException("{$label} \"{$issue}\" was not found in Linear.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 250): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -546,5 +524,16 @@ abstract class AbstractLinearNode implements ChecksConnectorCredential, Declares
         }
 
         return $check->fromResponse($response, $response->json('data.viewer.email') ?? $response->json('data.viewer.name'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 250;
     }
 }

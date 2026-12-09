@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -30,6 +31,7 @@ use RuntimeException;
 abstract class AbstractTelegramNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.telegram.org';
@@ -67,20 +69,6 @@ abstract class AbstractTelegramNode implements ChecksConnectorCredential, Declar
         }
 
         return $response->json('result');
-    }
-
-    /**
-     * A required text setting.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**

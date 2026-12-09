@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -36,6 +37,7 @@ use RuntimeException;
 abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     private const string GATEWAY = 'https://api.atlassian.com';
@@ -368,20 +370,6 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
     }
 
     /**
-     * A non-empty string from a config field.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * An issue key (APP-123) or numeric id, safe to put in a request path.
      *
      * @param  array<string, mixed>  $config
@@ -423,16 +411,6 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
         $parts = is_array($value) ? $value : explode(',', (string) $value);
 
         return array_values(array_filter(array_map(fn (mixed $part): string => trim((string) $part), $parts), fn (string $part): bool => $part !== ''));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 100): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -818,5 +796,16 @@ abstract class AbstractJiraNode implements ChecksConnectorCredential, DeclaresEf
         }
 
         return $check->fromResponse($response, $sites !== '' ? $sites : null);
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 100;
     }
 }

@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ChecksZohoAppCredential;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CrmAccessTokens;
@@ -30,6 +31,7 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
 {
     use ChecksZohoAppCredential;
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
@@ -125,26 +127,6 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 200): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
-    }
-
-    /**
      * The chat id behind a channel's unique name.
      *
      * @param  array<string, mixed>  $config
@@ -193,5 +175,16 @@ abstract class AbstractZohoCliqNode implements ChecksConnectorCredential, Declar
     protected function channelField(string $title = 'Channel'): array
     {
         return Field::dynamic($title, 'zoho_cliq.channels', null, 'general');
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 200;
     }
 }

@@ -9,6 +9,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -30,6 +31,7 @@ use stdClass;
 abstract class AbstractSendGridNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     private const string API_URL = 'https://api.sendgrid.com/v3';
@@ -136,33 +138,11 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * Text that goes in a header-like place (a subject, a name): one line.
      */
     protected function oneLine(mixed $value): string
     {
         return trim((string) preg_replace('/\s+/', ' ', (string) $value));
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 500): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**
@@ -266,5 +246,16 @@ abstract class AbstractSendGridNode implements ChecksConnectorCredential, Declar
         return $response->status() === 403
             ? $check->passed("Connected to {$check->appName} (the key can't read the account name).")
             : $check->fromResponse($response, $response->json('type'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 500;
     }
 }

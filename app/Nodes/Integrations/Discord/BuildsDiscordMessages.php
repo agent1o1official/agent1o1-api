@@ -3,6 +3,7 @@
 namespace App\Nodes\Integrations\Discord;
 
 use Agent1o1\NodeKit\Schema\Field;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -13,6 +14,8 @@ use InvalidArgumentException;
  */
 trait BuildsDiscordMessages
 {
+    use ReadsNodeConfig;
+
     protected const int MAX_CONTENT = 2000;
 
     protected const array COLORS = ['blurple' => 0x5865F2, 'green' => 0x57F287, 'yellow' => 0xFEE75C, 'fuchsia' => 0xEB459E, 'red' => 0xED4245, 'white' => 0xFFFFFF, 'black' => 0x000000];
@@ -39,20 +42,6 @@ trait BuildsDiscordMessages
         }
 
         return $value;
-    }
-
-    /**
-     * A required text setting.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
     }
 
     /**

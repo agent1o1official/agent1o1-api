@@ -8,6 +8,7 @@ use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
+use App\Nodes\Concerns\ReadsNodeConfig;
 use App\Nodes\Integrations\Concerns\ResolvesConnectorCredential;
 use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
@@ -31,6 +32,7 @@ use stdClass;
 abstract class AbstractShopifyNode implements ChecksConnectorCredential, DeclaresEffect, NodeContract
 {
     use DescribedByAttributes;
+    use ReadsNodeConfig;
     use ResolvesConnectorCredential;
 
     /**
@@ -269,18 +271,6 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
     }
 
     /**
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function requiredString(array $config, string $key, string $label): string
-    {
-        $value = trim((string) ($config[$key] ?? ''));
-
-        return $value !== '' ? $value : throw new InvalidArgumentException("{$label} is required.");
-    }
-
-    /**
      * A price as Shopify writes it: a decimal string such as "19.99".
      *
      * @param  array<string, mixed>  $config
@@ -292,16 +282,6 @@ abstract class AbstractShopifyNode implements ChecksConnectorCredential, Declare
         $value = trim((string) ($config[$key] ?? ''));
 
         return preg_match('/^\d{1,12}(\.\d{1,2})?$/', $value) === 1 ? $value : throw new InvalidArgumentException("{$label} is an amount such as 19.99.");
-    }
-
-    /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default = 25, int $max = 1000): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
     }
 
     /**

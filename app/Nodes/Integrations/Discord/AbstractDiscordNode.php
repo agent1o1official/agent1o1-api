@@ -157,16 +157,6 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
     }
 
     /**
-     * How many records a list node reads: its `limit`, between 1 and `$max`.
-     *
-     * @param  array<string, mixed>  $config
-     */
-    protected function limit(array $config, int $default, int $max = 100): int
-    {
-        return max(1, min($max, (int) ($config['limit'] ?? $default)));
-    }
-
-    /**
      * The time a snowflake was made, as ISO text.
      */
     protected function snowflakeTime(mixed $id): ?string
@@ -322,5 +312,16 @@ abstract class AbstractDiscordNode implements ChecksConnectorCredential, Declare
         $response = $check->http()->withHeaders(['Authorization' => 'Bot '.$check->value('api_key')])->get('https://discord.com/api/v10/users/@me');
 
         return $check->fromResponse($response, $response->json('username'));
+    }
+
+    /**
+     * The most records a list node of this integration reads.
+     */
+    /**
+     * The most records a list node of this integration reads.
+     */
+    protected function maxLimit(): int
+    {
+        return 100;
     }
 }
