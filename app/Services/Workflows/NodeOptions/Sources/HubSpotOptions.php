@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use App\Integrations\HubSpot\HubSpotClient;
 use App\Services\Workflows\NodeOptions\NodeOption;
 use App\Services\Workflows\NodeOptions\NodeOptionsPage;
 use App\Services\Workflows\NodeOptions\NodeOptionsQuery;
@@ -15,8 +16,6 @@ use Illuminate\Support\Collection;
  */
 class HubSpotOptions extends HttpOptionsSource
 {
-    private const string API = 'https://api.hubapi.com/crm/v3';
-
     public function sources(): array
     {
         return ['hubspot.owners', 'hubspot.deal_pipelines', 'hubspot.deal_stages', 'hubspot.ticket_pipelines', 'hubspot.ticket_stages'];
@@ -30,7 +29,7 @@ class HubSpotOptions extends HttpOptionsSource
     public function load(string $source, NodeOptionsQuery $query): NodeOptionsPage
     {
         if ($source === 'hubspot.owners') {
-            $body = $this->getJson($query, self::API.'/owners', ['limit' => 100, 'after' => $query->cursor]);
+            $body = $this->callClient(HubSpotClient::withToken((string) $query->token), '/crm/v3/owners', ['limit' => 100, 'after' => $query->cursor]);
             $owners = collect($body['results'] ?? [])->filter(fn (mixed $owner): bool => is_array($owner) && isset($owner['id']))
                 ->map(fn (array $owner): array => ['id' => (string) $owner['id'], 'name' => trim(($owner['firstName'] ?? '').' '.($owner['lastName'] ?? '')) ?: (string) ($owner['email'] ?? $owner['id']), 'email' => $owner['email'] ?? null])
                 ->filter(fn (array $owner): bool => $query->matches($owner['name'], (string) $owner['email']));
@@ -42,7 +41,7 @@ class HubSpotOptions extends HttpOptionsSource
         }
 
         $object = str_starts_with($source, 'hubspot.ticket') ? 'tickets' : 'deals';
-        $pipelines = collect($this->getJson($query, self::API."/pipelines/{$object}")['results'] ?? [])->filter(fn (mixed $pipeline): bool => is_array($pipeline) && isset($pipeline['id']));
+        $pipelines = collect($this->callClient(HubSpotClient::withToken((string) $query->token), "/crm/v3/pipelines/{$object}")['results'] ?? [])->filter(fn (mixed $pipeline): bool => is_array($pipeline) && isset($pipeline['id']));
 
         if (str_ends_with($source, '_pipelines')) {
             return new NodeOptionsPage($pipelines->filter(fn (array $pipeline): bool => $query->matches((string) ($pipeline['label'] ?? '')))->map(fn (array $pipeline): NodeOption => new NodeOption((string) $pipeline['id'], (string) ($pipeline['label'] ?? $pipeline['id']))));

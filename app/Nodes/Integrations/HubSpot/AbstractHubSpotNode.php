@@ -7,6 +7,7 @@ use Agent1o1\NodeKit\Schema\Field;
 use App\Contracts\ChecksConnectorCredential;
 use App\Contracts\DeclaresEffect;
 use App\Contracts\NodeContract;
+use App\Integrations\HubSpot\HubSpotClient;
 use App\Models\Runs\Run;
 use App\Nodes\Concerns\DescribedByAttributes;
 use App\Nodes\Concerns\ReadsNodeConfig;
@@ -15,10 +16,8 @@ use App\Services\Connectors\CredentialCheck;
 use App\Services\Connectors\CredentialCheckResult;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use RuntimeException;
-use stdClass;
 
 /**
  * Shared request, error handling, validation and result shaping for the HubSpot
@@ -33,8 +32,6 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
     use DescribedByAttributes;
     use ReadsNodeConfig;
     use ResolvesConnectorCredential;
-
-    private const string API_URL = 'https://api.hubapi.com';
 
     /**
      * For each object: the properties read by default, the property that holds when it was last
@@ -77,13 +74,15 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      */
     protected function hubspotResponse(Run $run, array $config, string $method, string $path, array $query = [], ?array $body = null): Response
     {
-        $options = ['query' => array_filter($query, fn (mixed $value): bool => $value !== null)];
+        return $this->hubspotClient($run, $config)->send($method, $path, $query, $body);
+    }
 
-        if ($body !== null) {
-            $options['json'] = $body === [] ? new stdClass : $body;
-        }
-
-        return Http::withToken($this->resolveAccessToken($run, $config))->acceptJson()->timeout(30)->send(strtoupper($method), self::API_URL.$path, $options);
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    protected function hubspotClient(Run $run, array $config): HubSpotClient
+    {
+        return HubSpotClient::for($this->resolveApiCredentials($run, $config));
     }
 
     /**
@@ -91,20 +90,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      */
     protected function assertOk(Response $response): void
     {
-        if ($response->successful()) {
-            return;
-        }
-
-        $message = (string) ($response->json('message') ?? "HTTP {$response->status()}");
-        $category = $response->json('category');
-        $hint = match (true) {
-            $response->status() === 401 => ' Reconnect HubSpot: the token was refused.',
-            $response->status() === 403 => ' The private app does not have the scope this needs: edit it in HubSpot > Settings > Private Apps.',
-            $response->status() === 429 => ' HubSpot is rate limiting the account; try again in a moment.',
-            default => '',
-        };
-
-        throw new RuntimeException('HubSpot error: '.mb_substr($message, 0, 400).($category ? " ({$category})" : '').(str_ends_with($message, '.') ? '' : '.').$hint);
+        HubSpotClient::check($response);
     }
 
     /**
@@ -319,7 +305,7 @@ abstract class AbstractHubSpotNode implements ChecksConnectorCredential, Declare
      */
     public static function checkCredential(CredentialCheck $check): CredentialCheckResult
     {
-        $response = $check->http()->withToken($check->apiKey())->get('https://api.hubapi.com/account-info/v3/details');
+        $response = HubSpotClient::withToken($check->apiKey())->withTimeout(CredentialCheck::TIMEOUT_SECONDS)->send('GET', '/account-info/v3/details');
 
         return $check->fromResponse($response, $response->json('portalId') !== null ? 'Portal '.$response->json('portalId') : null);
     }
