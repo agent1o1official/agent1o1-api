@@ -156,37 +156,37 @@
             "hash": "c03b258a80fe7d62eae32dc60fceab5452f954d0ad7a95c276a12fac89147d58"
         },
         "ai_classify": {
-            "source": "App\\Nodes\\AiAutomation\\AiClassifyNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiClassifyNode",
             "name": "AI Classify",
             "hash": "9d7b6151e75d3d59583f4fdcd71366d0cdce916db6b4d3e658fe0c9a5292e587"
         },
         "ai_compare": {
-            "source": "App\\Nodes\\AiAutomation\\AiCompareNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiCompareNode",
             "name": "AI Compare",
             "hash": "f46b58a6ba240c57a1af79aea3232373fe84b69907fbaa2453b83cbce738ec13"
         },
         "ai_extract": {
-            "source": "App\\Nodes\\AiAutomation\\AiExtractNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiExtractNode",
             "name": "AI Extract",
             "hash": "46f829fb3b11983bd9e02e1a20ef811e78913053f049b9c6aa12c68e166735a3"
         },
         "ai_image": {
-            "source": "App\\Nodes\\AiAutomation\\AiImageNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiImageNode",
             "name": "AI Generate Image",
             "hash": "a57dcd92f98e0606be6999d654369c18447e20ca6a2ae357666af581552468c3"
         },
         "ai_moderate": {
-            "source": "App\\Nodes\\AiAutomation\\AiModerateNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiModerateNode",
             "name": "AI Moderate",
             "hash": "242da5b8fe54ca5397f54bc4e3166313eee3c78fb5c2263c30d1b5d358079752"
         },
         "ai_read_file": {
-            "source": "App\\Nodes\\AiAutomation\\AiReadFileNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiReadFileNode",
             "name": "AI Read File",
             "hash": "63e73dd4d7516770e68c716cf16ba7b8d1051ec7e7086b45a3c2c255369a494c"
         },
         "ai_rewrite": {
-            "source": "App\\Nodes\\AiAutomation\\AiRewriteNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiRewriteNode",
             "name": "AI Rewrite",
             "hash": "a4ead0f6cc9c9a176a9dac51df2e41f1a71d0c1036d0ab7076b0d440cf4078d4"
         },
@@ -196,32 +196,32 @@
             "hash": "ffe3eee403cbb704a32b96081b596ec976e46ff90682929419285caa6cd7874e"
         },
         "ai_score": {
-            "source": "App\\Nodes\\AiAutomation\\AiScoreNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiScoreNode",
             "name": "AI Score",
             "hash": "34a87f84116157484233e416b3f760071a49ac4c27c498402a146e4216e27ad0"
         },
         "ai_sentiment": {
-            "source": "App\\Nodes\\AiAutomation\\AiSentimentNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiSentimentNode",
             "name": "AI Sentiment",
             "hash": "44792446aa37b3ec154b93525a7801016c69964174089beba53d90499af259e3"
         },
         "ai_speech": {
-            "source": "App\\Nodes\\AiAutomation\\AiSpeechNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiSpeechNode",
             "name": "AI Text to Speech",
             "hash": "d9d6fb7cf8f6333e572b1a625463b1fd9181ad75248817fff0c5168b08d5d6c1"
         },
         "ai_summarize": {
-            "source": "App\\Nodes\\AiAutomation\\AiSummarizeNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiSummarizeNode",
             "name": "AI Summarize",
             "hash": "8345f4d2fb2c091ba1fa6703855e043e64cd9cb654f7df63a9d0f11363a411ae"
         },
         "ai_transcribe": {
-            "source": "App\\Nodes\\AiAutomation\\AiTranscribeNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiTranscribeNode",
             "name": "AI Transcribe Audio",
             "hash": "0cb15566d8695b84edf41db95e0e9d6bdf088405877b00777c66002daedaa56f"
         },
         "ai_translate": {
-            "source": "App\\Nodes\\AiAutomation\\AiTranslateNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AiTranslateNode",
             "name": "AI Translate",
             "hash": "db2d247597a23801883e0f990a8af61351ff8daa6ac2536426061321af6a0c35"
         },
@@ -466,7 +466,7 @@
             "hash": "77f7e390f8f3dd8453f6a3afb5f9fab7b33b86cad91265cf4e5ff2b1ac2b19be"
         },
         "ask_ai": {
-            "source": "App\\Nodes\\AiAutomation\\AskAiNode",
+            "source": "Agent1o1\\Inference\\AiAutomation\\AskAiNode",
             "name": "Ask AI",
             "hash": "fad03f878db75f08d71a62445d8108095862fb7a4599c6a9834f3e762275ee61"
         },

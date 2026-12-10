@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Inference\AiAutomation\AskAiNode;
 use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
@@ -11,7 +12,6 @@ use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
-use App\Nodes\AiAutomation\AskAiNode;
 use App\Services\Billing\CreditMeter;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Collection;

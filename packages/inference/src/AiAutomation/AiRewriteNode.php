@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Nodes\AiAutomation;
+namespace Agent1o1\Inference\AiAutomation;
 
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;

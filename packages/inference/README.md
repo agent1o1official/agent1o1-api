@@ -13,6 +13,7 @@ A private package of the Agent1o1 platform. The app installs it from `packages/i
 - `Prompts`: `AdHocPromptAgent`, a Laravel AI agent for a one-off prompt, and the traits other agents share (`HasGivenInstructions`, `SubmitsStructuredOutput`). `Support` holds `TimedPrompt`, `PromptResult`, `ToolSubmission` and `RetriesProviderConnections`, which the provider registers so a dropped connection to a provider is retried.
 - `Usage` and `Observability`: tokens, what they cost in dollars (`UsagePricer`), and who a call belongs to (`AiCallContext`). Credits are the app's business, not this package's.
 - `Events`: `UntrustedPriceCall`, raised when a platform call runs on a price that is not trusted yet.
+- `AiAutomation`: the AI steps (Ask AI, summarize, classify, extract, translate, transcribe and the rest), built on `AbstractAiNode`. The provider adds this folder to node discovery. Keep each node directly in it: the folder name is part of the node's type. The AI steps that run agents or read the knowledge base stay with the agents.
 
 ## What the app provides
 

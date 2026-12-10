@@ -361,18 +361,6 @@ parameters:
 			path: app/Models/Runs/Run.php
 
 		-
-			message: '#^Call to function is_object\(\) with Laravel\\Ai\\Responses\\Data\\TranscriptionSegment will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Nodes/AiAutomation/AiTranscribeNode.php
-
-		-
-			message: '#^Call to function method_exists\(\) with Laravel\\Ai\\Responses\\Data\\TranscriptionSegment and ''toArray'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Nodes/AiAutomation/AiTranscribeNode.php
-
-		-
 			message: '#^Binary operation "\+" between 0\|array and float\|int\|numeric\-string results in an error\.$#'
 			identifier: binaryOp.invalid
 			count: 1

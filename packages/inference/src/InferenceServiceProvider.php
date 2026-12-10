@@ -6,6 +6,7 @@ use Agent1o1\Inference\Access\CatalogIndexRepository;
 use Agent1o1\Inference\Access\SeatContextRepository;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Inference\Support\RetriesProviderConnections;
+use Agent1o1\Toolbox\Nodes\DiscoversNodes;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Http;
@@ -13,12 +14,16 @@ use Illuminate\Support\ServiceProvider;
 
 class InferenceServiceProvider extends ServiceProvider
 {
+    use DiscoversNodes;
+
     /**
      * Register services.
      */
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/inference.php', 'inference');
+
+        $this->discoverNodesIn('Agent1o1\\Inference\\AiAutomation', __DIR__.'/AiAutomation');
 
         $this->app->singleton(OperatorEndpoints::class);
         $this->app->scoped(AiCallContext::class);

@@ -5,3 +5,15 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: src/ModelPrices.php
+
+		-
+			message: '#^Call to function is_object\(\) with Laravel\\Ai\\Responses\\Data\\TranscriptionSegment will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/AiAutomation/AiTranscribeNode.php
+
+		-
+			message: '#^Call to function method_exists\(\) with Laravel\\Ai\\Responses\\Data\\TranscriptionSegment and ''toArray'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/AiAutomation/AiTranscribeNode.php

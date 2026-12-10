@@ -2,6 +2,7 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Inference\AiAutomation\AbstractAiNode;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;

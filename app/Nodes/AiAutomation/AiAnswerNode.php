@@ -2,6 +2,7 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Inference\AiAutomation\AbstractAiNode;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\ModelCatalogResolver;
 use Agent1o1\Inference\WorkspaceModels;
