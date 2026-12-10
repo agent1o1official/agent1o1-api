@@ -9,7 +9,6 @@ use App\Ai\Tools\Memory\ForgetTool;
 use App\Ai\Tools\Memory\RecallMemoriesTool;
 use App\Ai\Tools\Memory\RememberTool;
 use App\Ai\Tools\Skills\CreateSkillTool;
-use App\Ai\Tools\Skills\ImportSkillsTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
 use App\Models\Agents\Agent;
@@ -32,6 +31,12 @@ use Illuminate\Support\Facades\Log;
  */
 class SkillInjector
 {
+    /**
+     * The app's tool that imports skills from GitHub, named here because the
+     * app provides it.
+     */
+    public const string IMPORT_SKILLS_TOOL = 'import_skills_from_github';
+
     public function __construct(private readonly KnowledgeBase $knowledgeBase) {}
 
     /**
@@ -205,7 +210,7 @@ class SkillInjector
         if ($agent->allow_skill_editing) {
             $lines[] = 'When the user teaches you a repeatable process, template or format, save it as a skill with `'.CreateSkillTool::NAME.'`. '
                 .'When they correct how you did something one of your skills covers, fix that skill with `'.UpdateSkillTool::NAME.'`. '
-                .'When they share a GitHub repository of skills, clone them with `'.ImportSkillsTool::NAME.'`.';
+                .'When they share a GitHub repository of skills, clone them with `'.self::IMPORT_SKILLS_TOOL.'`.';
         }
 
         return implode("\n", $lines);

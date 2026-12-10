@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
+use Agent1o1\Agents\Contracts\MemberPermissions;
 use Agent1o1\Inference\Contracts\PlanGate;
 use Agent1o1\Inference\Contracts\PriceEnforcementSetting;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
@@ -21,6 +22,7 @@ use Agent1o1\Workflows\Models\Workflow as BaseWorkflow;
 use Agent1o1\Workflows\Models\WorkflowVersion as BaseWorkflowVersion;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
+use App\Authorization\AgentPermissions;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Contracts\Triggers\RunStarter;
@@ -141,6 +143,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RunBudget::class, WorkflowRunBudget::class);
         $this->app->bind(AgentBilling::class, AgentBillingService::class);
         $this->app->bind(ReadsKnowledgeSources::class, KnowledgeReaders::class);
+        $this->app->bind(MemberPermissions::class, AgentPermissions::class);
 
         // The agent's tool groups, in the order the model sees their tools.
         $this->app->when(ToolRegistry::class)->needs('$groups')->give(fn ($app): array => [

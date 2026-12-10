@@ -10,6 +10,7 @@ use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;
 use App\Models\User;
+use App\Services\Agents\SkillInjector;
 use App\Services\Agents\Skills\SkillSources;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
@@ -30,7 +31,7 @@ class ImportSkillsTool implements Approvable, Tool
 {
     use GatesActions;
 
-    public const NAME = 'import_skills_from_github';
+    public const NAME = SkillInjector::IMPORT_SKILLS_TOOL;
 
     public function __construct(
         private readonly Agent $agent,

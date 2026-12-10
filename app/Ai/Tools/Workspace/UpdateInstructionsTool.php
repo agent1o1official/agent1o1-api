@@ -2,14 +2,12 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Contracts\MemberPermissions;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Ai\Tools\Memory\RememberTool;
-use App\Authorization\WorkspaceContext;
-use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
-use App\Models\User;
 use App\Services\Agents\SkillInjector;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Approvable;
@@ -109,9 +107,7 @@ class UpdateInstructionsTool implements Approvable, Tool
     {
         $agent = $this->liveAgent();
 
-        $user = User::query()->find($this->userId ?? $agent->created_by);
-
-        if ($user === null || ! WorkspaceContext::resolveRole($agent->workspace, $user)?->has(Permission::AgentManage)) {
+        if (! app(MemberPermissions::class)->allows($agent->workspace_id, $this->userId ?? $agent->created_by, MemberPermissions::MANAGE_AGENT)) {
             return 'Not updated: the person you are working for is not allowed to change this agent. '
                 .'Tell them to ask someone who manages agents to edit your instructions.';
         }

@@ -2,13 +2,11 @@
 
 namespace App\Ai\Tools\Skills;
 
+use Agent1o1\Agents\Contracts\MemberPermissions;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Authorization\WorkspaceContext;
-use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;
-use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Approvable;
@@ -99,9 +97,7 @@ class UpdateSkillTool implements Approvable, Tool
                 .'Tell the user what to change so they can update it in the repository.';
         }
 
-        $user = User::query()->find($this->userId ?? $this->agent->created_by);
-
-        if ($user === null || ! WorkspaceContext::resolveRole($this->agent->workspace, $user)?->has(Permission::AgentSkillManage)) {
+        if (! app(MemberPermissions::class)->allows($this->agent->workspace_id, $this->userId ?? $this->agent->created_by, MemberPermissions::MANAGE_SKILLS)) {
             return 'Not updated: the person you are working for is not allowed to edit skills in this workspace.';
         }
 

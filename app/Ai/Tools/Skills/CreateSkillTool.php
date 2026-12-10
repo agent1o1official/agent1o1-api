@@ -2,13 +2,11 @@
 
 namespace App\Ai\Tools\Skills;
 
+use Agent1o1\Agents\Contracts\MemberPermissions;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Authorization\WorkspaceContext;
-use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;
-use App\Models\User;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Approvable;
@@ -92,23 +90,23 @@ class CreateSkillTool implements Approvable, Tool
             return 'Not created: the instructions are too long. Shorten them and try again.';
         }
 
-        $workspace = $this->agent->workspace;
-        $user = User::query()->find($this->userId ?? $this->agent->created_by);
+        $userId = $this->userId ?? $this->agent->created_by;
 
-        if ($user === null || ! WorkspaceContext::resolveRole($workspace, $user)?->has(Permission::AgentSkillManage)) {
+        if (! app(MemberPermissions::class)->allows($this->agent->workspace_id, $userId, MemberPermissions::MANAGE_SKILLS)) {
             return 'Not created: the person you are working for is not allowed to create skills in this workspace.';
         }
 
-        if ($workspace->skills()->whereRaw('lower(name) = ?', [Str::lower($name)])->exists()) {
+        if (Skill::query()->where('workspace_id', $this->agent->workspace_id)->whereRaw('lower(name) = ?', [Str::lower($name)])->exists()) {
             return "Not created: a skill named \"{$name}\" already exists. Use `".UpdateSkillTool::NAME.'` to change a skill you have, or pick another name.';
         }
 
-        $skill = $workspace->skills()->create([
+        $skill = Skill::query()->create([
+            'workspace_id' => $this->agent->workspace_id,
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::random(6),
             'description' => Str::limit(trim((string) ($request['description'] ?? '')), Skill::DESCRIPTION_MAX_LENGTH, '') ?: null,
             'instructions' => $instructions,
-            'created_by' => $user->id,
+            'created_by' => $userId,
         ]);
 
         Agent::query()->findOrFail($this->agent->id)->skills()->attach($skill->id);
