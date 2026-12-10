@@ -19,10 +19,10 @@ use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Runs\RunStatusUpdated;
 use App\Actions\Agents\CreateAgentSessionAction;
-use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Agents\Workspace\EmbeddedAgent;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Runtime\ContextBudget;
+use App\Contracts\Agents\TurnAttachments;
 use App\Events\Agents\AgentActionsPending;
 use App\Events\Agents\AgentActionsUpdated;
 use App\Exceptions\AgentTurnPausedException;
@@ -31,7 +31,6 @@ use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
-use App\Models\Artifacts\Artifact;
 use App\Models\Runs\Run as AppRun;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
@@ -90,7 +89,7 @@ class AgentRunner
         private readonly AgentModels $agentModels,
         private readonly ByokProviderRegistrar $byok,
         private readonly CreateAgentSessionAction $createSession,
-        private readonly StoreArtifactAction $storeArtifact,
+        private readonly TurnAttachments $attachments,
         private readonly AutonomyResolver $autonomy,
         private readonly AgentActionExecutor $executor,
         private readonly SubagentTaskTracker $subagentTasks,
@@ -197,7 +196,7 @@ class AgentRunner
             $session = $this->sessionOf($run);
             $userMessage = $session->messages()->findOrFail($run->input['user_message_id'] ?? null);
             $skill = $userMessage->skill_id !== null ? Skill::query()->find($userMessage->skill_id) : null;
-            $attachments = Artifact::query()->whereKey($run->input['attachment_ids'] ?? [])->get()->all();
+            $attachments = $run->input['attachment_ids'] ?? [];
 
             return [$this->buildTurn($session, $run, $userMessage, $attachments, $skill), $userMessage];
         });
@@ -236,7 +235,7 @@ class AgentRunner
      *
      * @param  array<int, UploadedFile>  $attachments
      * @param  array<string, mixed>|null  $origin
-     * @return array{0: Run, 1: AgentMessage, 2: array<int, Artifact>}
+     * @return array{0: Run, 1: AgentMessage, 2: list<string>}
      */
     private function startTurn(AgentSession $session, string $message, string $triggerType, array $attachments, ?Skill $skill, ?string $replacing = null, ?array $origin = null): array
     {
@@ -292,9 +291,9 @@ class AgentRunner
      * already exist: instructions, tools and model from the pinned version.
      * Doesn't fail the run on an exception; the caller does.
      *
-     * @param  array<int, Artifact>  $storedAttachments
+     * @param  list<string>  $attachmentIds
      */
-    private function buildTurn(AgentSession $session, Run $run, AgentMessage $userMessage, array $storedAttachments, ?Skill $skill): AgentTurn
+    private function buildTurn(AgentSession $session, Run $run, AgentMessage $userMessage, array $attachmentIds, ?Skill $skill): AgentTurn
     {
         // The version the conversation was started against, not whatever the
         // agent looks like right now: see `AgentSession::pinnedAgent()`.
@@ -317,7 +316,7 @@ class AgentRunner
             $this->workspaceAgent($agent, $session, $instructions, $tools, beforeMessageId: $userMessage->id),
             $provider,
             $model,
-            array_map(fn (Artifact $artifact) => $artifact->toPromptAttachment(), $storedAttachments),
+            $this->attachments->forPrompt($attachmentIds),
         );
     }
 
@@ -435,13 +434,11 @@ class AgentRunner
     }
 
     /**
-     * Stores each attached file as an `Artifact` on `$userMessage`. Every
-     * file starts its own artifact group (attaching `report.pdf` twice is
-     * two attachments, not a second version of the first) and none is
-     * indexed into the agent's shared knowledge (`searchable: false`).
+     * Stores the files a member attached and notes them on the run, so the
+     * turn (perhaps in a queued job) reads them back by id.
      *
      * @param  array<int, UploadedFile>  $files
-     * @return array<int, Artifact>
+     * @return list<string> the stored attachments' ids
      */
     private function storeAttachments(AgentSession $session, Run $run, AgentMessage $userMessage, array $files): array
     {
@@ -449,25 +446,13 @@ class AgentRunner
             return [];
         }
 
-        $artifacts = array_map(fn (UploadedFile $file): Artifact => $this->storeArtifact->execute(
-            workspace: $session->workspace,
-            filename: $file->getClientOriginalName(),
-            mimeType: $file->getMimeType() ?? 'application/octet-stream',
-            contents: $file,
-            agent: $session->agent,
-            session: $session,
-            run: AppRun::of($run),
-            createdBy: $session->user_id,
-            groupId: (string) Str::uuid(),
-            message: $userMessage,
-            searchable: false,
-        ), $files);
+        $ids = $this->attachments->store($session, $run, $userMessage, $files);
 
         $run->forceFill([
-            'input' => [...$run->input, 'attachment_ids' => array_map(fn (Artifact $artifact) => $artifact->id, $artifacts)],
+            'input' => [...$run->input, 'attachment_ids' => $ids],
         ])->save();
 
-        return $artifacts;
+        return $ids;
     }
 
     /**
@@ -1062,11 +1047,7 @@ class AgentRunner
                     'tool_calls' => $message->tool_calls,
                 ])
                 ->all(),
-            'attachment_names' => Artifact::query()
-                ->where('run_id', $run->id)
-                ->where('agent_session_id', $session->id)
-                ->pluck('filename')
-                ->implode(','),
+            'attachment_names' => $this->attachments->names($run->id, $session->id),
         ];
     }
 

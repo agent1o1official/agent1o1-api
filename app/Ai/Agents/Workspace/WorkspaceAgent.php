@@ -8,9 +8,9 @@ use Agent1o1\Agents\Runtime\TranscriptReplay;
 use App\Ai\Agents\Concerns\AppliesGenerationSettings;
 use App\Ai\Runtime\ContextBudget;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
+use App\Contracts\Agents\TurnAttachments;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
-use App\Models\Artifacts\Artifact;
 use App\Services\Agents\GenerationSettings;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Attributes\CacheInstructions;
@@ -131,7 +131,7 @@ class WorkspaceAgent implements Agent, Conversational, HasTools
                 $message->id === $this->resumingMessageId && $message->paused_state !== null => PauseState::replay($message->content, $message->tool_calls, $message->tool_results, $message->paused_state),
                 $message->role === AgentMessageRole::Assistant => TranscriptReplay::assistantTurn($message->content, $message->tool_calls, $message->tool_results, self::MAX_REPLAYED_RESULT_CHARS, ReadToolResultTool::NAME),
                 $message->attachments->isNotEmpty() => [
-                    new UserMessage($message->content, $message->attachments->map(fn (Artifact $artifact) => $artifact->toPromptAttachment())),
+                    new UserMessage($message->content, app(TurnAttachments::class)->forMessage($message)),
                 ],
                 default => [new Message($message->role->value, $message->content)],
             })
@@ -196,9 +196,7 @@ class WorkspaceAgent implements Agent, Conversational, HasTools
             }
         }
 
-        foreach ($message->attachments as $attachment) {
-            $tokens += ContextBudget::attachmentTokens($attachment);
-        }
+        $tokens += app(TurnAttachments::class)->tokensFor($message);
 
         return $tokens;
     }

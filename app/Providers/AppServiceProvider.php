@@ -25,6 +25,7 @@ use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\AgentPermissions;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Agents\ReadsKnowledgeSources;
+use App\Contracts\Agents\TurnAttachments;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
@@ -80,6 +81,7 @@ use App\Services\Agents\Tools\QuestionTools;
 use App\Services\Agents\Tools\SelfUpdateTools;
 use App\Services\Agents\Tools\SkillTools;
 use App\Services\Agents\Tools\SubagentTools;
+use App\Services\Artifacts\AgentTurnAttachments;
 use App\Services\Assistant\Branding\BrandRepository;
 use App\Services\Assistant\Branding\ConfigBrandRepository;
 use App\Services\Assistant\Computer\ComputerToolProvider;
@@ -144,6 +146,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AgentBilling::class, AgentBillingService::class);
         $this->app->bind(ReadsKnowledgeSources::class, KnowledgeReaders::class);
         $this->app->bind(MemberPermissions::class, AgentPermissions::class);
+        $this->app->bind(TurnAttachments::class, AgentTurnAttachments::class);
 
         // The agent's tool groups, in the order the model sees their tools.
         $this->app->when(ToolRegistry::class)->needs('$groups')->give(fn ($app): array => [

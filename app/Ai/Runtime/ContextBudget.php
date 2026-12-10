@@ -2,8 +2,6 @@
 
 namespace App\Ai\Runtime;
 
-use App\Models\Artifacts\Artifact;
-
 /**
  * How much of a model's context window a conversation's history may fill.
  * A message count alone can't keep a request inside the window: fifty short
@@ -71,17 +69,5 @@ final class ContextBudget
     public static function estimate(string $text): int
     {
         return (int) ceil(mb_strlen($text) / self::CHARS_PER_TOKEN);
-    }
-
-    public static function attachmentTokens(Artifact $artifact): int
-    {
-        $config = config('artifacts.message_attachments');
-        $bytes = max(0, (int) $artifact->size);
-
-        return match (true) {
-            in_array($artifact->mime_type, $config['image_mime_types'] ?? [], true) => self::IMAGE_TOKENS,
-            in_array($artifact->mime_type, $config['text_mime_types'] ?? [], true) => (int) ceil($bytes / self::CHARS_PER_TOKEN),
-            default => (int) ceil($bytes / self::DOCUMENT_BYTES_PER_TOKEN),
-        };
     }
 }
