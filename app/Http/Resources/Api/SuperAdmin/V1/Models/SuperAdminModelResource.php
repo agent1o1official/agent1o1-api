@@ -2,11 +2,11 @@
 
 namespace App\Http\Resources\Api\SuperAdmin\V1\Models;
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\Access\CatalogIndex;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\Billing\Plan;
-use App\Services\Ai\Access\CatalogIndex;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelRouteDescriber;
 use App\Services\Billing\ModelPlanGate;
 use Illuminate\Http\Request;

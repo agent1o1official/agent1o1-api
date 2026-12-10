@@ -1,13 +1,13 @@
 <?php
 
+use Agent1o1\Inference\EndpointRateLimiter;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
-use App\Services\Ai\EndpointRateLimiter;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;

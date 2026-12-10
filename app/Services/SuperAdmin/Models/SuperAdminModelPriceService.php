@@ -2,9 +2,9 @@
 
 namespace App\Services\SuperAdmin\Models;
 
-use App\Enums\Ai\ModelPriceSource;
-use App\Enums\Ai\ModelPriceStatus;
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\Enums\ModelPriceSource;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Support\Facades\DB;

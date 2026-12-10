@@ -2,13 +2,13 @@
 
 namespace App\Services\Assistant\Runtime;
 
-use App\Exceptions\ModelNotSetUpException;
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Exceptions\ModelNotSetUpException;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\WorkspaceModels;
 use App\Models\Assistant\Assistant;
-use App\Services\Ai\Access\SourcePreference;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\WorkspaceModels;
 use Generator;
 use RuntimeException;
 

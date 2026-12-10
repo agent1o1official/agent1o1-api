@@ -2,7 +2,7 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use Agent1o1\Inference\Prompts\Concerns\SubmitsStructuredOutput;
 use App\Ai\Tools\Submissions\SubmitStyleChangeTool;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;

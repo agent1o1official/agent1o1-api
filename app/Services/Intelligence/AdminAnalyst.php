@@ -2,10 +2,10 @@
 
 namespace App\Services\Intelligence;
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Observability\AiCallContext;
 use App\Ai\Agents\Intelligence\AdminAnalystAgent;
-use App\Ai\Observability\AiCallContext;
 use App\Models\SuperAdmin\SuperAdmin;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 
 /**

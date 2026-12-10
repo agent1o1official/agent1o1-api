@@ -2,12 +2,12 @@
 
 namespace App\Services\Ai\Operations;
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Exceptions\ModelLifecycleException;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Assistant\Assistant;
-use App\Services\Ai\ModelCatalogResolver;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 

@@ -2,8 +2,8 @@
 
 namespace App\Services\Secrets;
 
-use App\Contracts\Ai\RedactsSecrets;
-use App\Models\Ai\AiEndpoint;
+use Agent1o1\Inference\Contracts\RedactsSecrets;
+use Agent1o1\Inference\Models\AiEndpoint;
 use Illuminate\Support\Arr;
 use Throwable;
 

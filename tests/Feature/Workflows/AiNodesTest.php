@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
 use App\Enums\NodeRunStatus;
 use App\Models\Runs\NodeRun;
 use App\Nodes\AiAutomation\AbstractAiNode;

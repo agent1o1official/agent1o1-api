@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Templates\AgentTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;

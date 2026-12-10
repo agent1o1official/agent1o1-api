@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
 use App\Enums\Agents\SessionEvaluationGrade;
 use App\Enums\Agents\SessionEvaluationStatus;
@@ -7,8 +9,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\SessionEvaluationNotifyNotification;

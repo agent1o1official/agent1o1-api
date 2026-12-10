@@ -1,13 +1,13 @@
 <?php
 
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\AiProviderKeyChecker;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Jobs\Ai\CheckAiProviderCredentialJob;
 use App\Jobs\Ai\RefreshAiProviderTokenJob;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\User;
 use App\Notifications\Ai\AiProviderCredentialInvalidNotification;
-use App\Services\Ai\AiProviderKeyChecker;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpRequest;

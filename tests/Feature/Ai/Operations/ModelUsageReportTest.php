@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Models\Agents\AgentMessage;
-use App\Models\Ai\ModelPrice;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;

@@ -2,11 +2,13 @@
 
 namespace App\Services\Ai;
 
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Ai\PlatformKeyUsage;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Support\Collection;
 

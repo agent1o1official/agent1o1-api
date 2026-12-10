@@ -2,9 +2,9 @@
 
 namespace App\Services\Setup\Datasets;
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Setup\Ownership;
-use App\Models\Ai\ModelCatalog;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Setup\AbstractSetupDataset;
 
 /**
@@ -16,7 +16,7 @@ use App\Services\Setup\AbstractSetupDataset;
  * already has keys for. Secondary/aggregator routes (OpenRouter, Fireworks,
  * Together, Bedrock) are seeded disabled: turn one on once its
  * credential/API key is configured (see `php artisan model-catalog:add-route`
- * or `App\Models\Ai\ModelRoute`) to give that catalog entry real failover.
+ * or `Agent1o1\Inference\Models\ModelRoute`) to give that catalog entry real failover.
  *
  * Open-weight aggregator model ids (Kimi K3, GLM-5.2, MiniMax M3, Qwen3.6,
  * Llama 4 Maverick) are best-effort slugs inferred from provider naming

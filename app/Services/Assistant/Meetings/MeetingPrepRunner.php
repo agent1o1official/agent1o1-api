@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Meetings;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Ai\Agents\Assistant\MeetingBriefAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitMeetingBriefTool;
 use App\Enums\Assistant\AssistantBriefingRunStatus;
 use App\Enums\Assistant\AssistantMeetingPrepStatus;

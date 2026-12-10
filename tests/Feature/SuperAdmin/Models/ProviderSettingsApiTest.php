@@ -1,19 +1,18 @@
 <?php
 
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderSetting;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Ai\NotifyAiProviderAvailabilityJob;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderSetting;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
-use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderAvailabilityNotification;
 use App\Notifications\SuperAdmin\SuperAdminAlertNotification;
-use App\Services\Ai\AiProviderSettings;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Notification;
@@ -31,8 +30,9 @@ function patchProvider(string $provider, array $body)
 }
 
 it('lists each provider\'s customer-key switches and key counts', function () {
-    AiProviderCredential::factory()->create();
-    AiProviderCredential::factory()->invalid()->create();
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    AiProviderCredential::factory()->forWorkspace($workspace)->create();
+    AiProviderCredential::factory()->forWorkspace($workspace)->invalid()->create();
 
     $providers = collect($this->withHeaders($this->headers)->getJson(saUrl('models/providers'))->assertOk()->json('data'))->keyBy('key');
 
@@ -112,7 +112,7 @@ it('notifies the admins of a workspace with a team key and the owner of a person
     $workspace->members()->create(['user_id' => $member->id, 'role' => Role::Member, 'joined_at' => now()]);
     AiProviderCredential::factory()->forWorkspace($workspace)->create(['created_by' => $owner->id]);
     AiProviderCredential::factory()->forWorkspace($workspace)->personal($member)->create();
-    AiProviderCredential::factory()->provider('anthropic')->create();
+    AiProviderCredential::factory()->forWorkspace(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']))->provider('anthropic')->create();
 
     NotifyAiProviderAvailabilityJob::dispatchSync('openai', false, true, 'Back soon.');
 
@@ -125,16 +125,17 @@ it('notifies the admins of a workspace with a team key and the owner of a person
 
 it('sends the notice in-app only when email is not asked for', function () {
     Notification::fake();
-    $credential = AiProviderCredential::factory()->create();
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    AiProviderCredential::factory()->forWorkspace($workspace)->create();
 
     NotifyAiProviderAvailabilityJob::dispatchSync('openai', true, false);
 
-    Notification::assertSentTo(Workspace::query()->findOrFail($credential->workspace_id)->owner, AiProviderAvailabilityNotification::class, fn ($notification, array $channels): bool => ! in_array('mail', $channels, true)
+    Notification::assertSentTo($workspace->owner, AiProviderAvailabilityNotification::class, fn ($notification, array $channels): bool => ! in_array('mail', $channels, true)
         && $notification->title === 'OpenAI is available again');
 });
 
 it('shows what turning customer keys off would touch', function () {
-    $credential = AiProviderCredential::factory()->provider('huggingface')->create();
+    $credential = AiProviderCredential::factory()->forWorkspace(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']))->provider('huggingface')->create();
     $onlyHf = ModelCatalog::factory()->create(['display_name' => 'Llama on HF']);
     ModelRoute::factory()->forCatalog($onlyHf)->create(['execution_provider' => 'huggingface', 'execution_model_id' => 'meta/llama', 'is_enabled' => true]);
     $elsewhere = ModelCatalog::factory()->create(['display_name' => 'Also on OpenRouter']);

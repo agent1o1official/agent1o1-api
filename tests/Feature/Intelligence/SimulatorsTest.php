@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Models\Billing\Plan;
 use App\Services\Intelligence\PricingSimulator;
 use App\Services\Intelligence\RoutingSimulator;

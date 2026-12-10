@@ -1,13 +1,13 @@
 <?php
 
-use App\Enums\Ai\PlatformKeyUsage;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\CredentialRef;
+use Agent1o1\Inference\Access\SeatContextRepository;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\User;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\CredentialRef;
-use App\Services\Ai\Access\SeatContextRepository;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Exceptions;

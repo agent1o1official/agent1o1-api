@@ -2,6 +2,8 @@
 
 namespace App\Models\Workspaces;
 
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Casts\Timezone;
 use App\Enums\Billing\Feature;
 use App\Enums\Billing\PaymentGateway;
@@ -12,8 +14,6 @@ use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillSource;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Artifacts\Artifact;
 use App\Models\Auth\ApiKey;
 use App\Models\Billing\BillingCustomer;

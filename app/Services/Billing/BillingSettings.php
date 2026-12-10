@@ -2,8 +2,8 @@
 
 namespace App\Services\Billing;
 
-use App\Contracts\Ai\PriceEnforcementSetting;
-use App\Enums\Ai\PriceEnforcement;
+use Agent1o1\Inference\Contracts\PriceEnforcementSetting;
+use Agent1o1\Inference\Enums\PriceEnforcement;
 use App\Enums\Billing\BillingInterval;
 use App\Models\Billing\BillingSetting;
 use Illuminate\Support\Facades\Cache;

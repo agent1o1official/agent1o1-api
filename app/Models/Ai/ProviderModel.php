@@ -2,6 +2,7 @@
 
 namespace App\Models\Ai;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Ai\ProviderModelKind;
 use Database\Factories\Ai\ProviderModelFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

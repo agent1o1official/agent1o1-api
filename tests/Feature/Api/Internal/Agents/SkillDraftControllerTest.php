@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Drafting\SkillDraftAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Role;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

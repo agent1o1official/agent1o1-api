@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\AiProviderPause;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\AiProviderPause;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Notifications\SuperAdmin\SuperAdminAlertNotification;
-use App\Services\Ai\ModelCatalogResolver;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {

@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Assistant;
 
+use Agent1o1\Inference\Access\SourcePreference;
 use App\Models\Assistant\Assistant;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

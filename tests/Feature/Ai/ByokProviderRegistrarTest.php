@@ -1,12 +1,12 @@
 <?php
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Exceptions\ModelNotSetUpException;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Exceptions\ModelNotSetUpException;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Http;

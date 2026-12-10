@@ -1,8 +1,8 @@
 <?php
 
-use App\Enums\Ai\ModelPriceSource;
-use App\Models\Ai\ModelPrice;
-use App\Services\Ai\ModelPrices;
+use Agent1o1\Inference\Enums\ModelPriceSource;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Services\Billing\CreditMeter;
 
 /**

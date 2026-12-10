@@ -2,11 +2,11 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Services\Ai\AiProviderSettings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

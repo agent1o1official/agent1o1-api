@@ -2,16 +2,16 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\WorkspaceModels;
 use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\TriggerNodeType;
 use App\Enums\Workflows\FlowControlNodeType;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\WorkflowEdge;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Secrets\SecretResolver;
 use App\Services\Triggers\TriggerNodes;
 use Cron\CronExpression;

@@ -2,15 +2,15 @@
 
 namespace App\Console\Commands\Admin;
 
-use App\Models\Ai\ModelCatalog;
-use App\Services\Ai\ModelCatalogResolver;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
 use Illuminate\Console\Command;
 
 /**
  * Adds (or updates) an execution backend for a `ModelCatalog` entry:
  * there's no HTTP endpoint for this since it's a platform-level decision
  * (which backends actually run a public model), not something scoped to a
- * workspace. See `Services\Ai\ModelCatalogResolver`.
+ * workspace. See `ModelCatalogResolver`.
  */
 class ModelCatalogAddRouteCommand extends Command
 {

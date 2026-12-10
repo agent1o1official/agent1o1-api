@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Ai\Observability\AiCallContext;
 use App\Enums\Queue;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;

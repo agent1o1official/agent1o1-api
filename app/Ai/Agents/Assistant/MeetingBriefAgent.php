@@ -2,8 +2,8 @@
 
 namespace App\Ai\Agents\Assistant;
 
-use App\Ai\Agents\Concerns\HasGivenInstructions;
-use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use Agent1o1\Inference\Prompts\Concerns\HasGivenInstructions;
+use Agent1o1\Inference\Prompts\Concerns\SubmitsStructuredOutput;
 use App\Ai\Tools\Submissions\SubmitMeetingBriefTool;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;

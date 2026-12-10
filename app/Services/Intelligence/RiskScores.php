@@ -2,8 +2,8 @@
 
 namespace App\Services\Intelligence;
 
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Billing\CreditPackStatus;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\CreditPack;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;

@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Api\SuperAdmin\V1\Models;
 
-use App\Models\Ai\AiEndpoint;
-use App\Services\Ai\EndpointRateLimiter;
+use Agent1o1\Inference\EndpointRateLimiter;
+use Agent1o1\Inference\Models\AiEndpoint;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

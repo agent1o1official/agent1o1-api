@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Agents\KnowledgeMode;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
-use App\Models\Ai\ModelCatalog;
 use App\Models\User;
 use App\Models\Workflows\Tag;
 use App\Services\Workspaces\WorkspaceService;

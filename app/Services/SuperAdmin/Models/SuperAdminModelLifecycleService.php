@@ -2,8 +2,8 @@
 
 namespace App\Services\SuperAdmin\Models;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Exceptions\ModelLifecycleException;
-use App\Models\Ai\ModelCatalog;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\Ai\Operations\ModelLifecycle;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;

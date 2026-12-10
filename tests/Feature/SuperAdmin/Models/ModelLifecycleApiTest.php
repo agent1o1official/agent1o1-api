@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 
 const LIFECYCLE_REASON = 'The vendor is withdrawing this model';

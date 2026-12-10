@@ -2,17 +2,17 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\EndpointRateLimiter;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\ProviderPauses;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\EndpointRateLimiter;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
-use App\Services\Ai\ProviderPauses;
 use Illuminate\Support\Collection;
 
 /**

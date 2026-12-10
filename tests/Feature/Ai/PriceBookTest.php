@@ -1,18 +1,18 @@
 <?php
 
-use App\Ai\Usage\TokenUsage;
-use App\Ai\Usage\UsagePricer;
-use App\Enums\Ai\ModelPriceStatus;
-use App\Exceptions\ModelPriceUnverifiedException;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelPriceVersion;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Exceptions\ModelPriceUnverifiedException;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelPriceVersion;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\PriceGate;
+use Agent1o1\Inference\Usage\TokenUsage;
+use Agent1o1\Inference\Usage\UsagePricer;
 use App\Models\User;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelPrices;
-use App\Services\Ai\PriceGate;
 use App\Services\Billing\CreditMeter;
 use App\Services\Workspaces\WorkspaceService;
 

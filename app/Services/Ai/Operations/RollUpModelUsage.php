@@ -2,11 +2,11 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Ai\Usage\TokenUsage;
-use App\Ai\Usage\UsagePricer;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Usage\TokenUsage;
+use Agent1o1\Inference\Usage\UsagePricer;
 use App\Models\Ai\ModelUsageDaily;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelPrices;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;

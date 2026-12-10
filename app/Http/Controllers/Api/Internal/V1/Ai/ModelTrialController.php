@@ -2,20 +2,20 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Ai\Support\TimedPrompt;
-use App\Ai\Usage\TokenUsage;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
+use Agent1o1\Inference\Support\TimedPrompt;
+use Agent1o1\Inference\Usage\TokenUsage;
+use Agent1o1\Inference\WorkspaceModels;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Ai\TryModelRequest;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ChargedPrompts;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
 use Laravel\Ai\Exceptions\FailoverableException;
 use RuntimeException;

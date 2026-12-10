@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Concerns;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Rules\AllowedModel;
 use App\Rules\PublicModel;
 

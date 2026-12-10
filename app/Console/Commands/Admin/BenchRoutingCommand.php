@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands\Admin;
 
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\CredentialRef;
-use App\Services\Ai\Access\RoutePlanner;
-use App\Services\Ai\Access\SourcePreference;
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\CredentialRef;
+use Agent1o1\Inference\Access\RoutePlanner;
+use Agent1o1\Inference\Access\SourcePreference;
 use Illuminate\Console\Command;
 
 /**

@@ -2,8 +2,8 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Ai\ModelCatalog;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Validation\ValidationException;
 

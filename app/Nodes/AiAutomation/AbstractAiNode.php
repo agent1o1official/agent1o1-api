@@ -2,6 +2,14 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\SourceId;
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
+use Agent1o1\Inference\WorkspaceModels;
 use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
@@ -9,14 +17,6 @@ use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Models\Ai\ModelCatalog;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\SourceId;
-use App\Services\Ai\Access\SourcePreference;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\WorkspaceModels;
 use InvalidArgumentException;
 use RuntimeException;
 

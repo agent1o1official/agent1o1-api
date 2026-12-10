@@ -1,13 +1,13 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Exceptions\ModelLifecycleException;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Assistant\Assistant;
 use App\Models\User;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelLifecycle;
 use App\Services\Workspaces\WorkspaceService;
 

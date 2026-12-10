@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Models\Ai\ProviderModelImportRule;
 use App\Models\Ai\ProviderModelPriceChange;

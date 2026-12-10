@@ -31,7 +31,15 @@
     "require": {
         "php": "^8.5",
         "agent1o1/toolbox": "^1.0",
-        "illuminate/support": "^13.0"
+        "guzzlehttp/guzzle": "^7.10|^8.0",
+        "illuminate/cache": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/events": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/log": "^13.0",
+        "illuminate/support": "^13.0",
+        "laravel/ai": "^1.3",
+        "psr/http-message": "^2.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.14",
@@ -42,7 +50,8 @@
     },
     "autoload": {
         "psr-4": {
-            "Agent1o1\\Inference\\": "src/"
+            "Agent1o1\\Inference\\": "src/",
+            "Agent1o1\\Inference\\Database\\Factories\\": "database/factories/"
         }
     },
     "autoload-dev": {

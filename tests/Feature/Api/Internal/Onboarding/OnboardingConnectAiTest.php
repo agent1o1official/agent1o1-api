@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\Onboarding\OnboardingStep;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;

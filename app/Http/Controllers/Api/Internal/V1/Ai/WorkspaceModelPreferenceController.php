@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
-use App\Enums\Ai\ModelSourceKind;
+use Agent1o1\Inference\Enums\ModelSourceKind;
+use Agent1o1\Inference\Models\WorkspaceModelPreference;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Ai\UpdateModelPreferenceRequest;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\JsonResponse;

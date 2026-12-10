@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Briefings;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Ai\Agents\Assistant\BriefingWriterAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitBriefingTool;
 use App\Enums\Assistant\AssistantBriefingRunStatus;
 use App\Enums\Assistant\AssistantStyleKind;

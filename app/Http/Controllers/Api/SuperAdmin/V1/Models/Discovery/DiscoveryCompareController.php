@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery;
 
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\Discovery\MakeRouteFirstRequest;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelRoute;
 use App\Services\SuperAdmin\Models\Discovery\ProviderModelComparison;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

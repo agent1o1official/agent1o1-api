@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\SuperAdmin\V1\Models;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Http\Requests\Api\SuperAdmin\V1\StepUpRequest;
-use App\Models\Ai\ModelCatalog;
 use Illuminate\Validation\Validator;
 
 /**

@@ -2,12 +2,13 @@
 
 namespace App\Observers;
 
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Models\WorkspaceModelPreference;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Enums\Workspaces\AuditAction;
 use App\Models\Agents\WorkspaceAgentPolicy;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Models\Ai\WorkspaceModelPreference;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Auth\ApiKey;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Notifications\NotificationChannel;
@@ -15,7 +16,6 @@ use App\Models\Secrets\Secret;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceInvitation;
 use App\Models\Workspaces\WorkspaceMember;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\WorkspaceModelView;
 use App\Services\Workspaces\AuditLogger;
 use BackedEnum;

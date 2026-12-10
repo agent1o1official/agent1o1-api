@@ -1,13 +1,15 @@
 <?php
 
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Models\Ai\AiCallEvent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\Plan;
+use App\Models\User;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
+use App\Services\Workspaces\WorkspaceService;
 
 beforeEach(function () {
     config(['billing.model_prices' => []]);
@@ -77,7 +79,7 @@ it('counts calls on a workspace\'s own key, with no provider cost but their orch
     launchedModel('byok-model', 2);
     ModelPrice::factory()->priced(1, 2)->create(['provider' => 'openrouter', 'model_id' => 'qwen/qwen3-32b']);
     Plan::factory()->create(['is_active' => true]);
-    $credential = AiProviderCredential::factory()->create(['execution_provider' => 'openrouter']);
+    $credential = AiProviderCredential::factory()->forWorkspace(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']))->create(['execution_provider' => 'openrouter']);
     AiCallEvent::factory()->count(2)->create(['provider' => 'byok-'.$credential->id, 'model' => 'qwen/qwen3-32b', 'is_byok' => true, 'provider_cost_usd' => 0, 'occurred_at' => now()->subDay()]);
     AiCallEvent::factory()->create(['provider' => 'byok-'.$credential->id, 'model' => 'some-other-model', 'is_byok' => true, 'occurred_at' => now()->subDay()]);
 

@@ -2,6 +2,7 @@
 
 namespace App\Models\Ai;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use Database\Factories\Ai\ProviderModelPriceChangeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

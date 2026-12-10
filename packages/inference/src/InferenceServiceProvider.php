@@ -2,8 +2,13 @@
 
 namespace Agent1o1\Inference;
 
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\SeatContextRepository;
+use Agent1o1\Inference\Observability\AiCallContext;
+use Agent1o1\Inference\Support\RetriesProviderConnections;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
 
 class InferenceServiceProvider extends ServiceProvider
@@ -14,6 +19,12 @@ class InferenceServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/inference.php', 'inference');
+
+        $this->app->singleton(OperatorEndpoints::class);
+        $this->app->scoped(AiCallContext::class);
+        $this->app->scoped(AiProviderSettings::class);
+        $this->app->scoped(CatalogIndexRepository::class);
+        $this->app->scoped(SeatContextRepository::class);
     }
 
     /**
@@ -21,6 +32,10 @@ class InferenceServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // A dropped connection to an AI provider is retried a couple of times
+        // before the call fails: see `RetriesProviderConnections`.
+        Http::globalMiddleware(RetriesProviderConnections::middleware());
+
         if (! $this->app->runningInConsole()) {
             return;
         }

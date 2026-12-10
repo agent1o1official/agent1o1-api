@@ -1,12 +1,12 @@
 <?php
 
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\OperatorEndpoints;
 use App\Models\User;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\OperatorEndpoints;
 use App\Services\Ai\WorkspaceModelView;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\DB;

@@ -1,10 +1,10 @@
 <?php
 
-use App\Enums\Ai\PriceEnforcement;
+use Agent1o1\Inference\Enums\PriceEnforcement;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Intelligence\RecommendationStatus;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\Plan;
 use App\Models\Intelligence\AdminRecommendation;
 use App\Models\SuperAdmin\SuperAdminAuditLog;

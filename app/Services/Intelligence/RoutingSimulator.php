@@ -2,9 +2,9 @@
 
 namespace App\Services\Intelligence;
 
-use App\Ai\Usage\TokenUsage;
-use App\Ai\Usage\UsagePricer;
-use App\Services\Ai\ModelPrices;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Usage\TokenUsage;
+use Agent1o1\Inference\Usage\UsagePricer;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 

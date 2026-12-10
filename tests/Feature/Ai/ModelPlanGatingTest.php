@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
+use Agent1o1\Inference\WorkspaceModels;
 use App\Actions\Workflows\StartWorkflowRunAction;
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
 use App\Enums\NodeRunStatus;
 use App\Exceptions\ModelNotOnPlanException;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Ai\WorkspaceModelView;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Route;

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\DeprecateModelRequest;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\ModelChangeRequest;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\RetireModelRequest;
 use App\Http\Resources\Api\SuperAdmin\V1\Models\SuperAdminModelResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelCatalog;
 use App\Services\SuperAdmin\Models\SuperAdminModelLifecycleService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;

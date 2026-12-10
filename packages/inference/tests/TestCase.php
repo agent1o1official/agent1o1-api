@@ -4,10 +4,12 @@ namespace Agent1o1\Inference\Tests;
 
 use Agent1o1\Inference\InferenceServiceProvider;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Ai\AiServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 /**
- * Boots a minimal Laravel application with the inference service provider registered.
+ * Boots a minimal Laravel application with Laravel AI and the inference
+ * service provider registered.
  */
 abstract class TestCase extends Orchestra
 {
@@ -16,6 +18,6 @@ abstract class TestCase extends Orchestra
      */
     protected function getPackageProviders($app): array
     {
-        return [InferenceServiceProvider::class];
+        return [AiServiceProvider::class, InferenceServiceProvider::class];
     }
 }

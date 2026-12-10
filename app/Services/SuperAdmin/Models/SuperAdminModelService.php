@@ -2,14 +2,14 @@
 
 namespace App\Services\SuperAdmin\Models;
 
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\PriceGate;
 use App\Models\SuperAdmin\SuperAdmin;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
 use App\Services\Ai\Operations\ModelRouteProbe;
-use App\Services\Ai\PriceGate;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

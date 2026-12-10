@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Admin;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Services\Ai\Operations\ModelLifecycle;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Console\Command;

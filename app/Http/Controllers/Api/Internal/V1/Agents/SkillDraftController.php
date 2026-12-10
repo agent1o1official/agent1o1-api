@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Drafting\SkillDraftAgent;
 use App\Ai\Tools\Submissions\SubmitSkillDraftTool;
 use App\Enums\Billing\CreditTransactionType;
@@ -11,11 +14,8 @@ use App\Http\Requests\Api\Internal\V1\Agents\DraftSkillRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillScript;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ChargedPrompts;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Billing\CreditGate;
 use Illuminate\Support\Str;
 

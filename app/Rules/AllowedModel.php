@@ -2,8 +2,8 @@
 
 namespace App\Rules;
 
+use Agent1o1\Inference\WorkspaceModels;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\WorkspaceModels;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

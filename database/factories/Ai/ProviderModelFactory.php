@@ -2,8 +2,8 @@
 
 namespace Database\Factories\Ai;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Ai\ProviderModelKind;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ProviderModel;
 use App\Services\Ai\Discovery\CanonicalModelKey;
 use Illuminate\Database\Eloquent\Factories\Factory;

@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\ModelCatalogResolver;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 
 it('resolves enabled routes ordered by priority into a provider chain', function () {
     $catalog = ModelCatalog::factory()->create(['slug' => 'claude-3-5-sonnet']);

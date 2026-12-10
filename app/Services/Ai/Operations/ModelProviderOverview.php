@@ -2,14 +2,14 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\Connect\AiProviderConnectors;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ProviderPauses;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Connect\AiProviderConnectors;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\ProviderPauses;
 
 /**
  * Every provider the platform could send a model call to, and whether it

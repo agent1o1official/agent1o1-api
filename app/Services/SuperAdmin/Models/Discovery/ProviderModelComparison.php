@@ -2,9 +2,9 @@
 
 namespace App\Services\SuperAdmin\Models\Discovery;
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\Ai\Discovery\ProviderModelMatcher;

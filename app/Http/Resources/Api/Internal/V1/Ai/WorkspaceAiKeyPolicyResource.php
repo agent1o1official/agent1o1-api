@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\Workspaces\Permission;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

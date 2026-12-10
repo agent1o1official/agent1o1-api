@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Ai;
 
-use App\Enums\Ai\PlatformKeyUsage;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 

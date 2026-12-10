@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Intelligence;
 
-use App\Enums\Ai\PriceEnforcement;
+use Agent1o1\Inference\Enums\PriceEnforcement;
 use App\Enums\Billing\SpendKillSwitch;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\ReasonRequest;

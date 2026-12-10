@@ -1,8 +1,14 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
 
 parameters:
     paths:
         - src
+        # Classes the tests use, such as an agent built on the package's traits.
+        - tests/Fixtures
     level: 5
+    parseModelCastsMethod: true
+    databaseMigrationsPath:
+        - database/migrations
     tmpDir: .phpstan.cache

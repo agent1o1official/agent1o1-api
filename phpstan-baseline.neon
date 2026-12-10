@@ -265,7 +265,7 @@ parameters:
 			path: app/Http/Resources/Api/SuperAdmin/V1/Broadcasts/BroadcastCampaignResource.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Ai\\ModelPriceStatus\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Inference\\Enums\\ModelPriceStatus\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Resources/Api/SuperAdmin/V1/Models/SuperAdminModelPriceResource.php
@@ -523,12 +523,6 @@ parameters:
 			path: app/Services/Agents/Tools/ConnectedTools.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\ModelRoute\:\:\$cost_tier\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Ai/ModelPrices.php
-
-		-
 			message: '#^Method App\\Services\\Ai\\Operations\\ModelRouteDescriber\:\:price\(\) should return array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: string, checked_at\: Illuminate\\Support\\Carbon\|null, in_table\: bool\}\|null but returns array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: ''config''\|''contract''\|''estimate''\|''provider_list'', checked_at\: Carbon\\Carbon\|null, in_table\: true\}\.$#'
 			identifier: return.type
 			count: 1
@@ -637,7 +631,7 @@ parameters:
 			path: app/Services/Intelligence/ForecastService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\ModelRoute\:\:\$cost_tier\.$#'
+			message: '#^Access to an undefined property Agent1o1\\Inference\\Models\\ModelRoute\:\:\$cost_tier\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Intelligence/RiskScores.php
@@ -775,7 +769,7 @@ parameters:
 			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Ai\\ModelPriceStatus\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Inference\\Enums\\ModelPriceStatus\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Services/SuperAdmin/Models/SuperAdminModelPriceService.php

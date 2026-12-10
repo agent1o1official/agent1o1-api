@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery;
 
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\Discovery\AcknowledgePriceChangesRequest;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelPrice;
 use App\Models\Ai\ProviderModelPriceChange;
 use App\Services\SuperAdmin\Models\Discovery\ProviderModelSettings;
 use Illuminate\Http\JsonResponse;

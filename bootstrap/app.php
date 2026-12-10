@@ -1,7 +1,12 @@
 <?php
 
+use Agent1o1\Inference\Exceptions\AiProviderConnectException;
+use Agent1o1\Inference\Exceptions\ModelBusyException;
+use Agent1o1\Inference\Exceptions\ModelNotSetUpException;
+use Agent1o1\Inference\Exceptions\ModelSubmissionException;
+use Agent1o1\Inference\Exceptions\OwnAiKeyRequiredException;
+use Agent1o1\Inference\Exceptions\ProviderPausedException;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
-use App\Exceptions\AiProviderConnectException;
 use App\Exceptions\Billing\PaymentGatewayException;
 use App\Exceptions\Billing\PaymentGatewayUnavailableException;
 use App\Exceptions\Billing\PaymentsUnavailableException;
@@ -10,13 +15,8 @@ use App\Exceptions\BillingAccountNotFoundException;
 use App\Exceptions\CostLimitReachedException;
 use App\Exceptions\FeatureNotAvailableException;
 use App\Exceptions\InsufficientCreditsException;
-use App\Exceptions\ModelBusyException;
 use App\Exceptions\ModelNotOnPlanException;
-use App\Exceptions\ModelNotSetUpException;
-use App\Exceptions\ModelSubmissionException;
-use App\Exceptions\OwnAiKeyRequiredException;
 use App\Exceptions\PlanLimitExceededException;
-use App\Exceptions\ProviderPausedException;
 use App\Exceptions\PublishApprovalRequiredException;
 use App\Exceptions\RunStateException;
 use App\Exceptions\WorkflowBuilderConflictException;

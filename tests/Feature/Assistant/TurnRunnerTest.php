@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Tools\Assistant\AssistantTool;
 use App\Broadcasting\StreamReplay;
@@ -12,7 +13,6 @@ use App\Enums\Assistant\AssistantTurnErrorCode;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Events\Assistant\AssistantTurnChanged;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantAction;
 use App\Models\Assistant\AssistantMessage;

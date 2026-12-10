@@ -1,13 +1,13 @@
 <?php
 
-use App\Enums\Ai\ModelPriceSource;
-use App\Enums\Ai\ModelPriceStatus;
+use Agent1o1\Inference\Enums\ModelPriceSource;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Ai\ProviderModelKind;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Jobs\Ai\ImportProviderModelsJob;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Models\Ai\ProviderModelImport;
 use App\Models\Ai\ProviderModelSync;

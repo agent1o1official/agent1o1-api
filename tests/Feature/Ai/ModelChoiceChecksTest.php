@@ -1,25 +1,25 @@
 <?php
 
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\ModelSourceKind;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Enums\Ai\ModelSourceKind;
 use App\Enums\NodeRunStatus;
 use App\Exceptions\ModelNotOnPlanException;
 use App\Exceptions\WorkflowValidationException;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\Plan;
 use App\Models\Templates\AgentTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentModels;
 use App\Services\Agents\JudgeModel;
-use App\Services\Ai\Access\SourcePreference;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Audio;
 use Laravel\Passport\Passport;

@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Models;
 
-use App\Models\Ai\AiProviderPause;
+use Agent1o1\Inference\Models\AiProviderPause;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;

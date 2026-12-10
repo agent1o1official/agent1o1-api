@@ -87,12 +87,20 @@
             "dist": {
                 "type": "path",
                 "url": "packages/inference",
-                "reference": "7f8f0ce9a41375f5a3d3af6fafeb0f3a529b68cb"
+                "reference": "413431bf26d8344ff59256db3e43d333f955c331"
             },
             "require": {
                 "agent1o1/toolbox": "^1.0",
+                "guzzlehttp/guzzle": "^7.10|^8.0",
+                "illuminate/cache": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/events": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/log": "^13.0",
                 "illuminate/support": "^13.0",
-                "php": "^8.5"
+                "laravel/ai": "^1.3",
+                "php": "^8.5",
+                "psr/http-message": "^2.0"
             },
             "require-dev": {
                 "larastan/larastan": "^3.14",
@@ -111,7 +119,8 @@
             },
             "autoload": {
                 "psr-4": {
-                    "Agent1o1\\Inference\\": "src/"
+                    "Agent1o1\\Inference\\": "src/",
+                    "Agent1o1\\Inference\\Database\\Factories\\": "database/factories/"
                 }
             },
             "autoload-dev": {
@@ -162,12 +171,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/toolbox",
-                "reference": "5ae15f3cb05e671dd9c58fa8c73a24c644019d24"
+                "reference": "20e48c4c2223921b3ae201f3363526f674a89acf"
             },
             "require": {
                 "dompdf/dompdf": "^3.1",
+                "guzzlehttp/psr7": "^2.7|^3.0",
                 "illuminate/cache": "^13.0",
                 "illuminate/console": "^13.0",
+                "illuminate/database": "^13.0",
                 "illuminate/filesystem": "^13.0",
                 "illuminate/http": "^13.0",
                 "illuminate/support": "^13.0",
@@ -176,7 +187,9 @@
                 "phpoffice/phpspreadsheet": "^5.10",
                 "phpoffice/phpword": "^1.4",
                 "psr/http-message": "^2.0",
-                "symfony/finder": "^7.4|^8.0"
+                "symfony/finder": "^7.4|^8.0",
+                "symfony/mailer": "^7.4|^8.0",
+                "symfony/mime": "^7.4|^8.0"
             },
             "require-dev": {
                 "larastan/larastan": "^3.14",

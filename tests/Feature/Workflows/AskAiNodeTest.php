@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
 use App\Enums\NodeRunStatus;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Workspaces\WorkspaceService;

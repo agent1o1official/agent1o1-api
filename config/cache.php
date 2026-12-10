@@ -1,10 +1,10 @@
 <?php
 
-use App\Enums\Ai\PlatformKeyUsage;
-use App\Services\Ai\Access\CatalogIndex;
-use App\Services\Ai\Access\CredentialRef;
-use App\Services\Ai\Access\RouteData;
-use App\Services\Ai\Access\SeatContext;
+use Agent1o1\Inference\Access\CatalogIndex;
+use Agent1o1\Inference\Access\CredentialRef;
+use Agent1o1\Inference\Access\RouteData;
+use Agent1o1\Inference\Access\SeatContext;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;

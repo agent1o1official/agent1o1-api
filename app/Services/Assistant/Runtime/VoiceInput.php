@@ -2,7 +2,7 @@
 
 namespace App\Services\Assistant\Runtime;
 
-use App\Services\Ai\ModelCatalogResolver;
+use Agent1o1\Inference\ModelCatalogResolver;
 use Illuminate\Http\UploadedFile;
 use Laravel\Ai\Transcription;
 

@@ -2,9 +2,9 @@
 
 namespace App\Services\Setup\Datasets;
 
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Enums\Setup\Ownership;
-use App\Models\Ai\ModelPrice;
-use App\Services\Ai\ModelPrices;
 use App\Services\Setup\AbstractSetupDataset;
 
 /**

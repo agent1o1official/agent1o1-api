@@ -1,13 +1,14 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Ai\Agents\Drafting\PageDesignerAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Role;
 use App\Events\Pages\PageActivity;
 use App\Jobs\Pages\GeneratePageJob;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
@@ -15,7 +16,6 @@ use App\Models\Workflows\WorkflowPage;
 use App\Models\Workflows\WorkflowPageComment;
 use App\Models\Workflows\WorkflowPageGeneration;
 use App\Models\Workflows\WorkflowPageVersion;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\Pages\PageVersions;
 use App\Services\Workspaces\WorkspaceService;

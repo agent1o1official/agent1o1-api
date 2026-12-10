@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models\Discovery;
 
+use Agent1o1\Inference\ProviderPauses;
 use App\Contracts\Ai\ProviderModelSource;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\SuperAdmin\V1\Models\Discovery\DiscoveryProviderResource;
@@ -9,7 +10,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Ai\ProviderModel;
 use App\Models\Ai\ProviderModelSync;
 use App\Services\Ai\Discovery\ProviderModelSources;
-use App\Services\Ai\ProviderPauses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

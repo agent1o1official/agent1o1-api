@@ -2,9 +2,9 @@
 
 namespace App\Models\Workflows\Builder;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Workflows\BuilderMessageMode;
 use App\Enums\Workflows\BuilderMessageStatus;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Artifacts\Artifact;
 use App\Models\User;
 use Database\Factories\Workflows\Builder\WorkflowBuilderMessageFactory;

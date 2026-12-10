@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Services\Ai\ModelCatalogResolver;
 
 /**
  * The models an agent runs on and is graded with. Anything prompting on an

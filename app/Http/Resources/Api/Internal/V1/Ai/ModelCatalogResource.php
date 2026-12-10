@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Ai;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * (`exists:model_catalog,id`): a picker built on this response needs it to
  * submit a selection. Deliberately excludes `routes`, which real
  * backend(s), credentials, and priorities serve this entry is never exposed
- * to agent/workflow-facing API responses. See `Services\Ai\ModelCatalogResolver`.
+ * to agent/workflow-facing API responses. See `ModelCatalogResolver`.
  *
  * Availability, the reason a model can't run, whether it runs on the
  * workspace's own key, the admin's allow-list and default, and the cost

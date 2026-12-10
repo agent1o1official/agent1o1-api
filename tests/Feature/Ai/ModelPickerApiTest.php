@@ -1,12 +1,12 @@
 <?php
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\Run;
 use App\Models\User;

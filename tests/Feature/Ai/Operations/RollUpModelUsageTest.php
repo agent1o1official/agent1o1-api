@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Models\Ai\ModelUsageDaily;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;

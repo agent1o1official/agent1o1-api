@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\SuperAdmin\V1\Models;
 
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\Models\ModelPrice;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

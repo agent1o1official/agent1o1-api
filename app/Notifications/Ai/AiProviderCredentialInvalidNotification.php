@@ -2,9 +2,9 @@
 
 namespace App\Notifications\Ai;
 
+use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Notifications\NotificationType;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;
 

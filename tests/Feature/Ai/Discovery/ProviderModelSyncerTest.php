@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Ai\ProviderModelSyncStatus;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Services\Ai\Discovery\ProviderModelSyncer;
 use Illuminate\Support\Carbon;

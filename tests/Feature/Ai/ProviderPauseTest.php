@@ -1,16 +1,16 @@
 <?php
 
-use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Exceptions\ProviderPausedException;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderPause;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Exceptions\ProviderPausedException;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderPause;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\ProviderPauses;
 use App\Models\User;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelHealthReport;
-use App\Services\Ai\ProviderPauses;
 use App\Services\Ai\WorkspaceModelView;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Schema;

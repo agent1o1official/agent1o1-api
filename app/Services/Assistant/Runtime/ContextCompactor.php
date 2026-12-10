@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Ai\Agents\Assistant\RecapAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Assistant\AssistantMessage;

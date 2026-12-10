@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
-use App\Enums\Ai\PlatformKeyUsage;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Ai\UpdateWorkspaceAiKeyPolicyRequest;
 use App\Http\Resources\Api\Internal\V1\Ai\WorkspaceAiKeyPolicyResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\AiKeyPolicyImpact;
 

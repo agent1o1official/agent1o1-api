@@ -2,12 +2,12 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\Access\CatalogIndex;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
+use Agent1o1\Inference\Access\CatalogIndex;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use Illuminate\Support\Carbon;
 
 /**

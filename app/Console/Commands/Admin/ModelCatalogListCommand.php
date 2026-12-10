@@ -2,13 +2,13 @@
 
 namespace App\Console\Commands\Admin;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use Illuminate\Console\Command;
 
 /**
  * Shows every public `ModelCatalog` entry and the execution routes behind
  * it, in resolution order: the operator's view of what's hidden from end
- * users behind each catalog slug. See `Services\Ai\ModelCatalogResolver`.
+ * users behind each catalog slug. See `ModelCatalogResolver`.
  */
 class ModelCatalogListCommand extends Command
 {

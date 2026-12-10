@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
 use App\Enums\Agents\SessionEvaluationGrade;
 use App\Models\Agents\AgentEvaluationSettings;

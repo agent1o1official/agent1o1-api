@@ -2,8 +2,10 @@
 
 namespace App\Ai\Observability;
 
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Observability\AiCallContext;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Models\Ai\AiCallEvent;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Billing\CreditMeter;
 use App\Services\Secrets\PlatformSecrets;
 use Illuminate\Support\Str;
@@ -48,6 +50,16 @@ class AiCallRecorder
         'Assistant' => 'assistant',
         'Drafting' => 'drafting',
         'Intelligence' => 'admin_analyst',
+    ];
+
+    /**
+     * Agents that live outside `App\Ai\Agents`, with the feature they counted
+     * under when they lived there.
+     *
+     * @var array<class-string, string>
+     */
+    private const array OUTSIDE_AGENTS = [
+        AdHocPromptAgent::class => 'agent_chat',
     ];
 
     public function __construct(
@@ -277,6 +289,10 @@ class AiCallRecorder
     {
         if (($declared = $this->context->get('feature')) !== null) {
             return $declared;
+        }
+
+        if (isset(self::OUTSIDE_AGENTS[$agent::class])) {
+            return self::OUTSIDE_AGENTS[$agent::class];
         }
 
         if (preg_match('/^App\\\\Ai\\\\Agents\\\\([A-Za-z]+)\\\\/', $agent::class, $matches) === 1) {

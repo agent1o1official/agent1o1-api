@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Actions\Workflows\Builder\SendWorkflowBuilderMessageAction;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Ai\Agents\Builder\WorkflowBuilderTitleAgent;
@@ -7,8 +9,6 @@ use App\Ai\Tools\WorkflowBuilder\AddNodeTool;
 use App\Ai\Tools\WorkflowBuilder\ConnectNodesTool;
 use App\Ai\Tools\WorkflowBuilder\ValidateWorkflowTool;
 use App\Enums\Workflows\BuilderMessageMode;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Services\Workspaces\WorkspaceService;

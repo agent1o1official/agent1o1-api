@@ -2,10 +2,10 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Ai\PlatformKeyUsage;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Models\Workspaces\Workspace;
 
 /**

@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models;
 
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelPriceVersion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\SetPriceRequest;
 use App\Http\Requests\Api\SuperAdmin\V1\ReasonRequest;
 use App\Http\Resources\Api\SuperAdmin\V1\Models\SuperAdminModelPriceResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelPriceVersion;
 use App\Services\Ai\Operations\ModelHealthReport;
 use App\Services\Ai\Operations\PriceBookReport;
 use App\Services\SuperAdmin\Models\SuperAdminModelPriceService;

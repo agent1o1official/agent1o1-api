@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Skills;
 
+use Agent1o1\Inference\Access\FailureMessage;
 use App\Enums\Agents\SkillSourceStatus;
 use App\Exceptions\SkillPublishBlocked;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillSource;
-use App\Services\Ai\Access\FailureMessage;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

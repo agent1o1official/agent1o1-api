@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Usage\TokenUsage;
+use Agent1o1\Inference\Usage\TokenUsage;
 use Laravel\Ai\Responses\Data\TextUsage;
 
 it('adds cached tokens back into input and reasoning into output for a pre-upgrade record', function () {

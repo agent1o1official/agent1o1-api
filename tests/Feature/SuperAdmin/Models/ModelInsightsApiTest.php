@@ -1,16 +1,16 @@
 <?php
 
-use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Ai\PlatformKeyUsage;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
 use App\Models\Agents\AgentMessage;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Billing\Plan;
 use App\Models\User;
 use App\Services\Ai\Operations\RollUpModelUsage;

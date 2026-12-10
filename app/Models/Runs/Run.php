@@ -2,6 +2,7 @@
 
 namespace App\Models\Runs;
 
+use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Billing\CreditTransactionType;
@@ -18,7 +19,6 @@ use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowApproval;
 use App\Models\Workflows\WorkflowVersion;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\Access\FailureMessage;
 use Closure;
 use Database\Factories\Runs\RunFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

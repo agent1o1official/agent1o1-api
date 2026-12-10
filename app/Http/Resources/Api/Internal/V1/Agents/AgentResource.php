@@ -2,9 +2,9 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Agents;
 
+use Agent1o1\Inference\Access\SourcePreference;
 use App\Http\Resources\Api\Internal\V1\Workflows\TagResource;
 use App\Models\Agents\Agent;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

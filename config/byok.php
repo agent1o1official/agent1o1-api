@@ -8,7 +8,7 @@
 | The AI providers a workspace may connect its own API key for, keyed by the
 | `config/ai.php` provider name that `model_routes.execution_provider`
 | uses. A key stored for one of these runs every catalog model routed
-| through that provider (see `App\Services\Ai\ByokProviderRegistrar`).
+| through that provider (see `Agent1o1\Inference\ByokProviderRegistrar`).
 |
 | `key_prefix` is what a key for the provider starts with (empty when it
 | has no fixed shape): the settings screen uses it to spot a key pasted

@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests\Api\SuperAdmin\V1\Models;
 
-use App\Enums\Ai\ModelPriceSource;
-use App\Enums\Ai\ModelPriceStatus;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\ModelPriceSource;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
 use App\Http\Requests\Api\SuperAdmin\V1\ReasonRequest;
-use App\Services\Ai\ByokProviderRegistrar;
 use Illuminate\Validation\Rule;
 
 /**

@@ -2,8 +2,8 @@
 
 namespace App\Services\Ai\Discovery;
 
+use Agent1o1\Inference\Models\AiEndpoint;
 use App\Contracts\Ai\ProviderModelSource;
-use App\Models\Ai\AiEndpoint;
 use App\Services\Ai\Discovery\Sources\AnthropicSource;
 use App\Services\Ai\Discovery\Sources\AzureSource;
 use App\Services\Ai\Discovery\Sources\BedrockSource;

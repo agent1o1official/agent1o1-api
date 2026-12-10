@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Inference\Enums\AiProviderAuthMethod;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Ai\AiProviderAuthMethod;
-use App\Enums\Ai\AiProviderCredentialStatus;
 use App\Enums\Workspaces\Role;
 use App\Models\Ai\AiProviderConnectState;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\Connect\AiProviderConnectFlow;

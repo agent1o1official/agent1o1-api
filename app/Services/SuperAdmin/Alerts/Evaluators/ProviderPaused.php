@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Alerts\Evaluators;
 
-use App\Models\Ai\AiProviderPause;
+use Agent1o1\Inference\Models\AiProviderPause;
 use App\Models\SuperAdmin\AlertRule;
 use App\Services\SuperAdmin\Alerts\AlertEvaluator;
 use App\Services\SuperAdmin\Alerts\AlertSignal;

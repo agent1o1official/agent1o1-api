@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents\Concerns;
 
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\SourceId;
+use Agent1o1\Inference\Access\SourcePreference;
 use App\Models\Agents\Agent;
 use App\Models\Assistant\Assistant;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\SourceId;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\WorkspaceModelView;
 use Closure;
 

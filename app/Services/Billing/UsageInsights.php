@@ -2,8 +2,8 @@
 
 namespace App\Services\Billing;
 
+use Agent1o1\Inference\Access\UsageLabels;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\Access\UsageLabels;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 

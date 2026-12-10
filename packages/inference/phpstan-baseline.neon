@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Agent1o1\\Inference\\Models\\ModelRoute\:\:\$cost_tier\.$#'
+			identifier: property.notFound
+			count: 1
+			path: src/ModelPrices.php

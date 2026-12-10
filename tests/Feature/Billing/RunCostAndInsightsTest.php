@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\NodeRunStatus;
 use App\Models\Ai\AiCallEvent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;

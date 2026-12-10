@@ -2,8 +2,8 @@
 
 namespace App\Services\Ai\Discovery\Sources;
 
+use Agent1o1\Inference\Models\AiEndpoint;
 use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
-use App\Models\Ai\AiEndpoint;
 use RuntimeException;
 
 /**

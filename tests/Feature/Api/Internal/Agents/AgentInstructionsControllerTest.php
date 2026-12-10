@@ -1,13 +1,13 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Prompts\AgentPrompt;
 use Laravel\Passport\Passport;

@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands\Ai;
 
-use App\Enums\Ai\AiProviderAuthMethod;
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Enums\AiProviderAuthMethod;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Jobs\Ai\RefreshAiProviderTokenJob;
-use App\Models\Ai\AiProviderCredential;
-use App\Services\Ai\AiProviderSettings;
 use Illuminate\Console\Command;
 
 class RefreshAiProviderTokensCommand extends Command

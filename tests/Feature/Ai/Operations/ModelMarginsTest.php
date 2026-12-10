@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\Billing\Plan;
 use App\Services\Ai\Operations\ModelMargins;
 

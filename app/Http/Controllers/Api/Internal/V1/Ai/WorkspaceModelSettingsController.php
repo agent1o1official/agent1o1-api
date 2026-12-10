@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Ai\UpdateWorkspaceModelSettingsRequest;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Http\Request;
 

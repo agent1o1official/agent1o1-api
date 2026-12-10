@@ -1,13 +1,13 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\Plan;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
-use App\Services\Ai\ModelCatalogResolver;
 
 beforeEach(function () {
     config(['ai.providers.openai.key' => 'platform-key', 'billing.model_prices' => []]);

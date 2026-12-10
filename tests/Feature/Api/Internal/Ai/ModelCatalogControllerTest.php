@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;

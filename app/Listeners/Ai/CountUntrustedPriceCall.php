@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Ai;
 
-use App\Events\Ai\UntrustedPriceCall;
+use Agent1o1\Inference\Events\UntrustedPriceCall;
 use Laravel\Pulse\Facades\Pulse;
 
 /**

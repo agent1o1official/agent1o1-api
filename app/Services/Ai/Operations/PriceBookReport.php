@@ -2,13 +2,13 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Enums\Ai\ModelPriceStatus;
-use App\Enums\Ai\PriceEnforcement;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Enums\PriceEnforcement;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\Ai\AiCallEvent;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
 
 /**
  * Whether every route the platform pays for can be billed on a verified

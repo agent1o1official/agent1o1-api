@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Exceptions\OwnAiKeyRequiredException;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\Workspaces\Role;
-use App\Exceptions\OwnAiKeyRequiredException;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Assistant\Assistant;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Assistant\Runtime\AssistantModel;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;

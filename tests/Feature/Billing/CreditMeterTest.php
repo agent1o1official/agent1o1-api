@@ -1,9 +1,11 @@
 <?php
 
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Models\Agents\AgentMessage;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\Runs\NodeRun;
+use App\Models\User;
 use App\Services\Billing\CreditMeter;
+use App\Services\Workspaces\WorkspaceService;
 use Laravel\Pulse\Entry;
 use Laravel\Pulse\Facades\Pulse;
 
@@ -145,7 +147,8 @@ it('charges a BYOK chat turn the BYOK orchestration fee on what the turn would h
         'billing.orchestration_fee_rate' => 0.08,
         'billing.byok_orchestration_fee_rate' => 0.16,
     ]);
-    $credential = AiProviderCredential::factory()->create(['execution_provider' => 'openai']);
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    $credential = AiProviderCredential::factory()->forWorkspace($workspace)->create(['execution_provider' => 'openai']);
 
     $usage = ['input_tokens' => 100_000, 'output_tokens' => 10_000, 'provider' => 'byok-'.$credential->id, 'model' => 'gpt-4o', 'tool_call_count' => 2, 'duration_seconds' => 30];
     $breakdown = app(CreditMeter::class)->chatTurnBreakdown($usage);

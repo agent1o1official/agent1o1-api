@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Agents\Assistant\RecapAgent;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Billing\CreditTransactionType;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantSession;

@@ -2,8 +2,9 @@
 
 namespace App\Services\Ai;
 
+use Agent1o1\Inference\AiProviderKeyChecker;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderCredentialInvalidNotification;

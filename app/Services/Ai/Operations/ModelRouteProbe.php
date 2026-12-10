@@ -2,11 +2,11 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Ai\Usage\ResponseUsage;
-use App\Ai\Usage\TokenUsage;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\OperatorEndpoints;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\OperatorEndpoints;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
+use Agent1o1\Inference\Usage\ResponseUsage;
+use Agent1o1\Inference\Usage\TokenUsage;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Str;
 use Throwable;

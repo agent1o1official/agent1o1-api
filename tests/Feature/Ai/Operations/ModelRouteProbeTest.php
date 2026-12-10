@@ -1,8 +1,8 @@
 <?php
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Services\Ai\Operations\ModelRouteProbe;
 
 beforeEach(fn () => config(['ai.providers.openai.key' => 'platform-key']));

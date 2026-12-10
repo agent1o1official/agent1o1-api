@@ -1,14 +1,14 @@
 <?php
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
-use App\Exceptions\ModelBusyException;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\EndpointRateLimiter;
+use Agent1o1\Inference\Exceptions\ModelBusyException;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\EndpointRateLimiter;
 use App\Services\Ai\Operations\ModelHealthReport;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\RateLimiter;

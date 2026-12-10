@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\SuperAdmin\V1\Models\Discovery;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\Ai\ProviderModel;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

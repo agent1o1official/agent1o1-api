@@ -2,18 +2,18 @@
 
 namespace App\Services\Workflows\NodeOptions\Sources;
 
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Enums\ModelSourceUnavailable;
+use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Toolbox\Nodes\Options\NodeOption;
 use Agent1o1\Toolbox\Nodes\Options\NodeOptionsPage;
 use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
 use Agent1o1\Toolbox\Support\Timezones;
-use App\Enums\Ai\ModelSourceUnavailable;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Ai\Access\CatalogIndexRepository;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Database\Eloquent\Builder;
 

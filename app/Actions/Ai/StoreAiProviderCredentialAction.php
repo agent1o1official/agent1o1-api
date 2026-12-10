@@ -2,13 +2,13 @@
 
 namespace App\Actions\Ai;
 
+use Agent1o1\Inference\AiProviderKeyChecker;
+use Agent1o1\Inference\Connect\ConnectedAiCredential;
+use Agent1o1\Inference\Enums\AiProviderAuthMethod;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Ai\AiProviderAuthMethod;
-use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\AiProviderKeyChecker;
-use App\Services\Ai\Connect\ConnectedAiCredential;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 

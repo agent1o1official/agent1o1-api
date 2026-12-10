@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Ai\ProviderModelKind;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use App\Models\Ai\ProviderModelImport;
 use App\Models\Ai\ProviderModelSync;

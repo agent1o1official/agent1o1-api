@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderSetting;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderSetting;
 use App\Models\User;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Laravel\Passport\Passport;

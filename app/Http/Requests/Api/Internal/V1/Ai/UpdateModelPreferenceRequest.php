@@ -2,11 +2,11 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\SourceId;
+use Agent1o1\Inference\Access\SourcePreference;
 use App\Enums\Workspaces\Permission;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\SourceId;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;

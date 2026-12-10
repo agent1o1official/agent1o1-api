@@ -2,11 +2,11 @@
 
 namespace App\Services\Ai\Operations;
 
-use App\Enums\Ai\ModelPriceSource;
-use App\Enums\Ai\ModelPriceStatus;
-use App\Integrations\AiProviders\AiProviderClient;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelPrice;
+use Agent1o1\Inference\AiProviderClient;
+use Agent1o1\Inference\Enums\ModelPriceSource;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelPrice;
 use App\Services\Ai\OpenRouterPrices;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
 

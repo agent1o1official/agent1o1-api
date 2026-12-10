@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Support\RetriesProviderConnections;
+use Agent1o1\Inference\Support\RetriesProviderConnections;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;

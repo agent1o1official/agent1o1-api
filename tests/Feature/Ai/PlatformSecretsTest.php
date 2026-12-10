@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Ai\AiEndpoint;
-use App\Models\Ai\AiProviderCredential;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Secrets\PlatformSecrets;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\AiManager;

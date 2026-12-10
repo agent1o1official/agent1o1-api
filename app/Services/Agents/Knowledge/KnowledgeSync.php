@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents\Knowledge;
 
+use Agent1o1\Inference\Access\FailureMessage;
 use App\Enums\Agents\KnowledgeSourceStatus;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\KnowledgeBase;
-use App\Services\Ai\Access\FailureMessage;
 use App\Services\Billing\CreditGate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

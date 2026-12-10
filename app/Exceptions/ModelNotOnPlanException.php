@@ -2,7 +2,7 @@
 
 namespace App\Exceptions;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\Billing\Plan;
 use RuntimeException;
 

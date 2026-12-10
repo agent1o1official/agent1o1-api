@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai\Discovery\Sources\Concerns;
 
-use App\Integrations\AiProviders\AiProviderClient;
+use Agent1o1\Inference\AiProviderClient;
 
 /**
  * The HTTP side of a model list: one way to send a key (the same three

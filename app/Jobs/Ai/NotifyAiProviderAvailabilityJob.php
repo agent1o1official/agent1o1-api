@@ -2,13 +2,13 @@
 
 namespace App\Jobs\Ai;
 
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Queue;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderAvailabilityNotification;
-use App\Services\Ai\AiProviderSettings;
 use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

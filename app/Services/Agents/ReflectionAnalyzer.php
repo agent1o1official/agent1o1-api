@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitReflectionsTool;
 use App\Enums\Agents\ReflectionApplyBehavior;
 use App\Enums\Agents\ReflectionRunStatus;

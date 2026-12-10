@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Internal\V1\Ai\ModelCatalogResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Workspaces\Workspace;
 use App\Services\Ai\WorkspaceModelView;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * The public model picker for agents/workflow "Ask AI" nodes, not
  * workspace-scoped, same as `Nodes\NodeController::globalCatalog()`. Which
  * real backend(s) actually serve an entry is never exposed here; see
- * `ModelCatalogResource` and `Services\Ai\ModelCatalogResolver`.
+ * `ModelCatalogResource` and `ModelCatalogResolver`.
  *
  * `?workspace_id=` (one the caller belongs to) describes each entry from
  * that member's seat, with the sources each model can run on and the one

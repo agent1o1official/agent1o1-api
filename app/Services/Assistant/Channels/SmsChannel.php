@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Channels;
 
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Ai\Agents\Assistant\ThreadRouterAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitThreadRouteTool;
 use App\Enums\Assistant\AssistantSessionOrigin;
 use App\Enums\Assistant\AssistantTurnStatus;

@@ -1,9 +1,9 @@
 <?php
 
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Ai\CheckAiProviderCredentialJob;
-use App\Models\Ai\AiProviderCredential;
 use App\Models\User;
 use App\Notifications\Ai\AiProviderCredentialInvalidNotification;
 use App\Services\Workspaces\WorkspaceService;
@@ -14,10 +14,11 @@ use Illuminate\Support\Facades\Notification;
 
 it('queues a check for every key not checked recently, skipping known-bad keys', function () {
     Bus::fake();
-    $stale = AiProviderCredential::factory()->create(['last_validated_at' => now()->subHours(7)]);
-    $never = AiProviderCredential::factory()->create(['last_validated_at' => null, 'validation_status' => 'unvalidated']);
-    AiProviderCredential::factory()->create(['last_validated_at' => now()->subHour()]);
-    AiProviderCredential::factory()->invalid()->create(['last_validated_at' => now()->subDays(3)]);
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    $stale = AiProviderCredential::factory()->forWorkspace($workspace)->create(['last_validated_at' => now()->subHours(7)]);
+    $never = AiProviderCredential::factory()->forWorkspace($workspace)->create(['last_validated_at' => null, 'validation_status' => 'unvalidated']);
+    AiProviderCredential::factory()->forWorkspace($workspace)->create(['last_validated_at' => now()->subHour()]);
+    AiProviderCredential::factory()->forWorkspace($workspace)->invalid()->create(['last_validated_at' => now()->subDays(3)]);
 
     $this->artisan('ai-credentials:check')->assertSuccessful();
 
@@ -58,7 +59,8 @@ it('tells only the owner when their personal key stops working', function () {
 it('keeps a working key in rotation when the provider is unreachable', function () {
     Notification::fake();
     Http::fake(fn () => throw new ConnectionException('timeout'));
-    $credential = AiProviderCredential::factory()->create();
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    $credential = AiProviderCredential::factory()->forWorkspace($workspace)->create();
 
     CheckAiProviderCredentialJob::dispatchSync($credential);
 
@@ -68,7 +70,8 @@ it('keeps a working key in rotation when the provider is unreachable', function 
 
 it('promotes a key the provider now accepts', function () {
     Http::fake(['api.openai.com/*' => Http::response(['data' => []])]);
-    $credential = AiProviderCredential::factory()->create(['validation_status' => 'unvalidated']);
+    $workspace = app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme']);
+    $credential = AiProviderCredential::factory()->forWorkspace($workspace)->create(['validation_status' => 'unvalidated']);
 
     CheckAiProviderCredentialJob::dispatchSync($credential);
 

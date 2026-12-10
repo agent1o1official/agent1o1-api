@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\WorkspaceModels;
 use App\Ai\Agents\Drafting\AgentInstructionsAgent;
 use App\Ai\Tools\Submissions\SubmitAgentInstructionsTool;
 use App\Enums\Billing\CreditTransactionType;
@@ -10,16 +15,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\ImproveAgentInstructionsRequest;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Services\Agents\AgentModels;
 use App\Services\Agents\ToolRegistry;
-use App\Services\Ai\Access\SourcePreference;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Ai\ChargedPrompts;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Providers\Tools\WebFetch;

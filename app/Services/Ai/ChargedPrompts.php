@@ -2,9 +2,9 @@
 
 namespace App\Services\Ai;
 
+use Agent1o1\Inference\Support\PromptResult;
+use Agent1o1\Inference\Support\TimedPrompt;
 use App\Actions\Billing\DeductCreditsAction;
-use App\Ai\Support\PromptResult;
-use App\Ai\Support\TimedPrompt;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\CreditMeter;

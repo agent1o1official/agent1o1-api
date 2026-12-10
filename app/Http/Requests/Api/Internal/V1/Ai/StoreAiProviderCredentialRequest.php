@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\AiProviderSettings;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Services\Ai\AiProviderSettings;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;

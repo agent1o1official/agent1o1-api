@@ -2,8 +2,8 @@
 
 namespace App\Services\Ai\Discovery;
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\Ai\ProviderModel;
 use Illuminate\Database\Eloquent\Collection;
 

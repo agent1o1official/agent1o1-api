@@ -2,9 +2,9 @@
 
 namespace App\Services\Billing;
 
-use App\Contracts\Ai\PlanGate;
+use Agent1o1\Inference\Contracts\PlanGate;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Exceptions\ModelNotOnPlanException;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\Plan;
 use App\Models\Workspaces\Workspace;
 

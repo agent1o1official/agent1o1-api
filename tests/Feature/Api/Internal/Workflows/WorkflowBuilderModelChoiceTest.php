@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Ai\Agents\Builder\WorkflowBuilderTitleAgent;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;

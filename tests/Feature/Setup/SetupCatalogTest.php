@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Setup\DatasetState;
 use App\Enums\Setup\Ownership;
 use App\Enums\Setup\SyncStatus;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\Plan;
 use App\Models\Connectors\Connector;
 use App\Models\Nodes\NodeCategory;

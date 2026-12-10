@@ -2,7 +2,8 @@
 
 namespace App\Services\Agents;
 
-use App\Ai\Usage\ResponseUsage;
+use Agent1o1\Inference\Access\FailureMessage;
+use Agent1o1\Inference\Usage\ResponseUsage;
 use App\Enums\Agents\EvalRunStatus;
 use App\Enums\Agents\EvalRunTrigger;
 use App\Jobs\Agents\RunAgentEvalJob;
@@ -13,7 +14,6 @@ use App\Models\Agents\AgentEvalSuite;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\EvalRegressionNotification;
-use App\Services\Ai\Access\FailureMessage;
 use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Throwable;

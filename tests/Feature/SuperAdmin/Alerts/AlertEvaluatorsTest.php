@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Inference\Models\AiProviderPause;
+use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Billing\PaymentGateway;
-use App\Models\Ai\AiProviderPause;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\WebhookFailure;
 use App\Models\Runs\Run;

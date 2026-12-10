@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Ai\ModelCatalog;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use RuntimeException;
 
 /**

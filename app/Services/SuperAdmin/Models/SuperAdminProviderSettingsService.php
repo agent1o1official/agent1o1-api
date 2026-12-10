@@ -2,16 +2,16 @@
 
 namespace App\Services\SuperAdmin\Models;
 
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderSetting;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Jobs\Ai\NotifyAiProviderAvailabilityJob;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderSetting;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdmin;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Support\Facades\DB;

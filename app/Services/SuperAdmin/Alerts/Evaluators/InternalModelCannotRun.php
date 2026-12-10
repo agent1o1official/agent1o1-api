@@ -2,10 +2,10 @@
 
 namespace App\Services\SuperAdmin\Alerts\Evaluators;
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Models\SuperAdmin\AlertRule;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelHealthReport;
 use App\Services\SuperAdmin\Alerts\AlertEvaluator;
 use App\Services\SuperAdmin\Alerts\AlertSignal;

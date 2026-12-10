@@ -2,12 +2,12 @@
 
 namespace App\Services\Assistant\Inbox;
 
+use Agent1o1\Inference\Support\TimedPrompt;
+use Agent1o1\Inference\Usage\ResponseUsage;
 use App\Ai\Agents\Assistant\InboxClassifierAgent;
 use App\Ai\Agents\Assistant\ReplyDrafterAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitInboxLabelsTool;
 use App\Ai\Tools\Submissions\SubmitReplyDraftTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Enums\Assistant\AssistantInboxDraftMode;
 use App\Enums\Assistant\AssistantInboxDraftStatus;
 use App\Enums\Assistant\AssistantInboxLabelGroup;

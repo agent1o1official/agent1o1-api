@@ -2,19 +2,24 @@
 
 namespace App\Services\Ai;
 
-use App\Enums\Ai\ModelSourceKind;
-use App\Enums\Ai\ModelSourceUnavailable;
-use App\Enums\Ai\PlatformKeyUsage;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceModelSettings;
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\RouteData;
+use Agent1o1\Inference\Access\SeatContext;
+use Agent1o1\Inference\Access\SeatContextRepository;
+use Agent1o1\Inference\Access\SourceId;
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\ModelSourceKind;
+use Agent1o1\Inference\Enums\ModelSourceUnavailable;
+use Agent1o1\Inference\Enums\PlatformKeyUsage;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
+use Agent1o1\Inference\PriceGate;
+use Agent1o1\Inference\ProviderPauses;
 use App\Models\Billing\Plan;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\RouteData;
-use App\Services\Ai\Access\SeatContext;
-use App\Services\Ai\Access\SeatContextRepository;
-use App\Services\Ai\Access\SourceId;
-use App\Services\Ai\Access\SourcePreference;
 use App\Services\Billing\CreditMeter;
 use App\Services\Billing\ModelPlanGate;
 

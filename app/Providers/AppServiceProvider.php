@@ -2,15 +2,17 @@
 
 namespace App\Providers;
 
+use Agent1o1\Inference\Contracts\PlanGate;
+use Agent1o1\Inference\Contracts\PriceEnforcementSetting;
+use Agent1o1\Inference\Contracts\RedactsSecrets;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Models\WorkspaceModelPreference;
+use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use App\Ai\Observability\AiActivityCard;
-use App\Ai\Observability\AiCallContext;
 use App\Ai\Observability\AiCallRecorder;
-use App\Ai\Support\RetriesProviderConnections;
 use App\Authorization\WorkspaceContext;
-use App\Contracts\Ai\PlanGate;
-use App\Contracts\Ai\PriceEnforcementSetting;
-use App\Contracts\Ai\RedactsSecrets;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
@@ -22,10 +24,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
 use App\Models\Agents\ReflectionRun;
 use App\Models\Agents\WorkspaceAgentPolicy;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Models\Ai\WorkspaceModelPreference;
-use App\Models\Ai\WorkspaceModelSettings;
 use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Auth\ApiKey;
 use App\Models\Auth\PassportToken;
@@ -57,10 +55,6 @@ use App\Observers\RunObserver;
 use App\Observers\WorkflowObserver;
 use App\Observers\WorkspaceInvitationObserver;
 use App\Observers\WorkspaceMemberObserver;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\Access\SeatContextRepository;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\OperatorEndpoints;
 use App\Services\Assistant\Branding\BrandRepository;
 use App\Services\Assistant\Branding\ConfigBrandRepository;
 use App\Services\Assistant\Computer\ComputerToolProvider;
@@ -90,7 +84,6 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -113,14 +106,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PlanGate::class, ModelPlanGate::class);
         $this->app->bind(RedactsSecrets::class, PlatformSecrets::class);
         $this->app->bind(PriceEnforcementSetting::class, BillingSettings::class);
-        $this->app->singleton(OperatorEndpoints::class);
-        $this->app->scoped(AiCallContext::class);
-        $this->app->scoped(AiProviderSettings::class);
         $this->app->scoped(ChannelSettings::class);
         $this->app->scoped(ChannelAvailability::class);
         $this->app->scoped(PreferenceResolver::class);
-        $this->app->scoped(CatalogIndexRepository::class);
-        $this->app->scoped(SeatContextRepository::class);
         $this->app->bind(BrandRepository::class, ConfigBrandRepository::class);
         $this->app->bind(SandboxDriver::class, E2BSandboxDriver::class);
         $this->app->tag([ConnectorToolProvider::class, KnowledgeToolProvider::class, ComputerToolProvider::class], ToolCatalog::TAG);
@@ -152,7 +140,6 @@ class AppServiceProvider extends ServiceProvider
         $this->configureMorphMap();
         $this->configureSchedulerRecording();
         $this->configureAiCallLedger();
-        $this->configureAiProviderRetries();
         $this->configureDestructiveDatabaseCommands();
     }
 
@@ -164,15 +151,6 @@ class AppServiceProvider extends ServiceProvider
     private function configureDestructiveDatabaseCommands(): void
     {
         DB::prohibitDestructiveCommands($this->app->isProduction());
-    }
-
-    /**
-     * A dropped connection to an AI provider is retried a couple of times
-     * before the turn fails: see `RetriesProviderConnections`.
-     */
-    private function configureAiProviderRetries(): void
-    {
-        Http::globalMiddleware(RetriesProviderConnections::middleware());
     }
 
     /**

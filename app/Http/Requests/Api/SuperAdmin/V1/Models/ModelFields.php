@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\SuperAdmin\V1\Models;
 
-use App\Enums\Ai\ModelSpeed;
+use Agent1o1\Inference\Enums\ModelSpeed;
 use Illuminate\Validation\Rule;
 
 /**

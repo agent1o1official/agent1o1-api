@@ -2,18 +2,18 @@
 
 namespace App\Services\Onboarding;
 
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Ai\AiProviderCredentialStatus;
 use App\Enums\Onboarding\DiscoverySource;
 use App\Enums\Onboarding\JobRole;
 use App\Enums\Onboarding\OnboardingStep;
 use App\Enums\Workspaces\Role;
 use App\Http\Resources\Api\Internal\V1\Billing\PlanResource;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Billing\Plan;
 use App\Models\User;
-use App\Services\Ai\AiProviderSettings;
 use App\Services\Analytics\ProductAnalytics;
 use App\Services\Workspaces\WorkspaceInvitationService;
 use App\Services\Workspaces\WorkspaceService;

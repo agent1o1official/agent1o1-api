@@ -2,13 +2,13 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Inference\ByokProviderRegistrar;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\ByokProviderRegistrar;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

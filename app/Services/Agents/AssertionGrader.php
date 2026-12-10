@@ -2,13 +2,13 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Inference\Access\FailureMessage;
+use Agent1o1\Inference\Support\ToolSubmission;
+use Agent1o1\Inference\Usage\TokenUsage;
 use App\Ai\Agents\Judges\EvalJudgeAgent;
-use App\Ai\Support\ToolSubmission;
 use App\Ai\Tools\Submissions\SubmitVerdictTool;
-use App\Ai\Usage\TokenUsage;
 use App\Enums\Agents\EvalAssertionType;
 use App\Models\Agents\Agent;
-use App\Services\Ai\Access\FailureMessage;
 use Throwable;
 
 /**

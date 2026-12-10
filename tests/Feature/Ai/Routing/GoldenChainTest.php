@@ -1,14 +1,14 @@
 <?php
 
-use App\Enums\Ai\ModelPriceStatus;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderPause;
-use App\Models\Ai\ModelPrice;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Enums\ModelPriceStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderPause;
+use Agent1o1\Inference\Models\ModelPrice;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\ProviderPauses;
 use App\Models\User;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ProviderPauses;
 use App\Services\Workspaces\WorkspaceService;
 
 /*

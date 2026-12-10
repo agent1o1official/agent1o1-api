@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Agents\AutonomyMode;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Concerns\ResolvesScopedRouteBindings;
@@ -144,7 +144,7 @@ class Agent extends Model
 
     /**
      * The public model identity this agent runs against, when opted in:
-     * see `Services\Ai\ModelCatalogResolver`. `null` means this agent still
+     * see `ModelCatalogResolver`. `null` means this agent still
      * runs on its plain `provider`/`model` columns directly.
      *
      * @return BelongsTo<ModelCatalog, $this>

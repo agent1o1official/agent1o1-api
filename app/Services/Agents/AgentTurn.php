@@ -20,7 +20,7 @@ use Laravel\Ai\Files\Image;
  *
  * `provider` is either a plain provider name (agent has no `model_catalog_id`)
  * or the ordered `provider => model` failover chain resolved from one by
- * `Services\Ai\ModelCatalogResolver`: see `AgentRunner::openTurn()`. `model`
+ * `ModelCatalogResolver`: see `AgentRunner::openTurn()`. `model`
  * is only meaningful in the former case; a resolved chain already carries
  * its own model ids and is passed with `model: null`.
  */

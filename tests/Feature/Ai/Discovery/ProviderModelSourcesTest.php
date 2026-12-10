@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Inference\Models\AiEndpoint;
 use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 use App\Enums\Ai\ProviderModelKind;
-use App\Models\Ai\AiEndpoint;
 use App\Services\Ai\Discovery\DiscoveredModel;
 use App\Services\Ai\Discovery\ProviderModelSources;
 use Illuminate\Http\Client\Request;

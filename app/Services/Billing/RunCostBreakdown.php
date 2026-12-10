@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing;
 
+use Agent1o1\Inference\Access\UsageLabels;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentMessage;
@@ -10,7 +11,6 @@ use App\Models\Ai\AiCallEvent;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
-use App\Services\Ai\Access\UsageLabels;
 use App\Services\Workflows\NodeCatalog;
 
 /**

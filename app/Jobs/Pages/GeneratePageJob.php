@@ -2,15 +2,15 @@
 
 namespace App\Jobs\Pages;
 
+use Agent1o1\Inference\Support\TimedPrompt;
+use Agent1o1\Inference\WorkspaceModels;
 use App\Ai\Agents\Drafting\PageDesignerAgent;
-use App\Ai\Support\TimedPrompt;
 use App\Ai\Tools\Submissions\SubmitPageTool;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;
 use App\Events\Pages\PageActivity;
 use App\Models\Workflows\WorkflowPageGeneration;
 use App\Services\Ai\ChargedPrompts;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\WorkflowBuilderModel;
 use App\Services\Workflows\WorkflowInterface;

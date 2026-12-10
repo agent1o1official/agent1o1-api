@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
 use App\Services\Workspaces\WorkspaceService;

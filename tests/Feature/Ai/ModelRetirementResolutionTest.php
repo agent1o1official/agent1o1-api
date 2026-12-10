@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Services\Ai\ModelCatalogResolver;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 
 function catalogWithRoute(string $slug, string $model, array $attributes = []): ModelCatalog
 {

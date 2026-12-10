@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

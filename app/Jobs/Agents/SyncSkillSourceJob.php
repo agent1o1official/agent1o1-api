@@ -2,11 +2,11 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Inference\Access\FailureMessage;
 use App\Enums\Agents\SkillSourceStatus;
 use App\Enums\Queue;
 use App\Models\Agents\SkillSource;
 use App\Services\Agents\Skills\SkillSync;
-use App\Services\Ai\Access\FailureMessage;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

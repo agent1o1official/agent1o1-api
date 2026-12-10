@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Admin;
 
-use App\Services\Ai\ModelPrices;
+use Agent1o1\Inference\ModelPrices;
 use Illuminate\Console\Command;
 
 /**

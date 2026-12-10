@@ -1,13 +1,13 @@
 <?php
 
-use App\Ai\Agents\Workspace\AdHocPromptAgent;
+use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Database\Factories\AiEndpointFactory;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Prompts\AdHocPromptAgent;
 use App\Enums\SuperAdmin\SuperAdminRole;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
-use App\Services\Ai\Access\CatalogIndexRepository;
-use App\Services\Ai\ModelCatalogResolver;
-use Database\Factories\Ai\AiEndpointFactory;
 
 const ROUTE_REASON = 'Routing around a provider outage';
 

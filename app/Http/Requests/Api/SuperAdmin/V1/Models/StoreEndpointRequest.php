@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api\SuperAdmin\V1\Models;
 
+use Agent1o1\Inference\OperatorEndpoints;
 use Agent1o1\Toolbox\Http\Safety\EndpointUrlGuard;
 use App\Http\Requests\Api\SuperAdmin\V1\StepUpRequest;
-use App\Services\Ai\OperatorEndpoints;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 

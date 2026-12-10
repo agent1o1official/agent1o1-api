@@ -2,10 +2,17 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
+use Agent1o1\Inference\AiProviderKeyChecker;
+use Agent1o1\Inference\AiProviderSettings;
+use Agent1o1\Inference\Connect\AiProviderConnectors;
+use Agent1o1\Inference\Enums\AiProviderAuthMethod;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Actions\Ai\StoreAiProviderCredentialAction;
-use App\Enums\Ai\AiProviderAuthMethod;
-use App\Enums\Ai\AiProviderCredentialStatus;
 use App\Enums\Workspaces\AuditAction;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -13,14 +20,7 @@ use App\Http\Requests\Api\Internal\V1\Ai\StoreAiProviderCredentialRequest;
 use App\Http\Requests\Api\Internal\V1\Ai\UpdateAiProviderCredentialRequest;
 use App\Http\Resources\Api\Internal\V1\Ai\AiProviderCredentialResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\AiProviderKeyChecker;
-use App\Services\Ai\AiProviderSettings;
-use App\Services\Ai\Connect\AiProviderConnectors;
 use App\Services\Workspaces\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

@@ -2,14 +2,14 @@
 
 namespace App\Services\Intelligence;
 
-use App\Enums\Ai\PriceEnforcement;
+use Agent1o1\Inference\Enums\PriceEnforcement;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Enums\Intelligence\RecommendationStatus;
-use App\Models\Ai\ModelCatalog;
 use App\Models\Billing\Plan;
 use App\Models\Intelligence\AdminRecommendation;
 use App\Models\SuperAdmin\SuperAdmin;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
 use App\Services\Ai\Operations\ModelMargins;
 use App\Services\Ai\Operations\PriceBookReport;
 use App\Services\Billing\BillingSettings;

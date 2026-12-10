@@ -2,11 +2,16 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use Agent1o1\Inference\Access\MemberErrorMessage;
+use Agent1o1\Inference\Exceptions\ModelBusyException;
+use Agent1o1\Inference\Exceptions\ModelNotSetUpException;
+use Agent1o1\Inference\Exceptions\OwnAiKeyRequiredException;
+use Agent1o1\Inference\Exceptions\ProviderPausedException;
+use Agent1o1\Inference\Usage\ResponseUsage;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Runtime\PauseState;
 use App\Ai\Tools\Assistant\AssistantTool;
-use App\Ai\Usage\ResponseUsage;
 use App\Broadcasting\LiveStream;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
@@ -17,16 +22,11 @@ use App\Events\Assistant\AssistantToolActivity;
 use App\Events\Assistant\AssistantTurnChanged;
 use App\Events\Assistant\AssistantTurnDelta;
 use App\Exceptions\InsufficientCreditsException;
-use App\Exceptions\ModelBusyException;
 use App\Exceptions\ModelNotOnPlanException;
-use App\Exceptions\ModelNotSetUpException;
-use App\Exceptions\OwnAiKeyRequiredException;
-use App\Exceptions\ProviderPausedException;
 use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantAction;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantTurn;
-use App\Services\Ai\Access\MemberErrorMessage;
 use App\Services\Assistant\AssistantInstructions;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Assistant\Tools\ToolGate;

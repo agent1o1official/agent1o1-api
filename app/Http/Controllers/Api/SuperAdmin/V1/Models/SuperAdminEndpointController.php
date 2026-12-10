@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\Models;
 
+use Agent1o1\Inference\Models\AiEndpoint;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\StoreEndpointRequest;
 use App\Http\Requests\Api\SuperAdmin\V1\Models\UpdateEndpointRequest;
 use App\Http\Requests\Api\SuperAdmin\V1\StepUpRequest;
 use App\Http\Resources\Api\SuperAdmin\V1\Models\SuperAdminEndpointResource;
 use App\Http\Responses\ApiResponse;
-use App\Models\Ai\AiEndpoint;
 use App\Services\SuperAdmin\Models\SuperAdminEndpointService;
 use Illuminate\Http\Request;
 

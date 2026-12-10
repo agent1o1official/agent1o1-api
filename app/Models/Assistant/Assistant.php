@@ -2,7 +2,7 @@
 
 namespace App\Models\Assistant;
 
-use App\Models\Ai\ModelCatalog;
+use Agent1o1\Inference\Models\ModelCatalog;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Assistant\AssistantFactory;

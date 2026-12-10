@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Inference\WorkspaceModels;
 use App\Actions\Agents\DuplicateAgentAction;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Workspaces\Permission;
@@ -13,7 +14,6 @@ use App\Http\Resources\Api\Internal\V1\Agents\AgentResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\PlanLimitGate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;

@@ -2,12 +2,12 @@
 
 namespace App\Services\Ai\Operations;
 
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\ModelPrices;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\ModelRoute;
 use App\Enums\Billing\BillingInterval;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\ModelRoute;
 use App\Models\Billing\Plan;
-use App\Services\Ai\ModelCatalogResolver;
-use App\Services\Ai\ModelPrices;
 use App\Services\Billing\CreditMeter;
 
 /**

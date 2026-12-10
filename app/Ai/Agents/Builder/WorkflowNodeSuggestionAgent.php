@@ -2,7 +2,7 @@
 
 namespace App\Ai\Agents\Builder;
 
-use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
+use Agent1o1\Inference\Prompts\Concerns\SubmitsStructuredOutput;
 use App\Ai\Tools\WorkflowBuilder\SubmitNodeSuggestionsTool;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;

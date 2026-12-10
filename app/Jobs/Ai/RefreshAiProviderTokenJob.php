@@ -2,11 +2,11 @@
 
 namespace App\Jobs\Ai;
 
-use App\Enums\Ai\AiProviderCredentialStatus;
+use Agent1o1\Inference\Connect\AiProviderTokenRefresher;
+use Agent1o1\Inference\Enums\AiProviderCredentialStatus;
+use Agent1o1\Inference\Models\AiProviderCredential;
 use App\Enums\Queue;
-use App\Models\Ai\AiProviderCredential;
 use App\Services\Ai\AiProviderCredentialAlerts;
-use App\Services\Ai\Connect\AiProviderTokenRefresher;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

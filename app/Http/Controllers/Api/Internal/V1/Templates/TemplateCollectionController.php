@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Templates;
 
+use Agent1o1\Inference\WorkspaceModels;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -17,7 +18,6 @@ use App\Models\Templates\TemplateCollection;
 use App\Models\Templates\WorkflowTemplate;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\PlanLimitGate;
 use Illuminate\Support\Str;
 

@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Inference\AiProviderClient;
 use Agent1o1\Toolbox\Integrations\GitHub\GitHubClient;
 use Agent1o1\Toolbox\Integrations\Monday\MondayClient;
 use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
 use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use Agent1o1\Toolbox\Integrations\Telegram\TelegramClient;
-use App\Integrations\AiProviders\AiProviderClient;
 use App\Integrations\E2B\E2BSandboxClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

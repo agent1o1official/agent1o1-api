@@ -1,20 +1,20 @@
 <?php
 
+use Agent1o1\Inference\Access\SourceId;
+use Agent1o1\Inference\Access\SourcePreference;
+use Agent1o1\Inference\ByokProviderRegistrar;
+use Agent1o1\Inference\Exceptions\ModelSourceUnavailableException;
+use Agent1o1\Inference\ModelCatalogResolver;
+use Agent1o1\Inference\Models\AiProviderCredential;
+use Agent1o1\Inference\Models\AiProviderPause;
+use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Inference\Models\WorkspaceModelPreference;
 use App\Enums\Workspaces\Role;
-use App\Exceptions\ModelSourceUnavailableException;
 use App\Models\Agents\Agent;
-use App\Models\Ai\AiProviderCredential;
-use App\Models\Ai\AiProviderPause;
-use App\Models\Ai\ModelCatalog;
-use App\Models\Ai\WorkspaceAiKeyPolicy;
-use App\Models\Ai\WorkspaceModelPreference;
 use App\Models\Assistant\Assistant;
 use App\Models\User;
 use App\Models\Workspaces\AuditLog;
-use App\Services\Ai\Access\SourceId;
-use App\Services\Ai\Access\SourcePreference;
-use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Assistant\Runtime\AssistantModel;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;

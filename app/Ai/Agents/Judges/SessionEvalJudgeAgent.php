@@ -2,8 +2,8 @@
 
 namespace App\Ai\Agents\Judges;
 
+use Agent1o1\Inference\Prompts\Concerns\SubmitsStructuredOutput;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Ai\Agents\Concerns\SubmitsStructuredOutput;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;

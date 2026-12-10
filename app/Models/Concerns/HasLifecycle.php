@@ -2,9 +2,9 @@
 
 namespace App\Models\Concerns;
 
+use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Models\Runs\Run;
-use App\Services\Ai\Access\FailureMessage;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Throwable;
