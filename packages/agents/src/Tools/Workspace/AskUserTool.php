@@ -120,7 +120,7 @@ class AskUserTool implements Approvable, Tool
 
         $question = $this->questions->normalize($request->all());
 
-        $action = new AgentAction([
+        $action = (new AgentAction)->newInstance([
             'workspace_id' => $this->context->agent->workspace_id,
             'agent_id' => $this->context->agent->id,
             'agent_session_id' => $this->context->session?->id,

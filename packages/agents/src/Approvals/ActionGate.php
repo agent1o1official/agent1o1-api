@@ -433,7 +433,7 @@ class ActionGate
         $verdict = $decision['verdict'];
         $asks = $verdict === ActionVerdict::Ask;
 
-        $action = new AgentAction([
+        $action = (new AgentAction)->newInstance([
             'workspace_id' => $context->agent->workspace_id,
             'agent_id' => $context->agent->id,
             'agent_session_id' => $context->session?->id,
