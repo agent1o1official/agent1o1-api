@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Triggers;
 
+use Agent1o1\Toolbox\Http\Exceptions\ApiRequestFailed;
 use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerEventStatus;
@@ -262,7 +263,7 @@ class PollTrigger implements ShouldBeUnique, ShouldQueue
             return true;
         }
 
-        if ($exception instanceof RequestException) {
+        if ($exception instanceof RequestException || $exception instanceof ApiRequestFailed) {
             $status = $exception->response->status();
 
             return $status >= 500 || in_array($status, [408, 425, 429], true);

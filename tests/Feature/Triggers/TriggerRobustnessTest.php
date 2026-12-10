@@ -149,6 +149,28 @@ describe('polling errors', function () {
         expect($trigger->fresh()->consecutive_failure_count)->toBe(1);
     });
 
+    it('does not count a server error from an API client straight away', function () {
+        [, $owner, $workflow] = robustWorkflow();
+        $trigger = robustPublishTrigger($workflow, $owner, 'github_list_repos', ['access_token' => 'ghp-test', 'activate' => true]);
+        Http::preventStrayRequests();
+        Http::fake(['api.github.com/*' => Http::response(['message' => 'Server Error'], 503)]);
+
+        dispatch_sync(new PollTrigger($trigger->fresh()));
+
+        expect($trigger->fresh()->consecutive_failure_count)->toBe(0);
+    });
+
+    it('counts a request an API client was refused at once', function () {
+        [, $owner, $workflow] = robustWorkflow();
+        $trigger = robustPublishTrigger($workflow, $owner, 'github_list_repos', ['access_token' => 'ghp-test', 'activate' => true]);
+        Http::preventStrayRequests();
+        Http::fake(['api.github.com/*' => Http::response(['message' => 'Not Found'], 404)]);
+
+        dispatch_sync(new PollTrigger($trigger->fresh()));
+
+        expect($trigger->fresh()->consecutive_failure_count)->toBe(1);
+    });
+
     it('counts an error that will not pass by itself at once', function () {
         [, $owner, $workflow] = robustWorkflow();
         $trigger = robustPublishTrigger($workflow, $owner, 'slack_get_channel_history', ['channel' => 'C1', 'access_token' => 'xoxb-test', 'activate' => true]);
