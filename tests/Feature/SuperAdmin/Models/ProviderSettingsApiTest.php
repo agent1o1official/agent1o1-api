@@ -10,6 +10,7 @@ use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelRoute;
 use App\Models\SuperAdmin\SuperAdminAuditLog;
 use App\Models\User;
+use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderAvailabilityNotification;
 use App\Notifications\SuperAdmin\SuperAdminAlertNotification;
 use App\Services\Ai\AiProviderSettings;
@@ -128,7 +129,7 @@ it('sends the notice in-app only when email is not asked for', function () {
 
     NotifyAiProviderAvailabilityJob::dispatchSync('openai', true, false);
 
-    Notification::assertSentTo($credential->workspace->owner, AiProviderAvailabilityNotification::class, fn ($notification, array $channels): bool => ! in_array('mail', $channels, true)
+    Notification::assertSentTo(Workspace::query()->findOrFail($credential->workspace_id)->owner, AiProviderAvailabilityNotification::class, fn ($notification, array $channels): bool => ! in_array('mail', $channels, true)
         && $notification->title === 'OpenAI is available again');
 });
 

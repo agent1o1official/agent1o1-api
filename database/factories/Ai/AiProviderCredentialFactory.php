@@ -2,9 +2,9 @@
 
 namespace Database\Factories\Ai;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Ai\AiProviderCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

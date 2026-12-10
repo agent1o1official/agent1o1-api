@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Connectors;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Secrets;
 
+use App\Contracts\Ai\RedactsSecrets;
 use App\Models\Ai\AiEndpoint;
 use Illuminate\Support\Arr;
 use Throwable;
@@ -23,7 +24,7 @@ use Throwable;
  * `AIza…`, `gsk_…`, a bearer token, a `?key=` parameter), which also catch
  * a key a provider echoes back masked or partly cut.
  */
-class PlatformSecrets
+class PlatformSecrets implements RedactsSecrets
 {
     /**
      * A config entry whose last segment matches is a credential.

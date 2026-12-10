@@ -87,8 +87,8 @@ it('still applies a workspace\'s own allow-list on top of the plan', function ()
 it('tells the picker why a model is unavailable and what would unlock it', function () {
     $view = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id);
 
-    $gated = $view->describe($this->gated->load(['routes', 'minPlan']));
-    $open = $view->describe($this->open->load(['routes', 'minPlan']));
+    $gated = $view->describe($this->gated->load('routes'));
+    $open = $view->describe($this->open->load('routes'));
 
     expect($gated['is_available'])->toBeFalse()
         ->and($gated['unavailable_reason'])->toBe('plan_required')
@@ -98,7 +98,7 @@ it('tells the picker why a model is unavailable and what would unlock it', funct
 
     givePlan($this->pro);
 
-    $unlocked = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($this->gated->load(['routes', 'minPlan']));
+    $unlocked = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($this->gated->load('routes'));
 
     expect($unlocked['is_available'])->toBeTrue()
         ->and($unlocked['required_plan'])->toBe(['slug' => 'pro', 'name' => 'Pro']);
@@ -107,7 +107,7 @@ it('tells the picker why a model is unavailable and what would unlock it', funct
 it('asks for a key, not an upgrade, for a gated model nothing has a key for', function () {
     config(['ai.providers.openai.key' => null]);
 
-    $gated = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($this->gated->load(['routes', 'minPlan']));
+    $gated = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($this->gated->load('routes'));
 
     expect($gated['unavailable_reason'])->toBe('needs_key')
         ->and($gated['connect_providers'])->toContain(['key' => 'openai', 'label' => config('byok.providers.openai.label')])
@@ -115,7 +115,7 @@ it('asks for a key, not an upgrade, for a gated model nothing has a key for', fu
 });
 
 it('does not limit anything outside a workspace', function () {
-    $view = WorkspaceModelView::platform()->describe($this->gated->load(['routes', 'minPlan']));
+    $view = WorkspaceModelView::platform()->describe($this->gated->load('routes'));
 
     expect($view['is_available'])->toBeTrue()->and($view['required_plan'])->not->toBeNull();
 });
@@ -170,7 +170,7 @@ it('describes a model gated only by its cost tier the same way it enforces it', 
     $frontier = ModelCatalog::factory()->create(['slug' => 'frontier', 'cost_tier' => 3]);
     ModelRoute::factory()->forCatalog($frontier)->create(['execution_provider' => 'openai', 'execution_model_id' => 'frontier']);
 
-    $view = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($frontier->load(['routes', 'minPlan']));
+    $view = WorkspaceModelView::forMember($this->workspace->id, $this->owner->id)->describe($frontier->load('routes'));
 
     expect($view['is_available'])->toBeFalse()
         ->and($view['unavailable_reason'])->toBe('plan_required')

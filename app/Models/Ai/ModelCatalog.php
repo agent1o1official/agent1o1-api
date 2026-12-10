@@ -3,15 +3,12 @@
 namespace App\Models\Ai;
 
 use App\Enums\Ai\ModelSpeed;
-use App\Models\Agents\Agent;
-use App\Models\Billing\Plan;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use Database\Factories\Ai\ModelCatalogFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -80,23 +77,5 @@ class ModelCatalog extends Model
     public function hasHandedOver(): bool
     {
         return $this->isRetired() && filled($this->replacement_slug);
-    }
-
-    /**
-     * The cheapest plan allowed to use this model, if it is limited by plan.
-     *
-     * @return BelongsTo<Plan, $this>
-     */
-    public function minPlan(): BelongsTo
-    {
-        return $this->belongsTo(Plan::class, 'min_plan_id');
-    }
-
-    /**
-     * @return HasMany<Agent, $this>
-     */
-    public function agents(): HasMany
-    {
-        return $this->hasMany(Agent::class);
     }
 }

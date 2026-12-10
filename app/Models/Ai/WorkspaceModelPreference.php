@@ -2,8 +2,6 @@
 
 namespace App\Models\Ai;
 
-use App\Models\User;
-use App\Models\Workspaces\Workspace;
 use App\Services\Ai\Access\SeatContextRepository;
 use App\Services\Ai\Access\SourcePreference;
 use Database\Factories\Ai\WorkspaceModelPreferenceFactory;
@@ -44,14 +42,6 @@ class WorkspaceModelPreference extends Model
     }
 
     /**
-     * @return BelongsTo<Workspace, $this>
-     */
-    public function workspace(): BelongsTo
-    {
-        return $this->belongsTo(Workspace::class);
-    }
-
-    /**
      * @return BelongsTo<ModelCatalog, $this>
      */
     public function modelCatalog(): BelongsTo
@@ -65,13 +55,5 @@ class WorkspaceModelPreference extends Model
     public function modelRoute(): BelongsTo
     {
         return $this->belongsTo(ModelRoute::class);
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function setBy(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'set_by');
     }
 }

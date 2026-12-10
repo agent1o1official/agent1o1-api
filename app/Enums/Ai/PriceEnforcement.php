@@ -2,7 +2,7 @@
 
 namespace App\Enums\Ai;
 
-use App\Services\Billing\BillingSettings;
+use App\Contracts\Ai\PriceEnforcementSetting;
 
 /**
  * What happens to a call on the platform's own key whose model price is not
@@ -20,11 +20,11 @@ enum PriceEnforcement: string
     case Enforce = 'enforce';
 
     /**
-     * The mode in force: a Super Admin override (`BillingSettings`), else
-     * `billing.price_enforcement`.
+     * The mode in force: the operator's choice (`PriceEnforcementSetting`),
+     * else `Warn`.
      */
     public static function current(): self
     {
-        return self::tryFrom((string) app(BillingSettings::class)->get('price_enforcement')) ?? self::Warn;
+        return app(PriceEnforcementSetting::class)->priceEnforcement() ?? self::Warn;
     }
 }

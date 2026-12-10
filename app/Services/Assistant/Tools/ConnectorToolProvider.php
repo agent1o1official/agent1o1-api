@@ -2,11 +2,11 @@
 
 namespace App\Services\Assistant\Tools;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Integrations\Concerns\ResolvesConnectorCredential;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Ai\Tools\Assistant\ConnectorNodeTool;
 use App\Contracts\Assistant\ProvidesAssistantTools;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Connectors\Connector;

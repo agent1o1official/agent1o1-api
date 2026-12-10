@@ -10,8 +10,8 @@ use App\Models\Agents\AgentAction;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
 use App\Models\User;
+use App\Services\Agents\AgentModels;
 use App\Services\Agents\AgentRunner;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Responses\Data\ToolCall;
 
@@ -79,11 +79,11 @@ it('grades with a model catalog entry picked as the grader', function () {
     $catalog = ModelCatalog::factory()->create(['slug' => 'strong-judge']);
     $catalog->routes()->create(['execution_provider' => 'anthropic', 'execution_model_id' => 'claude-opus-5-5', 'priority' => 1, 'is_enabled' => true]);
 
-    expect(app(ModelCatalogResolver::class)->forJudging($this->agent, 'strong-judge'))
+    expect(app(AgentModels::class)->forJudging($this->agent, 'strong-judge'))
         ->toBe([['anthropic' => 'claude-opus-5-5'], null]);
 });
 
 it('treats a grader model that is not a catalog entry as a model on the agent\'s provider', function () {
-    expect(app(ModelCatalogResolver::class)->forJudging($this->agent, 'mistral-large'))
+    expect(app(AgentModels::class)->forJudging($this->agent, 'mistral-large'))
         ->toBe(['mistral', 'mistral-large']);
 });

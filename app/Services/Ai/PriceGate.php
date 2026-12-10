@@ -3,15 +3,16 @@
 namespace App\Services\Ai;
 
 use App\Enums\Ai\PriceEnforcement;
-use Laravel\Pulse\Facades\Pulse;
+use App\Events\Ai\UntrustedPriceCall;
+use Illuminate\Support\Facades\Event;
 
 /**
  * Whether a call may run on the platform's own key given how far its model's
  * price can be trusted (`billing.price_enforcement`). A call on a
  * workspace's own key never comes here: the workspace pays the provider.
  *
- * Under `warn`, every platform call on an untrusted price is counted to Pulse
- * (`ai_untrusted_price_call`) so the price book report can show exactly what
+ * Under `warn`, every platform call on an untrusted price is announced
+ * (`UntrustedPriceCall`), so the price book report can show exactly what
  * `enforce` would block before it is switched on.
  */
 class PriceGate
@@ -34,7 +35,7 @@ class PriceGate
             return true;
         }
 
-        Pulse::record('ai_untrusted_price_call', "{$provider}:{$model}")->count();
+        Event::dispatch(new UntrustedPriceCall($provider, $model));
 
         return $mode !== PriceEnforcement::Enforce;
     }

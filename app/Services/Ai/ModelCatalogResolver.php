@@ -2,7 +2,6 @@
 
 namespace App\Services\Ai;
 
-use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
 use App\Services\Ai\Access\CatalogIndexRepository;
 use Illuminate\Support\Facades\Cache;
@@ -26,70 +25,6 @@ class ModelCatalogResolver
      * B, B retired for C), so a cycle can never loop.
      */
     private const int MAX_REPLACEMENT_HOPS = 3;
-
-    /**
-     * The provider/model to prompt `$agent` with: its `provider`/`model`
-     * columns, or its catalog entry's failover chain (which carries its own
-     * model ids, so `model` is null). Anything prompting on an agent's behalf
-     * should use this rather than reading those columns directly.
-     *
-     * @return array{0: string|array<string, string>, 1: ?string}
-     */
-    public function forAgent(Agent $agent): array
-    {
-        if ($agent->model_catalog_id === null) {
-            return [$agent->provider, $agent->model];
-        }
-
-        return [$this->providerChain($agent->modelCatalog->slug), null];
-    }
-
-    /**
-     * The context window of `$agent`'s model in tokens, when its catalog
-     * entry states one. Null for a raw provider/model (a custom or BYOK
-     * model the catalog doesn't describe).
-     */
-    public function contextWindowFor(Agent $agent): ?int
-    {
-        $window = $agent->model_catalog_id !== null ? ($agent->modelCatalog?->capabilities['context_window'] ?? null) : null;
-
-        return is_numeric($window) && $window > 0 ? (int) $window : null;
-    }
-
-    /**
-     * The provider/model to grade `$agent`'s output with. `$judgeModel` (the
-     * agent's evaluation settings `model`) is a deliberate override (grade
-     * with a specific model rather than the one that wrote the answer) and
-     * always wins. It is a model catalog slug, resolved through that entry's
-     * failover chain like an agent's own model; a value that matches no
-     * active catalog entry is a raw model id on the agent's own provider,
-     * which is how it was stored before catalog entries could be picked.
-     * Without an override it's the agent's own `forAgent()` model: the one
-     * model it's guaranteed to have access to. That is also what grades
-     * when the override names a catalog entry with no enabled route left
-     * (deactivated, or retired with no replacement): its slug is not a model
-     * id any provider would know.
-     *
-     * @return array{0: string|array<string, string>, 1: ?string}
-     */
-    public function forJudging(Agent $agent, ?string $judgeModel): array
-    {
-        if ($judgeModel === null) {
-            return $this->forAgent($agent);
-        }
-
-        $chain = Cache::remember($this->cacheKey($judgeModel), self::CACHE_TTL_SECONDS, fn () => $this->resolve($judgeModel));
-
-        $this->registerEndpoints($chain);
-
-        if ($chain !== []) {
-            return [$chain, null];
-        }
-
-        return ModelCatalog::query()->where('slug', $judgeModel)->exists()
-            ? $this->forAgent($agent)
-            : [$agent->provider, $judgeModel];
-    }
 
     /**
      * Whether `$provider` can actually serve requests here: it's defined in
@@ -116,15 +51,29 @@ class ModelCatalogResolver
      */
     public function providerChain(string $catalogSlug): array
     {
+        $chain = $this->chainFor($catalogSlug);
+
+        if ($chain === []) {
+            throw new RuntimeException("Model catalog entry [{$catalogSlug}] has no enabled execution route.");
+        }
+
+        return $chain;
+    }
+
+    /**
+     * `providerChain()`, but empty instead of throwing when no active entry
+     * with an enabled route answers to the slug (a raw model id, or a model
+     * retired with no replacement).
+     *
+     * @return array<string, string>
+     */
+    public function chainFor(string $catalogSlug): array
+    {
         $chain = Cache::remember(
             $this->cacheKey($catalogSlug),
             self::CACHE_TTL_SECONDS,
             fn () => $this->resolve($catalogSlug),
         );
-
-        if ($chain === []) {
-            throw new RuntimeException("Model catalog entry [{$catalogSlug}] has no enabled execution route.");
-        }
 
         $this->registerEndpoints($chain);
 

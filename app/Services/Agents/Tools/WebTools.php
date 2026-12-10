@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Tools;
 
-use App\Services\Ai\ModelCatalogResolver;
+use App\Services\Agents\AgentModels;
 use Laravel\Ai\AiManager;
 use Laravel\Ai\Contracts\Providers\SupportsWebFetch;
 use Laravel\Ai\Contracts\Providers\SupportsWebSearch;
@@ -22,7 +22,7 @@ use Laravel\Ai\Providers\Tools\WebSearch;
 class WebTools implements ToolGroup
 {
     public function __construct(
-        private readonly ModelCatalogResolver $modelCatalog,
+        private readonly AgentModels $agentModels,
         private readonly AiManager $ai,
     ) {}
 
@@ -31,7 +31,7 @@ class WebTools implements ToolGroup
      */
     public function tools(ToolScope $scope): array
     {
-        [$provider] = $this->modelCatalog->forAgent($scope->agent);
+        [$provider] = $this->agentModels->for($scope->agent);
 
         $providers = collect(is_array($provider) ? array_keys($provider) : [$provider])
             ->map(fn (?string $name) => $this->ai->textProvider($name));

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Connectors\Connector;

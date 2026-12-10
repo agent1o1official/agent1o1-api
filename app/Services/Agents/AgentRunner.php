@@ -36,7 +36,6 @@ use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\Resumption;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
 use App\Services\Billing\CreditGate;
 use Illuminate\Http\UploadedFile;
@@ -87,7 +86,7 @@ class AgentRunner
         private readonly ToolRegistry $tools,
         private readonly SkillInjector $skillInjector,
         private readonly CreditGate $creditGate,
-        private readonly ModelCatalogResolver $modelCatalog,
+        private readonly AgentModels $agentModels,
         private readonly ByokProviderRegistrar $byok,
         private readonly CreateAgentSessionAction $createSession,
         private readonly StoreArtifactAction $storeArtifact,
@@ -334,7 +333,7 @@ class AgentRunner
     {
         $this->workspaceModels->ensurePlanAllows($run->workspace_id, $agent->modelCatalog);
 
-        [$provider, $model] = $this->modelCatalog->forAgent($agent);
+        [$provider, $model] = $this->agentModels->for($agent);
 
         // The agent's own choice of source, else the workspace's (null).
         return $this->byok->apply($provider, $model, $run->workspace_id, $run->triggered_by, preference: SourcePreference::fromArray($agent->model_source));
@@ -370,7 +369,7 @@ class AgentRunner
     private function historyTokens(AgentModel $agent, string $instructions, array $tools): int
     {
         return ContextBudget::historyTokens(
-            $this->modelCatalog->contextWindowFor($agent),
+            $this->agentModels->contextWindow($agent),
             $instructions,
             count($tools),
             GenerationSettings::fromAgent($agent)->maxTokens,

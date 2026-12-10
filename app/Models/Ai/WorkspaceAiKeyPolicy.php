@@ -3,12 +3,10 @@
 namespace App\Models\Ai;
 
 use App\Enums\Ai\PlatformKeyUsage;
-use App\Models\Workspaces\Workspace;
 use App\Services\Ai\Access\SeatContextRepository;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * An admin's rules for the workspace's own AI provider keys: when the
@@ -60,13 +58,5 @@ class WorkspaceAiKeyPolicy extends Model
     {
         return self::query()->where('workspace_id', $workspaceId)->first()
             ?? new self(['workspace_id' => $workspaceId]);
-    }
-
-    /**
-     * @return BelongsTo<Workspace, $this>
-     */
-    public function workspace(): BelongsTo
-    {
-        return $this->belongsTo(Workspace::class);
     }
 }

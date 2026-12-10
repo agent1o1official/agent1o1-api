@@ -63,7 +63,7 @@ class SuperAdminModelRouteController extends Controller
             $request->validated('reason'),
         );
 
-        return ApiResponse::success((new SuperAdminModelResource($model->load(['routes', 'minPlan'])))->resolve($request), 'Routes reordered.');
+        return ApiResponse::success((new SuperAdminModelResource($model->load('routes')))->resolve($request), 'Routes reordered.');
     }
 
     /**

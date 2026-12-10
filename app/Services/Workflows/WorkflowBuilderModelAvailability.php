@@ -21,7 +21,7 @@ class WorkflowBuilderModelAvailability
         $view = WorkspaceModelView::forMember($workspaceId, $userId);
 
         return ModelCatalog::query()
-            ->with(['routes' => fn ($query) => $query->where('is_enabled', true), 'minPlan'])
+            ->with(['routes' => fn ($query) => $query->where('is_enabled', true)])
             ->where('is_active', true)
             ->where(fn ($query) => $query
                 ->where('is_internal', false)

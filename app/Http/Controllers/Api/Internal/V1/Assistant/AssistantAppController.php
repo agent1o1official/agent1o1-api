@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Assistant;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Api\Internal\V1\Assistant\Concerns\ResolvesOwnAssistant;
 use App\Http\Controllers\Controller;

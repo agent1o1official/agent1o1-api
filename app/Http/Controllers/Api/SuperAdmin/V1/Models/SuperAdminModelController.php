@@ -8,6 +8,7 @@ use App\Http\Requests\Api\SuperAdmin\V1\Models\UpdateModelRequest;
 use App\Http\Resources\Api\SuperAdmin\V1\Models\SuperAdminModelResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Ai\ModelCatalog;
+use App\Models\Billing\Plan;
 use App\Services\SuperAdmin\Models\SuperAdminModelLifecycleService;
 use App\Services\SuperAdmin\Models\SuperAdminModelService;
 use Illuminate\Http\Request;
@@ -24,8 +25,8 @@ class SuperAdminModelController extends Controller
     {
         $request->validate(['status' => ['nullable', Rule::in(['draft', 'active', 'deprecated', 'overdue', 'retired'])]]);
 
-        $models = ModelCatalog::query()
-            ->with(['routes', 'minPlan'])
+        $catalog = ModelCatalog::query()
+            ->with('routes')
             ->when($request->filled('q'), function ($query) use ($request) {
                 $term = '%'.$request->string('q').'%';
 
@@ -36,8 +37,11 @@ class SuperAdminModelController extends Controller
             ->orderBy('sort_order')
             ->orderBy('slug')
             ->limit(500)
-            ->get()
-            ->map(fn (ModelCatalog $model): array => (new SuperAdminModelResource($model))->resolve($request))
+            ->get();
+        $plans = Plan::query()->whereIn('id', $catalog->pluck('min_plan_id')->filter()->unique())->get()->keyBy('id');
+
+        $models = $catalog
+            ->map(fn (ModelCatalog $model): array => (new SuperAdminModelResource($model))->withPlans($plans)->resolve($request))
             // The status is worked out by the resource (it depends on dates), so filter on its output.
             ->filter(fn (array $model): bool => ! $request->filled('status') || $model['status'] === $request->string('status')->toString())
             ->values();
@@ -47,7 +51,7 @@ class SuperAdminModelController extends Controller
 
     public function show(Request $request, ModelCatalog $model)
     {
-        $model->load(['routes', 'minPlan']);
+        $model->load('routes');
 
         return ApiResponse::success([
             ...(new SuperAdminModelResource($model))->resolve($request),
@@ -64,7 +68,7 @@ class SuperAdminModelController extends Controller
         );
 
         return ApiResponse::created(
-            (new SuperAdminModelResource($model->load(['routes', 'minPlan'])))->resolve($request),
+            (new SuperAdminModelResource($model->load('routes')))->resolve($request),
             'Model created. It is switched off until it has an enabled route.',
         );
     }
@@ -78,6 +82,6 @@ class SuperAdminModelController extends Controller
             $request->validated('reason'),
         );
 
-        return ApiResponse::success((new SuperAdminModelResource($model->load(['routes', 'minPlan'])))->resolve($request), 'Model updated.');
+        return ApiResponse::success((new SuperAdminModelResource($model->load('routes')))->resolve($request), 'Model updated.');
     }
 }

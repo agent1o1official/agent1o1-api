@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Agents\Assistant\BriefingWriterAgent;
 use App\Broadcasting\WorkspaceChannelGate;
@@ -8,7 +9,6 @@ use App\Enums\Assistant\AssistantBriefingType;
 use App\Enums\Assistant\AssistantSessionOrigin;
 use App\Enums\Assistant\AssistantSituationStatus;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Assistant\RunBriefingJob;
 use App\Models\Assistant\Assistant;

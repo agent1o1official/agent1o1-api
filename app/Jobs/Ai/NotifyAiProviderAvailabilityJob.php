@@ -2,9 +2,10 @@
 
 namespace App\Jobs\Ai;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Queue;
 use App\Models\Ai\AiProviderCredential;
+use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderAvailabilityNotification;
 use App\Services\Ai\AiProviderSettings;
@@ -41,14 +42,16 @@ class NotifyAiProviderAvailabilityJob implements ShouldQueue
     {
         $label = $settings->label($this->provider);
 
-        AiProviderCredential::query()
+        $credentials = AiProviderCredential::query()
             ->where('execution_provider', $this->provider)
-            ->with(['workspace', 'creator'])
-            ->get()
+            ->get();
+        $workspaces = Workspace::query()->whereIn('id', $credentials->pluck('workspace_id')->unique())->get()->keyBy('id');
+        $creators = User::query()->whereIn('id', $credentials->pluck('created_by')->filter()->unique())->get()->keyBy('id');
+
+        $credentials
             ->groupBy('workspace_id')
-            ->each(function (Collection $credentials) use ($notifications, $label): void {
-                /** @var Workspace|null $workspace */
-                $workspace = $credentials->first()->workspace;
+            ->each(function (Collection $credentials, string $workspaceId) use ($notifications, $label, $workspaces, $creators): void {
+                $workspace = $workspaces->get($workspaceId);
 
                 if ($workspace === null) {
                     return;
@@ -59,7 +62,7 @@ class NotifyAiProviderAvailabilityJob implements ShouldQueue
                         $credentials->contains(fn (AiProviderCredential $credential): bool => $credential->scope === ConnectorCredentialScope::Team),
                         fn (Collection $recipients): Collection => $recipients->merge($notifications->ownersAndAdmins($workspace)),
                     )
-                    ->merge($credentials->pluck('creator'))
+                    ->merge($credentials->map(fn (AiProviderCredential $credential): ?User => $creators->get($credential->created_by)))
                     ->filter()
                     ->unique('id')
                     ->values();

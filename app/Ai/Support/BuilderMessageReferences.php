@@ -2,7 +2,7 @@
 
 namespace App\Ai\Support;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
 use App\Services\Workflows\NodeCatalog;

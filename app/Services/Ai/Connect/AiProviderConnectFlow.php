@@ -2,9 +2,9 @@
 
 namespace App\Services\Ai\Connect;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Actions\Ai\StoreAiProviderCredentialAction;
 use App\Authorization\WorkspaceContext;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
 use App\Exceptions\AiProviderConnectException;
 use App\Models\Ai\AiProviderConnectState;

@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Tools\Assistant\ConnectorNodeTool;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantToolEffect;
 use App\Enums\Assistant\AssistantTurnStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantAction;

@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Agents\Assistant\MeetingBriefAgent;
 use App\Enums\Assistant\AssistantBriefingRunStatus;
 use App\Enums\Assistant\AssistantMeetingPrepStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Assistant\RunBriefingJob;
 use App\Models\Assistant\Assistant;

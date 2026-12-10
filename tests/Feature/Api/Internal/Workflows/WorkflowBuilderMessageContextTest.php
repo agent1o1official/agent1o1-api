@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Ai\Agents\Builder\WorkflowBuilderTitleAgent;
 use App\Ai\Tools\WorkflowBuilder\ListConnectedAccountsTool;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;

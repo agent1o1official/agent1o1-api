@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Agents\KnowledgeSourceType;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Agents\Agent;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\Connector;

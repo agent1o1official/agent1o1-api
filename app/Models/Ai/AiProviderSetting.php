@@ -2,13 +2,11 @@
 
 namespace App\Models\Ai;
 
-use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\Ai\AiProviderSettings;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * The super admin's switches for one bring-your-own-key provider (see the
@@ -50,13 +48,5 @@ class AiProviderSetting extends Model
             'connect_client_id' => 'encrypted',
             'connect_client_secret' => 'encrypted',
         ];
-    }
-
-    /**
-     * @return BelongsTo<SuperAdmin, $this>
-     */
-    public function updater(): BelongsTo
-    {
-        return $this->belongsTo(SuperAdmin::class, 'updated_by');
     }
 }

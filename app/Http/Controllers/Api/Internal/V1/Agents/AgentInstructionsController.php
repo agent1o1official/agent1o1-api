@@ -13,6 +13,7 @@ use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
+use App\Services\Agents\AgentModels;
 use App\Services\Agents\ToolRegistry;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
@@ -43,6 +44,7 @@ class AgentInstructionsController extends Controller
         Agent $agent,
         ToolRegistry $tools,
         ModelCatalogResolver $modelCatalog,
+        AgentModels $agentModels,
         ByokProviderRegistrar $byok,
         CreditGate $creditGate,
         ChargedPrompts $prompts,
@@ -55,7 +57,7 @@ class AgentInstructionsController extends Controller
         $models->ensurePlanAllows($workspace->id, $picked ?? $agent->modelCatalog);
 
         [$provider, $model] = $byok->apply(
-            ...($picked !== null ? [$modelCatalog->providerChain($picked->slug), null] : $modelCatalog->forAgent($agent)),
+            ...($picked !== null ? [$modelCatalog->providerChain($picked->slug), null] : $agentModels->for($agent)),
             workspaceId: $workspace->id,
             userId: $request->user()->id,
             preference: $this->sourceFor($request, $agent, $picked),

@@ -2,9 +2,10 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Ai;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
 use App\Models\Ai\AiProviderCredential;
+use App\Models\Ai\WorkspaceAiKeyPolicy;
 use App\Services\Ai\AiProviderSettings;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -46,7 +47,7 @@ class AiProviderCredentialResource extends JsonResource
                 : app(AiProviderSettings::class)->disabledMessage($this->execution_provider),
             // A personal key kept while the workspace has personal keys off.
             'ignored_by_policy' => $this->scope === ConnectorCredentialScope::Personal
-                && ! ($this->workspace->aiKeyPolicy->allow_personal_keys ?? true),
+                && ! WorkspaceAiKeyPolicy::forWorkspace($this->workspace_id)->allow_personal_keys,
             'can_manage' => $request->user()->can(
                 $this->scope === ConnectorCredentialScope::Team ? Permission::AiCredentialManage->value : Permission::AiCredentialUsePersonal->value,
             ),

@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Agents\KnowledgeSourceType;
 use App\Enums\Connectors\ConnectorCategory;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\AuditAction;
 use App\Jobs\Connectors\CheckConnectorCredentialHealthJob;
 use App\Models\Agents\Agent;

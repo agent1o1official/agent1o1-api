@@ -51,7 +51,7 @@ class DiscoveryModelController extends Controller
      */
     public function show(Request $request, ProviderModel $providerModel): JsonResponse
     {
-        $providerModel->load('modelCatalog.routes', 'modelCatalog.minPlan');
+        $providerModel->load('modelCatalog.routes');
         $suggested = $this->matcher->suggestionFor($providerModel);
         $siblings = $this->matcher->siblings($providerModel);
 

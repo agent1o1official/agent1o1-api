@@ -2,7 +2,7 @@
 
 namespace App\Services\Ai\Access;
 
-use App\Services\Secrets\PlatformSecrets;
+use App\Contracts\Ai\RedactsSecrets;
 use Throwable;
 
 /**
@@ -10,12 +10,12 @@ use Throwable;
  * stored: a chat turn, an eval, a grading, a reflection. The SDK's own
  * messages become a plain reason (`MemberErrorMessage`, so the supplier is
  * never named) and any platform secret left in the text is redacted
- * (`PlatformSecrets`).
+ * (`RedactsSecrets`).
  */
 final class FailureMessage
 {
     public static function for(Throwable $e): string
     {
-        return app(PlatformSecrets::class)->redact(MemberErrorMessage::for($e));
+        return app(RedactsSecrets::class)->redact(MemberErrorMessage::for($e));
     }
 }

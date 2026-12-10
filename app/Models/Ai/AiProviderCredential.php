@@ -2,12 +2,10 @@
 
 namespace App\Models\Ai;
 
+use Agent1o1\Toolbox\Credentials\Concerns\HasScopedVisibility;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
-use App\Models\Concerns\HasScopedVisibility;
-use App\Models\User;
-use App\Models\Workspaces\Workspace;
 use App\Services\Ai\Access\SeatContextRepository;
 use Database\Factories\Ai\AiProviderCredentialFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -15,7 +13,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -73,22 +70,6 @@ class AiProviderCredential extends Model
             'last_validated_at' => 'datetime',
             'last_used_at' => 'datetime',
         ];
-    }
-
-    /**
-     * @return BelongsTo<Workspace, $this>
-     */
-    public function workspace(): BelongsTo
-    {
-        return $this->belongsTo(Workspace::class);
-    }
-
-    /**
-     * @return BelongsTo<User, $this>
-     */
-    public function creator(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function apiKey(): string

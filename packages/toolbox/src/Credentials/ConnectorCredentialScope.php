@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Connectors;
+namespace Agent1o1\Toolbox\Credentials;
 
 /**
  * Personal vs Team connectors, mapped onto this

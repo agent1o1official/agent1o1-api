@@ -2,7 +2,6 @@
 
 namespace App\Models\Ai;
 
-use App\Models\Workspaces\Workspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -37,14 +36,6 @@ class WorkspaceModelSettings extends Model
     {
         return self::query()->where('workspace_id', $workspaceId)->first()
             ?? new self(['workspace_id' => $workspaceId]);
-    }
-
-    /**
-     * @return BelongsTo<Workspace, $this>
-     */
-    public function workspace(): BelongsTo
-    {
-        return $this->belongsTo(Workspace::class);
     }
 
     /**

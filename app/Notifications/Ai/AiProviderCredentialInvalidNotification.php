@@ -2,14 +2,15 @@
 
 namespace App\Notifications\Ai;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Ai\AiProviderCredential;
+use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;
 
 class AiProviderCredentialInvalidNotification extends AppNotification
 {
-    public function __construct(AiProviderCredential $credential, string $label)
+    public function __construct(AiProviderCredential $credential, Workspace $workspace, string $label)
     {
         $whose = $credential->scope === ConnectorCredentialScope::Personal ? 'Your personal' : 'The workspace\'s';
         $name = $credential->name ? " \"{$credential->name}\"" : '';
@@ -27,7 +28,7 @@ class AiProviderCredentialInvalidNotification extends AppNotification
             ];
 
         parent::__construct(
-            workspace: $credential->workspace,
+            workspace: $workspace,
             type: NotificationType::AiProviderCredentialInvalid,
             title: $title,
             body: $body,

@@ -16,10 +16,10 @@ use App\Models\Billing\Plan;
 use App\Models\Templates\AgentTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
+use App\Services\Agents\AgentModels;
 use App\Services\Agents\JudgeModel;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Audio;
 use Laravel\Passport\Passport;
@@ -195,10 +195,10 @@ it('stops grading on a grader model the plan no longer includes', function () {
 
 it('grades with the agent\'s own model when the grader model has no route left, not with its slug as a model id', function () {
     $agent = Agent::factory()->forWorkspace($this->workspace)->create(['provider' => 'anthropic', 'model' => 'claude-own']);
-    $resolver = app(ModelCatalogResolver::class);
+    $agentModels = app(AgentModels::class);
 
-    expect($resolver->forJudging($agent, 'old-model'))->toBe(['anthropic', 'claude-own'])
-        ->and($resolver->forJudging($agent, 'some-raw-model-id'))->toBe(['anthropic', 'some-raw-model-id']);
+    expect($agentModels->forJudging($agent, 'old-model'))->toBe(['anthropic', 'claude-own'])
+        ->and($agentModels->forJudging($agent, 'some-raw-model-id'))->toBe(['anthropic', 'some-raw-model-id']);
 });
 
 /* ---------------------------------------- the agent builder's other calls */

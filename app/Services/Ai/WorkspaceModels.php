@@ -2,18 +2,15 @@
 
 namespace App\Services\Ai;
 
-use App\Exceptions\ModelNotOnPlanException;
+use App\Contracts\Ai\PlanGate;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\WorkspaceModelSettings;
-use App\Models\Billing\Plan;
-use App\Models\Workspaces\Workspace;
 
 /**
  * A workspace's default model and what it may pick, as every place that picks
  * or validates a model needs them. A model is allowed when the workspace's
  * admin has not narrowed the list to exclude it (see `WorkspaceModelSettings`)
- * and, if the model is limited to a plan, the workspace's plan is at least that
- * high (see `Plan::reaches()`).
+ * and the workspace's plan includes it (see `PlanGate`).
  *
  * Picking is checked by the `AllowedModel` rule; running is checked again by
  * `ensurePlanAllows()`, so a workspace that downgrades loses a model it can no
@@ -21,6 +18,8 @@ use App\Models\Workspaces\Workspace;
  */
 class WorkspaceModels
 {
+    public function __construct(private readonly PlanGate $plans) {}
+
     /**
      * The workspace's default model, when it has one that is still usable
      * (active, public and allowed).
@@ -54,30 +53,13 @@ class WorkspaceModels
     }
 
     /**
-     * Whether the workspace's plan reaches the model's minimum plan.
+     * Whether the workspace's plan includes the model.
      */
     public function planAllows(string $workspaceId, string $modelCatalogId): bool
     {
-        $model = ModelCatalog::query()->with('minPlan')->find($modelCatalogId);
+        $model = ModelCatalog::query()->find($modelCatalogId);
 
-        return $model === null || $this->planAllowsModel(self::planFor($workspaceId), $model);
-    }
-
-    /**
-     * Whether `$plan` (the workspace's current plan, null when it has none)
-     * may use `$model`.
-     */
-    public function planAllowsModel(?Plan $plan, ModelCatalog $model): bool
-    {
-        $minimum = $this->requiredPlanFor($model);
-
-        if ($minimum === null) {
-            return true;
-        }
-
-        return $plan === null
-            ? $minimum->creditsMonthly() <= 0
-            : $plan->reaches($minimum);
+        return $model === null || $this->plans->allows($workspaceId, $model);
     }
 
     /**
@@ -86,57 +68,17 @@ class WorkspaceModels
      * rather than pick one. Internal entries (the platform's own helpers) and
      * slugs that match no catalog entry (raw provider model ids) are not
      * limited by plan.
-     *
-     * @throws ModelNotOnPlanException
      */
     public function ensurePlanAllows(string $workspaceId, ModelCatalog|string|null $model): void
     {
         $model = is_string($model)
-            ? ModelCatalog::query()->with('minPlan')->where('slug', $model)->first()
+            ? ModelCatalog::query()->where('slug', $model)->first()
             : $model;
 
         if ($model === null || $model->is_internal) {
             return;
         }
 
-        $plan = self::planFor($workspaceId);
-
-        if (! $this->planAllowsModel($plan, $model)) {
-            throw new ModelNotOnPlanException($model, $this->requiredPlanFor($model));
-        }
-    }
-
-    /**
-     * The cheapest plan allowed to use `$model`: its own minimum plan, else
-     * its cost tier's (`billing.model_access.min_plan_by_cost_tier`), else
-     * null when every plan may use it.
-     */
-    public function requiredPlanFor(ModelCatalog $model): ?Plan
-    {
-        return $model->minPlan ?? $this->minimumPlanForCostTier($model->cost_tier);
-    }
-
-    /**
-     * The cheapest plan allowed a model of this cost tier, or null when the
-     * tier is open to every plan (or its configured plan does not exist).
-     */
-    public function minimumPlanForCostTier(?int $costTier): ?Plan
-    {
-        $slug = config("billing.model_access.min_plan_by_cost_tier.{$costTier}");
-
-        if (! is_string($slug) || $slug === '') {
-            return null;
-        }
-
-        return once(fn (): ?Plan => Plan::query()->where('slug', $slug)->first());
-    }
-
-    /**
-     * The plan that applies to the workspace right now, or null when it has
-     * none.
-     */
-    public static function planFor(string $workspaceId): ?Plan
-    {
-        return Workspace::query()->find($workspaceId)?->currentPlan();
+        $this->plans->ensureAllows($workspaceId, $model);
     }
 }

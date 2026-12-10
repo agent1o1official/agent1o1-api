@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Ai;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Actions\Ai\StoreAiProviderCredentialAction;
 use App\Enums\Ai\AiProviderAuthMethod;
 use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\AuditAction;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -104,7 +104,6 @@ class AiProviderCredentialController extends Controller
 
         $credentials = $workspace->aiProviderCredentials()
             ->visibleTo($request->user())
-            ->with('workspace.aiKeyPolicy')
             ->orderBy('execution_provider')
             ->orderBy('created_at')
             ->get();

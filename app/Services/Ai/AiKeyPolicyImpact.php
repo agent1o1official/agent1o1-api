@@ -2,8 +2,8 @@
 
 namespace App\Services\Ai;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Ai\PlatformKeyUsage;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Agents\Agent;
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\WorkspaceAiKeyPolicy;

@@ -2,8 +2,8 @@
 
 namespace App\Models\Connectors;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
-use App\Models\Concerns\HasScopedVisibility;
+use Agent1o1\Toolbox\Credentials\Concerns\HasScopedVisibility;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Connectors\ConnectorCredentialFactory;

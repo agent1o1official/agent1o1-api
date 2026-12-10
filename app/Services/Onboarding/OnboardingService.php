@@ -2,8 +2,8 @@
 
 namespace App\Services\Onboarding;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Ai\AiProviderCredentialStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Onboarding\DiscoverySource;
 use App\Enums\Onboarding\JobRole;
 use App\Enums\Onboarding\OnboardingStep;

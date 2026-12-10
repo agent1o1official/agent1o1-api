@@ -77,11 +77,11 @@ it('shows a model on a paused provider as unavailable in the picker', function (
     $model = ModelCatalog::factory()->create(['slug' => 'gpt-x']);
     ModelRoute::factory()->forCatalog($model)->create(['execution_provider' => 'openai', 'execution_model_id' => 'gpt-x']);
 
-    expect(WorkspaceModelView::platform()->describe($model->load(['routes', 'minPlan']))['is_available'])->toBeTrue();
+    expect(WorkspaceModelView::platform()->describe($model->load('routes'))['is_available'])->toBeTrue();
 
     pauseProvider('openai');
 
-    expect(WorkspaceModelView::platform()->describe($model->load(['routes', 'minPlan']))['is_available'])->toBeFalse();
+    expect(WorkspaceModelView::platform()->describe($model->load('routes'))['is_available'])->toBeFalse();
 });
 
 it('answers a real request for a paused model with a 503 and a clear message', function () {

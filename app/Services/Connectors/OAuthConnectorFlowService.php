@@ -2,11 +2,11 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Http\BodyFormat;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Integrations\OAuth\OAuthTokenClient;
 use App\Authorization\WorkspaceContext;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Permission;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;

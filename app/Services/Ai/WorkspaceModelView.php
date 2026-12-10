@@ -16,6 +16,7 @@ use App\Services\Ai\Access\SeatContextRepository;
 use App\Services\Ai\Access\SourceId;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Billing\CreditMeter;
+use App\Services\Billing\ModelPlanGate;
 
 /**
  * How the catalog looks from one member's seat in one workspace: whether a
@@ -38,7 +39,7 @@ class WorkspaceModelView
         private readonly PlatformKeyUsage $platformUsage,
         private readonly ?WorkspaceModelSettings $settings,
         private readonly CreditMeter $meter,
-        private readonly WorkspaceModels $models,
+        private readonly ModelPlanGate $plans,
         private readonly bool $limitedByPlan = false,
         private readonly ?Plan $plan = null,
         private readonly ?SeatContext $seat = null,
@@ -57,9 +58,9 @@ class WorkspaceModelView
             $seat->platformUsage,
             WorkspaceModelSettings::forWorkspace($workspaceId),
             app(CreditMeter::class),
-            app(WorkspaceModels::class),
+            app(ModelPlanGate::class),
             limitedByPlan: true,
-            plan: WorkspaceModels::planFor($workspaceId),
+            plan: ModelPlanGate::planFor($workspaceId),
             seat: $seat,
             canChooseSource: $canChooseSource,
         );
@@ -76,7 +77,7 @@ class WorkspaceModelView
             ($seat = app(SeatContextRepository::class)->for($workspaceId, $userId))->platformUsage,
             null,
             app(CreditMeter::class),
-            app(WorkspaceModels::class),
+            app(ModelPlanGate::class),
             seat: $seat,
         );
     }
@@ -86,7 +87,7 @@ class WorkspaceModelView
      */
     public static function platform(): self
     {
-        return new self([], PlatformKeyUsage::Fallback, null, app(CreditMeter::class), app(WorkspaceModels::class));
+        return new self([], PlatformKeyUsage::Fallback, null, app(CreditMeter::class), app(ModelPlanGate::class));
     }
 
     /**
@@ -117,10 +118,10 @@ class WorkspaceModelView
             || ($platformAllowed && ModelCatalogResolver::providerIsConfigured($route->execution_provider)));
 
         $isAllowed = $this->settings?->allows($entry->id) ?? true;
-        // Same rule `WorkspaceModels` enforces on save and on run, cost-tier
+        // Same rule `ModelPlanGate` enforces on save and on run, cost-tier
         // fallback included, so the picker never offers a model that 422s.
-        $requiredPlan = $this->models->requiredPlanFor($entry);
-        $planBlocked = $this->limitedByPlan && ! $this->models->planAllowsModel($this->plan, $entry);
+        $requiredPlan = $this->plans->requiredPlanFor($entry);
+        $planBlocked = $this->limitedByPlan && ! $this->plans->planAllowsModel($this->plan, $entry);
 
         $connectable = $this->connectable($routes->pluck('execution_provider')->all());
 

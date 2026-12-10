@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Agents\Assistant\AssistantAgent;
 use App\Ai\Agents\Assistant\InboxClassifierAgent;
 use App\Ai\Agents\Assistant\ReplyDrafterAgent;
 use App\Enums\Assistant\AssistantInboxDraftStatus;
 use App\Enums\Assistant\AssistantInboxMessageStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Assistant\CheckInboxJob;
 use App\Models\Assistant\Assistant;

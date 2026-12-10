@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models\Concerns;
+namespace Agent1o1\Toolbox\Credentials\Concerns;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
-use App\Models\User;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -21,20 +21,20 @@ trait HasScopedVisibility
 {
     abstract protected function defaultGroupColumn(): string;
 
-    public function isVisibleTo(User $user): bool
+    public function isVisibleTo(Authenticatable $user): bool
     {
-        return $this->scope === ConnectorCredentialScope::Team || $this->created_by === $user->id;
+        return $this->scope === ConnectorCredentialScope::Team || $this->created_by === $user->getAuthIdentifier();
     }
 
     /**
      * @param  Builder<static>  $query
      * @return Builder<static>
      */
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    public function scopeVisibleTo(Builder $query, Authenticatable $user): Builder
     {
         return $query->where(fn ($q) => $q
             ->where('scope', ConnectorCredentialScope::Team->value)
-            ->orWhere('created_by', $user->id));
+            ->orWhere('created_by', $user->getAuthIdentifier()));
     }
 
     /**

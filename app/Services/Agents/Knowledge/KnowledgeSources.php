@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents\Knowledge;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Agents\KnowledgeSourceStatus;
 use App\Enums\Agents\KnowledgeSourceType;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Jobs\Agents\SyncKnowledgeSourceJob;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\ConnectorCredential;

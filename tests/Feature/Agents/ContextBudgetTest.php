@@ -7,7 +7,7 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Ai\ModelCatalog;
 use App\Models\User;
-use App\Services\Ai\ModelCatalogResolver;
+use App\Services\Agents\AgentModels;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Messages\AssistantMessage;
 
@@ -75,8 +75,8 @@ it('reads the context window from the agent\'s catalog entry, and nothing for a 
     $catalogAgent = Agent::factory()->forWorkspace($this->workspace)->create(['model_catalog_id' => $catalog->id]);
     $rawAgent = Agent::factory()->forWorkspace($this->workspace)->create(['model_catalog_id' => null]);
 
-    $resolver = app(ModelCatalogResolver::class);
+    $agentModels = app(AgentModels::class);
 
-    expect($resolver->contextWindowFor($catalogAgent))->toBe(200_000)
-        ->and($resolver->contextWindowFor($rawAgent))->toBeNull();
+    expect($agentModels->contextWindow($catalogAgent))->toBe(200_000)
+        ->and($agentModels->contextWindow($rawAgent))->toBeNull();
 });

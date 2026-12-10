@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Models\Assistant\Assistant;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;

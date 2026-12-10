@@ -4,9 +4,11 @@ namespace App\Http\Resources\Api\SuperAdmin\V1\Models;
 
 use App\Models\Ai\ModelCatalog;
 use App\Models\Ai\ModelRoute;
+use App\Models\Billing\Plan;
 use App\Services\Ai\Access\CatalogIndex;
 use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\Operations\ModelRouteDescriber;
+use App\Services\Billing\ModelPlanGate;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -21,6 +23,24 @@ use Illuminate\Support\Collection;
  */
 class SuperAdminModelResource extends JsonResource
 {
+    /**
+     * The plans a list of models is limited to, keyed by id and loaded once for
+     * the whole list; without them each model looks its own plan up.
+     *
+     * @var Collection<string, Plan>|null
+     */
+    private ?Collection $plans = null;
+
+    /**
+     * @param  Collection<string, Plan>  $plans
+     */
+    public function withPlans(Collection $plans): static
+    {
+        $this->plans = $plans;
+
+        return $this;
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -44,11 +64,11 @@ class SuperAdminModelResource extends JsonResource
             'status' => $this->status(),
             'retires_at' => $this->retires_at,
             'replacement_slug' => $this->replacement_slug,
-            'min_plan' => $this->whenLoaded('minPlan', fn () => $this->minPlan === null ? null : [
-                'id' => $this->minPlan->id,
-                'slug' => $this->minPlan->slug,
-                'name' => $this->minPlan->name,
-            ]),
+            'min_plan' => ($minPlan = $this->minPlan()) === null ? null : [
+                'id' => $minPlan->id,
+                'slug' => $minPlan->slug,
+                'name' => $minPlan->name,
+            ],
             'routes' => $this->whenLoaded('routes', fn () => $this->routes
                 ->map(fn (ModelRoute $route): array => $describer->describe($route, $this->brand))
                 ->values()
@@ -60,6 +80,11 @@ class SuperAdminModelResource extends JsonResource
             'runnable' => $this->whenLoaded('routes', fn (): string => $this->runnable()),
             'created_at' => $this->created_at,
         ];
+    }
+
+    private function minPlan(): ?Plan
+    {
+        return $this->plans?->get((string) $this->min_plan_id) ?? app(ModelPlanGate::class)->minimumPlanOf($this->resource);
     }
 
     /**

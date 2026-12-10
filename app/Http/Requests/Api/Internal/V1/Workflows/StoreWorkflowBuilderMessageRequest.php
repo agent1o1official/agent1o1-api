@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Enums\Workflows\BuilderMessageMode;
 use App\Http\Requests\Concerns\PicksModel;
 use App\Http\Requests\Concerns\ValidatesMessageAttachments;

@@ -5,7 +5,6 @@ namespace App\Services\Agents;
 use App\Models\Agents\Agent;
 use App\Services\Ai\Access\SourcePreference;
 use App\Services\Ai\ByokProviderRegistrar;
-use App\Services\Ai\ModelCatalogResolver;
 use App\Services\Ai\WorkspaceModels;
 
 /**
@@ -17,12 +16,12 @@ use App\Services\Ai\WorkspaceModels;
  * (`Agent::model_source`) says, as its turns are. Either way the workspace's
  * plan is checked first, like `AgentRunner` does for the agent itself, so a
  * workspace that downgrades stops grading on a model it can no longer use.
- * See `ModelCatalogResolver::forJudging()` for how the grader model resolves.
+ * See `AgentModels::forJudging()` for how the grader model resolves.
  */
 class JudgeModel
 {
     public function __construct(
-        private readonly ModelCatalogResolver $modelCatalog,
+        private readonly AgentModels $agentModels,
         private readonly ByokProviderRegistrar $byok,
         private readonly WorkspaceModels $workspaceModels,
     ) {}
@@ -36,7 +35,7 @@ class JudgeModel
 
         $this->workspaceModels->ensurePlanAllows($workspaceId, $judgeModel ?? $agent->modelCatalog);
 
-        [$provider, $model] = $this->modelCatalog->forJudging($agent, $judgeModel);
+        [$provider, $model] = $this->agentModels->forJudging($agent, $judgeModel);
 
         // The agent's own source choice belongs to the agent's own model.
         $preference = $judgeModel === null ? SourcePreference::fromArray($agent->model_source) : null;

@@ -2,8 +2,8 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use Illuminate\Support\Collection;

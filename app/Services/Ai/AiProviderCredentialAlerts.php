@@ -2,8 +2,10 @@
 
 namespace App\Services\Ai;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Models\Ai\AiProviderCredential;
+use App\Models\User;
+use App\Models\Workspaces\Workspace;
 use App\Notifications\Ai\AiProviderCredentialInvalidNotification;
 use App\Services\Notifications\NotificationDispatcher;
 
@@ -21,17 +23,19 @@ class AiProviderCredentialAlerts
 
     public function stoppedWorking(AiProviderCredential $credential): void
     {
-        $credential->loadMissing(['workspace', 'creator']);
+        $workspace = Workspace::query()->findOrFail($credential->workspace_id);
+        $creator = $credential->created_by === null ? null : User::query()->find($credential->created_by);
 
         $recipients = $credential->scope === ConnectorCredentialScope::Personal
-            ? collect([$credential->creator])->filter()
-            : $this->notifications->ownersAndAdmins($credential->workspace)
-                ->push($credential->creator)
+            ? collect([$creator])->filter()
+            : $this->notifications->ownersAndAdmins($workspace)
+                ->push($creator)
                 ->filter()
                 ->unique('id');
 
         $this->notifications->dispatch($recipients, new AiProviderCredentialInvalidNotification(
             $credential,
+            $workspace,
             $this->checker->label($credential->execution_provider),
         ));
     }

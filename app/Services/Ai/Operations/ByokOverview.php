@@ -6,6 +6,7 @@ use App\Enums\Ai\AiProviderCredentialStatus;
 use App\Enums\Ai\PlatformKeyUsage;
 use App\Models\Ai\AiProviderCredential;
 use App\Models\Ai\WorkspaceAiKeyPolicy;
+use App\Models\Workspaces\Workspace;
 
 /**
  * How workspaces are using their own keys, for an operator: how many keys
@@ -42,16 +43,18 @@ class ByokOverview
             ];
         })->sortBy('provider')->values()->all();
 
-        $rejected = AiProviderCredential::query()
-            ->with('workspace:id,name')
+        $rejectedKeys = AiProviderCredential::query()
             ->where('validation_status', AiProviderCredentialStatus::Invalid->value)
             ->latest('last_validated_at')
             ->limit(self::MAX_REJECTED_LISTED)
-            ->get()
+            ->get();
+        $workspaceNames = Workspace::query()->whereIn('id', $rejectedKeys->pluck('workspace_id')->unique())->pluck('name', 'id');
+
+        $rejected = $rejectedKeys
             ->map(fn (AiProviderCredential $credential): array => [
                 'id' => $credential->id,
                 'workspace_id' => $credential->workspace_id,
-                'workspace' => $credential->workspace?->name,
+                'workspace' => $workspaceNames->get($credential->workspace_id),
                 'provider' => $credential->execution_provider,
                 'scope' => $credential->scope->value,
                 'key_hint' => $credential->key_hint,

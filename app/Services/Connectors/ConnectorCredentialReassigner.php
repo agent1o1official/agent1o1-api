@@ -2,7 +2,7 @@
 
 namespace App\Services\Connectors;
 
-use App\Enums\Connectors\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Models\Agents\AgentToolBinding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\ConnectorCredential;

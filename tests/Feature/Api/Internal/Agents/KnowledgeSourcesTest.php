@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Enums\Agents\KnowledgeSourceStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;

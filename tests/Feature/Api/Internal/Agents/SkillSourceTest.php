@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Enums\Agents\SkillSourceStatus;
-use App\Enums\Connectors\ConnectorCredentialScope;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Agents\SyncSkillSourceJob;
 use App\Models\Agents\Agent;

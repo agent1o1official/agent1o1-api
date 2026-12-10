@@ -35,7 +35,7 @@ class SuperAdminModelLifecycleController extends Controller
             $request->validated('reason'),
         );
 
-        return ApiResponse::success((new SuperAdminModelResource($model->load(['routes', 'minPlan'])))->resolve($request), 'Retirement announced.');
+        return ApiResponse::success((new SuperAdminModelResource($model->load('routes')))->resolve($request), 'Retirement announced.');
     }
 
     public function retire(RetireModelRequest $request, ModelCatalog $model)
@@ -54,6 +54,6 @@ class SuperAdminModelLifecycleController extends Controller
     {
         $model = $this->lifecycle->restore($request->user('super-admin'), $model, $request->validated('reason'));
 
-        return ApiResponse::success((new SuperAdminModelResource($model->load(['routes', 'minPlan'])))->resolve($request), 'Model restored.');
+        return ApiResponse::success((new SuperAdminModelResource($model->load('routes')))->resolve($request), 'Model restored.');
     }
 }

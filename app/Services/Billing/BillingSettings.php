@@ -2,6 +2,8 @@
 
 namespace App\Services\Billing;
 
+use App\Contracts\Ai\PriceEnforcementSetting;
+use App\Enums\Ai\PriceEnforcement;
 use App\Enums\Billing\BillingInterval;
 use App\Models\Billing\BillingSetting;
 use Illuminate\Support\Facades\Cache;
@@ -12,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
  * stays as the fallback so an install that never touches the admin keeps its
  * env-driven behaviour.
  */
-class BillingSettings
+class BillingSettings implements PriceEnforcementSetting
 {
     private const string CACHE_KEY = 'billing:settings';
 
@@ -80,6 +82,15 @@ class BillingSettings
         BillingSetting::query()->updateOrCreate(['key' => "intervals.{$interval->value}"], ['value' => $enabled]);
 
         Cache::forget(self::CACHE_KEY);
+    }
+
+    /**
+     * The Super Admin's override when one is stored, else
+     * `billing.price_enforcement`.
+     */
+    public function priceEnforcement(): ?PriceEnforcement
+    {
+        return PriceEnforcement::tryFrom((string) $this->get('price_enforcement'));
     }
 
     /**
