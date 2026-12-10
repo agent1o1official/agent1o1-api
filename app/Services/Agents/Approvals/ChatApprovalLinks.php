@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Models\Agents\AgentAction;
+use Agent1o1\Agents\Models\AgentAction;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
@@ -23,7 +23,7 @@ class ChatApprovalLinks
     /**
      * Slack Block Kit for an approval request.
      *
-     * @param  Collection<int, AgentAction>  $actions
+     * @param  Collection<int, covariant AgentAction>  $actions
      * @return list<array<string, mixed>>
      */
     public function slackBlocks(string $title, Collection $actions): array

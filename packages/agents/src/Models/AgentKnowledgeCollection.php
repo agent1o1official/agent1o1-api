@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models\Agents;
+namespace Agent1o1\Agents\Models;
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
+use Agent1o1\Toolbox\Support\AppModels;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -35,6 +36,6 @@ class AgentKnowledgeCollection extends Model
      */
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Agent::class);
+        return $this->belongsTo(AppModels::model(Agent::class));
     }
 }

@@ -168,7 +168,7 @@ class TargetRunStarter implements RunStarter
         $destination = $this->channelPosts->destinationFor($trigger, $agent);
 
         if ($destination !== null) {
-            return $this->channelPosts->start($trigger, $session, $destination, $this->messageFor($trigger, $payload))->id;
+            return $this->channelPosts->start($trigger, AgentSession::of($session), $destination, $this->messageFor($trigger, $payload))->id;
         }
 
         $this->sendAgentMessage->execute($session, $this->messageFor($trigger, $payload), $trigger->type->value);

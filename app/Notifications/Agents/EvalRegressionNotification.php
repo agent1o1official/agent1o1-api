@@ -4,13 +4,14 @@ namespace App\Notifications\Agents;
 
 use App\Enums\Notifications\NotificationType;
 use App\Models\Agents\AgentEvalRun;
+use App\Models\Agents\AgentEvalSuite;
 use App\Notifications\AppNotification;
 
 class EvalRegressionNotification extends AppNotification
 {
     public function __construct(AgentEvalRun $evalRun)
     {
-        $suite = $evalRun->suite;
+        $suite = AgentEvalSuite::of($evalRun->suite);
         $agent = $suite->agent;
         $total = $evalRun->passed + $evalRun->failed;
 

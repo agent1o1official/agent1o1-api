@@ -145,25 +145,25 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeBaseController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$chunks_count\.$#'
+			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$chunks_count\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$synced_at\.$#'
+			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$synced_at\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$title\.$#'
+			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$title\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Agents\\DocumentEmbedding\>\:\:map\(\) contains unresolvable type\.$#'
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Agent1o1\\Agents\\Models\\DocumentEmbedding\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
@@ -385,7 +385,7 @@ parameters:
 			path: app/Services/Account/AccountDeletionService.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:modelKeys\(\)\.$#'
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentAction\>\:\:modelKeys\(\)\.$#'
 			identifier: method.notFound
 			count: 1
 			path: app/Services/Agents/AgentRunner.php
@@ -553,13 +553,13 @@ parameters:
 			path: app/Services/Auth/Grants/SocialExchangeGrant.php
 
 		-
-			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Workflows\\Models\\WorkflowNode\|App\\Models\\Agents\\AgentToolBinding\>, Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Agents\\AgentToolBinding\> given\.$#'
+			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\|Agent1o1\\Workflows\\Models\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Connectors/ConnectorCredentialUsage.php
 
 		-
-			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Workflows\\Models\\WorkflowNode\|App\\Models\\Agents\\AgentToolBinding\>, Illuminate\\Database\\Eloquent\\Collection\<int, Agent1o1\\Workflows\\Models\\WorkflowNode\> given\.$#'
+			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\|Agent1o1\\Workflows\\Models\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, Agent1o1\\Workflows\\Models\\WorkflowNode\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Connectors/ConnectorCredentialUsage.php

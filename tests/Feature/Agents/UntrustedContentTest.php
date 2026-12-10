@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Agents\Models\AgentToolBinding;
 use Agent1o1\Toolbox\DataTransform\CallApiNode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Support\UntrustedContent;
@@ -9,7 +10,6 @@ use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolBinding;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Runs\Run;
 use App\Models\User;

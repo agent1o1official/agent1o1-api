@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools\History;
 
-use App\Models\Agents\Agent;
+use Agent1o1\Agents\Models\Agent;
 use App\Services\Agents\ConversationSearch;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Carbon;

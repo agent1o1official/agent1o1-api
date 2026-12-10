@@ -3,12 +3,12 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\EvalAssertionType;
+use Agent1o1\Agents\Models\Agent;
 use Agent1o1\Agents\Tools\Submissions\SubmitVerdictTool;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Support\ToolSubmission;
 use Agent1o1\Inference\Usage\TokenUsage;
 use App\Ai\Agents\Judges\EvalJudgeAgent;
-use App\Models\Agents\Agent;
 use Throwable;
 
 /**

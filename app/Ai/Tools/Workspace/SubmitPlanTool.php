@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\AgentSession;
 use App\Services\Agents\Approvals\PlanTracker;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;

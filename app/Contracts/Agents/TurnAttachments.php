@@ -2,9 +2,10 @@
 
 namespace App\Contracts\Agents;
 
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Laravel\Ai\Files\Document;
 use Laravel\Ai\Files\Image;
@@ -30,6 +31,14 @@ interface TurnAttachments
      * @return list<Image|Document>
      */
     public function forPrompt(array $ids): array;
+
+    /**
+     * Loads these earlier messages' attachments in one query, ahead of
+     * `forMessage()` and `tokensFor()` for each.
+     *
+     * @param  Collection<int, AgentMessage>  $messages
+     */
+    public function preload(Collection $messages): void;
 
     /**
      * An earlier message's attachments, as the model reads them, for replaying

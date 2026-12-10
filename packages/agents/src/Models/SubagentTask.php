@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Models\Agents;
+namespace Agent1o1\Agents\Models;
 
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
+use Agent1o1\Toolbox\Support\AppModels;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -66,7 +67,7 @@ class SubagentTask extends Model
      */
     public function agent(): BelongsTo
     {
-        return $this->belongsTo(Agent::class);
+        return $this->belongsTo(AppModels::model(Agent::class));
     }
 
     /**
@@ -74,7 +75,7 @@ class SubagentTask extends Model
      */
     public function parentSession(): BelongsTo
     {
-        return $this->belongsTo(AgentSession::class, 'parent_session_id');
+        return $this->belongsTo(AppModels::model(AgentSession::class), 'parent_session_id');
     }
 
     /**
@@ -82,6 +83,6 @@ class SubagentTask extends Model
      */
     public function session(): BelongsTo
     {
-        return $this->belongsTo(AgentSession::class, 'session_id');
+        return $this->belongsTo(AppModels::model(AgentSession::class), 'session_id');
     }
 }

@@ -4,9 +4,9 @@ namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\Channel;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
 use App\Services\Agents\Approvals\ActionContext;
 use App\Services\Agents\Approvals\ActionGate;
 use App\Services\Agents\Approvals\ActionGuard;

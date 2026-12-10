@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Agents;
 
-use App\Models\Agents\AgentEvalRun;
+use Agent1o1\Agents\Models\AgentEvalRun;
 use App\Services\Agents\EvalRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;

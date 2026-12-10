@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents;
 
-use App\Models\Agents\Agent;
+use Agent1o1\Agents\Models\Agent;
 
 /**
  * The per-agent sampling options handed to the provider: `temperature`

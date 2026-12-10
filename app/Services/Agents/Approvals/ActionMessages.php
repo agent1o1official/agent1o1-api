@@ -4,7 +4,7 @@ namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\AgentActionStatus;
-use App\Models\Agents\AgentAction;
+use Agent1o1\Agents\Models\AgentAction;
 
 /**
  * What the model is told when a call didn't simply run. Worded so it

@@ -9,9 +9,9 @@ use Agent1o1\Agents\Enums\ActionVerdict;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentPlanStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Models\AgentAction;
+use Agent1o1\Agents\Models\AgentPlan;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentPlan;
 use Illuminate\Support\Str;
 
 /**

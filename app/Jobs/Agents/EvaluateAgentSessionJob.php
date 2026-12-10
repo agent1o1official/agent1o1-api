@@ -2,9 +2,9 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\AgentSessionEvaluation;
 use App\Listeners\Agents\ScheduleSessionEvaluation;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentSessionEvaluation;
 use App\Services\Agents\SessionEvaluator;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

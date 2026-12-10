@@ -2,10 +2,10 @@
 
 namespace App\Actions\Artifacts;
 
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use App\Enums\Artifacts\ArtifactGeneralAccess;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
 use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantSession;

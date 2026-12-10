@@ -2,14 +2,17 @@
 
 namespace App\Services\Artifacts;
 
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Runtime\ContextBudget;
 use App\Contracts\Agents\TurnAttachments;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
+use App\Models\Agents\AgentMessage as AppAgentMessage;
+use App\Models\Agents\AgentSession as AppAgentSession;
 use App\Models\Artifacts\Artifact;
 use App\Models\Runs\Run as AppRun;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 
@@ -23,6 +26,9 @@ class AgentTurnAttachments implements TurnAttachments
 
     public function store(AgentSession $session, Run $run, AgentMessage $message, array $files): array
     {
+        $session = AppAgentSession::of($session);
+        $message = AppAgentMessage::of($message);
+
         return array_map(fn (UploadedFile $file): string => $this->storeArtifact->execute(
             workspace: $session->workspace,
             filename: $file->getClientOriginalName(),
@@ -50,9 +56,18 @@ class AgentTurnAttachments implements TurnAttachments
             ->all();
     }
 
+    public function preload(Collection $messages): void
+    {
+        $attachments = Artifact::query()->whereIn('agent_message_id', $messages->modelKeys())->get()->groupBy('agent_message_id');
+
+        foreach ($messages as $message) {
+            $message->setRelation('attachments', $attachments->get($message->id) ?? new Collection);
+        }
+    }
+
     public function forMessage(AgentMessage $message): array
     {
-        return $message->attachments
+        return AppAgentMessage::of($message)->attachments
             ->map(fn (Artifact $artifact) => $artifact->toPromptAttachment())
             ->values()
             ->all();
@@ -60,7 +75,7 @@ class AgentTurnAttachments implements TurnAttachments
 
     public function tokensFor(AgentMessage $message): int
     {
-        return $message->attachments->sum(fn (Artifact $artifact): int => $this->tokens($artifact));
+        return AppAgentMessage::of($message)->attachments->sum(fn (Artifact $artifact): int => $this->tokens($artifact));
     }
 
     public function names(string $runId, string $sessionId): string

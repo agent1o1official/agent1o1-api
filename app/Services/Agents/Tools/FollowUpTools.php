@@ -6,6 +6,8 @@ use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentSession;
 use App\Services\Agents\AgentFollowUps;
 
 /**
@@ -26,11 +28,11 @@ class FollowUpTools implements ToolGroup
             return [];
         }
 
-        $agent = $scope->agent;
+        $agent = Agent::of($scope->agent);
         $userId = $scope->run->triggered_by;
 
         return [
-            (new ScheduleFollowUpTool($agent, $scope->session, $this->followUps, $userId))
+            (new ScheduleFollowUpTool($agent, AgentSession::of($scope->session), $this->followUps, $userId))
                 ->guardedBy($scope->guard(ScheduleFollowUpTool::NAME, ActionToolKind::Builtin)),
             new ListFollowUpsTool($agent, $this->followUps, $userId),
             new CancelFollowUpTool($agent, $this->followUps, $userId),

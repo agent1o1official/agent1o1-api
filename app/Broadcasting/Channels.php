@@ -2,7 +2,7 @@
 
 namespace App\Broadcasting;
 
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\AgentSession;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantSession;
 use App\Models\Runs\Run;

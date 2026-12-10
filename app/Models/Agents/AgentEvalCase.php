@@ -2,46 +2,21 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Models\AgentEvalCase as BaseAgentEvalCase;
 use Database\Factories\Agents\AgentEvalCaseFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/**
- * One prompt and the expectations its answer must satisfy. `assertions` is a
- * list of `{type, value}` pairs: see `EvalAssertionType`.
- */
-#[Fillable(['agent_eval_suite_id', 'name', 'input', 'assertions', 'sort_order'])]
-class AgentEvalCase extends Model
+class AgentEvalCase extends BaseAgentEvalCase
 {
     /** @use HasFactory<AgentEvalCaseFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
-     * @var array<string, mixed>
+     * The app's own AgentEvalCase for one the agents package hands over, which is
+     * always this model already (see `AppModels::useModel()`).
      */
-    protected $attributes = [
-        'sort_order' => 0,
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function of(BaseAgentEvalCase $agentEvalCase): self
     {
-        return [
-            'assertions' => 'array',
-            'sort_order' => 'integer',
-        ];
-    }
-
-    /**
-     * @return BelongsTo<AgentEvalSuite, $this>
-     */
-    public function suite(): BelongsTo
-    {
-        return $this->belongsTo(AgentEvalSuite::class, 'agent_eval_suite_id');
+        return $agentEvalCase instanceof self ? $agentEvalCase : self::query()->findOrFail($agentEvalCase->getKey());
     }
 }

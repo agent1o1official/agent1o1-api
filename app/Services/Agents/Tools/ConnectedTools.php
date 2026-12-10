@@ -3,13 +3,14 @@
 namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Models\AgentToolBinding;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
-use App\Models\Agents\AgentToolBinding;
+use App\Models\Agents\Agent as AppAgent;
 use App\Models\Workflows\Workflow;
 use App\Services\Workflows\NodeCatalog;
 
@@ -38,7 +39,7 @@ class ConnectedTools implements ToolGroup
             ->map(fn (AgentToolBinding $binding) => (new NodeTool($this->nodes->resolve($binding->node_type), $binding, $scope->run))
                 ->guardedBy($scope->guard($binding->node_type, ActionToolKind::Node, $binding->approval_policy)));
 
-        $workflowTools = $scope->agent->workflows()
+        $workflowTools = AppAgent::of($scope->agent)->workflows()
             ->with('currentVersion')
             ->get()
             ->map(function (Workflow $workflow) use ($scope): WorkflowTool {

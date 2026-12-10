@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Models\AgentToolBinding;
 use Agent1o1\Toolbox\DataTransform\CallApiNode;
 use Agent1o1\Toolbox\DataTransform\RunCodeNode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Workflows\FlowLogic\RouterNode;
 use App\Ai\Tools\Workspace\NodeTool;
-use App\Models\Agents\AgentToolBinding;
 use App\Models\Runs\Run;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\Support\Facades\Http;

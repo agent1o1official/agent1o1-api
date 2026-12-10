@@ -2,7 +2,7 @@
 
 namespace App\Events\Agents;
 
-use App\Models\Agents\AgentEvalRun;
+use Agent1o1\Agents\Models\AgentEvalRun;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**

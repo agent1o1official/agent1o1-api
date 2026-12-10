@@ -3,9 +3,9 @@
 namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Enums\AgentPlanStatus;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentPlan;
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\AgentAction;
+use Agent1o1\Agents\Models\AgentPlan;
+use Agent1o1\Agents\Models\AgentSession;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 

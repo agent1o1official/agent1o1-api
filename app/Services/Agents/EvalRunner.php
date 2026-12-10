@@ -5,15 +5,15 @@ namespace App\Services\Agents;
 use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\EvalRunStatus;
 use Agent1o1\Agents\Enums\EvalRunTrigger;
+use Agent1o1\Agents\Models\AgentEvalCase;
+use Agent1o1\Agents\Models\AgentEvalCaseResult;
+use Agent1o1\Agents\Models\AgentEvalRun;
+use Agent1o1\Agents\Models\AgentEvalSuite;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Usage\ResponseUsage;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Events\Agents\EvalRegressed;
 use App\Jobs\Agents\RunAgentEvalJob;
-use App\Models\Agents\AgentEvalCase;
-use App\Models\Agents\AgentEvalCaseResult;
-use App\Models\Agents\AgentEvalRun;
-use App\Models\Agents\AgentEvalSuite;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Throwable;
 
@@ -89,7 +89,7 @@ class EvalRunner
         $run = null;
 
         try {
-            $run = $this->openRun($evalRun, $suite, $evalRun->triggeredBy);
+            $run = $this->openRun($evalRun, $suite, $evalRun->triggered_by);
 
             [$passed, $failed] = $this->gradeCases($suite, $evalRun, $run);
 
@@ -223,13 +223,13 @@ class EvalRunner
         return ResponseUsage::combine($total, $extra);
     }
 
-    private function openRun(AgentEvalRun $evalRun, AgentEvalSuite $suite, ?Authenticatable $triggeredBy): Run
+    private function openRun(AgentEvalRun $evalRun, AgentEvalSuite $suite, ?string $triggeredBy): Run
     {
         return $evalRun->runs()->create([
             'workspace_id' => $suite->workspace_id,
             'trigger_type' => 'eval',
             'input' => ['suite_id' => $suite->id],
-            'triggered_by' => $triggeredBy?->getAuthIdentifier(),
+            'triggered_by' => $triggeredBy,
         ])->markRunning();
     }
 }

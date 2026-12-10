@@ -3,6 +3,7 @@
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
+use Agent1o1\Agents\Models\SubagentTask;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
@@ -18,7 +19,6 @@ use App\Jobs\Triggers\FireTriggerEvent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentTask;
 use App\Models\Auth\ApiKey;
 use App\Models\Triggers\Trigger;
 use App\Models\User;

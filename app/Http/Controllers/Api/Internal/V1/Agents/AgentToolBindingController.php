@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\Models\AgentToolBinding;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -10,7 +11,6 @@ use App\Http\Requests\Api\Internal\V1\Agents\UpdateAgentToolBindingRequest;
 use App\Http\Resources\Api\Internal\V1\Agents\AgentToolBindingResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolBinding;
 use App\Models\Workspaces\Workspace;
 
 class AgentToolBindingController extends Controller

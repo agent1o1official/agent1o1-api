@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\KnowledgeBase;
 
+use Agent1o1\Agents\Models\AgentKnowledgeCollection;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\KnowledgeBase\IngestKnowledgeRequest;
@@ -10,7 +11,6 @@ use App\Http\Requests\Api\Internal\V1\KnowledgeBase\SearchKnowledgeRequest;
 use App\Http\Resources\Api\Internal\V1\KnowledgeBase\DocumentEmbeddingResource;
 use App\Http\Responses\ApiResponse;
 use App\Jobs\Knowledge\IngestKnowledgeJob;
-use App\Models\Agents\AgentKnowledgeCollection;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;

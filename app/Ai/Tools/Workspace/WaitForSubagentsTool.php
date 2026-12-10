@@ -3,8 +3,8 @@
 namespace App\Ai\Tools\Workspace;
 
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentTask;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\SubagentTask;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Collection;
 use Laravel\Ai\Contracts\Tool;

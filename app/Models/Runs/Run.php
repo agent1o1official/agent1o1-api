@@ -71,13 +71,15 @@ class Run extends BaseRun
      */
     public function owningAgent(): ?Agent
     {
-        return match (true) {
+        $agent = match (true) {
             $this->runnable instanceof AgentEvalRun => $this->runnable->suite?->agent,
             $this->runnable instanceof AgentSession,
             $this->runnable instanceof ReflectionRun,
             $this->runnable instanceof AgentSessionEvaluation => $this->runnable->agent,
             default => null,
         };
+
+        return $agent !== null ? Agent::of($agent) : null;
     }
 
     /**

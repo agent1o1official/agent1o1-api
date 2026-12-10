@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Agents;
 
-use App\Models\Agents\KnowledgeSource;
+use Agent1o1\Agents\Models\KnowledgeSource;
 use App\Services\Agents\Knowledge\KnowledgeSync;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;

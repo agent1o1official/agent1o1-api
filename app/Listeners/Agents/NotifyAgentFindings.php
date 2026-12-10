@@ -5,6 +5,11 @@ namespace App\Listeners\Agents;
 use App\Events\Agents\EvalRegressed;
 use App\Events\Agents\ReflectionReportReady;
 use App\Events\Agents\SessionNeedsAttention;
+use App\Models\Agents\Agent;
+use App\Models\Agents\AgentEvalRun;
+use App\Models\Agents\AgentEvalSuite;
+use App\Models\Agents\AgentSessionEvaluation;
+use App\Models\Agents\ReflectionRun;
 use App\Notifications\Agents\EvalRegressionNotification;
 use App\Notifications\Agents\ReflectionReportNotification;
 use App\Notifications\Agents\SessionEvaluationNotifyNotification;
@@ -21,25 +26,31 @@ class NotifyAgentFindings
 
     public function handleSessionNeedsAttention(SessionNeedsAttention $event): void
     {
+        $evaluation = AgentSessionEvaluation::of($event->evaluation);
+
         $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($event->evaluation->workspace),
-            new SessionEvaluationNotifyNotification($event->evaluation),
+            $this->notifications->ownersAndAdmins($evaluation->workspace),
+            new SessionEvaluationNotifyNotification($evaluation),
         );
     }
 
     public function handleEvalRegressed(EvalRegressed $event): void
     {
+        $evalRun = AgentEvalRun::of($event->evalRun);
+
         $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($event->evalRun->suite->workspace),
-            new EvalRegressionNotification($event->evalRun),
+            $this->notifications->ownersAndAdmins(AgentEvalSuite::of($evalRun->suite)->workspace),
+            new EvalRegressionNotification($evalRun),
         );
     }
 
     public function handleReflectionReportReady(ReflectionReportReady $event): void
     {
+        $reflectionRun = ReflectionRun::of($event->reflectionRun);
+
         $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($event->reflectionRun->agent->workspace),
-            new ReflectionReportNotification($event->reflectionRun),
+            $this->notifications->ownersAndAdmins(Agent::of($reflectionRun->agent)->workspace),
+            new ReflectionReportNotification($reflectionRun),
         );
     }
 }

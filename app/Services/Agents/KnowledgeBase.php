@@ -3,9 +3,9 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
+use Agent1o1\Agents\Models\DocumentEmbedding;
+use Agent1o1\Agents\Models\KnowledgeSource;
 use Agent1o1\Inference\ByokProviderRegistrar;
-use App\Models\Agents\DocumentEmbedding;
-use App\Models\Agents\KnowledgeSource;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

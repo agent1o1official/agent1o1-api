@@ -2,8 +2,8 @@
 
 namespace App\Actions\Agents;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentSession;
 use App\Services\Agents\AgentVersioner;
 use Illuminate\Contracts\Auth\Authenticatable;
 

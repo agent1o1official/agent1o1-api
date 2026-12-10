@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\Memory;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMemory;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMemory;
 use App\Services\Agents\SkillInjector;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;

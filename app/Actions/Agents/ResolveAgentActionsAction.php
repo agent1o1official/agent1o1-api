@@ -8,6 +8,7 @@ use Agent1o1\Agents\UserQuestions;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
 use App\Events\Agents\AgentActionsUpdated;
+use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionApprovers;
@@ -78,7 +79,7 @@ class ResolveAgentActionsAction
 
                 if (($decision['remember'] ?? false) && in_array($decision['decision'], ['approve', 'edit'], true) && $user !== null
                     && WorkspaceContext::resolveRole($action->workspace, $user)?->has(Permission::AgentManage)) {
-                    $this->trust->allowAlways($action->agent, $action->tool_name);
+                    $this->trust->allowAlways(Agent::of($action->agent), $action->tool_name);
                 }
 
                 $decided->push($action);

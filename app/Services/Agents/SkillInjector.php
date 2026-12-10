@@ -3,6 +3,9 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMemory;
+use Agent1o1\Agents\Models\Skill;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Tools\Memory\ForgetTool;
 use App\Ai\Tools\Memory\RecallMemoriesTool;
@@ -11,9 +14,6 @@ use App\Ai\Tools\Skills\CreateSkillTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
 use App\Contracts\Agents\MemberTimezone;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMemory;
-use App\Models\Agents\Skill;
 use Illuminate\Support\Facades\Log;
 
 /**

@@ -7,6 +7,7 @@ use App\Ai\Tools\Skills\CreateSkillTool;
 use App\Ai\Tools\Skills\ImportSkillsTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
+use App\Models\Agents\Agent;
 
 /**
  * `UseSkillTool` when the agent has skills attached, and, in a
@@ -31,7 +32,7 @@ class SkillTools implements ToolGroup
         }
 
         $tools[] = (new CreateSkillTool($agent, $userId))->guardedBy($scope->guard(CreateSkillTool::NAME, ActionToolKind::Builtin));
-        $tools[] = (new ImportSkillsTool($agent, $userId))->guardedBy($scope->guard(ImportSkillsTool::NAME, ActionToolKind::Builtin));
+        $tools[] = (new ImportSkillsTool(Agent::of($agent), $userId))->guardedBy($scope->guard(ImportSkillsTool::NAME, ActionToolKind::Builtin));
 
         if ($agent->skills->isNotEmpty()) {
             $tools[] = (new UpdateSkillTool($agent, $userId))->guardedBy($scope->guard(UpdateSkillTool::NAME, ActionToolKind::Builtin));

@@ -3,10 +3,10 @@
 namespace App\Ai\Tools\Skills;
 
 use Agent1o1\Agents\Contracts\MemberPermissions;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\Skill;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Models\Agents\Agent;
-use App\Models\Agents\Skill;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Approvable;

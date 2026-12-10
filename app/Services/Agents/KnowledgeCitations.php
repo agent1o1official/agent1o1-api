@@ -3,9 +3,9 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMessage;
 use Illuminate\Support\Str;
 
 /**

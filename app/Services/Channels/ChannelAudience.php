@@ -3,9 +3,9 @@
 namespace App\Services\Channels;
 
 use Agent1o1\Agents\Enums\Channel;
+use Agent1o1\Agents\Models\AgentSession;
 use App\Contracts\Agents\ConversationAudience;
 use App\Enums\Channels\ChannelMessageDirection;
-use App\Models\Agents\AgentSession;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 

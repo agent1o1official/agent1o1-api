@@ -3,10 +3,10 @@
 namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\WorkspaceAgentPolicy;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\WorkspaceAgentPolicy;
 
 /**
  * Where a tool call is being made from, as far as approvals care: which

@@ -2,9 +2,9 @@
 
 namespace App\Events\Agents;
 
+use Agent1o1\Agents\Models\AgentAction;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentSession;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Support\Collection;
 

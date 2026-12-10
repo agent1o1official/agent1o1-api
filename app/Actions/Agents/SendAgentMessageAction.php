@@ -2,9 +2,9 @@
 
 namespace App\Actions\Agents;
 
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\Skill;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\Skill;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Http\UploadedFile;
 

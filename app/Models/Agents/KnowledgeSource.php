@@ -2,49 +2,21 @@
 
 namespace App\Models\Agents;
 
-use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
-use Agent1o1\Agents\Enums\KnowledgeSourceType;
+use Agent1o1\Agents\Models\KnowledgeSource as BaseKnowledgeSource;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Something the knowledge base keeps in sync: a web page, or content in a
- * connected app (a Drive folder, a Gmail label, a repo, a Slack channel).
- * Shared with the workspace, or private to `owner_id` (their Brain).
- */
-#[Fillable(['workspace_id', 'owner_id', 'created_by', 'collection', 'type', 'name', 'connector_credential_id', 'config', 'status', 'last_error', 'sync_cursor', 'last_synced_at', 'documents_count', 'chunks_count'])]
-class KnowledgeSource extends Model
+class KnowledgeSource extends BaseKnowledgeSource
 {
-    use HasUuids;
-
     /**
-     * @var array<string, mixed>
+     * The app's own KnowledgeSource for one the agents package hands over, which is
+     * always this model already (see `AppModels::useModel()`).
      */
-    protected $attributes = [
-        'status' => 'pending',
-        'documents_count' => 0,
-        'chunks_count' => 0,
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function of(BaseKnowledgeSource $knowledgeSource): self
     {
-        return [
-            'type' => KnowledgeSourceType::class,
-            'status' => KnowledgeSourceStatus::class,
-            'config' => 'array',
-            'last_synced_at' => 'datetime',
-            'documents_count' => 'integer',
-            'chunks_count' => 'integer',
-        ];
+        return $knowledgeSource instanceof self ? $knowledgeSource : self::query()->findOrFail($knowledgeSource->getKey());
     }
 
     /**
@@ -77,18 +49,5 @@ class KnowledgeSource extends Model
     public function credential(): BelongsTo
     {
         return $this->belongsTo(ConnectorCredential::class, 'connector_credential_id');
-    }
-
-    /**
-     * @return HasMany<DocumentEmbedding, $this>
-     */
-    public function chunks(): HasMany
-    {
-        return $this->hasMany(DocumentEmbedding::class);
-    }
-
-    public function isPrivate(): bool
-    {
-        return $this->owner_id !== null;
     }
 }

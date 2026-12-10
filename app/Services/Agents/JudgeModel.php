@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Models\Agent;
 use Agent1o1\Inference\Access\SourcePreference;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\WorkspaceModels;
-use App\Models\Agents\Agent;
 
 /**
  * The provider/model to grade `$agent`'s work with: session grading, AI-judge

@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools\Memory;
 
-use App\Models\Agents\Agent;
+use Agent1o1\Agents\Models\Agent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Tool;

@@ -3,8 +3,8 @@
 namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Enums\AgentActionStatus;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentMessage;
+use Agent1o1\Agents\Models\AgentAction;
+use Agent1o1\Agents\Models\AgentMessage;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Approvals\Decision;
 use Laravel\Ai\Approvals\Decisions;

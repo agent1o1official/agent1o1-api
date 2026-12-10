@@ -4,9 +4,9 @@ namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\Channel;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;

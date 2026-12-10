@@ -3,10 +3,10 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\SubagentTask;
 use Agent1o1\Agents\Runtime\StepLimit;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentTask;
 
 /**
  * Keeps a subagent's `SubagentTask` in step with its conversation's turn,

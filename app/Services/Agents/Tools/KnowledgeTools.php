@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Models\DocumentEmbedding;
 use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
-use App\Models\Agents\DocumentEmbedding;
 use App\Services\Agents\KnowledgeBase;
 
 /**

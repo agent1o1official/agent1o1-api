@@ -4,15 +4,15 @@ namespace App\Services\Agents;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\SessionEvaluationGrade;
+use Agent1o1\Agents\Models\AgentEvaluationSettings;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\AgentSessionEvaluation;
 use Agent1o1\Agents\SessionEvaluationGrader;
 use Agent1o1\Agents\Tools\Submissions\SubmitEvaluationTool;
 use Agent1o1\Inference\Support\TimedPrompt;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
 use App\Events\Agents\SessionNeedsAttention;
-use App\Models\Agents\AgentEvaluationSettings;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\AgentSessionEvaluation;
 use Throwable;
 
 /**

@@ -2,7 +2,7 @@
 
 namespace App\Contracts\Agents;
 
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\AgentSession;
 
 /**
  * Who reads a conversation along with the agent. Conversations on channels

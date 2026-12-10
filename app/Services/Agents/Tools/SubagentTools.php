@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Models\Agent;
 use App\Ai\Tools\Workspace\InvokeAgentTool;
 use App\Ai\Tools\Workspace\WaitForSubagentsTool;
-use App\Models\Agents\Agent;
 
 /**
  * `InvokeAgentTool` for a top-level conversation only: "Me" when the agent

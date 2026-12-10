@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Agents;
 
-use App\Models\Agents\SubagentTask;
+use Agent1o1\Agents\Models\SubagentTask;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

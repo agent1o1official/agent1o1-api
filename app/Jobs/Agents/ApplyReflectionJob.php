@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Agents;
 
-use App\Models\Agents\Reflection;
+use Agent1o1\Agents\Models\Reflection;
 use App\Services\Agents\ReflectionApplier;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

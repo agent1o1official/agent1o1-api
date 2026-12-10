@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentToolBinding;
-use App\Models\Agents\AgentVersion;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentToolBinding;
+use Agent1o1\Agents\Models\AgentVersion;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -126,7 +126,12 @@ class AgentVersioner
                 ])
                 ->all(),
             'skill_ids' => $agent->skills()->pluck('skills.id')->all(),
-            'workflow_ids' => $agent->workflows()->pluck('workflows.id')->all(),
+            'workflow_ids' => DB::table('agent_workflow')
+                ->join('workflows', 'workflows.id', '=', 'agent_workflow.workflow_id')
+                ->where('agent_workflow.agent_id', $agent->id)
+                ->whereNull('workflows.deleted_at')
+                ->pluck('workflows.id')
+                ->all(),
         ];
     }
 }

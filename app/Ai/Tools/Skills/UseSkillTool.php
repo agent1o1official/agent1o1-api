@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\Skills;
 
-use App\Models\Agents\Agent;
-use App\Models\Agents\Skill;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\Skill;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

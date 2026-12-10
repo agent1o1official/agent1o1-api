@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels;
 
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\AgentSession;
 
 /**
  * Links back into the app from a channel.

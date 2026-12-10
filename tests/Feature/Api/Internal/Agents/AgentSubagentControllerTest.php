@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Agents\Models\SubagentTask;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Models\Agents\Agent;
-use App\Models\Agents\SubagentTask;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;

@@ -4,11 +4,11 @@ namespace App\Ai\Tools\Workspace;
 
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\SubagentTask;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Jobs\Agents\RunSubagentTaskJob;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentSession;
-use App\Models\Agents\SubagentTask;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

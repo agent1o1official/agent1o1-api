@@ -2,43 +2,24 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Models\AgentMemory as BaseAgentMemory;
 use App\Models\User;
 use Database\Factories\Agents\AgentMemoryFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['agent_id', 'user_id', 'agent_session_id', 'key', 'value', 'type', 'metadata'])]
-class AgentMemory extends Model
+class AgentMemory extends BaseAgentMemory
 {
     /** @use HasFactory<AgentMemoryFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
-     * @var array<string, mixed>
+     * The app's own AgentMemory for one the agents package hands over, which is
+     * always this model already (see `AppModels::useModel()`).
      */
-    protected $attributes = [
-        'type' => 'fact',
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function of(BaseAgentMemory $agentMemory): self
     {
-        return [
-            'metadata' => 'array',
-        ];
-    }
-
-    /**
-     * @return BelongsTo<Agent, $this>
-     */
-    public function agent(): BelongsTo
-    {
-        return $this->belongsTo(Agent::class);
+        return $agentMemory instanceof self ? $agentMemory : self::query()->findOrFail($agentMemory->getKey());
     }
 
     /**
@@ -47,16 +28,5 @@ class AgentMemory extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * The conversation this fact was saved in, when it was saved by the
-     * agent itself rather than added by hand.
-     *
-     * @return BelongsTo<AgentSession, $this>
-     */
-    public function session(): BelongsTo
-    {
-        return $this->belongsTo(AgentSession::class, 'agent_session_id');
     }
 }

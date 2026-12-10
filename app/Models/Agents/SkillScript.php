@@ -2,48 +2,21 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Models\SkillScript as BaseSkillScript;
 use Database\Factories\Agents\SkillScriptFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['skill_id', 'name', 'description', 'language', 'code', 'is_enabled'])]
-class SkillScript extends Model
+class SkillScript extends BaseSkillScript
 {
     /** @use HasFactory<SkillScriptFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
-     * The languages a script may be written in.
-     *
-     * @var list<string>
+     * The app's own SkillScript for one the agents package hands over, which is
+     * always this model already (see `AppModels::useModel()`).
      */
-    public const LANGUAGES = ['python', 'javascript', 'typescript', 'bash'];
-
-    /**
-     * @var array<string, mixed>
-     */
-    protected $attributes = [
-        'is_enabled' => true,
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function of(BaseSkillScript $skillScript): self
     {
-        return [
-            'is_enabled' => 'boolean',
-        ];
-    }
-
-    /**
-     * @return BelongsTo<Skill, $this>
-     */
-    public function skill(): BelongsTo
-    {
-        return $this->belongsTo(Skill::class);
+        return $skillScript instanceof self ? $skillScript : self::query()->findOrFail($skillScript->getKey());
     }
 }

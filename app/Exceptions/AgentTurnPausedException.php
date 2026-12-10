@@ -2,8 +2,8 @@
 
 namespace App\Exceptions;
 
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use RuntimeException;
 
 /**

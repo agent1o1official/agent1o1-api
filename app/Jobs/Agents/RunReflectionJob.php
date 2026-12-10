@@ -3,8 +3,8 @@
 namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\ReflectionRunStatus;
-use App\Models\Agents\Agent;
-use App\Models\Agents\ReflectionRun;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\ReflectionRun;
 use App\Services\Agents\ReflectionAnalyzer;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

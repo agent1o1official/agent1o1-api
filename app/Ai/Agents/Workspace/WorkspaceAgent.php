@@ -3,14 +3,14 @@
 namespace App\Ai\Agents\Workspace;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Agents\Runtime\PauseState;
 use Agent1o1\Agents\Runtime\TranscriptReplay;
 use App\Ai\Agents\Concerns\AppliesGenerationSettings;
 use App\Ai\Runtime\ContextBudget;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
 use App\Contracts\Agents\TurnAttachments;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
 use App\Services\Agents\GenerationSettings;
 use Illuminate\Support\Collection;
 use Laravel\Ai\Attributes\CacheInstructions;
@@ -114,26 +114,30 @@ class WorkspaceAgent implements Agent, Conversational, HasTools
      */
     public function messages(): iterable
     {
+        $attachments = app(TurnAttachments::class);
+
         $history = $this->session->messages()
-            ->with('attachments')
             ->whereIn('role', [AgentMessageRole::User, AgentMessageRole::Assistant])
             ->when($this->beforeMessageId !== null, fn ($query) => $query->where('id', '!=', $this->beforeMessageId))
             ->latest('id')
             ->limit(self::HISTORY_LIMIT)
             ->get()
+            ->tap($attachments->preload(...))
             ->reverse()
             ->values();
 
         $window = TranscriptReplay::answeredWindow($history, self::HISTORY_LIMIT, fn (AgentMessage $message): bool => $message->role === AgentMessageRole::User);
 
         return $this->withinBudget($window)
-            ->flatMap(fn (AgentMessage $message): array => match (true) {
-                $message->id === $this->resumingMessageId && $message->paused_state !== null => PauseState::replay($message->content, $message->tool_calls, $message->tool_results, $message->paused_state),
-                $message->role === AgentMessageRole::Assistant => TranscriptReplay::assistantTurn($message->content, $message->tool_calls, $message->tool_results, self::MAX_REPLAYED_RESULT_CHARS, ReadToolResultTool::NAME),
-                $message->attachments->isNotEmpty() => [
-                    new UserMessage($message->content, app(TurnAttachments::class)->forMessage($message)),
-                ],
-                default => [new Message($message->role->value, $message->content)],
+            ->flatMap(function (AgentMessage $message) use ($attachments): array {
+                $files = $message->role === AgentMessageRole::User ? $attachments->forMessage($message) : [];
+
+                return match (true) {
+                    $message->id === $this->resumingMessageId && $message->paused_state !== null => PauseState::replay($message->content, $message->tool_calls, $message->tool_results, $message->paused_state),
+                    $message->role === AgentMessageRole::Assistant => TranscriptReplay::assistantTurn($message->content, $message->tool_calls, $message->tool_results, self::MAX_REPLAYED_RESULT_CHARS, ReadToolResultTool::NAME),
+                    $files !== [] => [new UserMessage($message->content, $files)],
+                    default => [new Message($message->role->value, $message->content)],
+                };
             })
             ->values()
             ->all();

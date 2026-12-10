@@ -2,12 +2,12 @@
 
 namespace App\Services\Agents\Approvals;
 
+use Agent1o1\Agents\Models\AgentAction;
+use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Jobs\Agents\ResumeAgentNodeJob;
 use App\Jobs\Agents\ResumeAgentTurnJob;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentMessage;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,7 +23,7 @@ class ActionResumer
      * Queues a resume for every paused turn among `$actions` that is now
      * fully decided.
      *
-     * @param  Collection<int, AgentAction>  $actions
+     * @param  Collection<int, covariant AgentAction>  $actions
      */
     public function resumeReady(Collection $actions): void
     {

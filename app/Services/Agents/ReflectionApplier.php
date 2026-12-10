@@ -4,10 +4,10 @@ namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\ReflectionStatus;
 use Agent1o1\Agents\Enums\ReflectionType;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\Reflection;
+use Agent1o1\Agents\Models\Skill;
 use Agent1o1\Toolbox\Runs\Run;
-use App\Models\Agents\Agent;
-use App\Models\Agents\Reflection;
-use App\Models\Agents\Skill;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Str;
 use Throwable;

@@ -4,7 +4,7 @@ namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Enums\ActionRisk;
 use Agent1o1\Agents\Enums\ActionVerdict;
-use App\Models\Agents\AgentAction;
+use Agent1o1\Agents\Models\AgentAction;
 
 /**
  * The gate's answer for one call, and the `AgentAction` it was recorded as:

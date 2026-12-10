@@ -2,13 +2,13 @@
 
 namespace App\Ai\Tools\Skills;
 
+use Agent1o1\Agents\Models\Skill as BaseSkill;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
-use App\Models\Agents\Skill;
 use App\Models\User;
 use App\Services\Agents\SkillInjector;
 use App\Services\Agents\Skills\SkillSources;
@@ -103,7 +103,7 @@ class ImportSkillsTool implements Approvable, Tool
 
         $wanted = collect($request['skills'] ?? [])->map(fn ($name): string => Str::lower(trim((string) $name)))->filter();
         $skills = $source->skills()->get()
-            ->when($wanted->isNotEmpty(), fn ($skills) => $skills->filter(fn (Skill $skill): bool => $wanted->contains(Str::lower($skill->name))));
+            ->when($wanted->isNotEmpty(), fn ($skills) => $skills->filter(fn (BaseSkill $skill): bool => $wanted->contains(Str::lower($skill->name))));
 
         if ($skills->isEmpty()) {
             return $wanted->isNotEmpty()

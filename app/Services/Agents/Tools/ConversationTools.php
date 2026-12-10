@@ -3,11 +3,13 @@
 namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Tools\Workspace\ExportArtifactTool;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
-use App\Models\Agents\AgentSession;
+use App\Models\Agents\Agent as AppAgent;
+use App\Models\Agents\AgentSession as AppAgentSession;
 
 /**
  * Tools that work on the conversation itself, so only when there is one:
@@ -33,7 +35,7 @@ class ConversationTools implements ToolGroup
         }
 
         return [
-            new ExportArtifactTool($scope->agent, $scope->session, $scope->run, $this->storeArtifact, $this->documentRenderer),
+            new ExportArtifactTool(AppAgent::of($scope->agent), AppAgentSession::of($scope->session), $scope->run, $this->storeArtifact, $this->documentRenderer),
             ...($this->hasToolResults($scope->session) ? [new ReadToolResultTool($scope->session)] : []),
         ];
     }

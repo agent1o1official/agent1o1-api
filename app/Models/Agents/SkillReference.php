@@ -2,36 +2,21 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Models\SkillReference as BaseSkillReference;
 use Database\Factories\Agents\SkillReferenceFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['skill_id', 'title', 'content', 'sort_order'])]
-class SkillReference extends Model
+class SkillReference extends BaseSkillReference
 {
     /** @use HasFactory<SkillReferenceFactory> */
-    use HasFactory, HasUuids;
-
-    public const int CONTENT_MAX_LENGTH = 100000;
+    use HasFactory;
 
     /**
-     * @return array<string, string>
+     * The app's own SkillReference for one the agents package hands over, which is
+     * always this model already (see `AppModels::useModel()`).
      */
-    protected function casts(): array
+    public static function of(BaseSkillReference $skillReference): self
     {
-        return [
-            'sort_order' => 'integer',
-        ];
-    }
-
-    /**
-     * @return BelongsTo<Skill, $this>
-     */
-    public function skill(): BelongsTo
-    {
-        return $this->belongsTo(Skill::class);
+        return $skillReference instanceof self ? $skillReference : self::query()->findOrFail($skillReference->getKey());
     }
 }

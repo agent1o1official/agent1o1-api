@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Models\Agents\AgentMessage;
+use Agent1o1\Agents\Models\AgentMessage;
 use App\Services\Agents\AgentTurn;
 use Carbon\CarbonInterface;
 use Laravel\Ai\Approvals\Decisions;

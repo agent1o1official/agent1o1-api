@@ -2,9 +2,9 @@
 
 namespace App\Listeners\Agents;
 
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use App\Jobs\Agents\EvaluateAgentSessionJob;
-use App\Models\Agents\AgentSession;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;

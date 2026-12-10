@@ -2,7 +2,7 @@
 
 namespace App\Events\Agents;
 
-use App\Models\Agents\ReflectionRun;
+use Agent1o1\Agents\Models\ReflectionRun;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**

@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Skills;
 
+use Agent1o1\Agents\Models\Skill;
+use Agent1o1\Agents\Models\SkillReference;
+use Agent1o1\Agents\Models\SkillScript;
 use Agent1o1\Agents\Skills\SkillPackage;
 use Agent1o1\Agents\Skills\SkillPackageParser;
-use App\Models\Agents\Skill;
-use App\Models\Agents\SkillReference;
-use App\Models\Agents\SkillScript;
 use RuntimeException;
 
 /** Serializes only repository-backed fields; app appearance and access stay local. */
