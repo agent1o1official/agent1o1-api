@@ -41,7 +41,7 @@ Laravel discovers `InferenceServiceProvider` on its own. `php artisan about` lis
 
 ## Database
 
-The tables this package owns have their migrations in `database/migrations`. The provider loads them with `loadMigrationsFrom`. Moved migrations keep their original file names, so Laravel sees them as already run.
+The tables this package owns are created by one migration, `database/migrations/*_create_inference_tables.php`. The package does not run it: `php artisan inference:install` publishes it (and the config) into the app, where Laravel gives it the current date, and offers to migrate. Publish only the migration with `php artisan vendor:publish --tag=inference-migrations`. Keys to tables only the app has (folders, plans, connector credentials) are left to the app.
 
 Factories for its models are in `database/factories` (`Agent1o1\Inference\Database\Factories`). A workspace's key or model preference needs a workspace from the app: give it one with `forWorkspace()` or a `workspace_id`.
 

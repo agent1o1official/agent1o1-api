@@ -2,6 +2,7 @@
 
 namespace Agent1o1\Agents;
 
+use Agent1o1\Agents\Console\InstallCommand;
 use Agent1o1\Agents\Listeners\ScheduleSessionEvaluation;
 use Agent1o1\Toolbox\Nodes\DiscoversNodes;
 use Agent1o1\Toolbox\Runs\RunCompleted;
@@ -35,9 +36,11 @@ class AgentsServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->commands([InstallCommand::class]);
 
         $this->publishes([__DIR__.'/../config/agents.php' => config_path('agents.php')], 'agents-config');
+
+        $this->publishesMigrations([__DIR__.'/../database/migrations' => database_path('migrations')], 'agents-migrations');
 
         AboutCommand::add('Agent1o1', fn (): array => [
             'Agents' => InstalledVersions::getPrettyVersion('agent1o1/agents'),

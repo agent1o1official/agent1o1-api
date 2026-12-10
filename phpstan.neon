@@ -18,10 +18,7 @@ parameters:
     # real types. Without it Larastan sees every cast as the column's raw type
     # (an enum or date as string), because casts() declares array<string, string>.
     parseModelCastsMethod: true
-    # Larastan reads table columns from migrations; packages keep their own.
+    # Larastan reads table columns from migrations, the packages' published ones included.
     databaseMigrationsPath:
         - database/migrations
-        - packages/inference/database/migrations
-        - packages/workflows/database/migrations
-        - packages/agents/database/migrations
     tmpDir: .phpstan.cache

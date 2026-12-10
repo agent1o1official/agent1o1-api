@@ -5,6 +5,7 @@ namespace Agent1o1\Workflows;
 use Agent1o1\Toolbox\Nodes\DiscoversNodes;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunFailed;
+use Agent1o1\Workflows\Console\InstallCommand;
 use Agent1o1\Workflows\Listeners\ResumeParentOnChildRunCompleted;
 use Agent1o1\Workflows\Listeners\ResumeParentOnChildRunFailed;
 use Composer\InstalledVersions;
@@ -41,9 +42,11 @@ class WorkflowsServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->commands([InstallCommand::class]);
 
         $this->publishes([__DIR__.'/../config/workflows.php' => config_path('workflows.php')], 'workflows-config');
+
+        $this->publishesMigrations([__DIR__.'/../database/migrations' => database_path('migrations')], 'workflows-migrations');
 
         AboutCommand::add('Agent1o1', fn (): array => [
             'Workflows' => InstalledVersions::getPrettyVersion('agent1o1/workflows'),

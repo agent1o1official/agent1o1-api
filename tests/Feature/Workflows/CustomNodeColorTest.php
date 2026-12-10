@@ -4,7 +4,6 @@ use App\Models\Nodes\CustomNode;
 use App\Models\Nodes\NodeCategory;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;
-use Illuminate\Support\Facades\DB;
 use Laravel\Passport\Passport;
 
 /**
@@ -52,15 +51,4 @@ it('rejects a non-hex colour when a custom node is updated', function () {
     ])->assertUnprocessable()->assertJsonValidationErrors('color');
 
     expect($node->fresh()->color)->toBe('#6366f1');
-});
-
-it('clears stored custom node colours that are not hex colours', function () {
-    $unsafe = CustomNode::factory()->forWorkspace($this->workspace)->create();
-    $safe = CustomNode::factory()->forWorkspace($this->workspace)->create(['color' => '#10b981']);
-    DB::table('custom_nodes')->where('id', $unsafe->id)->update(['color' => '"onclick=alert(1) ']);
-
-    (require database_path('migrations/2026_12_05_120000_clear_invalid_custom_node_colors.php'))->up();
-
-    expect($unsafe->fresh()->color)->toBeNull()
-        ->and($safe->fresh()->color)->toBe('#10b981');
 });

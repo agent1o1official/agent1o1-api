@@ -38,7 +38,7 @@ Laravel discovers `WorkflowsServiceProvider` on its own. `php artisan about` lis
 
 ## Database
 
-The tables this package owns have their migrations in `database/migrations`. The provider loads them with `loadMigrationsFrom`. Moved migrations keep their original file names, so Laravel sees them as already run.
+The tables this package owns are created by one migration, `database/migrations/*_create_workflows_tables.php`. The package does not run it: `php artisan workflows:install` publishes it (and the config) into the app, where Laravel gives it the current date, and offers to migrate. Publish only the migration with `php artisan vendor:publish --tag=workflows-migrations`. Keys to tables only the app has (folders, plans, connector credentials) are left to the app.
 
 ## Development
 

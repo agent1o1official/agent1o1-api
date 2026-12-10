@@ -5,6 +5,7 @@ namespace Agent1o1\Inference;
 use Agent1o1\Inference\Access\CatalogIndexRepository;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Access\SeatContextRepository;
+use Agent1o1\Inference\Console\InstallCommand;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Inference\Support\RetriesProviderConnections;
 use Agent1o1\Toolbox\Nodes\DiscoversNodes;
@@ -48,9 +49,11 @@ class InferenceServiceProvider extends ServiceProvider
             return;
         }
 
-        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->commands([InstallCommand::class]);
 
         $this->publishes([__DIR__.'/../config/inference.php' => config_path('inference.php')], 'inference-config');
+
+        $this->publishesMigrations([__DIR__.'/../database/migrations' => database_path('migrations')], 'inference-migrations');
 
         AboutCommand::add('Agent1o1', fn (): array => [
             'Inference' => InstalledVersions::getPrettyVersion('agent1o1/inference'),
