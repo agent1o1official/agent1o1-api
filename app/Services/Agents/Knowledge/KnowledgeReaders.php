@@ -3,6 +3,7 @@
 namespace App\Services\Agents\Knowledge;
 
 use Agent1o1\Agents\Enums\KnowledgeSourceType;
+use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Services\Agents\Knowledge\Readers\GitHubReader;
 use App\Services\Agents\Knowledge\Readers\GmailReader;
 use App\Services\Agents\Knowledge\Readers\GoogleDriveReader;
@@ -15,7 +16,7 @@ use Illuminate\Contracts\Container\Container;
 /**
  * The reader for each kind of knowledge source.
  */
-class KnowledgeReaders
+class KnowledgeReaders implements ReadsKnowledgeSources
 {
     /**
      * @var array<string, class-string<KnowledgeReader>>

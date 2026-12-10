@@ -6,6 +6,7 @@ use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
 use Agent1o1\Agents\Knowledge\KnowledgeDocumentData;
 use Agent1o1\Inference\Access\FailureMessage;
+use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\KnowledgeBase;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ use Throwable;
 class KnowledgeSync
 {
     public function __construct(
-        private readonly KnowledgeReaders $readers,
+        private readonly ReadsKnowledgeSources $readers,
         private readonly KnowledgeBase $knowledge,
         private readonly AgentBilling $billing,
     ) {}

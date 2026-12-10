@@ -10,16 +10,6 @@ use App\Models\Agents\AgentSession;
 use App\Services\Agents\Approvals\ActionGate;
 use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\PlanTracker;
-use App\Services\Agents\Tools\ConnectedTools;
-use App\Services\Agents\Tools\ConversationTools;
-use App\Services\Agents\Tools\FollowUpTools;
-use App\Services\Agents\Tools\HistoryTools;
-use App\Services\Agents\Tools\KnowledgeTools;
-use App\Services\Agents\Tools\MemoryTools;
-use App\Services\Agents\Tools\QuestionTools;
-use App\Services\Agents\Tools\SelfUpdateTools;
-use App\Services\Agents\Tools\SkillTools;
-use App\Services\Agents\Tools\SubagentTools;
 use App\Services\Agents\Tools\ToolGroup;
 use App\Services\Agents\Tools\ToolScope;
 use App\Services\Agents\Tools\WebTools;
@@ -53,23 +43,21 @@ class ToolRegistry
      */
     private readonly array $groups;
 
+    /**
+     * `$groups` in the order the model should see their tools. Some of them
+     * reach the app's own systems (connected apps, triggers, artifacts), so
+     * the app hands the list over: see `AppServiceProvider`.
+     *
+     * @param  list<ToolGroup>  $groups
+     */
     public function __construct(
-        ConnectedTools $connected,
-        KnowledgeTools $knowledge,
-        SkillTools $skills,
-        MemoryTools $memory,
-        ConversationTools $conversation,
-        SelfUpdateTools $selfUpdate,
-        SubagentTools $subagents,
-        FollowUpTools $followUps,
-        HistoryTools $history,
-        QuestionTools $questions,
+        array $groups,
         private readonly WebTools $web,
         private readonly AutonomyResolver $autonomy,
         private readonly ActionGate $gate,
         private readonly PlanTracker $plans,
     ) {
-        $this->groups = [$connected, $knowledge, $skills, $memory, $conversation, $selfUpdate, $subagents, $followUps, $history, $questions];
+        $this->groups = $groups;
     }
 
     /**

@@ -22,6 +22,7 @@ use Agent1o1\Workflows\Models\WorkflowVersion as BaseWorkflowVersion;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\WorkspaceContext;
+use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
@@ -65,6 +66,18 @@ use App\Observers\RunObserver;
 use App\Observers\WorkflowObserver;
 use App\Observers\WorkspaceInvitationObserver;
 use App\Observers\WorkspaceMemberObserver;
+use App\Services\Agents\Knowledge\KnowledgeReaders;
+use App\Services\Agents\ToolRegistry;
+use App\Services\Agents\Tools\ConnectedTools;
+use App\Services\Agents\Tools\ConversationTools;
+use App\Services\Agents\Tools\FollowUpTools;
+use App\Services\Agents\Tools\HistoryTools;
+use App\Services\Agents\Tools\KnowledgeTools;
+use App\Services\Agents\Tools\MemoryTools;
+use App\Services\Agents\Tools\QuestionTools;
+use App\Services\Agents\Tools\SelfUpdateTools;
+use App\Services\Agents\Tools\SkillTools;
+use App\Services\Agents\Tools\SubagentTools;
 use App\Services\Assistant\Branding\BrandRepository;
 use App\Services\Assistant\Branding\ConfigBrandRepository;
 use App\Services\Assistant\Computer\ComputerToolProvider;
@@ -127,6 +140,21 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ResolvesSecrets::class, SecretResolver::class);
         $this->app->bind(RunBudget::class, WorkflowRunBudget::class);
         $this->app->bind(AgentBilling::class, AgentBillingService::class);
+        $this->app->bind(ReadsKnowledgeSources::class, KnowledgeReaders::class);
+
+        // The agent's tool groups, in the order the model sees their tools.
+        $this->app->when(ToolRegistry::class)->needs('$groups')->give(fn ($app): array => [
+            $app->make(ConnectedTools::class),
+            $app->make(KnowledgeTools::class),
+            $app->make(SkillTools::class),
+            $app->make(MemoryTools::class),
+            $app->make(ConversationTools::class),
+            $app->make(SelfUpdateTools::class),
+            $app->make(SubagentTools::class),
+            $app->make(FollowUpTools::class),
+            $app->make(HistoryTools::class),
+            $app->make(QuestionTools::class),
+        ]);
         $this->app->bind(RedactsSecrets::class, PlatformSecrets::class);
         $this->app->bind(PriceEnforcementSetting::class, BillingSettings::class);
         $this->app->scoped(ChannelSettings::class);
