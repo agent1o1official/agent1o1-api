@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Nodes\AiAutomation;
+namespace Agent1o1\Agents\AiAutomation;
 
 use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Inference\AiAutomation\AbstractAiNode;

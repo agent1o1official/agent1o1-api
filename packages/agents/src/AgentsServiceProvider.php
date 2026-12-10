@@ -3,6 +3,7 @@
 namespace Agent1o1\Agents;
 
 use Agent1o1\Agents\Listeners\ScheduleSessionEvaluation;
+use Agent1o1\Toolbox\Nodes\DiscoversNodes;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
@@ -11,12 +12,16 @@ use Illuminate\Support\ServiceProvider;
 
 class AgentsServiceProvider extends ServiceProvider
 {
+    use DiscoversNodes;
+
     /**
      * Register services.
      */
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/agents.php', 'agents');
+
+        $this->discoverNodesIn('Agent1o1\\Agents\\AiAutomation', __DIR__.'/AiAutomation');
     }
 
     /**

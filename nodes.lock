@@ -146,12 +146,12 @@
             "hash": "d39a05238d478b1195c58d6682f151d7a424cbe7eb1d35a16ca8c1b5dabf78fe"
         },
         "agent": {
-            "source": "App\\Nodes\\AiAutomation\\AgentNode",
+            "source": "Agent1o1\\Agents\\AiAutomation\\AgentNode",
             "name": "Agent",
             "hash": "8ef6107ba1621efd8fe30ef36ffd874dccd45366e19c53519efdb479935d33e2"
         },
         "ai_answer": {
-            "source": "App\\Nodes\\AiAutomation\\AiAnswerNode",
+            "source": "Agent1o1\\Agents\\AiAutomation\\AiAnswerNode",
             "name": "AI Answer with Sources",
             "hash": "c03b258a80fe7d62eae32dc60fceab5452f954d0ad7a95c276a12fac89147d58"
         },
@@ -191,7 +191,7 @@
             "hash": "a4ead0f6cc9c9a176a9dac51df2e41f1a71d0c1036d0ab7076b0d440cf4078d4"
         },
         "ai_route_to_agent": {
-            "source": "App\\Nodes\\AiAutomation\\AiRouteToAgentNode",
+            "source": "Agent1o1\\Agents\\AiAutomation\\AiRouteToAgentNode",
             "name": "AI Route to Agent",
             "hash": "ffe3eee403cbb704a32b96081b596ec976e46ff90682929419285caa6cd7874e"
         },
@@ -2771,12 +2771,12 @@
             "hash": "0bb75753c9f98ba4919478d881eff92b42433bd848810f14db9fe3662cb7135b"
         },
         "knowledge_save": {
-            "source": "App\\Nodes\\AiAutomation\\KnowledgeSaveNode",
+            "source": "Agent1o1\\Agents\\AiAutomation\\KnowledgeSaveNode",
             "name": "Knowledge Save",
             "hash": "89cf1ec56fc14e109dc37ad66ba460bc65ecd520ce99917c75f5e9883aadf5e5"
         },
         "knowledge_search": {
-            "source": "App\\Nodes\\AiAutomation\\KnowledgeSearchNode",
+            "source": "Agent1o1\\Agents\\AiAutomation\\KnowledgeSearchNode",
             "name": "Knowledge Search",
             "hash": "689f72dd17659cd20b814ea7a7800f231f6a2de501ae0aa93e45dc60f675010d"
         },

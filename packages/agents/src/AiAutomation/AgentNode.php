@@ -1,9 +1,12 @@
 <?php
 
-namespace App\Nodes\AiAutomation;
+namespace Agent1o1\Agents\AiAutomation;
 
 use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Exceptions\AgentTurnPausedException;
+use Agent1o1\Agents\Models\Agent;
+use Agent1o1\Agents\Models\AgentMessage;
+use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
@@ -14,11 +17,8 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\NodeAwaitsApproval;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
+use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Models\Agents\Agent;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
-use App\Models\Runs\Run;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 use RuntimeException;

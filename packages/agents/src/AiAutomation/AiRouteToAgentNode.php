@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Nodes\AiAutomation;
+namespace Agent1o1\Agents\AiAutomation;
 
+use Agent1o1\Agents\Models\Agent;
 use Agent1o1\Inference\AiAutomation\AbstractAiNode;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Models\Agents\Agent;
 use RuntimeException;
 
 /**

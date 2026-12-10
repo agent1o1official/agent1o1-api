@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Agents\Knowledge\Readers;
+namespace Agent1o1\Agents\Knowledge\Readers;
 
 use Agent1o1\Agents\Enums\KnowledgeSourceType;
 use Agent1o1\Agents\Knowledge\KnowledgeBatch;
