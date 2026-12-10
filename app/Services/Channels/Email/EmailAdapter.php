@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Email;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
-use App\Enums\Channels\Channel;
 use App\Mail\Agents\AgentEmailReply;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Channels\ChannelReply;

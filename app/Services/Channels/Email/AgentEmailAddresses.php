@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels\Email;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;
 use Illuminate\Support\Str;

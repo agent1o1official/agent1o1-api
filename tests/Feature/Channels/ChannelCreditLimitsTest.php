@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;

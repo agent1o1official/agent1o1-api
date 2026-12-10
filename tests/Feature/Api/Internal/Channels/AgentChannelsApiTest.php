@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;

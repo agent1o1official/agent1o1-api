@@ -1,10 +1,7 @@
 <?php
 
-namespace App\Models\Concerns;
+namespace Agent1o1\Toolbox\Runs;
 
-use Agent1o1\Inference\Access\FailureMessage;
-use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Models\Runs\Run;
 use BackedEnum;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Throwable;
@@ -51,13 +48,13 @@ trait HasLifecycle
 
     /**
      * An exception is put into words the way members may see it
-     * (`FailureMessage`); a string is stored as given.
+     * (`DescribesFailures`); a string is stored as given.
      *
      * @param  array<string, mixed>  $attributes  anything else to record with the status
      */
     public function markFailed(Throwable|string $error, array $attributes = []): static
     {
-        $message = $error instanceof Throwable ? FailureMessage::for($error) : $error;
+        $message = $error instanceof Throwable ? app(DescribesFailures::class)->describe($error) : $error;
 
         return $this->moveTo('failed', 'finished_at', [$this->lifecycle()['error'] => $message, ...$attributes]);
     }

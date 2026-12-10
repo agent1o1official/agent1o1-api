@@ -4,10 +4,10 @@ namespace App\Services\Channels\Hosted;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\CreateAgentSessionAction;
-use App\Enums\Channels\Channel;
 use App\Jobs\Agents\RunAgentTurnJob;
 use App\Models\Agents\AgentMessage;
 use App\Models\Artifacts\Artifact;

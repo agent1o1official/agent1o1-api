@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Billing\CreditTransaction;

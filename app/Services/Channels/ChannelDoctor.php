@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 

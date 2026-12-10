@@ -2,10 +2,10 @@
 
 namespace App\Services\Channels\Slack;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
 use App\Contracts\Channels\SlackWorkspace;
-use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
 use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ChannelFile;

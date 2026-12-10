@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Http\Controllers\Controller;
 use App\Jobs\Channels\HandleDiscordAskJob;
 use App\Models\Channels\ChannelDeployment;

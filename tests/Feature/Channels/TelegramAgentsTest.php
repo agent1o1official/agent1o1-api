@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\Channel;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Channels\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Workspaces\Role;

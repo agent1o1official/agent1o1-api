@@ -2,7 +2,7 @@
 
 namespace App\Models\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Models\Workspaces\Workspace;
 use App\Services\Channels\ChannelSettings;

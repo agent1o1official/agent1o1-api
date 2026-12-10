@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\Channels\ChannelIdentity;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

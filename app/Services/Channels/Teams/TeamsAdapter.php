@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Teams;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
-use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\TeamsTenant;

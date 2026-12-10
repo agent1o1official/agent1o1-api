@@ -3,7 +3,7 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;

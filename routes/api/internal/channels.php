@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelLimitController;
 use App\Http\Controllers\Api\Internal\V1\Channels\AgentChannelPlacesController;

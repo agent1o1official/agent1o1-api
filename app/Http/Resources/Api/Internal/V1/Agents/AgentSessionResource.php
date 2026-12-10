@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Agents;
 
-use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentSession;
 use App\Services\Channels\ChannelAdapters;
 use Illuminate\Http\Request;

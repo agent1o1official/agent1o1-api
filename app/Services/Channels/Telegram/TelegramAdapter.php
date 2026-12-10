@@ -2,10 +2,10 @@
 
 namespace App\Services\Channels\Telegram;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
 use App\Contracts\Channels\SendsFiles;
-use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;

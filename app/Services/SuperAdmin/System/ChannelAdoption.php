@@ -2,8 +2,8 @@
 
 namespace App\Services\SuperAdmin\System;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Channels\Channel;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;

@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use Agent1o1\Agents\Enums\ReflectionStatus;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Channels\Channel;
 use App\Enums\Notifications\NotificationType;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;

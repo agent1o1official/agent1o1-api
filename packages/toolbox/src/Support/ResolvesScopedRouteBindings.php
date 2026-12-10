@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Concerns;
+namespace Agent1o1\Toolbox\Support;
 
 /**
  * Lets a model be the parent of a scoped route binding (`->scopeBindings()`).

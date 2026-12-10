@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Services\Channels\ChannelSettings;
 
 /**

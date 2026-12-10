@@ -2,7 +2,7 @@
 
 namespace App\Models\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\User;
 use Database\Factories\Channels\ChannelIdentityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

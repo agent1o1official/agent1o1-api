@@ -2,7 +2,7 @@
 
 namespace App\Models\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\ChannelStatus;
 use App\Models\SuperAdmin\SuperAdmin;
 use Database\Factories\Channels\ChannelStatusChangeFactory;

@@ -4,11 +4,11 @@ namespace App\Models\Agents;
 
 use Agent1o1\Agents\Enums\SessionEvaluationGrade;
 use Agent1o1\Agents\Enums\SessionEvaluationStatus;
+use Agent1o1\Toolbox\Runs\HasLifecycle;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Support\AppModels;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Billing\CreditTransaction;
-use App\Models\Concerns\HasLifecycle;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentSessionEvaluationFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

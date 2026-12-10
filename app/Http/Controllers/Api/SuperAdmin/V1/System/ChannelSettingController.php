@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\System;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\ChannelStatus;
 use App\Http\Controllers\Api\SuperAdmin\V1\System\Concerns\ResolvesManagedChannel;
 use App\Http\Controllers\Controller;

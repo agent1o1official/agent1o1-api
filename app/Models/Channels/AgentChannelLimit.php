@@ -2,7 +2,7 @@
 
 namespace App\Models\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\Agents\Agent;
 use Database\Factories\Channels\AgentChannelLimitFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

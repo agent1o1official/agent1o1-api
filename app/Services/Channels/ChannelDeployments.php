@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;

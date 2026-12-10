@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
-use App\Enums\Channels\Channel;
 use App\Services\Channels\Discord\DiscordAdapter;
 use App\Services\Channels\Email\EmailAdapter;
 use App\Services\Channels\Slack\SlackAdapter;

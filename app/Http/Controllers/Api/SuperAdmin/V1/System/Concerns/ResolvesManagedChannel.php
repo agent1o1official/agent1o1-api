@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\SuperAdmin\V1\System\Concerns;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 
 /**
  * The agent channel a super admin route names, or a 404 for anything else

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Mail\Agents\AgentEmailReply;
 use App\Models\Agents\Agent;

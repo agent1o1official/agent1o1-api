@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Changelog\ChangelogStatus;
-use App\Enums\Channels\Channel;
 use App\Enums\Channels\ChannelBadge;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;

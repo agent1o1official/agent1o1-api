@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Models\Concerns\ResolvesScopedRouteBindings;
+use Agent1o1\Toolbox\Support\ResolvesScopedRouteBindings;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentEvalSuiteFactory;

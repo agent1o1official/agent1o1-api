@@ -2,7 +2,7 @@
 
 namespace App\Notifications\Agents;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;

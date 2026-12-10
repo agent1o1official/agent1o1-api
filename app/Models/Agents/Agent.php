@@ -4,9 +4,9 @@ namespace App\Models\Agents;
 
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Toolbox\Support\ResolvesScopedRouteBindings;
 use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelDeployment;
-use App\Models\Concerns\ResolvesScopedRouteBindings;
 use App\Models\User;
 use App\Models\Workflows\Folder;
 use App\Models\Workflows\Tag;

@@ -4,6 +4,7 @@ namespace App\Models\Workspaces;
 
 use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
+use Agent1o1\Toolbox\Support\ResolvesScopedRouteBindings;
 use App\Casts\Timezone;
 use App\Enums\Billing\Feature;
 use App\Enums\Billing\PaymentGateway;
@@ -26,7 +27,6 @@ use App\Models\Billing\Subscription;
 use App\Models\Billing\UsagePeriod;
 use App\Models\Channels\DiscordGuild;
 use App\Models\Channels\TeamsTenant;
-use App\Models\Concerns\ResolvesScopedRouteBindings;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Nodes\CustomNode;
 use App\Models\Notifications\NotificationChannel;

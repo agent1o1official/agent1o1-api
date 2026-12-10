@@ -2,6 +2,8 @@
 
 namespace App\Enums\Channels;
 
+use Agent1o1\Agents\Enums\Channel;
+
 /**
  * Where on a connection a deployed agent answers. Routing prefers the most
  * specific: an agent named in the message, then the agent already in the

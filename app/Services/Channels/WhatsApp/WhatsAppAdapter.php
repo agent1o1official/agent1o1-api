@@ -2,9 +2,9 @@
 
 namespace App\Services\Channels\WhatsApp;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
-use App\Enums\Channels\Channel;
 use App\Models\Agents\AgentAction;
 use App\Models\Assistant\AssistantPhoneNumber;
 use App\Models\Channels\ChannelConversation;

@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelConnection;
-use App\Enums\Channels\Channel;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;

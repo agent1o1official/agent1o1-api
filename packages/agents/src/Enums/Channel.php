@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Channels;
+namespace Agent1o1\Agents\Enums;
 
 /**
  * Where a conversation with an agent happens. `Web` is the app itself and

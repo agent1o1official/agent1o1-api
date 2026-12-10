@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\AgentChannelLimit;
 use Illuminate\Support\Carbon;

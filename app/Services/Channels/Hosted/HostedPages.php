@@ -2,8 +2,8 @@
 
 namespace App\Services\Channels\Hosted;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Billing\Feature;
-use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelDeployment;
 use App\Services\Channels\ChannelSettings;

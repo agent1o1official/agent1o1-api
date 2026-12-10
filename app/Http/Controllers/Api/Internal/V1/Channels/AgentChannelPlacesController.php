@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Channels;
 
+use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\SlackWorkspace;
-use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;

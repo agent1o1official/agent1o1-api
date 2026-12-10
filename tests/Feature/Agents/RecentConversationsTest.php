@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Enums\Channel;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Channels\Channel;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Enums\Workspaces\Role;

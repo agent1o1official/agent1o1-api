@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\ChannelStatus;
 use App\Enums\SuperAdmin\SuperAdminRole;
 use App\Jobs\Channels\NotifyChannelInterestJob;

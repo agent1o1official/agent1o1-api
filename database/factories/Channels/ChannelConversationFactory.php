@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\Agents\AgentSession;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;

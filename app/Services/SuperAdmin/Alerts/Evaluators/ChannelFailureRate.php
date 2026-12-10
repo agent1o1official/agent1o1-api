@@ -2,7 +2,7 @@
 
 namespace App\Services\SuperAdmin\Alerts\Evaluators;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\SuperAdmin\AlertRule;
 use App\Services\SuperAdmin\Alerts\AlertEvaluator;
 use App\Services\SuperAdmin\Alerts\AlertSignal;

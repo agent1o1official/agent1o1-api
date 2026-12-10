@@ -3,10 +3,10 @@
 namespace App\Http\Requests\Api\Internal\V1\Triggers;
 
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
 use Agent1o1\Workflows\Enums\WebhookAuthentication;
-use App\Enums\Channels\Channel;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Listeners\Agents\SendAgentReport;
 use App\Models\Channels\ChannelDeployment;

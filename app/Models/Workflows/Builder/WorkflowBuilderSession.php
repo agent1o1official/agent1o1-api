@@ -3,6 +3,7 @@
 namespace App\Models\Workflows\Builder;
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Support\ResolvesScopedRouteBindings;
 use Agent1o1\Workflows\ConfigSchemaValidator;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\GraphValidator;
@@ -10,7 +11,6 @@ use App\Enums\Workflows\BuilderMessageStatus;
 use App\Enums\Workflows\BuilderSessionStatus;
 use App\Exceptions\WorkflowBuilderConflictException;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
-use App\Models\Concerns\ResolvesScopedRouteBindings;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;

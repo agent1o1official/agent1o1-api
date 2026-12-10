@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Queue;
 use App\Models\Channels\ChannelInterest;
 use App\Notifications\Agents\ChannelAvailableNotification;

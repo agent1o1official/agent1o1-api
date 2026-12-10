@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Enums\Channels\DeploymentScope;
 use App\Models\Channels\ChannelDeployment;
 use App\Services\Channels\ChannelAvailability;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Channels;
 
-use App\Enums\Channels\Channel;
+use Agent1o1\Agents\Enums\Channel;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Channels\ChannelInterestFactory;

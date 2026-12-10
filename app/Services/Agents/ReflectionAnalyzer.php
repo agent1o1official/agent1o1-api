@@ -3,6 +3,7 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
+use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Agents\Enums\ReflectionApplyBehavior;
 use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use Agent1o1\Agents\Enums\ReflectionStatus;
@@ -13,7 +14,6 @@ use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
-use App\Enums\Channels\Channel;
 use App\Events\Agents\ReflectionReportReady;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;
