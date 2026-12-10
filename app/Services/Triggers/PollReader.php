@@ -177,7 +177,7 @@ class PollReader
         }
 
         return [
-            array_values($items),
+            $items,
             fn (array $item): string => $node->triggerItemId($item),
             fn (array $item): array => $node->expandTriggerItem($run, $nodeConfig, $item),
             fn (array $item): mixed => $node->triggerItemId($item),

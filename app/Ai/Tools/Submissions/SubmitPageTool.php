@@ -35,10 +35,11 @@ class SubmitPageTool implements Tool
 
     public function schema(JsonSchema $schema): array
     {
-        $types = array_values(array_filter(
-            array_map(fn (PageBlockType $type): string => $type->value, PageBlockType::cases()),
-            fn (string $type): bool => $type !== PageBlockType::Column->value,
-        ));
+        $types = collect(PageBlockType::cases())
+            ->reject(fn (PageBlockType $type): bool => $type === PageBlockType::Column)
+            ->map(fn (PageBlockType $type): string => $type->value)
+            ->values()
+            ->all();
 
         return [
             'theme' => $schema->object([

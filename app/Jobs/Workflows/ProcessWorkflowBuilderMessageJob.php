@@ -169,7 +169,7 @@ class ProcessWorkflowBuilderMessageJob implements ShouldQueue
         $session = WorkflowBuilderSession::find($this->sessionId);
         $reply = WorkflowBuilderMessage::find($this->assistantMessageId);
 
-        if ($session !== null && $reply !== null && $reply->processing_status?->isInFlight()) {
+        if ($session !== null && $reply !== null && $reply->processing_status->isInFlight()) {
             $this->markFailed($session, $reply, null, $this->openStream($session));
         }
     }

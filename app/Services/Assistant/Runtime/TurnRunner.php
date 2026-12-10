@@ -177,7 +177,7 @@ class TurnRunner
                 $live->text($event->delta);
             } elseif ($event instanceof ToolCallEvent) {
                 $live->send(new AssistantToolActivity($turn, $event->toolCall->id, $event->toolCall->name, AssistantToolActivity::STARTED));
-            } elseif ($event instanceof ToolResultEvent && ! ($event->preliminary ?? false)) {
+            } elseif ($event instanceof ToolResultEvent && ! $event->preliminary) {
                 $live->send(new AssistantToolActivity($turn, $event->toolResult->id, $event->toolResult->name, AssistantToolActivity::FINISHED));
             }
 

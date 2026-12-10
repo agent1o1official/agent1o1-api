@@ -39,7 +39,7 @@ class SuperAdminCatalogService
      * Re-files an integration in the editor's Apps panel. Only app categories
      * can be filed: the core ones are not part of that taxonomy.
      *
-     * @param  list<string>  $functions  slugs, one to three, the first is the primary
+     * @param  array<string>  $functions  slugs, one to three, the first is the primary
      */
     public function setAppCategoryTaxonomy(SuperAdmin $actor, NodeCategory $category, array $functions, ?string $vendor, string $reason): NodeCategory
     {

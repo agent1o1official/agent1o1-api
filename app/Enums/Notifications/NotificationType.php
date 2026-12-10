@@ -449,7 +449,6 @@ enum NotificationType: string
             self::ReferralSignedUp, self::ReferralRewardGranted, self::ReferralMilestoneReached => "{$workspace}/settings/referrals",
             self::AssistantDailyReport, self::AssistantMeetingBrief, self::AssistantFollowUp, self::AssistantTriggerDisabled => "{$workspace}/assistant",
             self::SecurityAlert => "{$workspace}/settings/security",
-            self::PlatformMessage => null,
         };
     }
 

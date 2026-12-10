@@ -45,9 +45,10 @@ enum ReferralTrigger: string
      */
     public static function ruleValues(): array
     {
-        return array_values(array_map(
-            fn (self $trigger): string => $trigger->value,
-            array_filter(self::cases(), fn (self $trigger): bool => $trigger !== self::Manual),
-        ));
+        return collect(self::cases())
+            ->reject(fn (self $trigger): bool => $trigger === self::Manual)
+            ->map(fn (self $trigger): string => $trigger->value)
+            ->values()
+            ->all();
     }
 }

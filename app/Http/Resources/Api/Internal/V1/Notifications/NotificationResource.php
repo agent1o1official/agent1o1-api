@@ -22,7 +22,7 @@ class NotificationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $payload = is_array($this->data) ? $this->data : [];
+        $payload = $this->data;
         $data = is_array($payload['data'] ?? null) ? $payload['data'] : [];
         $workspaceId = $this->workspace_id ?? ($payload['workspace_id'] ?? null);
         $event = $this->resource instanceof InboxNotification

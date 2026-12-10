@@ -81,7 +81,7 @@ class ImportSkillsTool implements Approvable, Tool
         return ActionEffect::Write;
     }
 
-    private function perform(Request $request): Stringable|string
+    private function perform(Request $request): string
     {
         $workspace = $this->agent->workspace;
         $user = User::query()->find($this->userId ?? $this->agent->created_by);

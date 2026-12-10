@@ -2,7 +2,6 @@
 
 namespace App\Services\Intelligence;
 
-use App\Models\Billing\UsagePeriod;
 use App\Models\Intelligence\Prediction;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\SpendControls;
@@ -114,7 +113,7 @@ class ForecastService
             $period = $workspace->currentUsagePeriod();
             $available = $workspace->availableCredits();
 
-            if (! $period instanceof UsagePeriod || $available === null) {
+            if ($available === null) {
                 continue;
             }
 

@@ -29,7 +29,7 @@ class ProviderPaused implements AlertEvaluator
             ->map(fn (AiProviderPause $pause): AlertSignal => new AlertSignal(
                 $pause->provider,
                 "Provider \"{$pause->provider}\" is paused".($pause->reason ? ": {$pause->reason}" : '.'),
-                ['provider' => $pause->provider, 'reason' => $pause->reason, 'paused_at' => $pause->paused_at?->toIso8601String()],
+                ['provider' => $pause->provider, 'reason' => $pause->reason, 'paused_at' => $pause->paused_at->toIso8601String()],
             ))
             ->all();
     }

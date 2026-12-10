@@ -24,10 +24,10 @@ class KnowledgeToolProvider implements ProvidesAssistantTools
 
     public function toolsFor(Assistant $assistant, AssistantSession $session): array
     {
-        return array_values(array_filter([
+        return [
             new SearchKnowledgeBaseTool($assistant, $this->knowledge),
             new ReadKnowledgeEntryTool($assistant, $this->knowledge),
-            $session->incognito ? null : new SaveToKnowledgeTool($assistant, $this->knowledge, $this->sources),
-        ]));
+            ...($session->incognito ? [] : [new SaveToKnowledgeTool($assistant, $this->knowledge, $this->sources)]),
+        ];
     }
 }

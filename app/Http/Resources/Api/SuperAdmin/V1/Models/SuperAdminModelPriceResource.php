@@ -28,7 +28,7 @@ class SuperAdminModelPriceResource extends JsonResource
             'long_input_per_mtok' => $this->long_input_per_mtok,
             'long_output_per_mtok' => $this->long_output_per_mtok,
             'source' => $this->source->value,
-            'status' => $this->status?->value,
+            'status' => $this->status->value,
             'verified_at' => $this->verified_at,
             'verified_by' => $this->verified_by,
             'checked_at' => $this->checked_at,

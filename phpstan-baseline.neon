@@ -25,36 +25,6 @@ parameters:
 			path: app/Ai/Observability/AiActivityCard.php
 
 		-
-			message: '#^Call to function method_exists\(\) with Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\NumberType\|Illuminate\\JsonSchema\\Types\\ObjectType\|Illuminate\\JsonSchema\\Types\\StringType and ''description'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Ai/Tools/Assistant/ConnectorNodeTool.php
-
-		-
-			message: '#^Call to function method_exists\(\) with Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\NumberType\|Illuminate\\JsonSchema\\Types\\ObjectType\|Illuminate\\JsonSchema\\Types\\StringType and ''enum'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Ai/Tools/Assistant/ConnectorNodeTool.php
-
-		-
-			message: '#^Method App\\Ai\\Tools\\Skills\\ImportSkillsTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Ai/Tools/Skills/ImportSkillsTool.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{''heading'', ''text'', ''image'', ''divider'', ''spacer'', ''callout'', ''button'', ''video'', \.\.\.\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Ai/Tools/Submissions/SubmitPageTool.php
-
-		-
-			message: '#^Call to function method_exists\(\) with Illuminate\\JsonSchema\\Types\\ArrayType\|Illuminate\\JsonSchema\\Types\\BooleanType\|Illuminate\\JsonSchema\\Types\\IntegerType\|Illuminate\\JsonSchema\\Types\\NumberType\|Illuminate\\JsonSchema\\Types\\ObjectType\|Illuminate\\JsonSchema\\Types\\StringType and ''enum'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Ai/Tools/Workspace/NodeTool.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
 			identifier: property.notFound
 			count: 1
@@ -77,18 +47,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Console/Commands/Triggers/SubscriptionsCommand.php
-
-		-
-			message: '#^Match arm comparison between \$this\(App\\Enums\\Notifications\\NotificationType\)&App\\Enums\\Notifications\\NotificationType\:\:SecurityAlert and App\\Enums\\Notifications\\NotificationType\:\:SecurityAlert is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Enums/Notifications/NotificationType.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{''signup_verified'', ''activated'', ''first_payment'', ''repeat_payment'', ''milestone''\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Enums/Referrals/ReferralTrigger.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
@@ -157,12 +115,6 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/Nodes/NodeController.php
 
 		-
-			message: '#^Property App\\Http\\Controllers\\Api\\SuperAdmin\\V1\\Alerts\\AlertEventController\:\:\$catalog is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Alerts/AlertEventController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$message\.$#'
 			identifier: property.notFound
 			count: 1
@@ -187,18 +139,6 @@ parameters:
 			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Agents\\Enums\\AutonomyMode\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Agents/AgentResource.php
-
-		-
-			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Notifications/NotificationResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Workspaces\\WorkspaceResource\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
@@ -209,12 +149,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Http/Resources/Api/SuperAdmin/V1/Broadcasts/BroadcastCampaignResource.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Inference\\Enums\\ModelPriceStatus\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Models/SuperAdminModelPriceResource.php
 
 		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Users\\SuperAdminUserResource\:\:\$account_tags\.$#'
@@ -245,12 +179,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Integrations/Observability/ProviderCallsCard.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type App\\Enums\\Workflows\\BuilderMessageStatus\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Jobs/Workflows/ProcessWorkflowBuilderMessageJob.php
 
 		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:getKey\(\)\.$#'
@@ -343,40 +271,10 @@ parameters:
 			path: app/Services/Ai/Operations/SpendGuard.php
 
 		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Assistant/Briefings/BriefingRunner.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Assistant\\ExportFileTool, 1\?\: App\\Ai\\Tools\\Assistant\\RunCodeTool\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Computer/ComputerToolProvider.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 2
-			path: app/Services/Assistant/Inbox/GmailMailbox.php
-
-		-
 			message: '#^Method App\\Services\\Assistant\\Meetings\\MeetingSync\:\:outlookEvents\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{id\: mixed, status\: string, summary\: mixed, description\: mixed, htmlLink\: mixed, start\: array\{dateTime\: string\|null\}, end\: array\{dateTime\: string\|null\}, attendees\: array\<array\{email\: mixed, displayName\: mixed, resource\: bool\}\>\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/Assistant/Meetings/MeetingSync.php
-
-		-
-			message: '#^Property Laravel\\Ai\\Streaming\\Events\\ToolResult\:\:\$preliminary \(bool\) on left side of \?\? is not nullable\.$#'
-			identifier: nullCoalesce.property
-			count: 1
-			path: app/Services/Assistant/Runtime/TurnRunner.php
-
-		-
-			message: '#^Parameter \#1 \$array \(array\{0\: App\\Ai\\Tools\\Assistant\\SearchKnowledgeBaseTool, 1\: App\\Ai\\Tools\\Assistant\\ReadKnowledgeEntryTool, 2\?\: App\\Ai\\Tools\\Assistant\\SaveToKnowledgeTool\}\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Assistant/Tools/KnowledgeToolProvider.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
@@ -397,18 +295,6 @@ parameters:
 			path: app/Services/Connectors/ConnectorCredentialUsage.php
 
 		-
-			message: '#^Parameter \#1 \$array \(list\<array\{key\: string, weight\: int, settings\?\: array\<string, mixed\>\}\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Intelligence/Experiments.php
-
-		-
-			message: '#^Instanceof between App\\Models\\Billing\\UsagePeriod and App\\Models\\Billing\\UsagePeriod will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: app/Services/Intelligence/ForecastService.php
-
-		-
 			message: '#^Access to an undefined property Agent1o1\\Inference\\Models\\ModelRoute\:\:\$cost_tier\.$#'
 			identifier: property.notFound
 			count: 1
@@ -427,22 +313,10 @@ parameters:
 			path: app/Services/Referrals/Rewards/PlanTimeRewardHandler.php
 
 		-
-			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Alerts/Evaluators/ProviderPaused.php
-
-		-
 			message: '#^Parameter \#4 \$absoluteExpiresAt of method App\\Services\\SuperAdmin\\Auth\\SuperAdminTokenService\:\:issue\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/SuperAdmin/Auth/SuperAdminTokenService.php
-
-		-
-			message: '#^Call to function in_array\(\) with arguments ''color''\|''description''\|''icon''\|''name''\|''sort_order'', array\{''name'', ''description'', ''icon'', ''color'', ''sort_order'', ''is_featured''\} and true will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
 
 		-
 			message: '#^Method App\\Services\\SuperAdmin\\Catalog\\SuperAdminAppService\:\:list\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\.$#'
@@ -473,12 +347,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminCatalogService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$day\.$#'
@@ -593,36 +461,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/SuperAdmin/System/HealthSnapshotter.php
-
-		-
-			message: '#^Instanceof between App\\Enums\\Notifications\\DeliveryStatus and App\\Enums\\Notifications\\DeliveryStatus will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: app/Services/SuperAdmin/System/NotificationHealth.php
-
-		-
-			message: '#^Offset ''failed''\|''pending''\|''sent''\|''skipped'' on array\{pending\: int, sent\: int, failed\: int, skipped\: int\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/SuperAdmin/System/NotificationHealth.php
-
-		-
-			message: '#^Call to function method_exists\(\) with Illuminate\\Queue\\RedisQueue and ''creationTimeOfOldes…'' will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/SuperAdmin/System/QueueInspector.php
-
-		-
-			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
-			identifier: arrayValues.list
-			count: 1
-			path: app/Services/Triggers/PollReader.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\Triggers\\ProviderWatch\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/Triggers/Push/GitHubSource.php
 
 		-
 			message: '#^Parameter \#2 \$register of method App\\Services\\Triggers\\Push\\AbstractTokenWatchedSource\:\:registerUrl\(\) expects callable\(string\)\: void, Closure\(string\)\: Illuminate\\Http\\Client\\Response given\.$#'

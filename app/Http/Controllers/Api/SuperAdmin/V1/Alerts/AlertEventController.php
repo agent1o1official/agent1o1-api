@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\SuperAdmin\V1\Alerts\AlertEventResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\SuperAdmin\AlertEvent;
-use App\Services\SuperAdmin\Alerts\AlertRuleCatalog;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,7 +15,6 @@ class AlertEventController extends Controller
 {
     public function __construct(
         private readonly SuperAdminAuditLogger $audit,
-        private readonly AlertRuleCatalog $catalog,
     ) {}
 
     public function index(Request $request)

@@ -186,7 +186,7 @@ class NodeTool implements Approvable, Tool
             default => $schema->string(),
         };
 
-        if (isset($propertySchema['enum']) && method_exists($type, 'enum')) {
+        if (isset($propertySchema['enum'])) {
             $type = $type->enum($propertySchema['enum']);
         }
 

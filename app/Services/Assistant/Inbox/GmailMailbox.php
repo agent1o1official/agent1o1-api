@@ -105,7 +105,7 @@ class GmailMailbox implements Mailbox
             return;
         }
 
-        $this->send('post', "/messages/{$messageId}/modify", ['addLabelIds' => array_values($add), 'removeLabelIds' => array_values($remove)]);
+        $this->send('post', "/messages/{$messageId}/modify", ['addLabelIds' => $add, 'removeLabelIds' => $remove]);
     }
 
     public function threadHasReplyAfter(string $threadId, CarbonInterface $after): bool

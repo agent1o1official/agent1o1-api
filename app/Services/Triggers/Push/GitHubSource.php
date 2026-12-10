@@ -100,7 +100,7 @@ class GitHubSource extends AbstractWatchedSource
     {
         $repo = $watch?->meta['repo'] ?? null;
 
-        return is_string($repo) && $watch?->external_id !== null ? $repo.'#'.$watch->external_id : null;
+        return is_string($repo) && $watch->external_id !== null ? $repo.'#'.$watch->external_id : null;
     }
 
     private function gitHub(ProviderWatch $watch): GitHubClient

@@ -85,7 +85,7 @@ class QueueInspector
         $connection = Queue::connection();
 
         return collect($this->knownQueues())->map(function (string $name) use ($connection): array {
-            $oldest = $connection instanceof RedisQueue && method_exists($connection, 'creationTimeOfOldestPendingJob')
+            $oldest = $connection instanceof RedisQueue
                 ? $connection->creationTimeOfOldestPendingJob($name)
                 : null;
 

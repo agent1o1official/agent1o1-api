@@ -31,9 +31,9 @@ class ComputerToolProvider implements ProvidesAssistantTools
 
         $sandboxes = $this->sandboxes->available($assistant) ? $this->sandboxes : null;
 
-        return array_values(array_filter([
+        return [
             new ExportFileTool($session, $this->store, $this->renderer, $sandboxes),
-            $sandboxes !== null ? new RunCodeTool($session, $sandboxes) : null,
-        ]));
+            ...($sandboxes !== null ? [new RunCodeTool($session, $sandboxes)] : []),
+        ];
     }
 }

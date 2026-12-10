@@ -120,10 +120,8 @@ class SuperAdminAppService
 
                 if ($connector !== null && in_array($field, self::MIRRORED_FIELDS, true)) {
                     $connector->{$field} = $value;
-
-                    if (in_array($field, self::SEEDED_CONNECTOR_FIELDS, true)) {
-                        $connectorEdited[] = $field;
-                    }
+                    // Every mirrored field is also a seeded one.
+                    $connectorEdited[] = $field;
                 }
             } elseif (in_array($field, self::CONNECTOR_FIELDS, true) && $connector !== null) {
                 if ($connector->{$field} === $value) {

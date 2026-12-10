@@ -43,7 +43,7 @@ class AgentResource extends JsonResource
             'allow_self_updates' => $this->allow_self_updates,
             'allow_skill_editing' => $this->allow_skill_editing,
             'allow_self_clone' => $this->allow_self_clone,
-            'autonomy_mode' => $this->autonomy_mode?->value,
+            'autonomy_mode' => $this->autonomy_mode->value,
             'test_mode' => $this->test_mode,
             'allow_web_fetch' => $this->allow_web_fetch,
             'tags' => TagResource::collection($this->whenLoaded('tags')),

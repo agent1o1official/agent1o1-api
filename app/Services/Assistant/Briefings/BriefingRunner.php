@@ -191,7 +191,7 @@ class BriefingRunner
     }
 
     /**
-     * @param  list<array<string, mixed>>  $situations
+     * @param  list<mixed>  $situations  as the model returned them, so each is checked
      */
     private function storeSituations(AssistantBriefingRun $run, Assistant $assistant, array $situations): void
     {

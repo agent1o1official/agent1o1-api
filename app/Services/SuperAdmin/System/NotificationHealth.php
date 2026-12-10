@@ -90,8 +90,7 @@ class NotificationHealth
         $counts = array_fill_keys(array_map(fn (DeliveryStatus $status): string => $status->value, DeliveryStatus::cases()), 0);
 
         foreach ($rows as $row) {
-            $status = $row->status instanceof DeliveryStatus ? $row->status->value : (string) $row->status;
-            $counts[$status] = ($counts[$status] ?? 0) + (int) $row->getAttribute('aggregate');
+            $counts[$row->status->value] += (int) $row->getAttribute('aggregate');
         }
 
         return $counts;

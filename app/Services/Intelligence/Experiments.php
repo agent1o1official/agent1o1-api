@@ -27,7 +27,7 @@ use InvalidArgumentException;
 class Experiments
 {
     /**
-     * @param  array{key: string, name: string, hypothesis?: string|null, variants: list<array{key: string, weight: int, settings?: array<string, mixed>}>, guard_metric?: string, guard_threshold?: float|null}  $data
+     * @param  array{key: string, name: string, hypothesis?: string|null, variants: array<array{key: string, weight: int, settings?: array<string, mixed>}>, guard_metric?: string, guard_threshold?: float|null}  $data
      */
     public function create(array $data): Experiment
     {

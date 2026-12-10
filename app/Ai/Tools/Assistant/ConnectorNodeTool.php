@@ -149,11 +149,11 @@ class ConnectorNodeTool extends AssistantTool
             default => $schema->string(),
         };
 
-        if (isset($property['enum']) && method_exists($type, 'enum')) {
+        if (isset($property['enum'])) {
             $type = $type->enum($property['enum']);
         }
 
-        if (isset($property['description']) && method_exists($type, 'description')) {
+        if (isset($property['description'])) {
             $type = $type->description($property['description']);
         }
 
