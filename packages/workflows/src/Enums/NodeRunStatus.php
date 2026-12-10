@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums;
+namespace Agent1o1\Workflows\Enums;
 
 enum NodeRunStatus: string
 {

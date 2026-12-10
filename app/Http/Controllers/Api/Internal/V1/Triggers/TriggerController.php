@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api\Internal\V1\Triggers;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Triggers\IndexTriggerEventsRequest;

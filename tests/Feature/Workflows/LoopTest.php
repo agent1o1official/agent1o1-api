@@ -1,9 +1,9 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\NodeRunStatus;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Agents\Agent;
 use App\Models\Runs\NodeRun;

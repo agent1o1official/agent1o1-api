@@ -3,10 +3,10 @@
 namespace App\Services\Billing;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Exceptions\RunBudgetExceededException;
 use App\Enums\Billing\CreditGrantSource;
 use App\Enums\Notifications\AlertSeverity;
 use App\Exceptions\CostLimitReachedException;
-use App\Exceptions\RunBudgetExceededException;
 use App\Models\Ai\AiCallEvent;
 use App\Models\Billing\CreditGrant;
 use App\Models\Billing\CreditGrantAllocation;

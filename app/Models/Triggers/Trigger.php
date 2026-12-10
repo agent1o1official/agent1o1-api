@@ -2,10 +2,10 @@
 
 namespace App\Models\Triggers;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
-use App\Enums\Triggers\TriggerType;
 use App\Jobs\Triggers\SyncTriggerSubscription;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

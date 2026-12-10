@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use App\Enums\Queue;
-use App\Exceptions\RunStateException;
 use App\Models\Agents\AgentPlan;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;

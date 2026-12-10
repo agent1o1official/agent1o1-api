@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Enums\WebhookAuthentication;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
-use App\Enums\Triggers\WebhookAuthentication;
 use App\Http\Controllers\Controller;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;

@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Runs;
 
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use Illuminate\Database\Eloquent\Factories\Factory;

@@ -2,8 +2,8 @@
 
 namespace App\Models\Runs;
 
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\NodeRunStatus;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Workflows\WorkflowApproval;
 use Database\Factories\Runs\NodeRunFactory;

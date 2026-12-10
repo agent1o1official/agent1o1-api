@@ -3,8 +3,8 @@
 namespace App\Services\Workflows\Pages;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Actions\Workflows\StartWorkflowRunAction;
-use App\Enums\NodeRunStatus;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\WorkflowPage;

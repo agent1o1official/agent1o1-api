@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Workflows;
+namespace Agent1o1\Workflows\Enums;
 
 /**
  * The input types a workflow's interface can declare. Deliberately small:

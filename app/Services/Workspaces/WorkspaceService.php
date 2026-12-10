@@ -2,8 +2,8 @@
 
 namespace App\Services\Workspaces;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
-use App\Enums\Triggers\TriggerType;
 use App\Enums\Workspaces\Role;
 use App\Models\Triggers\Trigger;
 use App\Models\User;

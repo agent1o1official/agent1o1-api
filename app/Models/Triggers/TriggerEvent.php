@@ -2,8 +2,8 @@
 
 namespace App\Models\Triggers;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
 use App\Models\Runs\Run;
 use Database\Factories\Triggers\TriggerEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;

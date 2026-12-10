@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 

@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 
 /* ------------------------------------------------------------------ switch */
 

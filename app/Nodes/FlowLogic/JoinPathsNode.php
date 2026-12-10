@@ -3,7 +3,7 @@
 namespace App\Nodes\FlowLogic;
 
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
-use App\Enums\Workflows\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 
 /**
  * Engine-driven: the old project's `MergeNode`. Doesn't pause a `NodeRun`

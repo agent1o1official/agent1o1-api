@@ -3,8 +3,8 @@
 namespace App\Nodes\TriggersEvents;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Triggers\TriggerNodeType;
-use App\Enums\Triggers\WebhookAuthentication;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
+use Agent1o1\Workflows\Enums\WebhookAuthentication;
 
 /**
  * Starts a workflow when a request is POSTed to the trigger's private URL.

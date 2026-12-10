@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows;
 
-use App\Enums\Workflows\InterfaceFieldType;
+use Agent1o1\Workflows\Enums\InterfaceFieldType;
 use App\Models\Workflows\Workflow;
 use Illuminate\Validation\Rule;
 

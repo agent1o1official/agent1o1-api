@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
-use App\Enums\Workflows\InterfaceFieldType;
+use Agent1o1\Workflows\Enums\InterfaceFieldType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

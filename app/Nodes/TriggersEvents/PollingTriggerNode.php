@@ -3,7 +3,7 @@
 namespace App\Nodes\TriggersEvents;
 
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
 
 /**
  * Starts a workflow once per new item a URL returns, checked on an interval.

@@ -2,7 +2,7 @@
 
 namespace App\Services\Triggers;
 
-use App\Enums\Triggers\WebhookAuthentication;
+use Agent1o1\Workflows\Enums\WebhookAuthentication;
 use App\Models\Triggers\Trigger;
 use Illuminate\Http\Request;
 

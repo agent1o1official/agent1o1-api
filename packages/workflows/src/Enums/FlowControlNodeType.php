@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Workflows;
+namespace Agent1o1\Workflows\Enums;
 
 /**
  * Node types the engine drives directly (graph traversal / pause-resume),

@@ -2,8 +2,8 @@
 
 namespace Database\Factories\Triggers;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
 use App\Models\Agents\Agent;
 use App\Models\Triggers\Trigger;
 use App\Models\User;

@@ -4,11 +4,11 @@ namespace App\Services\Workflows\Engine;
 
 use Agent1o1\Inference\Access\MemberErrorMessage;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Exceptions\InvalidNodeInputException;
+use Agent1o1\Workflows\Exceptions\RunBudgetExceededException;
 use App\Events\Runs\RunFailed;
 use App\Events\Runs\RunStateChanged;
-use App\Exceptions\InvalidNodeInputException;
-use App\Exceptions\RunBudgetExceededException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;

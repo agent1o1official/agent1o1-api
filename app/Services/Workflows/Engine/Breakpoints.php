@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows\Engine;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\NodeRunStatus;
-use App\Enums\Triggers\TriggerType;
-use App\Exceptions\RunStateException;
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;

@@ -2,9 +2,9 @@
 
 namespace App\Services\Workflows\Engine;
 
-use App\Enums\NodeRunStatus;
-use App\Enums\Workflows\FlowControlNodeType;
-use App\Exceptions\WorkflowJobLostException;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Exceptions\WorkflowJobLostException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;

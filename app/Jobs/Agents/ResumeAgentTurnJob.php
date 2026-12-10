@@ -2,9 +2,9 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
-use App\Exceptions\RunStateException;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;

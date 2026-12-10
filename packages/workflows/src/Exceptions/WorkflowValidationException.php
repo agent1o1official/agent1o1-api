@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Exceptions;
+namespace Agent1o1\Workflows\Exceptions;
 
-use App\Services\Workflows\ValidationIssue;
+use Agent1o1\Workflows\ValidationIssue;
 use RuntimeException;
 
 /**

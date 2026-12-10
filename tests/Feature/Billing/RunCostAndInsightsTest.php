@@ -3,8 +3,8 @@
 use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Inference\Models\ModelRoute;
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Enums\Billing\CreditTransactionType;
-use App\Enums\NodeRunStatus;
 use App\Models\Ai\AiCallEvent;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\NodeRun;

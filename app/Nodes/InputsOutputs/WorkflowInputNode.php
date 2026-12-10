@@ -10,7 +10,7 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Enums\Workflows\InterfaceFieldType;
+use Agent1o1\Workflows\Enums\InterfaceFieldType;
 use App\Services\Workflows\WorkflowIo;
 use RuntimeException;
 

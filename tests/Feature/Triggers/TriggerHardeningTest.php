@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Connectors\ConnectorCredential;

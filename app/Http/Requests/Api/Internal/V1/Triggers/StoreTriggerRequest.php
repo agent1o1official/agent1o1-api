@@ -4,11 +4,11 @@ namespace App\Http\Requests\Api\Internal\V1\Triggers;
 
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Enums\WebhookAuthentication;
 use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
-use App\Enums\Triggers\WebhookAuthentication;
 use App\Listeners\Agents\SendAgentReport;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Workspaces\Workspace;

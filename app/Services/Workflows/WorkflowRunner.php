@@ -4,10 +4,10 @@ namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Enums\Agents\AgentActionStatus;
-use App\Enums\NodeRunStatus;
-use App\Enums\Triggers\TriggerType;
-use App\Enums\Workflows\FlowControlNodeType;
 use App\Events\Runs\NodeRunStateChanged;
 use App\Exceptions\AgentTurnPausedException;
 use App\Jobs\Workflows\DispatchNextNodesJob;

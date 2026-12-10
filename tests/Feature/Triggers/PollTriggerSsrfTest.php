@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Triggers\Trigger;
 use Illuminate\Http\Client\Request;

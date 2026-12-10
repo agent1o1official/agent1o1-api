@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Actions\Agents\ResolveAgentActionsAction;
@@ -12,7 +13,6 @@ use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Enums\Workspaces\Permission;
 use App\Exceptions\InsufficientCreditsException;
-use App\Exceptions\RunStateException;
 use App\Exceptions\UsageBlockedException;
 use App\Exceptions\WorkspaceSuspendedException;
 use App\Jobs\Agents\RunAgentTurnJob;

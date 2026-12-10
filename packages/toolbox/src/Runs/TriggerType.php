@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Triggers;
+namespace Agent1o1\Toolbox\Runs;
 
 /**
  * How a trigger fires.

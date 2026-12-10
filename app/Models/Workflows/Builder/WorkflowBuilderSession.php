@@ -3,9 +3,9 @@
 namespace App\Models\Workflows\Builder;
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use App\Enums\Workflows\BuilderMessageStatus;
 use App\Enums\Workflows\BuilderSessionStatus;
-use App\Enums\Workflows\FlowControlNodeType;
 use App\Exceptions\WorkflowBuilderConflictException;
 use App\Jobs\Workflows\ProcessWorkflowBuilderMessageJob;
 use App\Models\Concerns\ResolvesScopedRouteBindings;

@@ -2,9 +2,9 @@
 
 namespace App\Jobs\Triggers;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
 use App\Models\Triggers\Trigger;
 use App\Services\Triggers\PollReader;
 use App\Services\Triggers\TriggerService;

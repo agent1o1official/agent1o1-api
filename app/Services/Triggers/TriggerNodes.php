@@ -5,7 +5,7 @@ namespace App\Services\Triggers;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
 
 /**
  * Decides which nodes on a graph start runs.

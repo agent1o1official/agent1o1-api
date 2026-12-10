@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
-use App\Exceptions\WorkflowValidationException;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\Workflow;

@@ -3,12 +3,12 @@
 namespace App\Services\Triggers;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
 use App\Exceptions\PlanLimitExceededException;
 use App\Exceptions\UsageBlockedException;
 use App\Jobs\Triggers\FireTriggerEvent;

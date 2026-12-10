@@ -11,7 +11,7 @@ use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Support\ConditionEvaluator;
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
 
 /**
  * Base for the dedicated trigger nodes: where a workflow starts.

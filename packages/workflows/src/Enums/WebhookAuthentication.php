@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Triggers;
+namespace Agent1o1\Workflows\Enums;
 
 /**
  * How a webhook request proves it came from you, chosen on the Webhook trigger

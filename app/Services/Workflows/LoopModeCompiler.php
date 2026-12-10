@@ -3,8 +3,8 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Enums\Workflows\FlowControlNodeType;
-use App\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Models\Workflows\Workflow;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;

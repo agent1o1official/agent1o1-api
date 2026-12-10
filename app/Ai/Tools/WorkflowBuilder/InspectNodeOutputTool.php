@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\WorkflowBuilder;
 
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use App\Ai\Tools\WorkflowBuilder\Concerns\ReadsToolArguments;
-use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\NodeOutputShapes;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Triggers;
 
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use Database\Factories\Triggers\TriggerPresetFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

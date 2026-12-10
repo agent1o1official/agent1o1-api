@@ -4,9 +4,10 @@ namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Enums\NodeRunStatus;
-use App\Enums\Workflows\FlowControlNodeType;
-use App\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\ValidationIssue;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;

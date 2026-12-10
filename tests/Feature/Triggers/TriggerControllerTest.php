@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Connectors\Connector;

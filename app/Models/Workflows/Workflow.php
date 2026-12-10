@@ -2,9 +2,10 @@
 
 namespace App\Models\Workflows;
 
+use Agent1o1\Workflows\Exceptions\WorkflowGraphConflictException;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\ValidationIssue;
 use App\Exceptions\PublishApprovalRequiredException;
-use App\Exceptions\WorkflowGraphConflictException;
-use App\Exceptions\WorkflowValidationException;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
@@ -13,7 +14,6 @@ use App\Services\Workflows\ConfigSchemaValidator;
 use App\Services\Workflows\GraphValidator;
 use App\Services\Workflows\LoopModeCompiler;
 use App\Services\Workflows\NodeCatalog;
-use App\Services\Workflows\ValidationIssue;
 use Database\Factories\Workflows\WorkflowFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;

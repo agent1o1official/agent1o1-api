@@ -2,12 +2,12 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Enums\Assistant\AssistantActionStatus;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Enums\Assistant\AssistantTurnStatus;
 use App\Events\Assistant\AssistantTurnChanged;
-use App\Exceptions\RunStateException;
 use App\Jobs\Assistant\RunAssistantTurnJob;
 use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantAction;

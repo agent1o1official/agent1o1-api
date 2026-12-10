@@ -2,9 +2,9 @@
 
 namespace App\Events\Runs;
 
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Broadcasting\Channels;
 use App\Broadcasting\StateEvent;
-use App\Enums\NodeRunStatus;
 use App\Models\Runs\NodeRun;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Support\Str;

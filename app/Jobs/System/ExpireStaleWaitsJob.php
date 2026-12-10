@@ -2,7 +2,7 @@
 
 namespace App\Jobs\System;
 
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
 use App\Services\Workflows\Engine\Breakpoints;

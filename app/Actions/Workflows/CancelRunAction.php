@@ -2,7 +2,7 @@
 
 namespace App\Actions\Workflows;
 
-use App\Exceptions\RunStateException;
+use Agent1o1\Toolbox\Runs\RunStateException;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Workflows\WorkflowRunner;

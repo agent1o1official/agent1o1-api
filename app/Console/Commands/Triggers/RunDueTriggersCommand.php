@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Triggers;
 
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Jobs\Triggers\PollTrigger;
 use App\Models\Triggers\Trigger;
 use App\Services\Triggers\TriggerService;

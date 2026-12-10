@@ -2,8 +2,8 @@
 
 namespace App\Actions\Workflows;
 
-use App\Enums\NodeRunStatus;
-use App\Exceptions\RunStateException;
+use Agent1o1\Toolbox\Runs\RunStateException;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\Run;

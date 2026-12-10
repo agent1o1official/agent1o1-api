@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Services\Triggers\TriggerService;

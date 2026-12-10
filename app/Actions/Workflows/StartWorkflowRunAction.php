@@ -2,7 +2,7 @@
 
 namespace App\Actions\Workflows;
 
-use App\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;

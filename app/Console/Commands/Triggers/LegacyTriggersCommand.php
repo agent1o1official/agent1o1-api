@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands\Triggers;
 
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
+use Agent1o1\Workflows\Enums\WebhookAuthentication;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
-use App\Enums\Triggers\WebhookAuthentication;
-use App\Exceptions\WorkflowValidationException;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\Workflow;
 use App\Services\Triggers\TriggerNodes;

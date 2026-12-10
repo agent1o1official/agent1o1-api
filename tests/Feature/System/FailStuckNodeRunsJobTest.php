@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Jobs\System\FailStuckNodeRunsJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;

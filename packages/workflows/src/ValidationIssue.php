@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Workflows;
+namespace Agent1o1\Workflows;
 
 /**
  * One thing wrong with a workflow, pointed at where it is: the node (by

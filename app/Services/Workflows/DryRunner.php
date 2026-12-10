@@ -2,7 +2,8 @@
 
 namespace App\Services\Workflows;
 
-use App\Enums\Workflows\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\ValidationIssue;
 use App\Models\Workflows\WorkflowEdge;
 use App\Models\Workspaces\Workspace;
 use App\Nodes\InputsOutputs\WorkflowInputNode;

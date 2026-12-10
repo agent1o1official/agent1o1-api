@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Pages;
 
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Enums\Workflows\PageAccess;
 use App\Exceptions\UsageBlockedException;
-use App\Exceptions\WorkflowValidationException;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\WorkflowPage;

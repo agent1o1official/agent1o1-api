@@ -2,7 +2,7 @@
 
 use Agent1o1\Toolbox\Web\HtmlDocument;
 use Agent1o1\Toolbox\Web\SelectorToXPath;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceDataEntry;

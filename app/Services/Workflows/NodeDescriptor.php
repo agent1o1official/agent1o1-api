@@ -7,7 +7,7 @@ use Agent1o1\Toolbox\Nodes\Contracts\DeclaresOutputSchema;
 use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
 use App\Models\Nodes\NodeCategory;
 use App\Services\Triggers\TriggerNodes;
 

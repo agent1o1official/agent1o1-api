@@ -3,9 +3,9 @@
 namespace App\Jobs\System;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Enums\Queue;
-use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Runs\NodeRun;
 use App\Services\Workflows\Engine\StepFailureHandler;
 use Illuminate\Bus\Queueable;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Workflows;
 
-use App\Enums\Workflows\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use App\Models\Runs\Run;
 use App\Models\User;
 use Database\Factories\Workflows\WorkflowVersionFactory;

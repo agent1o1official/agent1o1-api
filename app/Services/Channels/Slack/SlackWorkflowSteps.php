@@ -3,6 +3,7 @@
 namespace App\Services\Channels\Slack;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Authorization\WorkspaceContext;
@@ -11,7 +12,6 @@ use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Permission;
 use App\Exceptions\InsufficientCreditsException;
 use App\Exceptions\UsageBlockedException;
-use App\Exceptions\WorkflowValidationException;
 use App\Exceptions\WorkspaceSuspendedException;
 use App\Jobs\Agents\RunAgentTurnJob;
 use App\Models\Agents\AgentSession;

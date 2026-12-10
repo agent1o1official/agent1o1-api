@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Enums\Triggers\TriggerEventStatus;
-use App\Enums\Triggers\TriggerType;
-use App\Exceptions\WorkflowValidationException;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Models\Triggers\Trigger;
 use App\Models\User;

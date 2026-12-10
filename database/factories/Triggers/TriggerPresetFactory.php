@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Triggers;
 
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Models\Triggers\TriggerPreset;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

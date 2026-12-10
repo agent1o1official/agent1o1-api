@@ -2,9 +2,9 @@
 
 namespace App\Services\SuperAdmin\Runs;
 
+use Agent1o1\Toolbox\Runs\RunStateException;
 use App\Actions\Workflows\CancelRunAction;
 use App\Actions\Workflows\RetryRunAction;
-use App\Exceptions\RunStateException;
 use App\Models\Runs\Run;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;

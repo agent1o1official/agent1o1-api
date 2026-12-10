@@ -3,7 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Enums\Workflows\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use App\Models\Nodes\CatalogNodeOverride;
 use App\Models\Nodes\NodeCategory;
 use Illuminate\Support\Collection;

@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Enums\Triggers\TriggerType;
 use App\Exceptions\PlanLimitExceededException;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

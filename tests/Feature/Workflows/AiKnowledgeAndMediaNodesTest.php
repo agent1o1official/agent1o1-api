@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Inference\Prompts\AdHocPromptAgent;
-use App\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\User;

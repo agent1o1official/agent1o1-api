@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Triggers;
 
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Models\Triggers\ProviderEvent;
 use App\Models\Triggers\Trigger;
 use App\Models\Triggers\TriggerEvent;

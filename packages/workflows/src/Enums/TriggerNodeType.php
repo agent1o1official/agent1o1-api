@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Enums\Triggers;
+namespace Agent1o1\Workflows\Enums;
+
+use Agent1o1\Toolbox\Runs\TriggerType;
 
 /**
  * The dedicated trigger nodes in the Triggers & Events category.

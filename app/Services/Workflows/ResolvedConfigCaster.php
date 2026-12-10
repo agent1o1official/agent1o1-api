@@ -2,7 +2,7 @@
 
 namespace App\Services\Workflows;
 
-use App\Exceptions\InvalidNodeInputException;
+use Agent1o1\Workflows\Exceptions\InvalidNodeInputException;
 
 /**
  * A field whose whole value is one `{{ }}` template takes whatever type the

@@ -2,12 +2,12 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workflows\PublishRequestStatus;
 use App\Enums\Workspaces\AuditAction;
 use App\Enums\Workspaces\Permission;
 use App\Enums\Workspaces\Role;
-use App\Exceptions\WorkflowValidationException;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowPublishRequest;

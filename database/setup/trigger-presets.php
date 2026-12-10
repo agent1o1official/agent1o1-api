@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Triggers\TriggerType;
+use Agent1o1\Toolbox\Runs\TriggerType;
 
 /**
  * The catalog shown in the trigger picker: the two most common schedules and

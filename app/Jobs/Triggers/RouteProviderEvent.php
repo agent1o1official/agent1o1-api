@@ -2,11 +2,11 @@
 
 namespace App\Jobs\Triggers;
 
+use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Contracts\Triggers\ItemPushSource;
 use App\Contracts\Triggers\PollsOnEvent;
 use App\Enums\Triggers\ProviderEventStatus;
 use App\Enums\Triggers\SubscriptionStatus;
-use App\Enums\Triggers\TriggerType;
 use App\Models\Triggers\ProviderEvent;
 use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;

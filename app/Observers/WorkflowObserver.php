@@ -2,9 +2,9 @@
 
 namespace App\Observers;
 
+use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Exceptions\PlanLimitExceededException;
-use App\Exceptions\WorkflowValidationException;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;

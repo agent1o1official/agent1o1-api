@@ -4,7 +4,7 @@ namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
-use App\Enums\Workflows\FlowControlNodeType;
+use Agent1o1\Workflows\Enums\FlowControlNodeType;
 
 /**
  * Metadata for the engine-driven node types: Loop, Join Paths, Wait, Human

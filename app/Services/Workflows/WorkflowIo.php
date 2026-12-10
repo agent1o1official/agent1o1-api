@@ -2,7 +2,8 @@
 
 namespace App\Services\Workflows;
 
-use App\Enums\Workflows\InterfaceFieldType;
+use Agent1o1\Workflows\Enums\InterfaceFieldType;
+use Agent1o1\Workflows\ValidationIssue;
 use App\Nodes\InputsOutputs\WorkflowInputNode;
 use App\Nodes\InputsOutputs\WorkflowOutputNode;
 

@@ -2,7 +2,7 @@
 
 namespace App\Nodes\TriggersEvents;
 
-use App\Enums\Triggers\TriggerNodeType;
+use Agent1o1\Workflows\Enums\TriggerNodeType;
 
 /**
  * Retired: marks where a manual run starts.
