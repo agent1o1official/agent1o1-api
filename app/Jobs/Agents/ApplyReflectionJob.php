@@ -2,7 +2,6 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Queue;
 use App\Models\Agents\Reflection;
 use App\Services\Agents\ReflectionApplier;
 use Illuminate\Bus\Queueable;
@@ -28,7 +27,7 @@ class ApplyReflectionJob implements ShouldQueue
     public function __construct(public Reflection $reflection)
     {
         $this->onConnection(config('queue.long_running_connection'));
-        $this->onQueue(Queue::LongRunning->value);
+        $this->onQueue(config('agents.queues.background'));
     }
 
     public function handle(ReflectionApplier $applier): void

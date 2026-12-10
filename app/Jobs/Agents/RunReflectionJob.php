@@ -3,7 +3,6 @@
 namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\ReflectionRunStatus;
-use App\Enums\Queue;
 use App\Models\Agents\Agent;
 use App\Models\Agents\ReflectionRun;
 use App\Services\Agents\ReflectionAnalyzer;
@@ -27,7 +26,7 @@ class RunReflectionJob implements ShouldQueue
     public function __construct(public Agent $agent)
     {
         $this->onConnection(config('queue.long_running_connection'));
-        $this->onQueue(Queue::LongRunning->value);
+        $this->onQueue(config('agents.queues.background'));
     }
 
     public function handle(ReflectionAnalyzer $analyzer): void

@@ -2,7 +2,6 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Queue;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\Knowledge\KnowledgeSync;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -25,7 +24,7 @@ class SyncKnowledgeSourceJob implements ShouldBeUnique, ShouldQueue
     public function __construct(public KnowledgeSource $source)
     {
         $this->onConnection(config('queue.long_running_connection'));
-        $this->onQueue(Queue::LongRunning->value);
+        $this->onQueue(config('agents.queues.background'));
     }
 
     public function uniqueId(): string

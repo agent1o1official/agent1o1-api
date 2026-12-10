@@ -2,7 +2,6 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Queue;
 use App\Listeners\Agents\ScheduleSessionEvaluation;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
@@ -41,7 +40,7 @@ class EvaluateAgentSessionJob implements ShouldQueue
         private readonly AgentSession $session,
         private readonly string $debounceToken,
     ) {
-        $this->onQueue(Queue::AiAgent->value);
+        $this->onQueue(config('agents.queues.turns'));
     }
 
     public function handle(SessionEvaluator $evaluator): void

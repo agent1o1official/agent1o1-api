@@ -3,7 +3,6 @@
 namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\EvalRunTrigger;
-use App\Enums\Queue;
 use App\Exceptions\PlanLimitExceededException;
 use App\Exceptions\UsageBlockedException;
 use App\Models\Agents\Agent;
@@ -36,7 +35,7 @@ class RunEvalsOnAgentChangeJob implements ShouldBeUnique, ShouldQueue
 
     public function __construct(public readonly string $agentId)
     {
-        $this->onQueue(Queue::AiAgent->value);
+        $this->onQueue(config('agents.queues.turns'));
         $this->delay(self::DELAY_SECONDS);
     }
 

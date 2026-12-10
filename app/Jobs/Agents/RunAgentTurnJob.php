@@ -5,7 +5,6 @@ namespace App\Jobs\Agents;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\Queue;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
 use App\Services\Billing\CreditReservations;
@@ -34,7 +33,7 @@ class RunAgentTurnJob implements ShouldQueue
 
     public function __construct(public readonly string $runId)
     {
-        $this->onQueue(Queue::AiAgent->value);
+        $this->onQueue(config('agents.queues.turns'));
     }
 
     public function handle(AgentRunner $runner, AgentTurnBroadcaster $broadcaster): void

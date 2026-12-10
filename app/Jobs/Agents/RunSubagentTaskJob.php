@@ -6,7 +6,6 @@ use Agent1o1\Agents\Enums\SubagentTaskStatus;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\Queue;
 use App\Models\Agents\SubagentTask;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;
@@ -35,7 +34,7 @@ class RunSubagentTaskJob implements ShouldQueue
 
     public function __construct(public readonly string $taskId)
     {
-        $this->onQueue(Queue::AiSubagent->value);
+        $this->onQueue(config('agents.queues.subagents'));
     }
 
     public function handle(AgentRunner $runner): void

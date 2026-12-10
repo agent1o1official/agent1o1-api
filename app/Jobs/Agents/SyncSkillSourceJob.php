@@ -4,7 +4,6 @@ namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\SkillSourceStatus;
 use Agent1o1\Inference\Access\FailureMessage;
-use App\Enums\Queue;
 use App\Models\Agents\SkillSource;
 use App\Services\Agents\Skills\SkillSync;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -30,7 +29,7 @@ class SyncSkillSourceJob implements ShouldBeUnique, ShouldQueue
     public function __construct(public SkillSource $source, public bool $force = false)
     {
         $this->onConnection(config('queue.long_running_connection'));
-        $this->onQueue(Queue::LongRunning->value);
+        $this->onQueue(config('agents.queues.background'));
     }
 
     public function failed(?Throwable $exception): void

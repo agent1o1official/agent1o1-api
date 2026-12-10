@@ -3,7 +3,6 @@
 namespace App\Jobs\Agents;
 
 use Agent1o1\Toolbox\Runs\RunStateException;
-use App\Enums\Queue;
 use App\Models\Agents\AgentPlan;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;
@@ -27,7 +26,7 @@ class ExecuteApprovedPlanJob implements ShouldQueue
 
     public function __construct(public readonly string $planId)
     {
-        $this->onQueue(Queue::AiAgent->value);
+        $this->onQueue(config('agents.queues.turns'));
     }
 
     public function handle(AgentRunner $runner): void

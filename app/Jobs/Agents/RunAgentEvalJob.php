@@ -2,7 +2,6 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Queue;
 use App\Models\Agents\AgentEvalRun;
 use App\Services\Agents\EvalRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,7 +27,7 @@ class RunAgentEvalJob implements ShouldQueue
 
     public function __construct(public readonly string $evalRunId)
     {
-        $this->onQueue(Queue::AiAgent->value);
+        $this->onQueue(config('agents.queues.turns'));
     }
 
     public function handle(EvalRunner $runner): void
