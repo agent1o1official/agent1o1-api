@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\GoogleForms\GoogleFormsSource;
+use Agent1o1\Toolbox\Integrations\YouTube\YouTubeUploadsSource;
 use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -12,9 +14,7 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Triggers\Push\GoogleFormsSource;
 use App\Services\Triggers\Push\WatchManager;
-use App\Services\Triggers\Push\YouTubeUploadsSource;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;

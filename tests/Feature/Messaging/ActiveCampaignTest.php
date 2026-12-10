@@ -10,6 +10,7 @@ use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignListPipelinesNode
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignOptions;
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignRemoveFromAutomationNode;
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignRemoveTagNode;
+use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignSource;
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignSubscribeToListNode;
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignSyncContactNode;
 use Agent1o1\Toolbox\Integrations\ActiveCampaign\ActiveCampaignUpdateContactNode;
@@ -28,7 +29,6 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Triggers\Push\ActiveCampaignSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workflows\NodeCatalog;
 use App\Services\Workspaces\WorkspaceService;

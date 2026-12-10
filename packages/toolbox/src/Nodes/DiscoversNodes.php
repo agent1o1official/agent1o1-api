@@ -3,6 +3,8 @@
 namespace Agent1o1\Toolbox\Nodes;
 
 use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
+use Agent1o1\Toolbox\Triggers\Contracts\ProviderIngress;
+use Agent1o1\Toolbox\Triggers\Contracts\PushTriggerSource;
 use Illuminate\Contracts\Config\Repository;
 
 /**
@@ -26,7 +28,11 @@ trait DiscoversNodes
         $config->set('toolbox.nodes.paths', [...$config->get('toolbox.nodes.paths', []), $namespace => $path]);
 
         $implementations = $config->get('toolbox.nodes.implementations', []);
-        $implementations[OptionsSource::class] = [...$implementations[OptionsSource::class] ?? [], $namespace => $path];
+
+        foreach ([OptionsSource::class, PushTriggerSource::class, ProviderIngress::class] as $interface) {
+            $implementations[$interface] = [...$implementations[$interface] ?? [], $namespace => $path];
+        }
+
         $config->set('toolbox.nodes.implementations', $implementations);
     }
 }

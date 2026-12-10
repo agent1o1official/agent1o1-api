@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Integrations\Jira\JiraSource;
+use Agent1o1\Toolbox\Integrations\Linear\LinearSource;
 use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -11,8 +13,6 @@ use App\Models\Triggers\ProviderWatch;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Triggers\Push\JiraSource;
-use App\Services\Triggers\Push\LinearSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workspaces\WorkspaceService;
 use GuzzleHttp\Promise\PromiseInterface;

@@ -1,8 +1,6 @@
 <?php
 
 use Agent1o1\Toolbox\Nodes\Options\OptionsSource;
-use Agent1o1\Toolbox\Triggers\Contracts\ProviderIngress;
-use Agent1o1\Toolbox\Triggers\Contracts\PushTriggerSource;
 
 return [
 
@@ -35,12 +33,6 @@ return [
         'implementations' => [
             OptionsSource::class => [
                 'App\\Services\\Workflows\\NodeOptions\\Sources' => app_path('Services/Workflows/NodeOptions/Sources'),
-            ],
-            PushTriggerSource::class => [
-                'App\\Services\\Triggers\\Push' => app_path('Services/Triggers/Push'),
-            ],
-            ProviderIngress::class => [
-                'App\\Services\\Triggers\\Push' => app_path('Services/Triggers/Push'),
             ],
         ],
         'cache_path' => base_path('bootstrap/cache/nodes.php'),

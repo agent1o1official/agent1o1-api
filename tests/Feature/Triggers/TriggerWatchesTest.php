@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Integrations\GitHub\GitHubListIssuesNode;
+use Agent1o1\Toolbox\Integrations\Gmail\GmailMessageSource;
 use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;
@@ -15,7 +16,6 @@ use App\Models\Triggers\TriggerSubscription;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Triggers\Push\GmailMessageSource;
 use App\Services\Triggers\Push\WatchManager;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Cache;
