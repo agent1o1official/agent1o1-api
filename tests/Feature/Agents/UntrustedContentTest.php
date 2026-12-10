@@ -1,12 +1,14 @@
 <?php
 
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Agents\Models\AgentToolBinding;
+use Agent1o1\Agents\SkillInjector;
+use Agent1o1\Agents\Tools\Knowledge\ReadKnowledgeDocumentTool;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
 use Agent1o1\Toolbox\DataTransform\CallApiNode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
-use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Models\Agents\Agent;
@@ -14,8 +16,6 @@ use App\Models\Agents\DocumentEmbedding;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Agents\KnowledgeBase;
-use App\Services\Agents\SkillInjector;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Embeddings;

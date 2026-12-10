@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use App\Models\Billing\CreditTransaction;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;
 

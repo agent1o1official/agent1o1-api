@@ -1,9 +1,11 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\Channel;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\TurnStops;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
@@ -14,9 +16,7 @@ use App\Models\Channels\ChannelIdentity;
 use App\Models\Channels\TelegramBot;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
-use App\Services\Agents\TurnStops;
 use App\Services\Billing\CreditReservations;
 use App\Services\Channels\ChannelOutbox;
 use App\Services\Channels\ReplyKeys;

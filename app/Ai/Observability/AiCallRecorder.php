@@ -2,6 +2,12 @@
 
 namespace App\Ai\Observability;
 
+use Agent1o1\Agents\Prompts\EmbeddedAgent;
+use Agent1o1\Agents\Prompts\Judges\ActionReviewerAgent;
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
+use Agent1o1\Agents\Prompts\Judges\ReflectionReviewerAgent;
+use Agent1o1\Agents\Prompts\Judges\SessionEvalJudgeAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Inference\Prompts\AdHocPromptAgent;
@@ -60,6 +66,12 @@ class AiCallRecorder
      */
     private const array OUTSIDE_AGENTS = [
         AdHocPromptAgent::class => 'agent_chat',
+        WorkspaceAgent::class => 'agent_chat',
+        EmbeddedAgent::class => 'agent_chat',
+        ActionReviewerAgent::class => 'judges',
+        EvalJudgeAgent::class => 'judges',
+        ReflectionReviewerAgent::class => 'judges',
+        SessionEvalJudgeAgent::class => 'judges',
     ];
 
     public function __construct(

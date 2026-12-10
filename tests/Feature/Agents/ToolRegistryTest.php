@@ -1,24 +1,24 @@
 <?php
 
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Memory\ForgetTool;
+use Agent1o1\Agents\Tools\Memory\RememberTool;
+use Agent1o1\Agents\Tools\Workspace\AskUserTool;
+use Agent1o1\Agents\Tools\Workspace\SubmitPlanTool;
+use Agent1o1\Agents\Tools\Workspace\UpdateInstructionsTool;
 use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;
-use App\Ai\Tools\Memory\ForgetTool;
-use App\Ai\Tools\Memory\RememberTool;
-use App\Ai\Tools\Workspace\AskUserTool;
 use App\Ai\Tools\Workspace\ExportArtifactTool;
 use App\Ai\Tools\Workspace\NodeTool;
-use App\Ai\Tools\Workspace\SubmitPlanTool;
-use App\Ai\Tools\Workspace\UpdateInstructionsTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Providers\Tools\WebFetch;
 use Laravel\Ai\Providers\Tools\WebSearch;

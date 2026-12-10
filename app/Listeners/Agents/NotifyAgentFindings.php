@@ -2,9 +2,9 @@
 
 namespace App\Listeners\Agents;
 
-use App\Events\Agents\EvalRegressed;
-use App\Events\Agents\ReflectionReportReady;
-use App\Events\Agents\SessionNeedsAttention;
+use Agent1o1\Agents\Events\EvalRegressed;
+use Agent1o1\Agents\Events\ReflectionReportReady;
+use Agent1o1\Agents\Events\SessionNeedsAttention;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentEvalSuite;

@@ -2,7 +2,7 @@
 
 namespace App\Services\Channels;
 
-use App\Actions\Agents\CreateAgentSessionAction;
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;

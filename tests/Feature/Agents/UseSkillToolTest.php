@@ -1,11 +1,11 @@
 <?php
 
-use App\Ai\Tools\Skills\UseSkillTool;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Skills\UseSkillTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request;
 

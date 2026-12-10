@@ -2,6 +2,7 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Toolbox\Nodes\Attributes\Node;
 use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
@@ -13,7 +14,6 @@ use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Services\Agents\KnowledgeBase;
 
 /**
  * Searches the workspace knowledge base from a workflow: the same hybrid

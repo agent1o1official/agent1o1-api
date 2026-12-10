@@ -1,10 +1,10 @@
 <?php
 
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Models\AiProviderCredential;
 use Agent1o1\Inference\Models\ModelPrice;
 use Agent1o1\Inference\Observability\AiCallContext;
-use App\Ai\Agents\Judges\EvalJudgeAgent;
 use App\Models\Ai\AiCallEvent;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;

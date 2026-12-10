@@ -1,17 +1,17 @@
 <?php
 
 use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
+use Agent1o1\Agents\Knowledge\KnowledgeSync;
+use Agent1o1\Agents\KnowledgeBase;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
-use App\Services\Agents\Knowledge\KnowledgeSync;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;

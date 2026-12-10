@@ -2,10 +2,10 @@
 
 namespace App\Jobs\System;
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
 use App\Models\Runs\Run;
-use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

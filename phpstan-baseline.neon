@@ -37,22 +37,10 @@ parameters:
 			path: app/Ai/Tools/Assistant/ConnectorNodeTool.php
 
 		-
-			message: '#^Method App\\Ai\\Tools\\Skills\\CreateSkillTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Ai/Tools/Skills/CreateSkillTool.php
-
-		-
 			message: '#^Method App\\Ai\\Tools\\Skills\\ImportSkillsTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
 			identifier: return.unusedType
 			count: 1
 			path: app/Ai/Tools/Skills/ImportSkillsTool.php
-
-		-
-			message: '#^Method App\\Ai\\Tools\\Skills\\UpdateSkillTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Ai/Tools/Skills/UpdateSkillTool.php
 
 		-
 			message: '#^Parameter \#1 \$array \(array\{''heading'', ''text'', ''image'', ''divider'', ''spacer'', ''callout'', ''button'', ''video'', \.\.\.\}\) of array_values is already a list, call has no effect\.$#'
@@ -65,18 +53,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: app/Ai/Tools/Workspace/NodeTool.php
-
-		-
-			message: '#^Variable \$message in PHPDoc tag @var does not match any variable in the foreach loop\: \$result$#'
-			identifier: varTag.differentVariable
-			count: 1
-			path: app/Ai/Tools/Workspace/ReadToolResultTool.php
-
-		-
-			message: '#^Method App\\Ai\\Tools\\Workspace\\UpdateInstructionsTool\:\:perform\(\) never returns Stringable so it can be removed from the return type\.$#'
-			identifier: return.unusedType
-			count: 1
-			path: app/Ai/Tools/Workspace/UpdateInstructionsTool.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
@@ -385,22 +361,10 @@ parameters:
 			path: app/Services/Account/AccountDeletionService.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentAction\>\:\:modelKeys\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Agents/AgentRunner.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Agents/Approvals/ActionApprovers.php
-
-		-
-			message: '#^Method App\\Services\\Agents\\Approvals\\ActionGate\:\:smartVerdict\(\) should return array\{verdict\: Agent1o1\\Agents\\Enums\\ActionVerdict, reason\: array\<string, mixed\>, risk\: Agent1o1\\Agents\\Enums\\ActionRisk, review\: array\<string, mixed\>\} but returns array\{verdict\: Agent1o1\\Agents\\Enums\\ActionVerdict, reason\: array\{source\: string, detail\: string\}, risk\: Agent1o1\\Agents\\Enums\\ActionRisk\:\:High, review\: null\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Agents/Approvals/ActionGate.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
@@ -409,46 +373,10 @@ parameters:
 			path: app/Services/Agents/Approvals/TrustRules.php
 
 		-
-			message: '#^Called ''last'' on Laravel collection, but could have been retrieved as a query\.$#'
-			identifier: larastan.noUnnecessaryCollectionCall
-			count: 1
-			path: app/Services/Agents/ConversationSearch.php
-
-		-
-			message: '#^Method App\\Services\\Agents\\ConversationSearch\:\:search\(\) should return Illuminate\\Support\\Collection\<int, array\{conversation_id\: string, conversation_title\: string\|null, channel\: string, message_id\: string, role\: string, date\: string, snippet\: string, score\: float\}\> but returns Illuminate\\Support\\Collection\<int, array\<string, float\|string\|null\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Agents/ConversationSearch.php
-
-		-
 			message: '#^Parameter \#2 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, string\|null\>\>\:\:when\(\) expects \(callable\(Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\>, bool\)\: Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\>\)\|null, Closure\(Illuminate\\Support\\Collection\)\: Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Agents/Knowledge/KnowledgeSourceOptions.php
-
-		-
-			message: '#^Method App\\Services\\Agents\\KnowledgeBase\:\:manualDocuments\(\) should return Illuminate\\Support\\Collection\<int, array\{collection\: string, source\: string\|null, characters\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{collection\: mixed, source\: mixed, characters\: int\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Agents/KnowledgeBase.php
-
-		-
-			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Agents/KnowledgeCitations.php
-
-		-
-			message: '#^Offset 1 on array\{list\<string\>, list\<non\-falsy\-string\>\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Agents/KnowledgeCitations.php
-
-		-
-			message: '#^Match arm comparison between Agent1o1\\Agents\\Enums\\ReflectionType\:\:InstructionUpdate and Agent1o1\\Agents\\Enums\\ReflectionType\:\:InstructionUpdate is always true\.$#'
-			identifier: match.alwaysTrue
-			count: 1
-			path: app/Services/Agents/ReflectionApplier.php
 
 		-
 			message: '#^Parameter \#6 \$scripts of class Agent1o1\\Agents\\Skills\\SkillPackage constructor expects list\<array\{name\: string, description\: null, language\: string, code\: string\}\>, array\<int, array\{name\: string, description\: string\|null, language\: string, code\: string\}\> given\.$#'

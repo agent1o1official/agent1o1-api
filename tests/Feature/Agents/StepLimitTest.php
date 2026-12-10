@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\Actions\SendAgentMessageAction;
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
 use Agent1o1\Agents\Models\SubagentTask;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Agents\Runtime\StepLimit;
-use App\Actions\Agents\CreateAgentSessionAction;
-use App\Actions\Agents\SendAgentMessageAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Events\Agents\AgentTurnChanged;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

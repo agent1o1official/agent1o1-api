@@ -1,13 +1,13 @@
 <?php
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
+use Agent1o1\Agents\SkillInjector;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\SkillInjector;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 
@@ -41,7 +41,7 @@ it('lists attached collections with their mode and size, and available ones', fu
             'documents' => 1,
             'characters' => 4,
         ]])
-        ->assertJsonPath('data.always.budget', (int) config('knowledge_base.max_injected_characters'))
+        ->assertJsonPath('data.always.budget', (int) config('agents.knowledge.max_injected_characters'))
         ->assertJsonPath('data.always.skipped', []);
     expect($response->json('data.available'))->toBe(['sales', 'support']);
     expect($response->json('data.always.used'))->toBeGreaterThan(4);

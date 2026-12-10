@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Agents\AgentModels;
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AgentModels;
-use App\Services\Agents\AgentRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Responses\Data\ToolCall;
 

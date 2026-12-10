@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\EvalRunner;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Internal\V1\Agents\AgentEvalRunResource;
@@ -10,7 +11,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentEvalSuite;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\EvalRunner;
 use Illuminate\Http\Request;
 
 /**

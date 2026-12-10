@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\DeploymentScope;
@@ -13,7 +14,6 @@ use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\TelegramBot;
 use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
-use App\Services\Agents\AgentRunner;
 use Illuminate\Database\Eloquent\Model;
 
 /**

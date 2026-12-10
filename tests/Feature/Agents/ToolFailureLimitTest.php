@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\Approvals\ActionGuard;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\ToolRegistry;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
-use App\Actions\Agents\CreateAgentSessionAction;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\Approvals\ActionGuard;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;

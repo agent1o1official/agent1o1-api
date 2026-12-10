@@ -2,12 +2,12 @@
 
 namespace App\Observers;
 
+use Agent1o1\Agents\AgentVersioner;
+use Agent1o1\Agents\Jobs\RunEvalsOnAgentChangeJob;
 use App\Enums\Triggers\TriggerTargetType;
-use App\Jobs\Agents\RunEvalsOnAgentChangeJob;
 use App\Models\Agents\Agent;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
-use App\Services\Agents\AgentVersioner;
 use App\Services\Analytics\ProductAnalytics;
 use Illuminate\Support\Facades\Auth;
 

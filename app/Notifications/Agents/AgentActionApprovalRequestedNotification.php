@@ -2,12 +2,12 @@
 
 namespace App\Notifications\Agents;
 
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Notifications\AppNotification;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Notifications\IntegrationMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Collection;

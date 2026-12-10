@@ -1,17 +1,17 @@
 <?php
 
+use Agent1o1\Agents\AssertionGrader;
 use Agent1o1\Agents\Enums\EvalRunStatus;
-use App\Ai\Agents\Judges\EvalJudgeAgent;
-use App\Ai\Agents\Workspace\EmbeddedAgent;
-use App\Jobs\Agents\RunAgentEvalJob;
+use Agent1o1\Agents\EvalRunner;
+use Agent1o1\Agents\Jobs\RunAgentEvalJob;
+use Agent1o1\Agents\Prompts\EmbeddedAgent;
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalSuite;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AssertionGrader;
-use App\Services\Agents\EvalRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Ai\Exceptions\RateLimitedException;

@@ -3,6 +3,8 @@
 namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Tools\ToolGroup;
+use Agent1o1\Agents\Tools\ToolScope;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;

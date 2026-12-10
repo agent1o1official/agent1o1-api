@@ -2,11 +2,11 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

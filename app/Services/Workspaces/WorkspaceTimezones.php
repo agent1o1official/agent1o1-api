@@ -2,8 +2,8 @@
 
 namespace App\Services\Workspaces;
 
+use Agent1o1\Agents\Contracts\MemberTimezone;
 use Agent1o1\Toolbox\Support\Timezones;
-use App\Contracts\Agents\MemberTimezone;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 

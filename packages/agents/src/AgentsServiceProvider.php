@@ -2,8 +2,11 @@
 
 namespace Agent1o1\Agents;
 
+use Agent1o1\Agents\Listeners\ScheduleSessionEvaluation;
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AgentsServiceProvider extends ServiceProvider
@@ -21,6 +24,8 @@ class AgentsServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(RunCompleted::class, ScheduleSessionEvaluation::class);
+
         if (! $this->app->runningInConsole()) {
             return;
         }

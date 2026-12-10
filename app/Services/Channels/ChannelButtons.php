@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\ChannelConnection;
@@ -11,7 +12,6 @@ use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelMessage;
 use App\Models\User;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;

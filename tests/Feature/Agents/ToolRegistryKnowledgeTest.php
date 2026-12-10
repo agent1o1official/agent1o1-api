@@ -1,14 +1,14 @@
 <?php
 
-use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
-use App\Ai\Tools\Memory\ForgetTool;
-use App\Ai\Tools\Memory\RememberTool;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Knowledge\ReadKnowledgeDocumentTool;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
+use Agent1o1\Agents\Tools\Memory\ForgetTool;
+use Agent1o1\Agents\Tools\Memory\RememberTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 
 it('auto-attaches knowledge tools once the workspace has any embedded chunks', function () {

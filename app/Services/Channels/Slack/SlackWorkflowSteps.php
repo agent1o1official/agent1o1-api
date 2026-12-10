@@ -2,11 +2,12 @@
 
 namespace App\Services\Channels\Slack;
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
-use App\Actions\Agents\CreateAgentSessionAction;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Workspaces\Permission;
@@ -22,7 +23,6 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\AgentRunner;
 use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\ChannelIdentities;
 use App\Services\Channels\ChannelLimits;

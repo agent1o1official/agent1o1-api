@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Agents\Enums\Channel;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Enums\Channels\ChannelBadge;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Enums\Channels\ChannelStatus;

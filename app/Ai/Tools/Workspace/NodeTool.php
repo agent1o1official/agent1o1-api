@@ -4,12 +4,12 @@ namespace App\Ai\Tools\Workspace;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Models\AgentToolBinding;
+use Agent1o1\Agents\Tools\Concerns\GatesActions;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Ai\Tools\Concerns\GatesActions;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Ai\Contracts\Approvable;

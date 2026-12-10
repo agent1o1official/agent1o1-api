@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Agents\Models\AgentToolBinding;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\DataTransform\CallApiNode;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;

@@ -1,13 +1,14 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Events\Runs\NodeRunStateChanged;
 use App\Events\Runs\RunStateChanged;
 use App\Models\Agents\Agent;
@@ -15,7 +16,6 @@ use App\Models\Agents\AgentAction;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Agents\AgentRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;

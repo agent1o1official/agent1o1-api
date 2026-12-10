@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
 use Agent1o1\Agents\Models\SubagentTask;
-use App\Actions\Agents\CreateAgentSessionAction;
 use App\Models\Agents\Agent;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;

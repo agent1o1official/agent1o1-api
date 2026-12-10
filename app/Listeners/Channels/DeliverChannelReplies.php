@@ -2,6 +2,7 @@
 
 namespace App\Listeners\Channels;
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Toolbox\Runs\RunCancelled;
@@ -16,7 +17,6 @@ use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\Runs\Run;
-use App\Services\Agents\AgentRunner;
 use App\Services\Channels\ChannelAdapters;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\ChannelLinks;

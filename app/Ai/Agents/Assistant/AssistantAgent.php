@@ -17,7 +17,7 @@ use Laravel\Ai\Promptable;
 /**
  * A member's personal assistant as a `Laravel\Ai` agent, built per turn by
  * `TurnRunner`: instructions, tools and history are handed in, so this
- * class only exposes them. Separate from `App\Ai\Agents\Workspace\WorkspaceAgent` by
+ * class only exposes them. Separate from `Agent1o1\Agents\Prompts\WorkspaceAgent` by
  * design: see docs/ASSISTANT_PLAN.md.
  */
 #[CacheInstructions]

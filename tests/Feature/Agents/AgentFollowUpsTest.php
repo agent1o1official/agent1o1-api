@@ -1,11 +1,12 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;
@@ -17,7 +18,6 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Services\Agents\AgentFollowUps;
-use App\Services\Agents\AgentRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;

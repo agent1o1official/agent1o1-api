@@ -28,19 +28,6 @@ return [
 
     'sync_ingest_max_characters' => (int) env('KNOWLEDGE_BASE_SYNC_INGEST_MAX_CHARACTERS', 20000),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Always-included knowledge budget
-    |--------------------------------------------------------------------------
-    |
-    | The most characters of the documents in an agent's always-included
-    | collections that `SkillInjector` puts in its system prompt, summed
-    | across documents. Documents past the budget are left out (and logged),
-    | not truncated.
-    */
-
-    'max_injected_characters' => (int) env('KNOWLEDGE_BASE_MAX_INJECTED_CHARACTERS', 100000),
-
     'allowed_extensions' => ['txt', 'md', 'markdown', 'csv', 'json', 'xml', 'yaml', 'yml', 'html', 'htm'],
 
     /*
@@ -54,10 +41,6 @@ return [
 
     'sources' => [
         'max_per_workspace' => 200,
-
-        // Documents read per sync; the rest come on the next one.
-        'max_documents_per_sync' => 50,
-        'max_document_chars' => 100000,
 
         'sync_every_minutes' => 60,
     ],

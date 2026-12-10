@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels\Telegram;
 
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use Agent1o1\Agents\Enums\Channel;
 use App\Contracts\Channels\ChannelAdapter;
 use App\Contracts\Channels\DownloadsFiles;
@@ -10,7 +11,6 @@ use App\Models\Agents\AgentAction;
 use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\TelegramBot;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelApiException;

@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\SkillInjector;
 use App\Enums\Auth\AuthEvent;
 use App\Models\Agents\Agent;
 use App\Models\Assistant\Assistant;
 use App\Models\User;
 use App\Notifications\Auth\SecurityAlertNotification;
-use App\Services\Agents\SkillInjector;
 use App\Services\Assistant\AssistantInstructions;
 use App\Services\Assistant\Triggers\TriggerDefinitions;
 use App\Services\Workspaces\WorkspaceService;

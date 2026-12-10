@@ -1,7 +1,7 @@
 <?php
 
-use App\Ai\Agents\Judges\ActionReviewerAgent;
-use App\Ai\Agents\Judges\EvalJudgeAgent;
+use Agent1o1\Agents\Prompts\Judges\ActionReviewerAgent;
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
 
 it('keeps a request that closes its own section inside the untrusted block of the action review', function () {
     $prompt = ActionReviewerAgent::promptFor(

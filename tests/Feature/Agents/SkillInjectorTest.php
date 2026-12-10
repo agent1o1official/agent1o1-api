@@ -1,12 +1,12 @@
 <?php
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
+use Agent1o1\Agents\KnowledgeCitations;
+use Agent1o1\Agents\SkillInjector;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\User;
-use App\Services\Agents\KnowledgeCitations;
-use App\Services\Agents\SkillInjector;
 use App\Services\Workspaces\WorkspaceService;
 
 it('puts who the agent is ahead of its base instructions', function () {
@@ -111,7 +111,7 @@ it('never includes private or synced chunks of an always-mode collection', funct
 });
 
 it('leaves a document that does not fit the budget out whole, and reports it', function () {
-    config(['knowledge_base.max_injected_characters' => 100]);
+    config(['agents.knowledge.max_injected_characters' => 100]);
     $owner = User::factory()->create();
     $workspace = app(WorkspaceService::class)->create($owner, ['name' => 'Acme']);
     $agent = Agent::factory()->forWorkspace($workspace)->create();

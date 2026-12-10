@@ -4,6 +4,8 @@ namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Models\AgentToolBinding;
+use Agent1o1\Agents\Tools\ToolGroup;
+use Agent1o1\Agents\Tools\ToolScope;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;

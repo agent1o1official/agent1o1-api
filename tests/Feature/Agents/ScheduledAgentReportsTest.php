@@ -1,7 +1,7 @@
 <?php
 
-use App\Actions\Agents\SendAgentMessageAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Actions\SendAgentMessageAction;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Enums\Notifications\NotificationType;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Workspaces\Role;

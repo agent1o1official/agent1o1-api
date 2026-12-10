@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Models\Agents\Agent;
 use App\Models\Auth\ApiKey;
 use App\Models\User;

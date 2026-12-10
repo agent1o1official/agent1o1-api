@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Agents\ConversationSearch;
 use Agent1o1\Agents\Enums\AgentMessageRole;
-use App\Ai\Tools\History\ReadPastConversationTool;
-use App\Ai\Tools\History\SearchPastConversationsTool;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\History\ReadPastConversationTool;
+use Agent1o1\Agents\Tools\History\SearchPastConversationsTool;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\User;
-use App\Services\Agents\ConversationSearch;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Carbon;
 use Laravel\Ai\Tools\Request;

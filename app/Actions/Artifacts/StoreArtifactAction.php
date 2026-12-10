@@ -2,6 +2,7 @@
 
 namespace App\Actions\Artifacts;
 
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Agents\Models\Agent;
 use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Agents\Models\AgentSession;
@@ -12,7 +13,6 @@ use App\Models\Assistant\AssistantSession;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Builder\WorkflowBuilderMessage;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\KnowledgeBase;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

@@ -2,12 +2,12 @@
 
 namespace App\Services\Artifacts;
 
+use Agent1o1\Agents\Contracts\TurnAttachments;
 use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Runtime\ContextBudget;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Actions\Artifacts\StoreArtifactAction;
-use App\Ai\Runtime\ContextBudget;
-use App\Contracts\Agents\TurnAttachments;
 use App\Models\Agents\AgentMessage as AppAgentMessage;
 use App\Models\Agents\AgentSession as AppAgentSession;
 use App\Models\Artifacts\Artifact;

@@ -1,13 +1,13 @@
 <?php
 
-use App\Ai\Tools\Workspace\UpdateInstructionsTool;
+use Agent1o1\Agents\AgentVersioner;
+use Agent1o1\Agents\SkillInjector;
+use Agent1o1\Agents\Tools\Workspace\UpdateInstructionsTool;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
 use App\Models\User;
-use App\Services\Agents\AgentVersioner;
-use App\Services\Agents\SkillInjector;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request;
 

@@ -1,8 +1,9 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Broadcasting\Channels;
 use App\Events\Agents\AgentTurnChanged;
 use App\Events\Agents\AgentTurnDelta;
@@ -12,7 +13,6 @@ use App\Jobs\Agents\RunAgentTurnJob;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Broadcasting\Broadcasters\Broadcaster;

@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Agents\Enums\AgentActionStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Enums\Channels\DeploymentScope;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;

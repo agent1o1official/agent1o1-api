@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Agents\KnowledgeBase;
 use App\Ai\Tools\Assistant\ReadKnowledgeEntryTool;
 use App\Ai\Tools\Assistant\SaveToKnowledgeTool;
 use App\Ai\Tools\Assistant\SearchKnowledgeBaseTool;
@@ -8,7 +9,6 @@ use App\Models\Agents\DocumentEmbedding;
 use App\Models\Assistant\Assistant;
 use App\Models\User;
 use App\Services\Agents\Knowledge\KnowledgeSources;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Embeddings;

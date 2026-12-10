@@ -1,10 +1,11 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Agents\Enums\Channel;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Assistant\HandleSlackMessageJob;
 use App\Jobs\Channels\HandleSlackAgentEventJob;
@@ -17,7 +18,6 @@ use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Channels\ChannelIdentity;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
 use App\Services\Channels\ChannelInbox;
 use App\Services\Channels\Slack\SlackEvents;
 use App\Services\Workspaces\WorkspaceService;

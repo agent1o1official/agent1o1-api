@@ -2,8 +2,8 @@
 
 namespace App\Http\Resources\Api\Public\V1;
 
+use Agent1o1\Agents\KnowledgeCitations;
 use App\Models\Agents\AgentMessage;
-use App\Services\Agents\KnowledgeCitations;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

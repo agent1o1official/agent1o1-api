@@ -1,15 +1,15 @@
 <?php
 
-use App\Ai\Tools\Skills\CreateSkillTool;
-use App\Ai\Tools\Skills\UpdateSkillTool;
+use Agent1o1\Agents\SkillInjector;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Skills\CreateSkillTool;
+use Agent1o1\Agents\Tools\Skills\UpdateSkillTool;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\SkillInjector;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request;
 

@@ -1,5 +1,7 @@
 <?php
 
+use Agent1o1\Agents\AgentModels;
+use Agent1o1\Agents\JudgeModel;
 use Agent1o1\Inference\Access\SourcePreference;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Enums\ModelSourceKind;
@@ -18,8 +20,6 @@ use App\Models\Billing\Plan;
 use App\Models\Templates\AgentTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Agents\AgentModels;
-use App\Services\Agents\JudgeModel;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Audio;
 use Laravel\Passport\Passport;

@@ -1,18 +1,18 @@
 <?php
 
+use Agent1o1\Agents\ConversationSearch;
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Agents\Enums\Channel;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Ai\Tools\History\ReadPastConversationTool;
-use App\Ai\Tools\History\SearchPastConversationsTool;
-use App\Ai\Tools\Memory\ForgetTool;
-use App\Ai\Tools\Memory\RememberTool;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\History\ReadPastConversationTool;
+use Agent1o1\Agents\Tools\History\SearchPastConversationsTool;
+use Agent1o1\Agents\Tools\Memory\ForgetTool;
+use Agent1o1\Agents\Tools\Memory\RememberTool;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\User;
-use App\Services\Agents\ConversationSearch;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;

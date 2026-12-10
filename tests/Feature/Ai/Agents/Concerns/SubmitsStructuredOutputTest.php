@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
 use Agent1o1\Agents\Tools\Submissions\SubmitVerdictTool;
 use Agent1o1\Inference\Exceptions\ModelSubmissionException;
 use Agent1o1\Inference\Support\ToolSubmission;
-use App\Ai\Agents\Judges\EvalJudgeAgent;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Laravel\Ai\Responses\Data\ToolCall;
 use Laravel\Ai\ToolChoice;

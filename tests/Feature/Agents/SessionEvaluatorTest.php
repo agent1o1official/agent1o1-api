@@ -2,9 +2,10 @@
 
 use Agent1o1\Agents\Enums\SessionEvaluationGrade;
 use Agent1o1\Agents\Enums\SessionEvaluationStatus;
+use Agent1o1\Agents\Prompts\Judges\SessionEvalJudgeAgent;
+use Agent1o1\Agents\SessionEvaluator;
 use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Inference\Models\ModelRoute;
-use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentMessage;
@@ -12,7 +13,6 @@ use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\SessionEvaluationNotifyNotification;
-use App\Services\Agents\SessionEvaluator;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Ai\Prompts\AgentPrompt;

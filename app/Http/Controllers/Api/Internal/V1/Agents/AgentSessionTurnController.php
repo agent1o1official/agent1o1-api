@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\AgentRunner;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\SendAgentMessageRequest;
@@ -10,7 +11,6 @@ use App\Jobs\Agents\RunAgentTurnJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\AgentRunner;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 

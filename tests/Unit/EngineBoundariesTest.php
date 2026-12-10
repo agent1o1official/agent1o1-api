@@ -1,90 +1,18 @@
 <?php
 
-use App\Ai\Tools\Workspace\WorkflowTool;
-use App\Jobs\Agents\ResumeAgentNodeJob;
-use App\Listeners\Workflows\RecordRunCreditUsage;
-use App\Models\Agents\Agent;
-use App\Models\Runs\Run;
-use App\Models\Workflows\Folder;
-use App\Models\Workflows\Tag;
-use App\Services\Agents\Approvals\TrustRules;
-use App\Services\Agents\Tools\ConnectedTools;
-use App\Services\Workflows\NodeOptions\Sources\WorkspaceOptions;
-
 /**
- * The workflow and agent code still in the app, which becomes the agents
- * package and the app's side of workflows. The two must not use each other.
- * The workflows package's own test forbids it any use of the app at all.
+ * The workflow and agent engines are the workflows and agents packages, and
+ * the app is where they meet (an agent step in a workflow, a workflow as an
+ * agent's tool). Neither package may use the other; each one's own
+ * architecture test also forbids it the app.
  */
-$workflowEngine = [
-    'App\Services\Workflows',
-    'App\Models\Workflows',
-    'App\Models\Runs',
-    'App\Actions\Workflows',
-    'App\Jobs\Workflows',
-    'App\Events\Workflows',
-    'App\Events\Runs',
-    'App\Listeners\Workflows',
-];
+arch('the workflows package does not use the agents package')
+    ->expect('Agent1o1\Workflows')
+    ->not->toUse('Agent1o1\Agents');
 
-$agentEngine = [
-    'App\Services\Agents',
-    'App\Models\Agents',
-    'App\Actions\Agents',
-    'App\Enums\Agents',
-    'App\Jobs\Agents',
-    'App\Jobs\Knowledge',
-    'App\Events\Agents',
-    'App\Listeners\Agents',
-    'App\Ai\Runtime',
-    'App\Ai\Agents\Workspace',
-    'App\Ai\Agents\Judges',
-    'App\Ai\Tools\Workspace',
-    'App\Ai\Tools\Memory',
-    'App\Ai\Tools\Knowledge',
-    'App\Ai\Tools\History',
-    'App\Ai\Tools\Skills',
-    'App\Ai\Tools\FollowUps',
-    'App\Ai\Tools\Concerns',
-];
-
-/**
- * Runs stay usable by agents until the agents package gets its own run
- * interface, so they are not forbidden to agent code yet.
- */
-$workflowEngineWithoutRuns = array_values(array_diff($workflowEngine, ['App\Models\Runs', 'App\Events\Runs']));
-
-/**
- * Known crossings: folders and tags that agents share, the run model's agent
- * relations and its credit listener, and the agent dropdown source. Each one moves to the app or behind an
- * interface while the packages are built.
- */
-arch('workflow code does not use agent code')
-    ->expect($workflowEngine)
-    ->not->toUse($agentEngine)
-    ->ignoring([
-        Folder::class,
-        RecordRunCreditUsage::class,
-        Run::class,
-        Tag::class,
-        WorkspaceOptions::class,
-    ]);
-
-/**
- * Known crossings: workflows used as agent tools, resuming an agent step inside
- * a workflow, and the agent model's folder, tag and workflow relations. They
- * move to app/Bridges and to the app's own Agent model.
- */
-arch('agent code does not use workflow code')
-    ->expect($agentEngine)
-    ->not->toUse($workflowEngineWithoutRuns)
-    ->ignoring([
-        Agent::class,
-        ConnectedTools::class,
-        ResumeAgentNodeJob::class,
-        TrustRules::class,
-        WorkflowTool::class,
-    ]);
+arch('the agents package does not use the workflows package')
+    ->expect('Agent1o1\Agents')
+    ->not->toUse('Agent1o1\Workflows');
 
 /**
  * The node code still in the app. The nodes in the toolbox package are covered
@@ -92,4 +20,4 @@ arch('agent code does not use workflow code')
  */
 arch('node code does not use either engine')
     ->expect(['App\Nodes\DataTransform', 'App\Integrations'])
-    ->not->toUse([...$agentEngine, ...$workflowEngineWithoutRuns]);
+    ->not->toUse(['Agent1o1\Agents', 'Agent1o1\Workflows']);

@@ -2,6 +2,7 @@
 
 namespace App\Nodes\AiAutomation;
 
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Inference\AiAutomation\AbstractAiNode;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\ModelCatalogResolver;
@@ -11,7 +12,6 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Services\Agents\KnowledgeBase;
 
 /**
  * Answers a question from sources it is given, and from nowhere else: text

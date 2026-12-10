@@ -1,7 +1,7 @@
 <?php
 
-use App\Actions\Agents\CreateAgentSessionAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;
 use App\Models\Runs\Run;

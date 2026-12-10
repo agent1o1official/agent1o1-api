@@ -1,12 +1,13 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Workspaces\Role;
 use App\Events\Agents\AgentActionsRequested;
 use App\Jobs\System\FailStuckAgentTurnsJob;
@@ -16,7 +17,6 @@ use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\AgentActionApprovalRequestedNotification;
-use App\Services\Agents\AgentRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Http;

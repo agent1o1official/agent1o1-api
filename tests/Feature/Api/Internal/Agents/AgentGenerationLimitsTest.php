@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Agents\GenerationSettings;
 use App\Models\Agents\Agent;
 use App\Models\User;
-use App\Services\Agents\GenerationSettings;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;
 

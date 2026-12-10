@@ -1,7 +1,7 @@
 <?php
 
-use App\Ai\Agents\Workspace\EmbeddedAgent;
-use App\Jobs\Agents\RunAgentEvalJob;
+use Agent1o1\Agents\Jobs\RunAgentEvalJob;
+use Agent1o1\Agents\Prompts\EmbeddedAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalSuite;

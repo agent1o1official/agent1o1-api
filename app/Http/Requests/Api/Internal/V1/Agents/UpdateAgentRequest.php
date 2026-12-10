@@ -3,13 +3,13 @@
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\GenerationSettings;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Http\Requests\Api\Internal\V1\Agents\Concerns\ValidatesModelSource;
 use App\Http\Requests\Api\Internal\V1\Workflows\Concerns\ValidatesWorkspaceFolder;
 use App\Models\Agents\Agent;
 use App\Rules\AllowedModel;
 use App\Rules\PublicModel;
-use App\Services\Agents\GenerationSettings;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

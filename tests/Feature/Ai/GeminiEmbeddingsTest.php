@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\KnowledgeBase;
 use App\Models\User;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Billing\CreditMeter;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;

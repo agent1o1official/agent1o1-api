@@ -1,9 +1,9 @@
 <?php
 
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
+use Agent1o1\Agents\KnowledgeBase;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\User;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Tools\Request;

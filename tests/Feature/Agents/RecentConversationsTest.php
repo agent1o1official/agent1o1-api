@@ -1,8 +1,11 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
+use Agent1o1\Agents\ConversationSearch;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\Channel;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\RecentConversations;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Enums\Workspaces\Role;
@@ -12,9 +15,6 @@ use App\Models\Assistant\AssistantSlackInstall;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\ChannelMessage;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
-use App\Services\Agents\ConversationSearch;
-use App\Services\Agents\RecentConversations;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Str;
 

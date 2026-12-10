@@ -2,12 +2,12 @@
 
 namespace App\Services\Agents\Knowledge;
 
+use Agent1o1\Agents\Contracts\ReadsKnowledgeSources;
 use Agent1o1\Agents\Enums\KnowledgeSourceType;
-use App\Contracts\Agents\ReadsKnowledgeSources;
+use Agent1o1\Agents\Knowledge\KnowledgeReader;
 use App\Services\Agents\Knowledge\Readers\GitHubReader;
 use App\Services\Agents\Knowledge\Readers\GmailReader;
 use App\Services\Agents\Knowledge\Readers\GoogleDriveReader;
-use App\Services\Agents\Knowledge\Readers\KnowledgeReader;
 use App\Services\Agents\Knowledge\Readers\OutlookReader;
 use App\Services\Agents\Knowledge\Readers\SlackReader;
 use App\Services\Agents\Knowledge\Readers\UrlReader;

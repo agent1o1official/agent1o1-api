@@ -3,14 +3,15 @@
 namespace App\Ai\Tools\Skills;
 
 use Agent1o1\Agents\Models\Skill as BaseSkill;
+use Agent1o1\Agents\SkillInjector;
+use Agent1o1\Agents\Tools\Concerns\GatesActions;
+use Agent1o1\Agents\Tools\Skills\UseSkillTool;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
-use App\Ai\Tools\Concerns\GatesActions;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
 use App\Models\Agents\Agent;
 use App\Models\User;
-use App\Services\Agents\SkillInjector;
 use App\Services\Agents\Skills\SkillSources;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;

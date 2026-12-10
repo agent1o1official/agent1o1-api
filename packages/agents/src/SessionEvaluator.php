@@ -1,0 +1,137 @@
+<?php
+
+namespace Agent1o1\Agents;
+
+use Agent1o1\Agents\Contracts\AgentBilling;
+use Agent1o1\Agents\Enums\SessionEvaluationGrade;
+use Agent1o1\Agents\Events\SessionNeedsAttention;
+use Agent1o1\Agents\Models\AgentEvaluationSettings;
+use Agent1o1\Agents\Models\AgentSession;
+use Agent1o1\Agents\Models\AgentSessionEvaluation;
+use Agent1o1\Agents\Prompts\Judges\SessionEvalJudgeAgent;
+use Agent1o1\Agents\Tools\Submissions\SubmitEvaluationTool;
+use Agent1o1\Inference\Support\TimedPrompt;
+use Agent1o1\Toolbox\Runs\Run;
+use Throwable;
+
+/**
+ * Grades one `AgentSession`'s transcript against its agent's
+ * `AgentEvaluationSettings` and records the result: the live-conversation
+ * counterpart to `EvalRunner`'s offline suite grading. See
+ * `Listeners\Agents\ScheduleSessionEvaluation` for how this gets called
+ * (debounced, off `RunCompleted`).
+ *
+ * A session that continues after being graded and completes again produces
+ * a new evaluation that replaces the old one (`updateOrCreate` on
+ * `agent_session_id`), so you always see the most recent
+ * evaluation result.
+ */
+class SessionEvaluator
+{
+    public function __construct(
+        private readonly AgentBilling $billing,
+        private readonly SessionEvaluationGrader $grader,
+        private readonly JudgeModel $judgeModel,
+    ) {}
+
+    /**
+     * Returns null without doing anything when evaluations aren't enabled
+     * for this agent: the caller (the queued job) doesn't need to know why
+     * an evaluation didn't happen, only that it may not have.
+     */
+    public function evaluate(AgentSession $session): ?AgentSessionEvaluation
+    {
+        $agent = $session->agent;
+        $settings = $agent->evaluationSettings;
+
+        if ($settings === null || ! $settings->is_enabled) {
+            return null;
+        }
+
+        $this->billing->ensureCanStart($session->workspace_id);
+
+        $evaluation = AgentSessionEvaluation::updateOrCreate(
+            ['agent_session_id' => $session->id],
+            ['workspace_id' => $session->workspace_id, 'agent_id' => $agent->id],
+        );
+
+        $evaluation->markRunning(['error' => null, 'usage' => null]);
+
+        $run = $this->openRun($evaluation, $session);
+
+        try {
+            [$decoded, $usage] = $this->judge($session, $settings);
+
+            $criteriaResults = is_array($decoded['criteria_results'] ?? null) ? $decoded['criteria_results'] : [];
+            $callSuccessful = (string) ($decoded['call_successful'] ?? 'unknown');
+            $sentiment = $settings->sentiment_enabled ? ($decoded['sentiment'] ?? null) : null;
+
+            $grade = $this->grader->grade(
+                $criteriaResults,
+                $settings->criteria ?? [],
+                $callSuccessful,
+                $sentiment,
+                $settings->sentiment_affects_grade,
+            );
+
+            $evaluation->markCompleted([
+                'grade' => $grade,
+                'call_successful' => $callSuccessful,
+                'sentiment' => $sentiment,
+                'summary' => $decoded['summary'] ?? null,
+                'criteria_results' => $criteriaResults,
+                'data_results' => is_array($decoded['data_results'] ?? null) ? $decoded['data_results'] : [],
+                'applied_tags' => is_array($decoded['tags'] ?? null) ? $decoded['tags'] : [],
+                'usage' => $usage,
+                'evaluated_at' => now(),
+            ]);
+
+            $run->markCompleted(['grade' => $grade->value]);
+
+            if ($grade === SessionEvaluationGrade::NeedsAttention) {
+                $this->notifyAttention($evaluation->fresh());
+            }
+        } catch (Throwable $e) {
+            $evaluation->markFailed($e);
+
+            $run->markFailed($e);
+        }
+
+        return $evaluation->fresh();
+    }
+
+    /**
+     * @return array{0: array<string, mixed>, 1: array<string, mixed>} the verdict and its usage
+     */
+    private function judge(AgentSession $session, AgentEvaluationSettings $settings): array
+    {
+        $agent = $session->agent;
+        $transcript = $this->transcriptFor($session);
+        [$provider, $model] = $this->judgeModel->for($agent, $settings->model, $session->workspace_id, $session->user_id);
+
+        $result = TimedPrompt::run(new SessionEvalJudgeAgent, SessionEvalJudgeAgent::promptFor($agent, $settings, $transcript), provider: $provider, model: $model);
+
+        return [$result->submission(SubmitEvaluationTool::NAME), $result->usage];
+    }
+
+    private function transcriptFor(AgentSession $session): string
+    {
+        return $session->messages()->orderBy('created_at')->orderBy('id')->get()
+            ->map(fn ($message): string => "{$message->role->value}: {$message->content}")
+            ->implode("\n");
+    }
+
+    private function openRun(AgentSessionEvaluation $evaluation, AgentSession $session): Run
+    {
+        return $evaluation->runs()->create([
+            'workspace_id' => $session->workspace_id,
+            'trigger_type' => 'session_evaluation',
+            'input' => ['agent_session_id' => $session->id],
+        ])->markRunning();
+    }
+
+    private function notifyAttention(AgentSessionEvaluation $evaluation): void
+    {
+        SessionNeedsAttention::dispatch($evaluation);
+    }
+}

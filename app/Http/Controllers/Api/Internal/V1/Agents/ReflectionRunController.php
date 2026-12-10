@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\ReflectionAnalyzer;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\Internal\V1\Agents\ReflectionRunResource;
@@ -9,7 +10,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Agents\ReflectionRun;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\ReflectionAnalyzer;
 use Illuminate\Http\Request;
 
 class ReflectionRunController extends Controller

@@ -2,10 +2,10 @@
 
 namespace App\Listeners\Agents;
 
+use Agent1o1\Agents\Events\AgentActionsPending;
+use Agent1o1\Agents\Events\AgentActionsUpdated;
 use App\Events\Agents\AgentActionsChanged;
-use App\Events\Agents\AgentActionsPending;
 use App\Events\Agents\AgentActionsRequested;
-use App\Events\Agents\AgentActionsUpdated;
 use App\Models\Agents\AgentAction;
 use App\Models\Runs\Run;
 

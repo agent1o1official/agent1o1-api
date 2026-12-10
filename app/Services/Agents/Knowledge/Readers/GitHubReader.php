@@ -5,6 +5,7 @@ namespace App\Services\Agents\Knowledge\Readers;
 use Agent1o1\Agents\Enums\KnowledgeSourceType;
 use Agent1o1\Agents\Knowledge\KnowledgeBatch;
 use Agent1o1\Agents\Knowledge\KnowledgeDocumentData;
+use Agent1o1\Agents\Knowledge\KnowledgeReader;
 use Agent1o1\Agents\Models\KnowledgeSource;
 
 /**

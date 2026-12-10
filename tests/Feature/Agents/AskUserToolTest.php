@@ -1,20 +1,20 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Workspace\AskUserTool;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Ai\Tools\Workspace\AskUserTool;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Notifications\Agents\AgentActionApprovalRequestedNotification;
-use App\Services\Agents\AgentRunner;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Notification;

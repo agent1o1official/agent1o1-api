@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
 use Agent1o1\Agents\Enums\AgentPlanStatus;
+use Agent1o1\Agents\Jobs\ExecuteApprovedPlanJob;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\ApproveAgentPlanRequest;
 use App\Http\Requests\Api\Internal\V1\Agents\RejectAgentPlanRequest;
 use App\Http\Resources\Api\Internal\V1\Agents\AgentPlanResource;
 use App\Http\Responses\ApiResponse;
-use App\Jobs\Agents\ExecuteApprovedPlanJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentPlan;
 use App\Models\Agents\AgentSession;

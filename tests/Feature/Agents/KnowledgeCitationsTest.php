@@ -1,18 +1,18 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Enums\KnowledgeMode;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
+use Agent1o1\Agents\KnowledgeBase;
+use Agent1o1\Agents\KnowledgeCitations;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
 use App\Http\Resources\Api\Internal\V1\Agents\AgentMessageResource;
 use App\Http\Resources\Api\Public\V1\AgentMessageResource as PublicAgentMessageResource;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
-use App\Services\Agents\KnowledgeBase;
-use App\Services\Agents\KnowledgeCitations;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Embeddings;
 use Laravel\Ai\Responses\Data\ToolCall;

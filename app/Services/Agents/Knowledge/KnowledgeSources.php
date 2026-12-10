@@ -4,8 +4,8 @@ namespace App\Services\Agents\Knowledge;
 
 use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
 use Agent1o1\Agents\Enums\KnowledgeSourceType;
+use Agent1o1\Agents\Jobs\SyncKnowledgeSourceJob;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Jobs\Agents\SyncKnowledgeSourceJob;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;

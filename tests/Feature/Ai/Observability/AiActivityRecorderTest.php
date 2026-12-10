@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Prompts\Judges\EvalJudgeAgent;
 use Agent1o1\Agents\Tools\Submissions\SubmitVerdictTool;
-use App\Ai\Agents\Judges\EvalJudgeAgent;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiActivityRecorder;
 use Laravel\Ai\AiManager;

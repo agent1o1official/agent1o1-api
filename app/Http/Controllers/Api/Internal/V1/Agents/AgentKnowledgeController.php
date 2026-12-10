@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
+use Agent1o1\Agents\KnowledgeBase;
 use Agent1o1\Agents\Models\AgentKnowledgeCollection;
+use Agent1o1\Agents\SkillInjector;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\StoreAgentKnowledgeRequest;
@@ -12,8 +14,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\KnowledgeBase;
-use App\Services\Agents\SkillInjector;
 
 /**
  * Which `document_embeddings.collection`s an agent uses, and how: attaching a

@@ -1,6 +1,6 @@
 <?php
 
-use App\Jobs\Agents\RunReflectionJob;
+use Agent1o1\Agents\Jobs\RunReflectionJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\ReflectionSettings;
 use App\Models\User;

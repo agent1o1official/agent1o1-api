@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Http\Controllers\Controller;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Notifications\NotificationChannel;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

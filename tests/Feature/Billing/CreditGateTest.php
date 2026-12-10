@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\Actions\SendAgentMessageAction;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
-use App\Actions\Agents\CreateAgentSessionAction;
-use App\Actions\Agents\SendAgentMessageAction;
 use App\Exceptions\InsufficientCreditsException;
 use App\Models\Agents\Agent;
 use App\Models\Billing\Plan;

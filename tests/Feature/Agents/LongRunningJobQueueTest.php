@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Jobs\ApplyReflectionJob;
+use Agent1o1\Agents\Jobs\IngestKnowledgeJob;
+use Agent1o1\Agents\Jobs\RunReflectionJob;
+use Agent1o1\Agents\Jobs\SyncKnowledgeSourceJob;
 use App\Enums\Queue;
-use App\Jobs\Agents\ApplyReflectionJob;
-use App\Jobs\Agents\RunReflectionJob;
-use App\Jobs\Agents\SyncKnowledgeSourceJob;
 use App\Jobs\Agents\SyncSkillSourceJob;
-use App\Jobs\Knowledge\IngestKnowledgeJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Agents\Reflection;

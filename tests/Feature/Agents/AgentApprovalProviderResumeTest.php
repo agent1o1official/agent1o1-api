@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
@@ -9,7 +10,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\AgentRunner;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;

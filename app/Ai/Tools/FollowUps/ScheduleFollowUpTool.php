@@ -3,9 +3,9 @@
 namespace App\Ai\Tools\FollowUps;
 
 use Agent1o1\Agents\Exceptions\PlanLimitReached;
+use Agent1o1\Agents\Tools\Concerns\GatesActions;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
-use App\Ai\Tools\Concerns\GatesActions;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Services\Agents\AgentFollowUps;

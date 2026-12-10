@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Tools;
 
+use Agent1o1\Agents\KnowledgeBase;
 use App\Ai\Tools\Assistant\ReadKnowledgeEntryTool;
 use App\Ai\Tools\Assistant\SaveToKnowledgeTool;
 use App\Ai\Tools\Assistant\SearchKnowledgeBaseTool;
@@ -9,7 +10,6 @@ use App\Contracts\Assistant\ProvidesAssistantTools;
 use App\Models\Assistant\Assistant;
 use App\Models\Assistant\AssistantSession;
 use App\Services\Agents\Knowledge\KnowledgeSources;
-use App\Services\Agents\KnowledgeBase;
 
 /**
  * The knowledge base (the Brain) as the owner's assistant sees it.

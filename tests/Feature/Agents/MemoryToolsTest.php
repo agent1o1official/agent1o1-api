@@ -1,14 +1,14 @@
 <?php
 
-use App\Ai\Tools\Memory\ForgetTool;
-use App\Ai\Tools\Memory\RecallMemoriesTool;
-use App\Ai\Tools\Memory\RememberTool;
+use Agent1o1\Agents\SkillInjector;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Memory\ForgetTool;
+use Agent1o1\Agents\Tools\Memory\RecallMemoriesTool;
+use Agent1o1\Agents\Tools\Memory\RememberTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\SkillInjector;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request;
 

@@ -2,6 +2,7 @@
 
 namespace App\Services\Channels\Discord;
 
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use Agent1o1\Agents\Enums\Channel;
 use Agent1o1\Toolbox\Integrations\Web\LinkClient;
 use App\Contracts\Channels\ChannelAdapter;
@@ -9,7 +10,6 @@ use App\Contracts\Channels\DownloadsFiles;
 use App\Models\Agents\AgentAction;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Channels\DiscordGuild;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Channels\ButtonIds;
 use App\Services\Channels\ChannelAccountLinks;
 use App\Services\Channels\ChannelApiException;

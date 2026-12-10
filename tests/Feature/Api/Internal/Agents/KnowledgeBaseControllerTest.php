@@ -1,13 +1,13 @@
 <?php
 
-use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
+use Agent1o1\Agents\Jobs\IngestKnowledgeJob;
+use Agent1o1\Agents\KnowledgeBase;
+use Agent1o1\Agents\Tools\Knowledge\SearchKnowledgeTool;
 use App\Enums\Workspaces\Role;
-use App\Jobs\Knowledge\IngestKnowledgeJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\KnowledgeBase;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Bus;

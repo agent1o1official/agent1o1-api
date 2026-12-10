@@ -4,10 +4,10 @@ namespace App\Actions\Agents;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Events\AgentActionsUpdated;
 use Agent1o1\Agents\UserQuestions;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
-use App\Events\Agents\AgentActionsUpdated;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\User;

@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Agents;
 
-use App\Jobs\Agents\RunReflectionJob;
+use Agent1o1\Agents\Jobs\RunReflectionJob;
 use App\Models\Agents\ReflectionSettings;
 use Cron\CronExpression;
 use Illuminate\Console\Command;

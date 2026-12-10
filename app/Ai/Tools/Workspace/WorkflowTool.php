@@ -2,11 +2,11 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Tools\Concerns\GatesActions;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
-use App\Ai\Tools\Concerns\GatesActions;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

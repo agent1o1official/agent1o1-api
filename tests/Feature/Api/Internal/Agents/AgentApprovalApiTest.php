@@ -1,12 +1,14 @@
 <?php
 
+use Agent1o1\Agents\AgentRunner;
+use Agent1o1\Agents\Approvals\ChatApprovalLinks;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentPlanStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
+use Agent1o1\Agents\Tools\Workspace\SubmitPlanTool;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Ai\Tools\Workspace\SubmitPlanTool;
 use App\Enums\Workspaces\Role;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Agents\AgentTurnChanged;
@@ -17,9 +19,7 @@ use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Services\Agents\AgentRunner;
 use App\Services\Agents\Approvals\ActionApprovers;
-use App\Services\Agents\Approvals\ChatApprovalLinks;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Crypt;

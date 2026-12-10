@@ -3,10 +3,12 @@
 namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
-use App\Ai\Tools\Skills\CreateSkillTool;
+use Agent1o1\Agents\Tools\Skills\CreateSkillTool;
+use Agent1o1\Agents\Tools\Skills\UpdateSkillTool;
+use Agent1o1\Agents\Tools\Skills\UseSkillTool;
+use Agent1o1\Agents\Tools\ToolGroup;
+use Agent1o1\Agents\Tools\ToolScope;
 use App\Ai\Tools\Skills\ImportSkillsTool;
-use App\Ai\Tools\Skills\UpdateSkillTool;
-use App\Ai\Tools\Skills\UseSkillTool;
 use App\Models\Agents\Agent;
 
 /**

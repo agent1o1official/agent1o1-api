@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Agents\Workspace\WorkspaceAgent;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Models\Agents\Agent;

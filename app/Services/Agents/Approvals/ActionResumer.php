@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
+use Agent1o1\Agents\Approvals\AgentActionExecutor;
 use Agent1o1\Agents\Models\AgentAction;
 use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Toolbox\Runs\Run;

@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\Public\V1\Agents;
 
-use App\Actions\Agents\CreateAgentSessionAction;
-use App\Actions\Agents\SendAgentMessageAction;
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
+use Agent1o1\Agents\Actions\SendAgentMessageAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Public\V1\SendAgentMessageRequest;
 use App\Http\Resources\Api\Public\V1\AgentMessageResource;

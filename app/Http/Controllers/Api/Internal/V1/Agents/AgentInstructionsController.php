@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\AgentModels;
+use Agent1o1\Agents\ToolRegistry;
 use Agent1o1\Inference\Access\SourcePreference;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\ModelCatalogResolver;
@@ -17,8 +19,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
-use App\Services\Agents\AgentModels;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Ai\ChargedPrompts;
 use App\Services\Billing\CreditGate;
 use Laravel\Ai\Contracts\Tool;

@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Billing\CreditTransaction;

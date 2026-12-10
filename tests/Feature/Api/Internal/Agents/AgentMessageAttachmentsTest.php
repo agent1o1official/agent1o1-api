@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Actions\CreateAgentSessionAction;
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Actions\Agents\CreateAgentSessionAction;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\DocumentEmbedding;

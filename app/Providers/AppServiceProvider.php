@@ -3,8 +3,19 @@
 namespace App\Providers;
 
 use Agent1o1\Agents\Contracts\AgentBilling;
+use Agent1o1\Agents\Contracts\ConversationAudience;
 use Agent1o1\Agents\Contracts\MemberPermissions;
+use Agent1o1\Agents\Contracts\MemberTimezone;
+use Agent1o1\Agents\Contracts\ReadsKnowledgeSources;
+use Agent1o1\Agents\Contracts\TurnAttachments;
 use Agent1o1\Agents\Models as AgentModels;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\HistoryTools;
+use Agent1o1\Agents\Tools\KnowledgeTools;
+use Agent1o1\Agents\Tools\MemoryTools;
+use Agent1o1\Agents\Tools\QuestionTools;
+use Agent1o1\Agents\Tools\SelfUpdateTools;
+use Agent1o1\Agents\Tools\SubagentTools;
 use Agent1o1\Inference\Contracts\PlanGate;
 use Agent1o1\Inference\Contracts\PriceEnforcementSetting;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
@@ -25,10 +36,6 @@ use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\AgentPermissions;
 use App\Authorization\WorkspaceContext;
-use App\Contracts\Agents\ConversationAudience;
-use App\Contracts\Agents\MemberTimezone;
-use App\Contracts\Agents\ReadsKnowledgeSources;
-use App\Contracts\Agents\TurnAttachments;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
@@ -74,17 +81,10 @@ use App\Observers\WorkflowObserver;
 use App\Observers\WorkspaceInvitationObserver;
 use App\Observers\WorkspaceMemberObserver;
 use App\Services\Agents\Knowledge\KnowledgeReaders;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Agents\Tools\ConnectedTools;
 use App\Services\Agents\Tools\ConversationTools;
 use App\Services\Agents\Tools\FollowUpTools;
-use App\Services\Agents\Tools\HistoryTools;
-use App\Services\Agents\Tools\KnowledgeTools;
-use App\Services\Agents\Tools\MemoryTools;
-use App\Services\Agents\Tools\QuestionTools;
-use App\Services\Agents\Tools\SelfUpdateTools;
 use App\Services\Agents\Tools\SkillTools;
-use App\Services\Agents\Tools\SubagentTools;
 use App\Services\Artifacts\AgentTurnAttachments;
 use App\Services\Assistant\Branding\BrandRepository;
 use App\Services\Assistant\Branding\ConfigBrandRepository;
@@ -166,6 +166,9 @@ class AppServiceProvider extends ServiceProvider
         AppModels::useModel(AgentModels\SkillScript::class, Agents\SkillScript::class);
         AppModels::useModel(AgentModels\SkillSource::class, Agents\SkillSource::class);
         AppModels::useModel(AgentModels\WorkspaceAgentPolicy::class, WorkspaceAgentPolicy::class);
+
+        // Agents' long background work runs on the app's long-running connection.
+        config(['agents.connections.background' => config('queue.long_running_connection')]);
 
         $this->app->bind(RunStarter::class, TargetRunStarter::class);
         $this->app->bind(ResolvesCredentials::class, ConnectorCredentialResolver::class);

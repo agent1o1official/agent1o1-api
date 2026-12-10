@@ -1,15 +1,15 @@
 <?php
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Prompts\WorkspaceAgent;
 use Agent1o1\Agents\Runtime\TranscriptReplay;
+use Agent1o1\Agents\ToolRegistry;
+use Agent1o1\Agents\Tools\Workspace\ReadToolResultTool;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Ai\Tools\Workspace\ReadToolResultTool;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Agents\ToolRegistry;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Messages\ToolResultMessage;
 use Laravel\Ai\Tools\Request;

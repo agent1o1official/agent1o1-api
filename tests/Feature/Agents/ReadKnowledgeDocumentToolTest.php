@@ -1,10 +1,10 @@
 <?php
 
-use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
+use Agent1o1\Agents\KnowledgeBase;
+use Agent1o1\Agents\KnowledgeCitations;
+use Agent1o1\Agents\Tools\Knowledge\ReadKnowledgeDocumentTool;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\User;
-use App\Services\Agents\KnowledgeBase;
-use App\Services\Agents\KnowledgeCitations;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request;
 

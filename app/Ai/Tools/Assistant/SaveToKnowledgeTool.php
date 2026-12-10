@@ -2,11 +2,11 @@
 
 namespace App\Ai\Tools\Assistant;
 
+use Agent1o1\Agents\KnowledgeBase;
 use App\Enums\Assistant\AssistantToolEffect;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Assistant\Assistant;
 use App\Services\Agents\Knowledge\KnowledgeSources;
-use App\Services\Agents\KnowledgeBase;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Tools\Request;
 use Stringable;
