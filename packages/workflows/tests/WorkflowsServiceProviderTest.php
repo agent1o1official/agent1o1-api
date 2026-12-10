@@ -25,6 +25,18 @@ it('publishes its config and migration with the install command', function () {
         ->and(File::glob(database_path('migrations/*_create_workflows_tables.php')))->toHaveCount(1);
 });
 
+it('does not publish its migration a second time', function () {
+    $published = database_path('migrations/2026_01_01_000000_create_workflows_tables.php');
+    File::put($published, '<?php');
+
+    $this->artisan('workflows:install')
+        ->expectsOutputToContain('already published')
+        ->expectsConfirmation('Run the migrations now?', 'no')
+        ->assertSuccessful();
+
+    expect(File::glob(database_path('migrations/*_create_workflows_tables.php')))->toBe([$published]);
+});
+
 it('builds its tables and drops them again', function () {
     $migration = require File::glob(__DIR__.'/../database/migrations/*_create_workflows_tables.php')[0];
 
