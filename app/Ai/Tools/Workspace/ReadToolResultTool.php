@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

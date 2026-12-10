@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
 use App\Ai\Tools\Memory\ForgetTool;
 use App\Ai\Tools\Memory\RememberTool;
-use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Channels\ChannelConversation;

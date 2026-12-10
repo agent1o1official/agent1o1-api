@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Enums\KnowledgeMode;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
-use App\Enums\Agents\AgentMessageRole;
-use App\Enums\Agents\KnowledgeMode;
 use App\Http\Resources\Api\Internal\V1\Agents\AgentMessageResource;
 use App\Http\Resources\Api\Public\V1\AgentMessageResource as PublicAgentMessageResource;
 use App\Models\Agents\Agent;

@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents\Knowledge\Readers;
 
-use App\Enums\Agents\KnowledgeSourceType;
+use Agent1o1\Agents\Enums\KnowledgeSourceType;
+use Agent1o1\Agents\Knowledge\KnowledgeBatch;
+use Agent1o1\Agents\Knowledge\KnowledgeDocumentData;
 use App\Models\Agents\KnowledgeSource;
-use App\Services\Agents\Knowledge\KnowledgeBatch;
-use App\Services\Agents\Knowledge\KnowledgeDocumentData;
 use Throwable;
 
 /**

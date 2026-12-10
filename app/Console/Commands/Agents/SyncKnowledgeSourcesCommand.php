@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Agents;
 
-use App\Enums\Agents\KnowledgeSourceStatus;
+use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
 use App\Jobs\Agents\SyncKnowledgeSourceJob;
 use App\Models\Agents\KnowledgeSource;
 use Illuminate\Console\Command;

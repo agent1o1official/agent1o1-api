@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Role;
 use App\Jobs\Assistant\HandleSlackMessageJob;

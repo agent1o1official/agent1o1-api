@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Enums\EvalRunStatus;
+use Agent1o1\Agents\Enums\EvalRunTrigger;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Ai\Agents\Workspace\EmbeddedAgent;
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AutonomyMode;
-use App\Enums\Agents\EvalRunStatus;
-use App\Enums\Agents\EvalRunTrigger;
 use App\Jobs\Agents\RunAgentEvalJob;
 use App\Jobs\Agents\RunEvalsOnAgentChangeJob;
 use App\Models\Agents\Agent;

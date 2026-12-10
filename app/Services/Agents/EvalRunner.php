@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Enums\EvalRunStatus;
+use Agent1o1\Agents\Enums\EvalRunTrigger;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Usage\ResponseUsage;
-use App\Enums\Agents\EvalRunStatus;
-use App\Enums\Agents\EvalRunTrigger;
 use App\Jobs\Agents\RunAgentEvalJob;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalCaseResult;

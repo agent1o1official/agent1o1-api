@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools\Workspace;
 
-use App\Enums\Agents\SubagentTaskStatus;
+use Agent1o1\Agents\Enums\SubagentTaskStatus;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentTask;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Enums\SkillSourceStatus;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Agents\SkillSourceStatus;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;

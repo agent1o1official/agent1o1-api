@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents;
 
-use App\Enums\Agents\ReflectionStatus;
-use App\Enums\Agents\ReflectionType;
+use Agent1o1\Agents\Enums\ReflectionStatus;
+use Agent1o1\Agents\Enums\ReflectionType;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Reflection;
 use App\Models\Runs\Run;

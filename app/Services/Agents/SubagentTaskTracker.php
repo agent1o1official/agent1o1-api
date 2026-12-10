@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents;
 
-use App\Ai\Runtime\StepLimit;
-use App\Enums\Agents\SubagentTaskStatus;
+use Agent1o1\Agents\Enums\SubagentTaskStatus;
+use Agent1o1\Agents\Runtime\StepLimit;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\SubagentTask;

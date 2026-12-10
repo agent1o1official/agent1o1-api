@@ -2,7 +2,7 @@
 
 namespace App\Ai\Tools\Submissions;
 
-use App\Enums\Agents\ActionRisk;
+use Agent1o1\Agents\Enums\ActionRisk;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

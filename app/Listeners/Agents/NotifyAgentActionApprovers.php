@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Agents;
 
-use App\Enums\Agents\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Events\Agents\AgentActionsRequested;
 use App\Models\Agents\AgentAction;
 use App\Notifications\Agents\AgentActionApprovalRequestedNotification;

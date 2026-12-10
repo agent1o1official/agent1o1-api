@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\UserQuestions;
 use App\Ai\Tools\Workspace\AskUserTool;
-use App\Services\Agents\UserQuestions;
 
 /**
  * `AskUserTool`, only where someone is reading along and can answer: see

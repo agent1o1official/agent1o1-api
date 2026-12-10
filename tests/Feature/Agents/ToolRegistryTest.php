@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
@@ -12,7 +13,6 @@ use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\SubmitPlanTool;
 use App\Ai\Tools\Workspace\UpdateInstructionsTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;

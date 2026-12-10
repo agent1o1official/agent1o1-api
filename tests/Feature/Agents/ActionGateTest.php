@@ -1,13 +1,14 @@
 <?php
 
+use Agent1o1\Agents\Approvals\ToolCall;
+use Agent1o1\Agents\Enums\ActionRisk;
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionVerdict;
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentPlanStatus;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Agents\Judges\ActionReviewerAgent;
-use App\Enums\Agents\ActionRisk;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\ActionVerdict;
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AgentPlanStatus;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentPlan;
@@ -16,7 +17,6 @@ use App\Models\User;
 use App\Services\Agents\Approvals\ActionContext;
 use App\Services\Agents\Approvals\ActionGate;
 use App\Services\Agents\Approvals\AutonomyResolver;
-use App\Services\Agents\Approvals\ToolCall;
 use App\Services\Workspaces\WorkspaceService;
 
 beforeEach(function () {

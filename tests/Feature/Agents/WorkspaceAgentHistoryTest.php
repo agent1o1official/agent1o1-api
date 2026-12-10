@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\User;

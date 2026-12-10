@@ -2,9 +2,9 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AgentSessionStatus;
-use App\Enums\Agents\AutonomyMode;
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentSessionStatus;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
 use App\Models\Runs\Run;

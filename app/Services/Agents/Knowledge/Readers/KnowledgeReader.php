@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents\Knowledge\Readers;
 
-use App\Enums\Agents\KnowledgeSourceType;
+use Agent1o1\Agents\Enums\KnowledgeSourceType;
+use Agent1o1\Agents\Knowledge\KnowledgeBatch;
 use App\Models\Agents\KnowledgeSource;
-use App\Services\Agents\Knowledge\KnowledgeBatch;
 
 /**
  * Reads one kind of knowledge source. App readers only run read-only nodes

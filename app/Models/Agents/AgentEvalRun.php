@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\EvalRunStatus;
-use App\Enums\Agents\EvalRunTrigger;
+use Agent1o1\Agents\Enums\EvalRunStatus;
+use Agent1o1\Agents\Enums\EvalRunTrigger;
 use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use App\Models\User;

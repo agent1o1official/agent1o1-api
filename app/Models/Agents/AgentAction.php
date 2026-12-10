@@ -2,11 +2,11 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Enums\ActionRisk;
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionVerdict;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
-use App\Enums\Agents\ActionRisk;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\ActionVerdict;
-use App\Enums\Agents\AgentActionStatus;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;

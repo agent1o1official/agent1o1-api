@@ -2,15 +2,15 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Enums\ReflectionApplyBehavior;
+use Agent1o1\Agents\Enums\ReflectionRunStatus;
+use Agent1o1\Agents\Enums\ReflectionStatus;
+use Agent1o1\Agents\Enums\ReflectionType;
 use Agent1o1\Inference\Support\TimedPrompt;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
 use App\Ai\Tools\Submissions\SubmitReflectionsTool;
-use App\Enums\Agents\ReflectionApplyBehavior;
-use App\Enums\Agents\ReflectionRunStatus;
-use App\Enums\Agents\ReflectionStatus;
-use App\Enums\Agents\ReflectionType;
 use App\Enums\Channels\Channel;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;

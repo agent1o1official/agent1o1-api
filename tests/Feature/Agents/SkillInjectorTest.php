@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Agents\KnowledgeMode;
+use Agent1o1\Agents\Enums\KnowledgeMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;

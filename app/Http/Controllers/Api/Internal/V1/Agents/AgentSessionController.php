@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
-use App\Enums\Agents\AutonomyMode;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\SendAgentMessageRequest;

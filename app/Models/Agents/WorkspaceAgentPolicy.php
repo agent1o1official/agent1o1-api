@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\AutonomyMode;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

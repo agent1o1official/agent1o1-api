@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Approvals;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionVerdict;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\WorkflowTool;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\ActionVerdict;
-use App\Enums\Agents\AgentActionStatus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentToolBinding;

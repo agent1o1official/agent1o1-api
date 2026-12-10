@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Enums\KnowledgeMode;
 use Agent1o1\Toolbox\Support\Timezones;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Tools\Memory\ForgetTool;
@@ -11,7 +12,6 @@ use App\Ai\Tools\Skills\CreateSkillTool;
 use App\Ai\Tools\Skills\ImportSkillsTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
-use App\Enums\Agents\KnowledgeMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMemory;
 use App\Models\Agents\Skill;

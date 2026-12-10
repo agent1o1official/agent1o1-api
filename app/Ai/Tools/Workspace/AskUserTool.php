@@ -2,14 +2,14 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionVerdict;
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\UserQuestions;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\ActionVerdict;
-use App\Enums\Agents\AgentActionStatus;
 use App\Models\Agents\AgentAction;
 use App\Services\Agents\Approvals\ActionContext;
 use App\Services\Agents\Approvals\ActionMessages;
-use App\Services\Agents\UserQuestions;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Approvals\Approval;
 use Laravel\Ai\Concerns\InteractsWithApprovals;

@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Ai\Tools\Workspace\UpdateInstructionsTool;
-use App\Enums\Agents\ActionToolKind;
 use App\Services\Agents\SkillInjector;
 
 /**

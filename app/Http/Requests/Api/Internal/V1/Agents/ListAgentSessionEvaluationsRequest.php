@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\SessionEvaluationGrade;
+use Agent1o1\Agents\Enums\SessionEvaluationGrade;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 

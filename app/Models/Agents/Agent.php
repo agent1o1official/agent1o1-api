@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Inference\Models\ModelCatalog;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Artifacts\Artifact;
 use App\Models\Channels\ChannelDeployment;
 use App\Models\Concerns\ResolvesScopedRouteBindings;

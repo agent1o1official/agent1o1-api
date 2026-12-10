@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
 use Illuminate\Support\Collection;

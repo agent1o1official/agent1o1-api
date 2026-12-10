@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Library;
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Models\Artifacts\Artifact;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

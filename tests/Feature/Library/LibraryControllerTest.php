@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Enums\Artifacts\ArtifactGeneralAccess;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;

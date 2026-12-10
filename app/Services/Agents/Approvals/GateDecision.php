@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\ActionRisk;
-use App\Enums\Agents\ActionVerdict;
+use Agent1o1\Agents\Enums\ActionRisk;
+use Agent1o1\Agents\Enums\ActionVerdict;
 use App\Models\Agents\AgentAction;
 
 /**

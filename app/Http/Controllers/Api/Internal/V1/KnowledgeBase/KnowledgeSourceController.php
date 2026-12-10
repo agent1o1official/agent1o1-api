@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\KnowledgeBase;
 
+use Agent1o1\Agents\Enums\KnowledgeSourceType;
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
-use App\Enums\Agents\KnowledgeSourceType;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;

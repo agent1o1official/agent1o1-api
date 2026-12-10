@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Agents;
 
-use App\Enums\Agents\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use App\Events\Agents\AgentActionsChanged;
 use App\Models\Agents\AgentAction;
 use App\Services\Agents\Approvals\ActionResumer;

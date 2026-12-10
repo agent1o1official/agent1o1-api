@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Agents\Approvals\ConditionEvaluator;
+use Agent1o1\Agents\Approvals\ConditionEvaluator;
 
 it('matches rule conditions against a call\'s arguments', function (array $condition, array $arguments, bool $expected) {
     expect(app(ConditionEvaluator::class)->matches($condition, $arguments))->toBe($expected);

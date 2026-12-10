@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\ReflectionApplyBehavior;
+use Agent1o1\Agents\Enums\ReflectionApplyBehavior;
 use Database\Factories\Agents\ReflectionSettingsFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

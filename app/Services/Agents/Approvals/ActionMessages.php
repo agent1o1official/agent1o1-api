@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\AgentActionStatus;
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use App\Models\Agents\AgentAction;
 
 /**

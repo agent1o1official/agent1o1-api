@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\ReflectionRunStatus;
+use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use App\Models\Concerns\HasLifecycle;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;

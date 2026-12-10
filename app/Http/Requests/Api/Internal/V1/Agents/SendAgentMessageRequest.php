@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Http\Requests\Concerns\ValidatesMessageAttachments;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Skill;

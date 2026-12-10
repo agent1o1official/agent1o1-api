@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Knowledge;
 
-use App\Enums\Agents\KnowledgeSourceType;
+use Agent1o1\Agents\Enums\KnowledgeSourceType;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

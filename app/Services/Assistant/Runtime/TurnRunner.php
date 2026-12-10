@@ -2,6 +2,7 @@
 
 namespace App\Services\Assistant\Runtime;
 
+use Agent1o1\Agents\Runtime\PauseState;
 use Agent1o1\Inference\Access\MemberErrorMessage;
 use Agent1o1\Inference\Exceptions\ModelBusyException;
 use Agent1o1\Inference\Exceptions\ModelNotSetUpException;
@@ -10,7 +11,6 @@ use Agent1o1\Inference\Exceptions\ProviderPausedException;
 use Agent1o1\Inference\Usage\ResponseUsage;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Assistant\AssistantAgent;
-use App\Ai\Runtime\PauseState;
 use App\Ai\Tools\Assistant\AssistantTool;
 use App\Broadcasting\LiveStream;
 use App\Enums\Assistant\AssistantActionStatus;

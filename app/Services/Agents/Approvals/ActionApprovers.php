@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents\Approvals;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Authorization\WorkspaceContext;
-use App\Enums\Agents\ActionToolKind;
 use App\Enums\Workspaces\Permission;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\AgentAction;

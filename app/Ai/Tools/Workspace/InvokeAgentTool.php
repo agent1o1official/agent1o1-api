@@ -2,9 +2,9 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Agents\Enums\SubagentTaskStatus;
 use App\Actions\Agents\CreateAgentSessionAction;
-use App\Enums\Agents\AutonomyMode;
-use App\Enums\Agents\SubagentTaskStatus;
 use App\Jobs\Agents\RunSubagentTaskJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

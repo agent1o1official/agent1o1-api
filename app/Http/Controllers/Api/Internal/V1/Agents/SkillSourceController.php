@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\SkillSourceStatus;
+use Agent1o1\Agents\Enums\SkillSourceStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\ApplySkillUpstreamRequest;

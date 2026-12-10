@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Agents;
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use Illuminate\Database\Eloquent\Factories\Factory;

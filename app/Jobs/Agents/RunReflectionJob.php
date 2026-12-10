@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Agents\ReflectionRunStatus;
+use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use App\Enums\Queue;
 use App\Models\Agents\Agent;
 use App\Models\Agents\ReflectionRun;

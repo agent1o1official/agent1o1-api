@@ -4,6 +4,7 @@ includes:
     - packages/toolbox/phpstan-baseline.neon
     - packages/inference/phpstan-baseline.neon
     - packages/workflows/phpstan-baseline.neon
+    - packages/agents/phpstan-baseline.neon
 
 parameters:
     paths:

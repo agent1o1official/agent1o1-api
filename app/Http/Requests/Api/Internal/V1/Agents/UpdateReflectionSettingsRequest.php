@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\ReflectionApplyBehavior;
+use Agent1o1\Agents\Enums\ReflectionApplyBehavior;
 use Closure;
 use Cron\CronExpression;
 use Illuminate\Foundation\Http\FormRequest;

@@ -2,12 +2,12 @@
 
 namespace App\Listeners\Channels;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Workflows\Events\RunCancelled;
 use Agent1o1\Workflows\Events\RunCompleted;
 use Agent1o1\Workflows\Events\RunFailed;
 use App\Contracts\Channels\ChannelConnection;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Queue;
 use App\Events\Agents\AgentActionsRequested;
 use App\Models\Agents\AgentAction;

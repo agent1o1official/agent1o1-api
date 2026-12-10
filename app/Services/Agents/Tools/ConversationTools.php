@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Toolbox\Documents\DocumentRenderer;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Tools\Workspace\ExportArtifactTool;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\AgentSession;
 
 /**

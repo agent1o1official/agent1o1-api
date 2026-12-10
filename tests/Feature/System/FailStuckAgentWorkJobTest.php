@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Agents\Enums\EvalRunStatus;
+use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Enums\Agents\EvalRunStatus;
-use App\Enums\Agents\ReflectionRunStatus;
 use App\Jobs\Agents\RunReflectionJob;
 use App\Jobs\System\FailStuckAgentWorkJob;
 use App\Models\Agents\AgentEvalRun;

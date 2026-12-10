@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Artifacts\Artifact;
 use App\Models\Billing\CreditTransaction;

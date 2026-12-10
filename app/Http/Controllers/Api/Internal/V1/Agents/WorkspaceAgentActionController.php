@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Agents;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use App\Actions\Agents\ResolveAgentActionsAction;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Agents\DecideAgentActionsRequest;

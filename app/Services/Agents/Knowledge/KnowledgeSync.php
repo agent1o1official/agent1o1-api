@@ -2,8 +2,9 @@
 
 namespace App\Services\Agents\Knowledge;
 
+use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
+use Agent1o1\Agents\Knowledge\KnowledgeDocumentData;
 use Agent1o1\Inference\Access\FailureMessage;
-use App\Enums\Agents\KnowledgeSourceStatus;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Billing\CreditGate;

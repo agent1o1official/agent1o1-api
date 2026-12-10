@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\SessionEvaluationGrade;
-use App\Enums\Agents\SessionEvaluationStatus;
+use Agent1o1\Agents\Enums\SessionEvaluationGrade;
+use Agent1o1\Agents\Enums\SessionEvaluationStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Concerns\HasLifecycle;

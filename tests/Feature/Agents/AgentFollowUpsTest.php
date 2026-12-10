@@ -1,14 +1,14 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Runs\TriggerType;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AgentMessageRole;
-use App\Enums\Agents\AutonomyMode;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;

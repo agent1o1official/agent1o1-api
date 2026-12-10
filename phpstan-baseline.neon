@@ -229,7 +229,7 @@ parameters:
 			path: app/Http/Middleware/TouchAccessTokenUsage.php
 
 		-
-			message: '#^Using nullsafe property access on non\-nullable type App\\Enums\\Agents\\AutonomyMode\. Use \-\> instead\.$#'
+			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Agents\\Enums\\AutonomyMode\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Resources/Api/Internal/V1/Agents/AgentResource.php
@@ -397,7 +397,7 @@ parameters:
 			path: app/Services/Agents/Approvals/ActionApprovers.php
 
 		-
-			message: '#^Method App\\Services\\Agents\\Approvals\\ActionGate\:\:smartVerdict\(\) should return array\{verdict\: App\\Enums\\Agents\\ActionVerdict, reason\: array\<string, mixed\>, risk\: App\\Enums\\Agents\\ActionRisk, review\: array\<string, mixed\>\} but returns array\{verdict\: App\\Enums\\Agents\\ActionVerdict, reason\: array\{source\: string, detail\: string\}, risk\: App\\Enums\\Agents\\ActionRisk\:\:High, review\: null\}\.$#'
+			message: '#^Method App\\Services\\Agents\\Approvals\\ActionGate\:\:smartVerdict\(\) should return array\{verdict\: Agent1o1\\Agents\\Enums\\ActionVerdict, reason\: array\<string, mixed\>, risk\: Agent1o1\\Agents\\Enums\\ActionRisk, review\: array\<string, mixed\>\} but returns array\{verdict\: Agent1o1\\Agents\\Enums\\ActionVerdict, reason\: array\{source\: string, detail\: string\}, risk\: Agent1o1\\Agents\\Enums\\ActionRisk\:\:High, review\: null\}\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/Agents/Approvals/ActionGate.php
@@ -445,49 +445,13 @@ parameters:
 			path: app/Services/Agents/KnowledgeCitations.php
 
 		-
-			message: '#^Match arm comparison between App\\Enums\\Agents\\ReflectionType\:\:InstructionUpdate and App\\Enums\\Agents\\ReflectionType\:\:InstructionUpdate is always true\.$#'
+			message: '#^Match arm comparison between Agent1o1\\Agents\\Enums\\ReflectionType\:\:InstructionUpdate and Agent1o1\\Agents\\Enums\\ReflectionType\:\:InstructionUpdate is always true\.$#'
 			identifier: match.alwaysTrue
 			count: 1
 			path: app/Services/Agents/ReflectionApplier.php
 
 		-
-			message: '#^Offset ''id'' on array\{id\: string, result\: ''failure''\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Agents/SessionEvaluationGrader.php
-
-		-
-			message: '#^Offset ''result'' on array\{id\: string, result\: string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Agents/SessionEvaluationGrader.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Services/Agents/Skills/SkillPackageParser.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between array\{\} and array\{\} will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Agents/Skills/SkillPackageParser.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
-			identifier: notIdentical.alwaysFalse
-			count: 1
-			path: app/Services/Agents/Skills/SkillPackageParser.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between null and ''\|'' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/Agents/Skills/SkillPackageParser.php
-
-		-
-			message: '#^Parameter \#6 \$scripts of class App\\Services\\Agents\\Skills\\SkillPackage constructor expects list\<array\{name\: string, description\: null, language\: string, code\: string\}\>, array\<int, array\{name\: string, description\: string\|null, language\: string, code\: string\}\> given\.$#'
+			message: '#^Parameter \#6 \$scripts of class Agent1o1\\Agents\\Skills\\SkillPackage constructor expects list\<array\{name\: string, description\: null, language\: string, code\: string\}\>, array\<int, array\{name\: string, description\: string\|null, language\: string, code\: string\}\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Agents/Skills/SkillPackageWriter.php

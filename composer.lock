@@ -12,12 +12,14 @@
             "dist": {
                 "type": "path",
                 "url": "packages/agents",
-                "reference": "ffea390d2f48a0372bddc63c952bca8edf167677"
+                "reference": "51b22f341bb3998f2a0e38a6fcc235a384fce016"
             },
             "require": {
                 "agent1o1/inference": "^1.0",
                 "agent1o1/toolbox": "^1.0",
                 "illuminate/support": "^13.0",
+                "illuminate/validation": "^13.0",
+                "laravel/ai": "^1.3",
                 "php": "^8.5"
             },
             "require-dev": {

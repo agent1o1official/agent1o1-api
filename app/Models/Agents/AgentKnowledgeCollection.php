@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\KnowledgeMode;
+use Agent1o1\Agents\Enums\KnowledgeMode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;

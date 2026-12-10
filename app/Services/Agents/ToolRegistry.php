@@ -2,8 +2,8 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Ai\Tools\Workspace\SubmitPlanTool;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;

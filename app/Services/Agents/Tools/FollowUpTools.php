@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Ai\Tools\FollowUps\CancelFollowUpTool;
 use App\Ai\Tools\FollowUps\ListFollowUpsTool;
 use App\Ai\Tools\FollowUps\ScheduleFollowUpTool;
-use App\Enums\Agents\ActionToolKind;
 use App\Services\Agents\AgentFollowUps;
 
 /**

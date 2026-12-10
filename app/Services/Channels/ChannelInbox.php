@@ -2,13 +2,13 @@
 
 namespace App\Services\Channels;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Actions\Agents\ResolveAgentActionsAction;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Channels\ChannelAdapter;
-use App\Enums\Agents\ActionToolKind;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Enums\Channels\ChannelMessageStatus;
 use App\Enums\Workspaces\Permission;

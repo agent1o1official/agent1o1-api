@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\EvaluationCriterionAction;
-use App\Enums\Agents\EvaluationCriterionType;
-use App\Enums\Agents\EvaluationDataPointType;
+use Agent1o1\Agents\Enums\EvaluationCriterionAction;
+use Agent1o1\Agents\Enums\EvaluationCriterionType;
+use Agent1o1\Agents\Enums\EvaluationDataPointType;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Rules\AllowedModel;

@@ -1,12 +1,12 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\Enums\AgentPlanStatus;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\Workspace\SubmitPlanTool;
-use App\Enums\Agents\AgentActionStatus;
-use App\Enums\Agents\AgentPlanStatus;
-use App\Enums\Agents\AutonomyMode;
 use App\Enums\Workspaces\Role;
 use App\Events\Agents\AgentActionsRequested;
 use App\Events\Agents\AgentTurnChanged;

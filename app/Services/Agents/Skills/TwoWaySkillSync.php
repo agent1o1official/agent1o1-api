@@ -2,7 +2,9 @@
 
 namespace App\Services\Agents\Skills;
 
-use App\Enums\Agents\SkillSourceStatus;
+use Agent1o1\Agents\Enums\SkillSourceStatus;
+use Agent1o1\Agents\Skills\SkillPackage;
+use Agent1o1\Agents\Skills\SkillPackageParser;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillSource;
 use Illuminate\Support\Facades\DB;

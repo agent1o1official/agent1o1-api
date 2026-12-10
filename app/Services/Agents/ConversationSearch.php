@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents;
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;

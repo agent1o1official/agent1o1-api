@@ -2,6 +2,8 @@
 
 namespace App\Services\Agents\Skills;
 
+use Agent1o1\Agents\Skills\SkillPackage;
+use Agent1o1\Agents\Skills\SkillPackageParser;
 use App\Models\Agents\Skill;
 use App\Models\Agents\SkillReference;
 use App\Models\Agents\SkillScript;

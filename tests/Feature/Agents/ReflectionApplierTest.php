@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Agents\ReflectionStatus;
+use Agent1o1\Agents\Enums\ReflectionStatus;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Reflection;
 use App\Models\Agents\ReflectionRun;

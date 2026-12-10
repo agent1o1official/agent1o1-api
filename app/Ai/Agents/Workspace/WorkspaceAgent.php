@@ -2,12 +2,12 @@
 
 namespace App\Ai\Agents\Workspace;
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
+use Agent1o1\Agents\Runtime\PauseState;
+use Agent1o1\Agents\Runtime\TranscriptReplay;
 use App\Ai\Agents\Concerns\AppliesGenerationSettings;
 use App\Ai\Runtime\ContextBudget;
-use App\Ai\Runtime\PauseState;
-use App\Ai\Runtime\TranscriptReplay;
 use App\Ai\Tools\Workspace\ReadToolResultTool;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Artifacts\Artifact;

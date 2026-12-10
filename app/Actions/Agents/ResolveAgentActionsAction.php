@@ -2,9 +2,10 @@
 
 namespace App\Actions\Agents;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\AgentActionStatus;
+use Agent1o1\Agents\UserQuestions;
 use App\Authorization\WorkspaceContext;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Workspaces\Permission;
 use App\Events\Agents\AgentActionsChanged;
 use App\Models\Agents\AgentAction;
@@ -12,7 +13,6 @@ use App\Models\User;
 use App\Services\Agents\Approvals\ActionApprovers;
 use App\Services\Agents\Approvals\ActionResumer;
 use App\Services\Agents\Approvals\TrustRules;
-use App\Services\Agents\UserQuestions;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;

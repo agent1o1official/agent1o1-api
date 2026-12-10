@@ -2,10 +2,10 @@
 
 namespace App\Services\Dashboard;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Models\WorkflowApproval;
-use App\Enums\Agents\ActionToolKind;
-use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentAction;

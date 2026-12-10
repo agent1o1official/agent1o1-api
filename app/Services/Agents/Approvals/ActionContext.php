@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\AutonomyMode;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\WorkspaceAgentPolicy;

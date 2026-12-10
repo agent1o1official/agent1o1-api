@@ -2,10 +2,10 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Toolbox\Support\Timezones;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
-use App\Enums\Agents\AgentMessageRole;
 use App\Enums\Channels\Channel;
 use App\Enums\Channels\ChannelMessageDirection;
 use App\Models\Agents\Agent;

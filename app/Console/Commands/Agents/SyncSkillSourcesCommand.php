@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Agents;
 
-use App\Enums\Agents\SkillSourceStatus;
+use Agent1o1\Agents\Enums\SkillSourceStatus;
 use App\Jobs\Agents\SyncSkillSourceJob;
 use App\Models\Agents\SkillSource;
 use Illuminate\Console\Command;

@@ -2,7 +2,7 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\SkillSourceStatus;
+use Agent1o1\Agents\Enums\SkillSourceStatus;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

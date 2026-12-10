@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Enums\Agents\AgentPlanStatus;
+use Agent1o1\Agents\Enums\AgentPlanStatus;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentPlan;
 use App\Models\Agents\AgentSession;

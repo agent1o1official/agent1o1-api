@@ -2,11 +2,11 @@
 
 namespace App\Services\Agents\Tools;
 
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Ai\Tools\Skills\CreateSkillTool;
 use App\Ai\Tools\Skills\ImportSkillsTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
-use App\Enums\Agents\ActionToolKind;
 
 /**
  * `UseSkillTool` when the agent has skills attached, and, in a

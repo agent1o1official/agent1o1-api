@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentSessionStatus;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Agents\AgentSessionStatus;
 use App\Models\Agents\Agent;
 use App\Models\User;
 use App\Services\Workspaces\WorkspaceService;

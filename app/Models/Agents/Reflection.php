@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\ReflectionStatus;
-use App\Enums\Agents\ReflectionType;
+use Agent1o1\Agents\Enums\ReflectionStatus;
+use Agent1o1\Agents\Enums\ReflectionType;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\ReflectionFactory;

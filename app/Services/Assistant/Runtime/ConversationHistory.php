@@ -2,8 +2,8 @@
 
 namespace App\Services\Assistant\Runtime;
 
-use App\Ai\Runtime\PauseState;
-use App\Ai\Runtime\TranscriptReplay;
+use Agent1o1\Agents\Runtime\PauseState;
+use Agent1o1\Agents\Runtime\TranscriptReplay;
 use App\Enums\Assistant\AssistantMessageRole;
 use App\Models\Artifacts\Artifact;
 use App\Models\Assistant\AssistantMessage;

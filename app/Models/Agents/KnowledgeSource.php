@@ -2,8 +2,8 @@
 
 namespace App\Models\Agents;
 
-use App\Enums\Agents\KnowledgeSourceStatus;
-use App\Enums\Agents\KnowledgeSourceType;
+use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
+use Agent1o1\Agents\Enums\KnowledgeSourceType;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;

@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentActionStatus;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
-use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Channels\Channel;
 use App\Mail\Agents\AgentEmailReply;
 use App\Models\Agents\Agent;

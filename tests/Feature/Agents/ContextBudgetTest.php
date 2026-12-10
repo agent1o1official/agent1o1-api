@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Inference\Models\ModelCatalog;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Runtime\ContextBudget;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\User;

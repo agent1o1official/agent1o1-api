@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Tools;
 
-use App\Enums\Agents\ActionToolKind;
+use Agent1o1\Agents\Enums\ActionToolKind;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

@@ -2,7 +2,7 @@
 
 namespace App\Jobs\Agents;
 
-use App\Enums\Agents\EvalRunTrigger;
+use Agent1o1\Agents\Enums\EvalRunTrigger;
 use App\Enums\Queue;
 use App\Exceptions\PlanLimitExceededException;
 use App\Exceptions\UsageBlockedException;

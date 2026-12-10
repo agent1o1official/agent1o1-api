@@ -2,8 +2,8 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Agents\Enums\SkillSourceStatus;
 use Agent1o1\Inference\Access\FailureMessage;
-use App\Enums\Agents\SkillSourceStatus;
 use App\Enums\Queue;
 use App\Models\Agents\SkillSource;
 use App\Services\Agents\Skills\SkillSync;

@@ -2,7 +2,7 @@
 
 namespace Database\Factories\Agents;
 
-use App\Enums\Agents\EvalAssertionType;
+use Agent1o1\Agents\Enums\EvalAssertionType;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalSuite;
 use Illuminate\Database\Eloquent\Factories\Factory;

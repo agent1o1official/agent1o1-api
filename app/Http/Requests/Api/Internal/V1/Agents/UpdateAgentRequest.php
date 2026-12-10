@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Agents;
 
-use App\Enums\Agents\AutonomyMode;
+use Agent1o1\Agents\Enums\AutonomyMode;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Http\Requests\Api\Internal\V1\Agents\Concerns\ValidatesModelSource;
 use App\Http\Requests\Api\Internal\V1\Workflows\Concerns\ValidatesWorkspaceFolder;

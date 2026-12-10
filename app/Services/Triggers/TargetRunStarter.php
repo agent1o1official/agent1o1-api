@@ -2,13 +2,13 @@
 
 namespace App\Services\Triggers;
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\TemplateResolver;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
 use App\Contracts\Triggers\RunStarter;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;

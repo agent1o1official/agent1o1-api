@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Hosted;
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Toolbox\Runs\RunStateException;
-use App\Enums\Agents\AgentMessageRole;
 use App\Exceptions\UsageBlockedException;
 use App\Exceptions\WorkspaceSuspendedException;
 use App\Http\Controllers\Controller;

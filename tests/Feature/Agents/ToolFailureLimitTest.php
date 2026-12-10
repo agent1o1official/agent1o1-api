@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Agents\Enums\AutonomyMode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Ai\Tools\Workspace\NodeTool;
-use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\User;

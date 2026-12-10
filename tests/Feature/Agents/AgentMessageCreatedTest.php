@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Agents\AgentMessageRole;
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Events\Agents\AgentMessageCreated;
 use App\Models\Agents\Agent;
 use App\Models\User;

@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
-use App\Enums\Agents\AgentMessageRole;
 use App\Enums\Workspaces\Role;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;

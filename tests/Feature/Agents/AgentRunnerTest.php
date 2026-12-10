@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Inference\Models\ModelCatalog;
 use Agent1o1\Inference\Models\ModelRoute;
 use Agent1o1\Toolbox\Runs\RunStateException;
@@ -8,7 +9,6 @@ use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Tools\Memory\RememberTool;
-use App\Enums\Agents\AgentMessageRole;
 use App\Models\Agents\Agent;
 use App\Models\Runs\Run;
 use App\Models\User;
