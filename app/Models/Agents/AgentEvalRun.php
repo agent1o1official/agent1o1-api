@@ -4,8 +4,9 @@ namespace App\Models\Agents;
 
 use Agent1o1\Agents\Enums\EvalRunStatus;
 use Agent1o1\Agents\Enums\EvalRunTrigger;
+use Agent1o1\Toolbox\Runs\Run;
+use Agent1o1\Toolbox\Support\AppModels;
 use App\Models\Concerns\HasLifecycle;
-use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentEvalRunFactory;
@@ -107,7 +108,7 @@ class AgentEvalRun extends Model
      */
     public function runs(): MorphMany
     {
-        return $this->morphMany(Run::class, 'runnable');
+        return $this->morphMany(AppModels::model(Run::class), 'runnable');
     }
 
     /**

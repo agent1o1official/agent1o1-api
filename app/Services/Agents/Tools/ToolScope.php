@@ -3,10 +3,10 @@
 namespace App\Services\Agents\Tools;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
+use Agent1o1\Toolbox\Runs\Run;
 use App\Enums\Channels\Channel;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
-use App\Models\Runs\Run;
 use App\Services\Agents\Approvals\ActionContext;
 use App\Services\Agents\Approvals\ActionGate;
 use App\Services\Agents\Approvals\ActionGuard;

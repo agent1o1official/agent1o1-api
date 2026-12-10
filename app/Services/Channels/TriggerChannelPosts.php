@@ -156,7 +156,7 @@ class TriggerChannelPosts
 
         RunAgentTurnJob::dispatch($run->id);
 
-        return $run;
+        return Run::of($run);
     }
 
     private static function telegramChatType(TelegramBot $bot, string $chatId): ?string

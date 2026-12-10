@@ -131,7 +131,7 @@ class HostedChat
 
         RunAgentTurnJob::dispatch($run->id);
 
-        return $run;
+        return Run::of($run);
     }
 
     /**

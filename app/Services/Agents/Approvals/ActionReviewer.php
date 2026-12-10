@@ -11,6 +11,7 @@ use App\Ai\Agents\Judges\ActionReviewerAgent;
 use App\Ai\Tools\Submissions\SubmitRiskAssessmentTool;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentAction;
+use App\Models\Runs\Run as AppRun;
 use App\Services\Agents\JudgeModel;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Facades\Log;
@@ -125,7 +126,7 @@ class ActionReviewer
         }
 
         $this->deductCredits->execute(
-            $context->run->workspace,
+            AppRun::of($context->run)->workspace,
             CreditTransactionType::ActionReview,
             (string) Str::uuid(),
             $credits,

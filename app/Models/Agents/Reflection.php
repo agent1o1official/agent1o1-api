@@ -4,7 +4,8 @@ namespace App\Models\Agents;
 
 use Agent1o1\Agents\Enums\ReflectionStatus;
 use Agent1o1\Agents\Enums\ReflectionType;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\Run;
+use Agent1o1\Toolbox\Support\AppModels;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\ReflectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -89,6 +90,6 @@ class Reflection extends Model
      */
     public function appliedRun(): BelongsTo
     {
-        return $this->belongsTo(Run::class, 'applied_run_id');
+        return $this->belongsTo(AppModels::model(Run::class), 'applied_run_id');
     }
 }

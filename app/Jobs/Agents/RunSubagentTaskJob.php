@@ -4,10 +4,10 @@ namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\SubagentTaskStatus;
 use Agent1o1\Inference\Access\FailureMessage;
+use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Enums\Queue;
 use App\Models\Agents\SubagentTask;
-use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

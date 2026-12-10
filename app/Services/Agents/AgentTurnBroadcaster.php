@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Runs\Run;
 use App\Ai\Support\ToolCallMarkup;
 use App\Ai\Tools\Workspace\InvokeAgentTool;
 use App\Broadcasting\LiveStream;
@@ -10,7 +11,6 @@ use App\Events\Agents\AgentTurnDelta;
 use App\Events\Agents\AgentTurnReasoning;
 use App\Events\Agents\AgentTurnToolActivity;
 use App\Models\Agents\AgentSession;
-use App\Models\Runs\Run;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Laravel\Ai\Streaming\Events\ReasoningDelta;

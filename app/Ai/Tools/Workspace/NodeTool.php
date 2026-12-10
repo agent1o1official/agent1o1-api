@@ -5,12 +5,13 @@ namespace App\Ai\Tools\Workspace;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentToolBinding;
-use App\Models\Runs\Run;
+use App\Models\Runs\Run as AppRun;
 use App\Services\Billing\CreditMeter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
@@ -126,7 +127,7 @@ class NodeTool implements Approvable, Tool
         }
 
         app(DeductCreditsAction::class)->execute(
-            $this->run->workspace,
+            AppRun::of($this->run)->workspace,
             CreditTransactionType::AgentToolNode,
             (string) Str::uuid(),
             $credits,

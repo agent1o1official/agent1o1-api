@@ -7,8 +7,9 @@ use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\ActionVerdict;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
+use Agent1o1\Toolbox\Runs\Run;
+use Agent1o1\Toolbox\Support\AppModels;
 use App\Models\Runs\NodeRun;
-use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentActionFactory;
@@ -88,7 +89,7 @@ class AgentAction extends Model
      */
     public function run(): BelongsTo
     {
-        return $this->belongsTo(Run::class);
+        return $this->belongsTo(AppModels::model(Run::class));
     }
 
     /**

@@ -2,12 +2,12 @@
 
 namespace App\Services\Agents\Approvals;
 
+use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Jobs\Agents\ResumeAgentNodeJob;
 use App\Jobs\Agents\ResumeAgentTurnJob;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
-use App\Models\Runs\Run;
 use Illuminate\Support\Collection;
 
 /**

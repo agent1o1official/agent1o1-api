@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents;
 
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\Run;
 use Laravel\Ai\Responses\StreamableAgentResponse;
 
 /**

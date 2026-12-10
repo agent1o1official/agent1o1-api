@@ -5,9 +5,10 @@ namespace App\Models\Agents;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentSessionStatus;
 use Agent1o1\Agents\Enums\AutonomyMode;
+use Agent1o1\Toolbox\Runs\Run;
+use Agent1o1\Toolbox\Support\AppModels;
 use App\Enums\Channels\Channel;
 use App\Models\Channels\ChannelConversation;
-use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
@@ -186,7 +187,7 @@ class AgentSession extends Model
      */
     public function runs(): MorphMany
     {
-        return $this->morphMany(Run::class, 'runnable');
+        return $this->morphMany(AppModels::model(Run::class), 'runnable');
     }
 
     /**

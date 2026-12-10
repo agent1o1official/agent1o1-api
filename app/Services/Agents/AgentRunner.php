@@ -10,6 +10,7 @@ use Agent1o1\Inference\Access\SourcePreference;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Usage\ResponseUsage;
 use Agent1o1\Inference\WorkspaceModels;
+use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunCancelled;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStateException;
@@ -31,7 +32,7 @@ use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
 use App\Models\Artifacts\Artifact;
-use App\Models\Runs\Run;
+use App\Models\Runs\Run as AppRun;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
@@ -455,7 +456,7 @@ class AgentRunner
             contents: $file,
             agent: $session->agent,
             session: $session,
-            run: $run,
+            run: AppRun::of($run),
             createdBy: $session->user_id,
             groupId: (string) Str::uuid(),
             message: $userMessage,
@@ -587,7 +588,7 @@ class AgentRunner
 
         $run->refresh();
 
-        RunStateChanged::dispatch($run);
+        RunStateChanged::dispatch(AppRun::of($run));
 
         return $this->orFail($run, fn (): Resumption => $this->prepareResumption(
             $this->sessionOf($run),
@@ -751,7 +752,7 @@ class AgentRunner
                 // saves through the model and broadcasts the final state.
                 $run->refresh();
 
-                RunStateChanged::dispatch($run);
+                RunStateChanged::dispatch(AppRun::of($run));
 
                 AgentAction::query()
                     ->where('run_id', $run->id)
@@ -968,7 +969,7 @@ class AgentRunner
     public function askInConversation(AgentModel $agent, Run $run, string $prompt, ?string $previousConversationId): array
     {
         $session = $previousConversationId === null
-            ? $this->createSession->execute($agent, $run->triggeredBy)
+            ? $this->createSession->execute($agent, AppRun::of($run)->triggeredBy)
             : $this->conversationFor($agent, $run, $previousConversationId);
 
         $instructions = $this->autonomy->withNote($this->skillInjector->instructionsFor($agent, $run->triggered_by), $agent, $session);

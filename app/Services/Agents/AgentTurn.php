@@ -2,9 +2,9 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Toolbox\Runs\Run;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Models\Agents\AgentSession;
-use App\Models\Runs\Run;
 use Laravel\Ai\Files\Document;
 use Laravel\Ai\Files\Image;
 

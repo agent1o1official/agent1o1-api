@@ -3,7 +3,8 @@
 namespace App\Models\Agents;
 
 use Agent1o1\Agents\Enums\AgentPlanStatus;
-use App\Models\Runs\Run;
+use Agent1o1\Toolbox\Runs\Run;
+use Agent1o1\Toolbox\Support\AppModels;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\AgentPlanFactory;
@@ -81,7 +82,7 @@ class AgentPlan extends Model
      */
     public function run(): BelongsTo
     {
-        return $this->belongsTo(Run::class);
+        return $this->belongsTo(AppModels::model(Run::class));
     }
 
     /**

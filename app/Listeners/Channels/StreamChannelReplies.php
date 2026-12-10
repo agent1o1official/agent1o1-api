@@ -3,6 +3,7 @@
 namespace App\Listeners\Channels;
 
 use App\Events\Agents\AgentTurnDelta;
+use App\Models\Runs\Run;
 use App\Services\Channels\ReplyStreams;
 
 /**
@@ -16,6 +17,6 @@ class StreamChannelReplies
 
     public function handle(AgentTurnDelta $event): void
     {
-        $this->streams->append($event->run, $event->text);
+        $this->streams->append(Run::of($event->run), $event->text);
     }
 }

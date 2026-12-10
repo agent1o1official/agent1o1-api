@@ -2,10 +2,10 @@
 
 namespace App\Events\Agents;
 
+use Agent1o1\Toolbox\Runs\Run;
 use App\Broadcasting\Channels;
 use App\Broadcasting\StateEvent;
 use App\Models\Agents\AgentSession;
-use App\Models\Runs\Run;
 use Illuminate\Broadcasting\PrivateChannel;
 
 /**

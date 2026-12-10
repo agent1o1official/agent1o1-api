@@ -504,10 +504,12 @@ class ChannelInbox
 
     private function runningTurn(ChannelConversation $conversation): ?Run
     {
-        return $conversation->session->runs()
+        $run = $conversation->session->runs()
             ->where('status', RunStatus::Running)
             ->latest('started_at')
             ->first();
+
+        return $run === null ? null : Run::of($run);
     }
 
     /**

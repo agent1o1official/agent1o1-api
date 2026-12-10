@@ -269,7 +269,7 @@ class SlackWorkflowSteps
         $step->forceFill(['run_id' => $run->id])->save();
         RunAgentTurnJob::dispatch($run->id);
 
-        return $run;
+        return Run::of($run);
     }
 
     /**
