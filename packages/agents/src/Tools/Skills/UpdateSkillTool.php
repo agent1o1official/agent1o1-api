@@ -82,7 +82,7 @@ class UpdateSkillTool implements Approvable, Tool
         return ActionEffect::Write;
     }
 
-    private function perform(Request $request): Stringable|string
+    private function perform(Request $request): string
     {
         $name = trim((string) $request['skill']);
         $skill = Agent::query()->findOrFail($this->agent->id)->skills

@@ -14,7 +14,7 @@ use Agent1o1\Agents\Enums\SessionEvaluationGrade;
 class SessionEvaluationGrader
 {
     /**
-     * @param  array<int, array{id: string, result: string}>  $criteriaResults
+     * @param  array<int, array{id?: string, result?: string}>  $criteriaResults  as the judge returned them
      * @param  array<int, array{id: string, priority: string}>  $criteria  configured criteria, for looking up each result's priority
      */
     public function grade(

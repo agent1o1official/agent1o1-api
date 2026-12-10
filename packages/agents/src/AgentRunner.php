@@ -36,8 +36,8 @@ use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Runs\RunStatusUpdated;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -527,9 +527,9 @@ class AgentRunner
      * the reply so far keeps what resuming needs (`PauseState`) and the
      * waiting calls are linked to it.
      *
-     * @return Collection<int, AgentAction>
+     * @return EloquentCollection<int, AgentAction>
      */
-    private function parkOnPendingActions(AgentSession $session, Run $run, AgentMessage $assistantMessage, AgentResponse $response): Collection
+    private function parkOnPendingActions(AgentSession $session, Run $run, AgentMessage $assistantMessage, AgentResponse $response): EloquentCollection
     {
         $assistantMessage->forceFill(['paused_state' => [...PauseState::from($response), 'paused_at' => now()->toIso8601String()]])->save();
 
@@ -537,9 +537,9 @@ class AgentRunner
     }
 
     /**
-     * @return Collection<int, AgentAction>
+     * @return EloquentCollection<int, AgentAction>
      */
-    private function linkPendingActions(Run $run, AgentSession $session, AgentMessage $assistantMessage): Collection
+    private function linkPendingActions(Run $run, AgentSession $session, AgentMessage $assistantMessage): EloquentCollection
     {
         $actions = AgentAction::query()
             ->where('run_id', $run->id)

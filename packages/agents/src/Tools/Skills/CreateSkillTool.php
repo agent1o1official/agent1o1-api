@@ -77,7 +77,7 @@ class CreateSkillTool implements Approvable, Tool
         return ActionEffect::Write;
     }
 
-    private function perform(Request $request): Stringable|string
+    private function perform(Request $request): string
     {
         $name = trim((string) $request['name']);
         $instructions = trim((string) $request['instructions']);

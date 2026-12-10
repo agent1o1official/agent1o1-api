@@ -36,8 +36,8 @@ class LoopModeCompiler
     public function __construct(private readonly NodeRegistry $registry) {}
 
     /**
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
-     * @return array<int, array{key: string, type: string, config: array<string, mixed>}>
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
+     * @return array<int, array{key: string, type: string, config?: array<string, mixed>}>
      *
      * @throws WorkflowValidationException
      */
@@ -105,7 +105,7 @@ class LoopModeCompiler
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $node
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $node
      */
     private function syncChildWorkflow(Workflow $workflow, array $node): Workflow
     {

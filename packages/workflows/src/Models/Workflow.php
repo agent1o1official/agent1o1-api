@@ -283,7 +283,7 @@ class Workflow extends Model
      * `publishVersion()` all consume, so the thing being validated is always
      * the thing that would be published.
      *
-     * @return array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>, pinned_data: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
+     * @return array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>, pinned_data: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
      */
     public function draftGraph(): array
     {
@@ -315,7 +315,7 @@ class Workflow extends Model
      * canvas position, minus pins. This is what a version records as its
      * `editor_graph` and what `restoreVersion()` writes back.
      *
-     * @return array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>, position: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
+     * @return array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>, position: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
      */
     public function editorGraph(): array
     {

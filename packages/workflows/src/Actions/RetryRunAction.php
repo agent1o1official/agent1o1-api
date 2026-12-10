@@ -112,7 +112,7 @@ class RetryRunAction
      * Downstream rows are deliberately *not* copied: they are what the retry
      * is going to produce again.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     private function carryOverUpstream(Run $run, Run $retry, array $graph, string $fromNodeKey): void
     {
@@ -154,7 +154,7 @@ class RetryRunAction
      * Every node reachable from `$fromNodeKey`, following error edges too:
      * anything the resumed node can lead to must be re-derived.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @return array<string, true>
      */
     private function descendantKeys(array $graph, string $fromNodeKey): array

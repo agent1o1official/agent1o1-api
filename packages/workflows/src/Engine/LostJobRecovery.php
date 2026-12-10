@@ -94,8 +94,8 @@ class LostJobRecovery
      * down its error edge or failing the run. A loop or sub-workflow step
      * whose children have started is left alone: those children resume it.
      *
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $definition
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $definition
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     private function failInterruptedStep(Run $run, NodeRun $nodeRun, array $definition, array $graph): void
     {

@@ -38,7 +38,7 @@ class LoopCoordinator
     ) {}
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
      * @param  array<string, mixed>  $context
      */
     public function start(Run $run, NodeRun $nodeRun, array $nodeDefinition, array $context): void

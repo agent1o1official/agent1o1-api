@@ -134,9 +134,9 @@ class WorkflowRunner
      * against the run's context once here, before any of `executeStep()`'s
      * branches see it: see `TemplateResolver`.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>, pinned_data?: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>, pinned_data?: array<string, mixed>|null}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @param  array<string, mixed>  $context
-     * @return array{key: string, type: string, config: array<string, mixed>, pinned_data?: array<string, mixed>|null}
+     * @return array{key: string, type: string, config?: array<string, mixed>, pinned_data?: array<string, mixed>|null}
      */
     private function resolvedNodeDefinition(array $graph, string $key, array $context): array
     {
@@ -153,7 +153,7 @@ class WorkflowRunner
      * loaded per step so nothing else in the workspace is ever in memory:
      * see `ResolvesSecrets`.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     private function secretsForNode(Run $run, array $graph, string $key): ResolvedSecrets
     {
@@ -163,8 +163,8 @@ class WorkflowRunner
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>, pinned_data?: mixed}  $nodeDefinition
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{key: string, type: string, config?: array<string, mixed>, pinned_data?: mixed}  $nodeDefinition
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @param  array<string, mixed>  $context
      */
     private function executeNodeContract(Run $run, NodeRun $nodeRun, array $nodeDefinition, array $graph, array $context, ResolvedSecrets $secrets = new ResolvedSecrets): void
@@ -253,7 +253,7 @@ class WorkflowRunner
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
      * @param  array<string, mixed>  $graph
      */
     private function completeJoin(Run $run, NodeRun $nodeRun, array $nodeDefinition, array $graph): void
@@ -355,7 +355,7 @@ class WorkflowRunner
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
      */
     private function pauseForApproval(Run $run, NodeRun $nodeRun, array $nodeDefinition): void
     {
@@ -390,7 +390,7 @@ class WorkflowRunner
     }
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
      */
     private function pauseForWait(NodeRun $nodeRun, array $nodeDefinition): void
     {

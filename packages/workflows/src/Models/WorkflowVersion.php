@@ -85,7 +85,7 @@ class WorkflowVersion extends Model
      * node a person added themselves) returns null.
      *
      * @param  array<string, mixed>  $node
-     * @return array{key: string, type: string, config: array<string, mixed>}|null
+     * @return array{key: string, type: string, config?: array<string, mixed>}|null
      */
     private function authoredLoopNode(array $node): ?array
     {

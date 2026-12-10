@@ -7,6 +7,7 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Nodes\Support\FilePayload;
 use Agent1o1\Toolbox\Runs\RunContext;
+use Laravel\Ai\Responses\Data\TranscriptionSegment;
 use Laravel\Ai\Transcription;
 
 /**
@@ -64,7 +65,7 @@ class AiTranscribeNode extends AbstractAiNode
 
         return [
             'text' => trim($response->text),
-            'segments' => $response->segments->map(fn (mixed $segment): mixed => is_object($segment) && method_exists($segment, 'toArray') ? $segment->toArray() : $segment)->values()->all(),
+            'segments' => $response->segments->map(fn (TranscriptionSegment $segment): array => $segment->toArray())->values()->all(),
             'usage' => [...$response->usage->toArray(), ...$response->meta->toArray()],
         ];
     }

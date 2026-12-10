@@ -30,7 +30,7 @@ class SubWorkflowCoordinator
     ) {}
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
      */
     public function start(Run $run, NodeRun $nodeRun, array $nodeDefinition): void
     {

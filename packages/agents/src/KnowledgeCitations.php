@@ -70,7 +70,7 @@ class KnowledgeCitations
     {
         preg_match_all(self::MARKER, $text, $matches);
 
-        return collect($matches[1] ?? [])
+        return collect($matches[1])
             ->flatMap(fn (string $group): array => preg_split('/\s*[,;]\s*/', strtoupper(trim($group))) ?: [])
             ->filter()
             ->unique()
@@ -127,7 +127,7 @@ class KnowledgeCitations
      * The citations of `$text`, numbered in order of first appearance.
      *
      * @param  array<int, array<string, mixed>>  $toolResults  in the stored `tool_results` shape
-     * @param  array<int, array<string, mixed>>  $earlierCitations  already resolved for earlier replies
+     * @param  array<int, mixed>  $earlierCitations  already resolved for earlier replies, as stored
      * @return list<array{number: int, ref: string, kind: string, collection: string|null, source: string|null, url: string|null, snippet: string}>
      */
     public function resolve(string $text, array $toolResults, array $earlierCitations = [], ?Agent $agent = null): array

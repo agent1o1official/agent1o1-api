@@ -41,7 +41,7 @@ final class TemplatePaths
 
         return array_values(array_unique(array_map(
             fn (string $expression) => self::normalize($expression),
-            array_filter($matches[1] ?? []),
+            array_filter($matches[1]),
         )));
     }
 }

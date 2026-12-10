@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Validator;
  * ones skipped once an earlier one fails, since a dangling-edge graph makes
  * cycle/reachability checks meaningless.
  *
- * @phpstan-type NodeShape array{key: string, type: string, config: array<string, mixed>}
+ * @phpstan-type NodeShape array{key: string, type: string, config?: array<string, mixed>}
  * @phpstan-type EdgeShape array{from: string, to: string, condition: string|null}
  */
 class GraphValidator
@@ -38,7 +38,7 @@ class GraphValidator
     ) {}
 
     /**
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @param  array<int, array{from: string, to: string, condition: string|null}>  $edges
      * @return array<int, string>
      */
@@ -51,7 +51,7 @@ class GraphValidator
      * The same checks as `validate()`, each pointed at the node (and config
      * field) it's about, with a message for the person building the workflow.
      *
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @param  array<int, array{from: string, to: string, condition: string|null}>  $edges
      * @param  string|null  $workspaceId  checks `{{ secrets.X }}` references against this workspace's store,
      *                                    and AI steps' models against what it may pick
@@ -106,7 +106,7 @@ class GraphValidator
      * through the API or by the builder can name any slug, so publishing
      * checks it rather than trusting the editor.
      *
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @return array<int, ValidationIssue>
      */
     private function unavailableModelErrors(array $nodes, string $workspaceId): array
@@ -142,7 +142,7 @@ class GraphValidator
      * at run time (`ResolvedSecrets::assertComplete()`), so publishing names
      * it first.
      *
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @return array<int, ValidationIssue>
      */
     private function unknownSecretErrors(array $nodes, string $workspaceId): array
@@ -170,7 +170,7 @@ class GraphValidator
      * every minute and the poller fetches server-side, so the same checks
      * `StoreTriggerRequest` applies to a hand-made trigger apply here.
      *
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @return array<int, ValidationIssue>
      */
     private function triggerConfigErrors(array $nodes): array
@@ -545,7 +545,7 @@ class GraphValidator
      * every run fails at that node. `custom:` nodes are the exception: they
      * publish by design and fail only at run time (see `NodeRegistry::isCustom()`).
      *
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @return array<int, ValidationIssue>
      */
     private function unknownTypeErrors(array $nodes): array
@@ -566,7 +566,7 @@ class GraphValidator
     }
 
     /**
-     * @param  array<int, array{key: string, type: string, config: array<string, mixed>}>  $nodes
+     * @param  array<int, array{key: string, type: string, config?: array<string, mixed>}>  $nodes
      * @return array<int, ValidationIssue>
      */
     private function nodeConfigErrors(array $nodes): array

@@ -230,7 +230,7 @@ class ModelPrices
             ->join('model_catalog', 'model_catalog.id', '=', 'model_routes.model_catalog_id')
             ->whereNotNull('model_catalog.cost_tier')
             ->get(['model_routes.execution_provider', 'model_routes.execution_model_id', 'model_catalog.cost_tier'])
-            ->mapWithKeys(fn ($row): array => ["{$row->execution_provider}:{$row->execution_model_id}" => (int) $row->cost_tier])
+            ->mapWithKeys(fn ($row): array => ["{$row->execution_provider}:{$row->execution_model_id}" => (int) $row->getAttribute('cost_tier')])
             ->all());
     }
 

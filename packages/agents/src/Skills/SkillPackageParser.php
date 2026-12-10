@@ -141,23 +141,14 @@ class SkillPackageParser
         $block = null;
         $lines = [];
 
-        $flush = function () use (&$meta, &$key, &$block, &$lines): void {
-            if ($key !== null && $lines !== []) {
-                $meta[$key] = trim($block === '|' ? implode("\n", $lines) : implode(' ', array_map(trim(...), $lines)));
-            }
-
-            $key = $block = null;
-            $lines = [];
-        };
-
         foreach (explode("\n", $match[1]) as $line) {
             if ($key !== null && ($line === '' || preg_match('/^\s/', $line))) {
-                $lines[] = $block === '|' ? preg_replace('/^ {1,2}/', '', $line) : $line;
+                $lines[] = $block === '|' ? (string) preg_replace('/^ {1,2}/', '', $line) : $line;
 
                 continue;
             }
 
-            $flush();
+            $this->flushField($meta, $key, $block, $lines);
 
             if (! preg_match('/^([A-Za-z0-9_-]+):\s*(.*)$/', $line, $field)) {
                 continue;
@@ -177,9 +168,28 @@ class SkillPackageParser
             $meta[$field[1]] = $this->scalar($value);
         }
 
-        $flush();
+        $this->flushField($meta, $key, $block, $lines);
 
         return [$meta, $match[2]];
+    }
+
+    /**
+     * Stores the block field being read, if any, and starts afresh.
+     *
+     * @param  array<string, string>  $meta
+     * @param  list<string>  $lines
+     *
+     * @param-out null $key
+     * @param-out null $block
+     */
+    private function flushField(array &$meta, ?string &$key, ?string &$block, array &$lines): void
+    {
+        if ($key !== null && $lines !== []) {
+            $meta[$key] = trim($block === '|' ? implode("\n", $lines) : implode(' ', array_map(trim(...), $lines)));
+        }
+
+        $key = $block = null;
+        $lines = [];
     }
 
     private function scalar(string $value): string

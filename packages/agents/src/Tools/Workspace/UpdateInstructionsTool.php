@@ -103,7 +103,7 @@ class UpdateInstructionsTool implements Approvable, Tool
         return ActionEffect::Write;
     }
 
-    private function perform(Request $request): Stringable|string
+    private function perform(Request $request): string
     {
         $agent = $this->liveAgent();
 

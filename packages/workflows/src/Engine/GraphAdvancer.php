@@ -24,9 +24,9 @@ use Illuminate\Support\Facades\DB;
  * GraphAdvancer` section; ERROR_CONDITION lives on `WorkflowEdge` since the
  * graph snapshot's edges use the same string.
  *
- * @phpstan-type NodeShape array{key: string, type: string, config: array<string, mixed>}
+ * @phpstan-type NodeShape array{key: string, type: string, config?: array<string, mixed>}
  * @phpstan-type EdgeShape array{from: string, to: string, condition: string|null}
- * @phpstan-type GraphShape array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
+ * @phpstan-type GraphShape array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}
  */
 class GraphAdvancer
 {
@@ -45,7 +45,7 @@ class GraphAdvancer
     ];
 
     /**
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     public function startEntries(Run $run, array $graph): void
     {
@@ -84,7 +84,7 @@ class GraphAdvancer
      * propagation would get wrong, hence no reuse of it here.
      *
      * @param  array<int, string>  $entryKeys
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @return array<int, string>
      */
     private function startFromTrigger(Run $run, string $entryNodeKey, array $entryKeys, array $graph): array
@@ -130,7 +130,7 @@ class GraphAdvancer
     }
 
     /**
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     public function advance(Run $run, NodeRun $settledNode, array $graph, bool $continueOnError = false): void
     {
@@ -205,7 +205,7 @@ class GraphAdvancer
      * match (skip it: nothing ever arrived). Non-join nodes are always
      * `true`.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     private function joinReadiness(Run $run, string $key, array $graph): ?bool
     {
@@ -285,7 +285,7 @@ class GraphAdvancer
      * duplicate. See docs/WORKFLOWS_PLAN.md's "Idempotent step creation".
      *
      * @param  array<int, string>  $keys
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     private function createPending(Run $run, array $keys, array $graph): array
     {
@@ -343,7 +343,7 @@ class GraphAdvancer
      * matched and settled earlier had its edge dropped (the join wasn't ready
      * then), so the branch settling last, this skipped one, must create it.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @return array<int, string>
      */
     private function skip(Run $run, string $key, array $graph): array
@@ -442,7 +442,7 @@ class GraphAdvancer
      * An entry node is one with no incoming *healthy-path* edge: mirrors
      * `GraphValidator`'s definition exactly (error-only edges don't count).
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @return array<int, string>
      */
     public static function entryKeys(array $graph): array

@@ -43,7 +43,6 @@ class ReflectionApplier
                 ReflectionType::NewSkill => $this->applyNewSkill($reflection, $agent, $actor),
                 ReflectionType::SkillFix => $this->applySkillFix($reflection),
                 ReflectionType::InstructionUpdate => $this->applyInstructionUpdate($reflection, $agent),
-                ReflectionType::ToolAccess => null, // unreachable: guarded above
             };
 
             $reflection->forceFill(['status' => ReflectionStatus::Applied, 'applied_run_id' => $run->id])->save();

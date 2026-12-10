@@ -446,8 +446,8 @@ class KnowledgeBase
             ->toBase()
             ->get()
             ->map(fn (object $row): array => [
-                'collection' => $row->collection,
-                'source' => $row->source,
+                'collection' => (string) $row->collection,
+                'source' => $row->source === null ? null : (string) $row->source,
                 'characters' => (int) $row->text_length + 2 * ((int) $row->chunks - 1),
             ]);
     }

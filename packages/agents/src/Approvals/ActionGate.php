@@ -250,7 +250,7 @@ class ActionGate
     }
 
     /**
-     * @return array{verdict: ActionVerdict, reason: array<string, mixed>, risk: ActionRisk, review: array<string, mixed>}
+     * @return array{verdict: ActionVerdict, reason: array<string, mixed>, risk: ActionRisk, review: array<string, mixed>|null}
      */
     private function smartVerdict(ActionContext $context, ToolCall $call): array
     {

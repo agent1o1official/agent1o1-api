@@ -9,6 +9,7 @@ use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Agents\Models\AgentSession;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -110,7 +111,11 @@ class ConversationSearch
             })
             ->sortBy([['score', 'desc'], ['sort', 'desc']])
             ->take(max(1, min($limit, self::MAX_LIMIT)))
-            ->map(fn (array $result): array => collect($result)->except('sort')->all())
+            ->map(function (array $result): array {
+                unset($result['sort']);
+
+                return $result;
+            })
             ->values();
     }
 
@@ -215,13 +220,15 @@ class ConversationSearch
      */
     private function windowStart(AgentSession $session, string $aroundMessageId): string
     {
-        return $session->messages()
+        $ids = $session->messages()
             ->whereIn('role', [AgentMessageRole::User, AgentMessageRole::Assistant])
             ->where('id', '<=', $aroundMessageId)
             ->latest('id')
             ->limit(4)
             ->pluck('id')
-            ->last() ?? $aroundMessageId;
+            ->all();
+
+        return Arr::last($ids) ?? $aroundMessageId;
     }
 
     /**

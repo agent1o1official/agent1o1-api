@@ -7,6 +7,7 @@ use Agent1o1\Agents\Models\AgentMessage;
 use Agent1o1\Agents\Models\AgentSession;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Collection;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
 use Stringable;
@@ -99,9 +100,8 @@ class ReadToolResultTool implements Tool
             ->where('role', AgentMessageRole::Assistant)
             ->whereNotNull('tool_results')
             ->latest('id')
-            ->chunk(50, function ($messages) use ($toolCallId, &$found): bool {
+            ->chunk(50, function (Collection $messages) use ($toolCallId, &$found): bool {
                 foreach ($messages as $message) {
-                    /** @var AgentMessage $message */
                     foreach ($message->tool_results ?? [] as $result) {
                         if (($result['id'] ?? null) === $toolCallId) {
                             $found = $result;

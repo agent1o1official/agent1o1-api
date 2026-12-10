@@ -32,8 +32,8 @@ class StepFailureHandler
     ) {}
 
     /**
-     * @param  array{key: string, type: string, config: array<string, mixed>}  $nodeDefinition
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{key: string, type: string, config?: array<string, mixed>}  $nodeDefinition
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @param  array<int, string>  $secretValues  plaintext of the secrets this step used, from `ResolvedSecrets::sensitiveValues()`
      */
     public function handle(Run $run, NodeRun $nodeRun, array $nodeDefinition, array $graph, Throwable $e, array $secretValues = []): void
@@ -70,7 +70,7 @@ class StepFailureHandler
      * (`WorkflowRunner::expireWait()`), which fail a `NodeRun` without going
      * through a retry loop first.
      *
-     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @param  array{nodes: array<int, array{key: string, type: string, config?: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
     public function routeFailureOrFailRun(Run $run, NodeRun $nodeRun, array $graph, bool $continueOnError = false): void
     {
