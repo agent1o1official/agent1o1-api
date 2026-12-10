@@ -8,14 +8,13 @@ use Agent1o1\Agents\Enums\EvalRunTrigger;
 use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Usage\ResponseUsage;
 use Agent1o1\Toolbox\Runs\Run;
+use App\Events\Agents\EvalRegressed;
 use App\Jobs\Agents\RunAgentEvalJob;
 use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalCaseResult;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentEvalSuite;
 use App\Models\User;
-use App\Notifications\Agents\EvalRegressionNotification;
-use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
 
 /**
@@ -53,7 +52,6 @@ class EvalRunner
         private readonly AgentVersioner $versioner,
         private readonly AssertionGrader $grader,
         private readonly AgentBilling $billing,
-        private readonly NotificationDispatcher $notifications,
     ) {}
 
     /**
@@ -104,10 +102,7 @@ class EvalRunner
             $run->markCompleted(['passed' => $passed, 'failed' => $failed]);
 
             if ($evalRun->regressed && $evalRun->trigger === EvalRunTrigger::AgentChange) {
-                $this->notifications->dispatch(
-                    $this->notifications->ownersAndAdmins($suite->workspace),
-                    new EvalRegressionNotification($evalRun),
-                );
+                EvalRegressed::dispatch($evalRun);
             }
         } catch (Throwable $e) {
             // Only something outside an individual case can land here: a

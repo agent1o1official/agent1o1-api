@@ -9,11 +9,10 @@ use Agent1o1\Inference\Support\TimedPrompt;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Ai\Agents\Judges\SessionEvalJudgeAgent;
 use App\Ai\Tools\Submissions\SubmitEvaluationTool;
+use App\Events\Agents\SessionNeedsAttention;
 use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
-use App\Notifications\Agents\SessionEvaluationNotifyNotification;
-use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
 
 /**
@@ -33,7 +32,6 @@ class SessionEvaluator
     public function __construct(
         private readonly AgentBilling $billing,
         private readonly SessionEvaluationGrader $grader,
-        private readonly NotificationDispatcher $notifications,
         private readonly JudgeModel $judgeModel,
     ) {}
 
@@ -135,9 +133,6 @@ class SessionEvaluator
 
     private function notifyAttention(AgentSessionEvaluation $evaluation): void
     {
-        $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($evaluation->workspace),
-            new SessionEvaluationNotifyNotification($evaluation),
-        );
+        SessionNeedsAttention::dispatch($evaluation);
     }
 }

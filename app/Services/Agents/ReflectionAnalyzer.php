@@ -14,6 +14,7 @@ use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Agents\Judges\ReflectionReviewerAgent;
 use App\Ai\Tools\Submissions\SubmitReflectionsTool;
 use App\Enums\Channels\Channel;
+use App\Events\Agents\ReflectionReportReady;
 use App\Jobs\Agents\ApplyReflectionJob;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
@@ -22,8 +23,6 @@ use App\Models\Agents\Reflection;
 use App\Models\Agents\ReflectionRun;
 use App\Models\Agents\ReflectionSettings;
 use App\Models\Agents\Skill;
-use App\Notifications\Agents\ReflectionReportNotification;
-use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -78,7 +77,6 @@ class ReflectionAnalyzer
 
     public function __construct(
         private readonly AgentBilling $billing,
-        private readonly NotificationDispatcher $notifications,
         private readonly JudgeModel $judgeModel,
     ) {}
 
@@ -400,9 +398,6 @@ class ReflectionAnalyzer
         // against their own `NotificationPreference` for
         // `ReflectionRunCompleted`: this only decides whether the event
         // fires at all.
-        $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($agent->workspace),
-            new ReflectionReportNotification($reflectionRun),
-        );
+        ReflectionReportReady::dispatch($reflectionRun);
     }
 }

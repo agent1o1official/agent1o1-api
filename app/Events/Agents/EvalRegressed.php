@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Events\Agents;
+
+use App\Models\Agents\AgentEvalRun;
+use Illuminate\Foundation\Events\Dispatchable;
+
+/**
+ * An eval run started by a change to its agent passed fewer cases than the run before.
+ */
+class EvalRegressed
+{
+    use Dispatchable;
+
+    public function __construct(public readonly AgentEvalRun $evalRun) {}
+}
