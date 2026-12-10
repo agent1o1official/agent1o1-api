@@ -31,7 +31,6 @@ use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
-use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;

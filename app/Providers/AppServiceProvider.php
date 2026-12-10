@@ -24,6 +24,7 @@ use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\AgentPermissions;
 use App\Authorization\WorkspaceContext;
+use App\Contracts\Agents\ConversationAudience;
 use App\Contracts\Agents\MemberTimezone;
 use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Contracts\Agents\TurnAttachments;
@@ -97,6 +98,7 @@ use App\Services\Billing\BillingSettings;
 use App\Services\Billing\Gateways\GatewayManager;
 use App\Services\Billing\ModelPlanGate;
 use App\Services\Billing\WorkflowRunBudget;
+use App\Services\Channels\ChannelAudience;
 use App\Services\Channels\ChannelAvailability;
 use App\Services\Channels\ChannelSettings;
 use App\Services\Connectors\ConnectorCredentialResolver;
@@ -150,6 +152,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MemberPermissions::class, AgentPermissions::class);
         $this->app->bind(TurnAttachments::class, AgentTurnAttachments::class);
         $this->app->bind(MemberTimezone::class, WorkspaceTimezones::class);
+        $this->app->bind(ConversationAudience::class, ChannelAudience::class);
 
         // The agent's tool groups, in the order the model sees their tools.
         $this->app->when(ToolRegistry::class)->needs('$groups')->give(fn ($app): array => [

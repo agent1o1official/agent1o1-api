@@ -3,16 +3,13 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\AgentMessageRole;
-use Agent1o1\Agents\Enums\Channel;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
+use App\Contracts\Agents\ConversationAudience;
 use App\Contracts\Agents\MemberTimezone;
-use App\Enums\Channels\ChannelMessageDirection;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
-use App\Models\Channels\ChannelConversation;
-use App\Models\Channels\ChannelMessage;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -31,7 +28,8 @@ use Illuminate\Support\Str;
  * `ConversationSearch`, and only for a known member: conversations nobody is
  * signed in to (`user_id` null) are not one person's to recall. Nor is it
  * added where others read along (a Slack channel, a Discord server): only
- * in the app, a direct message, or a channel that is one-to-one anyway.
+ * in the app, a direct message, or a channel that is one-to-one anyway
+ * (`ConversationAudience`).
  */
 class RecentConversations
 {
@@ -41,13 +39,15 @@ class RecentConversations
 
     private const int SNIPPET_CHARS = 240;
 
+    public function __construct(private readonly ConversationAudience $audience) {}
+
     /**
      * The section for `$session`'s instructions, or null when there is
      * nothing earlier to mention.
      */
     public function sectionFor(Agent $agent, AgentSession $session, ?string $userId): ?string
     {
-        if ($userId === null || $session->parent_session_id !== null || ! $this->isOneToOne($session)) {
+        if ($userId === null || $session->parent_session_id !== null || ! $this->audience->isOneToOne($session)) {
             return null;
         }
 
@@ -124,31 +124,5 @@ class RecentConversations
             ->implode('; ');
 
         return "- {$channel->label()}, {$when}{$title} (conversation_id: {$earlier->id}): {$exchange}";
-    }
-
-    /**
-     * Whether only this person reads the conversation: the app (no channel
-     * thread), a one-to-one channel, or a direct message on one that has
-     * shared places too.
-     */
-    private function isOneToOne(AgentSession $session): bool
-    {
-        $conversation = ChannelConversation::query()->where('agent_session_id', $session->id)->first(['id', 'channel']);
-
-        if ($conversation === null) {
-            return true;
-        }
-
-        if (in_array($conversation->channel, [Channel::Whatsapp, Channel::Sms, Channel::Email, Channel::Hosted], true)) {
-            return true;
-        }
-
-        $latest = ChannelMessage::query()
-            ->where('conversation_id', $conversation->id)
-            ->where('direction', ChannelMessageDirection::Inbound)
-            ->latest('created_at')
-            ->first(['payload']);
-
-        return (bool) ($latest?->payload['is_direct'] ?? false);
     }
 }
