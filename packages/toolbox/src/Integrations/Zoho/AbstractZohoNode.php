@@ -245,9 +245,9 @@ abstract class AbstractZohoNode implements ChecksConnectorCredential, DeclaresEf
         $fields = [];
 
         foreach ($record as $key => $value) {
-            $fields[$key] = is_array($value) && array_key_exists('id', $value) && ! array_is_list($value) ? ($value['name'] ?? $value['id']) : $value;
+            $fields[$key] = is_array($value) && array_key_exists('id', $value) ? ($value['name'] ?? $value['id']) : $value;
 
-            if (is_array($value) && array_key_exists('id', $value) && ! array_is_list($value)) {
+            if (is_array($value) && array_key_exists('id', $value)) {
                 $fields[$key.'_id'] = $value['id'];
             }
         }

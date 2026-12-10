@@ -3,7 +3,6 @@
 namespace Agent1o1\Toolbox\Integrations\Email;
 
 use InvalidArgumentException;
-use RuntimeException;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 use Symfony\Component\Mime\Email;
@@ -68,28 +67,15 @@ class SmtpMailer
     {
         $transport = $this->transport($account);
 
-        if (is_callable([$transport, 'start'])) {
+        try {
+            $transport->start();
+        } finally {
             try {
-                $transport->start();
-            } finally {
-                try {
-                    $transport->stop();
-                } catch (Throwable) {
-                    // Closing a connection that is already gone is not a failure.
-                }
+                $transport->stop();
+            } catch (Throwable) {
+                // Closing a connection that is already gone is not a failure.
             }
-
-            return;
         }
-
-        // Without a way to log in, at least prove the server answers on its port.
-        $socket = @fsockopen(($account['encryption'] ?? '') === 'ssl' ? 'ssl://'.$account['host'] : (string) $account['host'], (int) $account['port'], $code, $message, 10);
-
-        if ($socket === false) {
-            throw new RuntimeException("Could not connect to {$account['host']}:{$account['port']} ({$message}).");
-        }
-
-        fclose($socket);
     }
 
     /**

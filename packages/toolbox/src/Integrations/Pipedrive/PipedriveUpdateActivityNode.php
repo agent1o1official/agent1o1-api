@@ -43,7 +43,7 @@ class PipedriveUpdateActivityNode extends AbstractPipedriveNode
             'person_id' => $this->optionalId($config, 'person_id', 'The person'),
             'org_id' => $this->optionalId($config, 'org_id', 'The organization'),
             'note' => filled($config['note'] ?? null) ? (string) $config['note'] : null,
-            'done' => in_array($config['done'] ?? 'unchanged', ['yes', 'no'], true) ? (($config['done'] ?? '') === 'yes' ? 1 : 0) : null,
+            'done' => in_array($config['done'] ?? 'unchanged', ['yes', 'no'], true) ? ($config['done'] === 'yes' ? 1 : 0) : null,
             'user_id' => $this->optionalId($config, 'owner_id', 'The owner'),
             ...$this->customFields($config),
         ], fn (mixed $value): bool => $value !== null);

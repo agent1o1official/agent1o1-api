@@ -264,11 +264,11 @@ abstract class AbstractPipedriveNode implements ChecksConnectorCredential, Decla
         foreach ($record as $key => $value) {
             $flat[$key] = match (true) {
                 is_array($value) && isset($value['value'], $value['name']) => $value['name'],
-                is_array($value) && isset($value['value']) && ! array_is_list($value) => $value['value'],
+                is_array($value) && isset($value['value']) => $value['value'],
                 default => $value,
             };
 
-            if (is_array($value) && isset($value['value']) && ! array_is_list($value) && in_array($key, ['person_id', 'org_id', 'user_id', 'creator_user_id', 'owner_id'], true)) {
+            if (is_array($value) && isset($value['value']) && in_array($key, ['person_id', 'org_id', 'user_id', 'creator_user_id', 'owner_id'], true)) {
                 $flat[$key.'_value'] = $value['value'];
             }
         }

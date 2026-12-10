@@ -26,7 +26,8 @@ class GitHubGetFileContentNode extends AbstractGitHubNode
 
         $file = $this->get($run, "/repos/{$repo}/contents/".$this->segment((string) $config['path']), $config, ['ref' => trim((string) ($config['branch'] ?? '')) ?: null]);
 
-        if (array_is_list($file) || ($file['type'] ?? 'file') !== 'file') {
+        // A folder comes back as a list of entries, which has no type.
+        if (($file['type'] ?? null) !== 'file') {
             throw new RuntimeException('GitHub: that path is a folder, not a file.');
         }
 

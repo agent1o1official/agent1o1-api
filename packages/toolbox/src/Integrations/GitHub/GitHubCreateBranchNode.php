@@ -23,7 +23,7 @@ class GitHubCreateBranchNode extends AbstractGitHubNode
     {
         $repo = $this->repo($config);
 
-        $from = trim((string) ($config['from'] ?? '')) ?: null ?? $this->get($run, "/repos/{$repo}", $config)['default_branch'];
+        $from = trim((string) ($config['from'] ?? '')) ?: $this->get($run, "/repos/{$repo}", $config)['default_branch'];
         $base = $this->get($run, "/repos/{$repo}/git/ref/heads/".$this->segment((string) $from), $config);
 
         $ref = $this->post($run, "/repos/{$repo}/git/refs", $config, [

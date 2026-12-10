@@ -128,7 +128,7 @@ class Run extends Model implements RunContext
             return null;
         }
 
-        return $this->started_at->diffInMilliseconds($this->finished_at);
+        return (int) round($this->started_at->diffInMilliseconds($this->finished_at));
     }
 
     /**

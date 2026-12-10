@@ -110,7 +110,7 @@ class GoogleFormsAddQuestionNode extends AbstractGoogleFormsNode
         $low = (int) ($config['scale_low'] ?? 1);
         $high = (int) ($config['scale_high'] ?? 5);
 
-        if (! in_array($low, [0, 1], true) || $high < 2 || $high > 10 || $high <= $low) {
+        if (! in_array($low, [0, 1], true) || $high < 2 || $high > 10) {
             throw new InvalidArgumentException('A scale runs from 0 or 1 up to a number between 2 and 10.');
         }
 

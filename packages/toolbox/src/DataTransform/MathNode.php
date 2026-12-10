@@ -97,7 +97,7 @@ class MathNode extends PureDataNode
         }
 
         return array_map(function (mixed $value): int|float {
-            if (! is_numeric($value) || is_bool($value)) {
+            if (! is_numeric($value)) {
                 $shown = is_scalar($value) ? (string) $value : gettype($value);
 
                 throw new InvalidArgumentException("\"{$shown}\" in \"values\" is not a number.");

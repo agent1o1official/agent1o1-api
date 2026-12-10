@@ -75,7 +75,7 @@ abstract class PureDataNode implements DeclaresEffect, DeclaresOutputSchema, Has
     {
         $value = $config[$key] ?? null;
 
-        if (! is_numeric($value) || is_bool($value)) {
+        if (! is_numeric($value)) {
             throw new InvalidArgumentException("\"{$key}\" must be a number.");
         }
 

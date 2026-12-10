@@ -26,18 +26,11 @@ final class JiraAdf
         $paragraph = [];
         $i = 0;
 
-        $flush = function () use (&$blocks, &$paragraph): void {
-            if ($paragraph !== []) {
-                $blocks[] = ['type' => 'paragraph', 'content' => self::inlineWithBreaks($paragraph)];
-                $paragraph = [];
-            }
-        };
-
         while ($i < count($lines)) {
             $line = $lines[$i];
 
             if (preg_match('/^\s*```\s*([A-Za-z0-9_+-]*)\s*$/', $line, $fence) === 1) {
-                $flush();
+                self::flushParagraph($blocks, $paragraph);
                 $code = [];
 
                 for ($i++; $i < count($lines) && preg_match('/^\s*```\s*$/', $lines[$i]) !== 1; $i++) {
@@ -58,14 +51,14 @@ final class JiraAdf
             }
 
             if (trim($line) === '') {
-                $flush();
+                self::flushParagraph($blocks, $paragraph);
                 $i++;
 
                 continue;
             }
 
             if (preg_match('/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/', $line, $heading) === 1) {
-                $flush();
+                self::flushParagraph($blocks, $paragraph);
                 $blocks[] = ['type' => 'heading', 'attrs' => ['level' => strlen($heading[1])], 'content' => self::inline($heading[2])];
                 $i++;
 
@@ -73,7 +66,7 @@ final class JiraAdf
             }
 
             if (preg_match('/^\s*([-*+])\s+(.*)$/', $line) === 1 || preg_match('/^\s*\d+[.)]\s+(.*)$/', $line) === 1) {
-                $flush();
+                self::flushParagraph($blocks, $paragraph);
                 $ordered = preg_match('/^\s*\d+[.)]\s+/', $line) === 1;
                 $items = [];
 
@@ -95,7 +88,7 @@ final class JiraAdf
             }
 
             if (preg_match('/^\s*>\s?(.*)$/', $line) === 1) {
-                $flush();
+                self::flushParagraph($blocks, $paragraph);
                 $quoted = [];
 
                 for (; $i < count($lines) && preg_match('/^\s*>\s?(.*)$/', $lines[$i], $quote) === 1; $i++) {
@@ -111,7 +104,7 @@ final class JiraAdf
             $i++;
         }
 
-        $flush();
+        self::flushParagraph($blocks, $paragraph);
 
         return ['type' => 'doc', 'version' => 1, 'content' => $blocks === [] ? [['type' => 'paragraph', 'content' => []]] : $blocks];
     }
@@ -130,6 +123,20 @@ final class JiraAdf
         }
 
         return trim(preg_replace("/\n{3,}/", "\n\n", self::block($node)) ?? '');
+    }
+
+    /**
+     * Ends the paragraph being gathered, if any, as a block of its own.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @param  list<string>  $paragraph
+     */
+    private static function flushParagraph(array &$blocks, array &$paragraph): void
+    {
+        if ($paragraph !== []) {
+            $blocks[] = ['type' => 'paragraph', 'content' => self::inlineWithBreaks($paragraph)];
+            $paragraph = [];
+        }
     }
 
     /**

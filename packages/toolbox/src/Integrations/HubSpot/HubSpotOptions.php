@@ -54,7 +54,7 @@ class HubSpotOptions extends HttpOptionsSource
     }
 
     /**
-     * @param  Collection<int, array<string, mixed>>  $pipelines
+     * @param  Collection<array-key, covariant array<mixed>>  $pipelines  as HubSpot returns them
      * @return Collection<int, NodeOption>
      */
     private function stages(Collection $pipelines, NodeOptionsQuery $query, bool $prefix): Collection
