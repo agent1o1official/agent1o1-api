@@ -35,7 +35,7 @@ class SuperAdminWorkspaceResource extends JsonResource
             'billing_gateway' => $this->subscription()?->gateway->value,
             'suspended_at' => $this->suspended_at,
             'suspended_reason' => $this->suspended_reason,
-            'tags' => $this->when($this->resource->offsetExists('account_tags'), fn () => $this->account_tags),
+            'tags' => $this->when($this->resource->offsetExists('account_tags'), fn () => $this->resource->getAttribute('account_tags')),
             'created_at' => $this->created_at,
         ];
     }

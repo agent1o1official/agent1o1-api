@@ -62,7 +62,7 @@ class DuplicateAgentAction
             $copy->skills()->sync($agent->skills->pluck('id'));
             $copy->subagents()->sync($agent->subagents->pluck('id'));
             $copy->workflows()->sync($agent->workflows->mapWithKeys(fn ($workflow): array => [
-                $workflow->id => ['approval_policy' => $workflow->pivot->approval_policy],
+                $workflow->id => ['approval_policy' => $workflow->getRelationValue('pivot')->approval_policy],
             ]));
 
             // Which workspace collections the agent uses and how: without

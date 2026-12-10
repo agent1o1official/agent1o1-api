@@ -45,9 +45,9 @@ class ModelUsageReport
                 'reasoning_tokens' => (int) $row->reasoning_tokens,
                 'prompt_tokens' => (int) $row->prompt_tokens,
                 'completion_tokens' => (int) $row->completion_tokens,
-                'priced' => (int) $row->unpriced_calls === 0,
-                'unpriced_calls' => (int) $row->unpriced_calls,
-                'estimated_cost_usd' => (int) $row->unpriced_calls === (int) $row->calls ? null : round((float) $row->cost, 6),
+                'priced' => (int) $row->getAttribute('unpriced_calls') === 0,
+                'unpriced_calls' => (int) $row->getAttribute('unpriced_calls'),
+                'estimated_cost_usd' => (int) $row->getAttribute('unpriced_calls') === (int) $row->calls ? null : round((float) $row->getAttribute('cost'), 6),
             ])
             ->sortByDesc(fn (array $row): array => [$row['estimated_cost_usd'] ?? -1, $row['calls']])
             ->values();
@@ -88,8 +88,8 @@ class ModelUsageReport
             'workspace_id' => $row->workspace_id,
             'name' => $names[$row->workspace_id] ?? null,
             'calls' => (int) $row->calls,
-            'estimated_cost_usd' => round((float) $row->cost, 6),
-            'unpriced_calls' => (int) $row->unpriced_calls,
+            'estimated_cost_usd' => round((float) $row->getAttribute('cost'), 6),
+            'unpriced_calls' => (int) $row->getAttribute('unpriced_calls'),
         ])->all();
     }
 

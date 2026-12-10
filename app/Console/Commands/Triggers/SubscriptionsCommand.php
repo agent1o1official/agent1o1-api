@@ -32,7 +32,7 @@ class SubscriptionsCommand extends Command
             ->groupBy('provider', 'status')
             ->orderBy('provider')
             ->get()
-            ->map(fn ($row): array => [$row->provider, $row->status->value, $row->total])
+            ->map(fn ($row): array => [$row->provider, $row->status->value, $row->getAttribute('total')])
             ->all());
 
         $this->line('Provider watches');
@@ -44,7 +44,7 @@ class SubscriptionsCommand extends Command
             ->map(fn ($row): array => [
                 $row->provider,
                 $row->status->value,
-                $row->total,
+                $row->getAttribute('total'),
                 ProviderWatch::query()->where('provider', $row->provider)->where('status', $row->status->value)->whereBetween('expires_at', [now(), now()->addDay()])->count(),
             ])
             ->all());

@@ -78,8 +78,8 @@ class PricingOverview
 
         foreach ($rows as $row) {
             $report[$row->plan_id] ??= ['subscribers' => 0, 'mrr_cents' => 0];
-            $report[$row->plan_id]['subscribers'] += (int) $row->aggregate;
-            $report[$row->plan_id]['mrr_cents'] += (int) round(($monthly[$row->gateway_price] ?? 0) * (int) $row->aggregate);
+            $report[$row->plan_id]['subscribers'] += (int) $row->getAttribute('aggregate');
+            $report[$row->plan_id]['mrr_cents'] += (int) round(($monthly[$row->gateway_price] ?? 0) * (int) $row->getAttribute('aggregate'));
         }
 
         return $report;

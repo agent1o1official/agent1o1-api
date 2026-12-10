@@ -128,7 +128,7 @@ class SpendGuard
             ->selectRaw('workspace_id, sum(estimated_cost_usd) as cost')
             ->groupBy('workspace_id')
             ->get()
-            ->filter(fn ($row): bool => (float) $row->cost > 0);
+            ->filter(fn ($row): bool => (float) $row->getAttribute('cost') > 0);
 
         if ($today->isEmpty()) {
             return [];
@@ -145,7 +145,7 @@ class SpendGuard
         $findings = [];
 
         foreach ($today as $row) {
-            $cost = (float) $row->cost;
+            $cost = (float) $row->getAttribute('cost');
             $average = (float) ($previous[$row->workspace_id] ?? 0) / 7;
             $name = $names[$row->workspace_id] ?? $row->workspace_id;
 

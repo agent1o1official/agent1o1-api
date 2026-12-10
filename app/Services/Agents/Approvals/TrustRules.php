@@ -52,7 +52,7 @@ class TrustRules
             return false;
         }
 
-        $policy = $workflow->pivot?->approval_policy;
+        $policy = $workflow->getRelationValue('pivot')?->approval_policy;
         $policy = is_string($policy) ? json_decode($policy, true) : ($policy ?? []);
 
         $agent->workflows()->updateExistingPivot($workflow->id, [
@@ -102,7 +102,7 @@ class TrustRules
             return ActionVerdict::tryFrom((string) ($binding->approval_policy['mode'] ?? ''));
         }
 
-        $policy = $this->workflowNamed($agent, $toolName)?->pivot?->approval_policy;
+        $policy = $this->workflowNamed($agent, $toolName)?->getRelationValue('pivot')?->approval_policy;
         $policy = is_string($policy) ? json_decode($policy, true) : $policy;
 
         return ActionVerdict::tryFrom((string) ($policy['mode'] ?? ''));

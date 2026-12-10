@@ -58,7 +58,7 @@ class ConnectedTools implements ToolGroup
      */
     private function pivotPolicy(Workflow $workflow): ?array
     {
-        $policy = $workflow->pivot?->approval_policy;
+        $policy = $workflow->getRelationValue('pivot')?->approval_policy;
 
         return is_string($policy) ? json_decode($policy, true) : $policy;
     }

@@ -81,7 +81,7 @@ class ActionApprovers
 
         return $members
             ->map(function (User $user) use ($workspace, $actions): ?array {
-                $role = $workspace->owner_id === $user->id ? Role::Owner : Role::tryFrom((string) $user->pivot?->role);
+                $role = $workspace->owner_id === $user->id ? Role::Owner : Role::tryFrom((string) $user->getRelationValue('pivot')?->role);
 
                 if ($role === null) {
                     return null;

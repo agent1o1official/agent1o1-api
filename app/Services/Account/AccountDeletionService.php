@@ -51,7 +51,7 @@ class AccountDeletionService
             ->map(function (Workspace $workspace): array {
                 $reasons = [];
 
-                if ($workspace->other_members_count > 0) {
+                if ($workspace->getAttribute('other_members_count') > 0) {
                     $reasons[] = self::REASON_HAS_OTHER_MEMBERS;
                 }
 

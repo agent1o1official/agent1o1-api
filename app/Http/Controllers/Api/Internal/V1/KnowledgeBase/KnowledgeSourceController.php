@@ -150,10 +150,10 @@ class KnowledgeSourceController extends Controller
             ->get()
             ->map(fn ($row): array => [
                 'external_id' => $row->external_id,
-                'title' => $row->title,
+                'title' => $row->getAttribute('title'),
                 'url' => $knowledgeSource->chunks()->where('external_id', $row->external_id)->value('metadata')['url'] ?? null,
-                'chunks_count' => (int) $row->chunks_count,
-                'synced_at' => $row->synced_at,
+                'chunks_count' => (int) $row->getAttribute('chunks_count'),
+                'synced_at' => $row->getAttribute('synced_at'),
             ]);
 
         return ApiResponse::success(['documents' => $documents]);

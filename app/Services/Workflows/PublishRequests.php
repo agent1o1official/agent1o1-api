@@ -192,7 +192,7 @@ class PublishRequests
             ->whereNull((new WorkspaceMember)->qualifyColumn('deleted_at'))
             ->get()
             ->filter(function (User $user) use ($workspace): bool {
-                $role = $workspace->owner_id === $user->id ? Role::Owner : Role::tryFrom((string) $user->pivot?->role);
+                $role = $workspace->owner_id === $user->id ? Role::Owner : Role::tryFrom((string) $user->getRelationValue('pivot')?->role);
 
                 return $role?->has(Permission::WorkflowApprovePublish) ?? false;
             })

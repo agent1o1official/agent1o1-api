@@ -70,7 +70,7 @@ class AgentWorkflowToolController extends Controller
     {
         return $agent->workflows()->get()
             ->map(function (Workflow $workflow): array {
-                $policy = $workflow->pivot->approval_policy;
+                $policy = $workflow->getRelationValue('pivot')->approval_policy;
 
                 return [
                     ...WorkflowResource::make($workflow)->resolve(),

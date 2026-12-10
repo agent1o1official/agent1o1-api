@@ -109,9 +109,9 @@ class SuperAdminRunController extends Controller
         return ApiResponse::success([
             'days' => $days,
             'errors' => $rows->map(fn ($row): array => [
-                'message' => $row->message,
-                'total' => (int) $row->total,
-                'workspaces' => (int) $row->workspaces,
+                'message' => $row->getAttribute('message'),
+                'total' => (int) $row->getAttribute('total'),
+                'workspaces' => (int) $row->getAttribute('workspaces'),
             ])->all(),
         ]);
     }

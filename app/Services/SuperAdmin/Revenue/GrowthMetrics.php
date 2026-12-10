@@ -174,7 +174,7 @@ class GrowthMetrics
             ->selectRaw('referral_programs.name as program, count(*) as signups')
             ->orderByDesc('signups')
             ->get()
-            ->map(fn ($row): array => ['program' => $row->program, 'signups' => (int) $row->signups])
+            ->map(fn ($row): array => ['program' => $row->program, 'signups' => (int) $row->getAttribute('signups')])
             ->all();
 
         return ['sources' => $rows, 'referrals' => ['signups' => array_sum(array_column($byProgram, 'signups')), 'by_program' => $byProgram]];

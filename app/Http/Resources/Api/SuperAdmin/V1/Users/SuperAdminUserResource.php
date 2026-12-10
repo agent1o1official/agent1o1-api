@@ -33,10 +33,10 @@ class SuperAdminUserResource extends JsonResource
                 'id' => $workspace->id,
                 'name' => $workspace->name,
                 'slug' => $workspace->slug,
-                'role' => $workspace->pivot->role,
+                'role' => $workspace->getRelationValue('pivot')->role,
                 'suspended_at' => $workspace->suspended_at,
             ])->all()),
-            'tags' => $this->when($this->resource->offsetExists('account_tags'), fn () => $this->account_tags),
+            'tags' => $this->when($this->resource->offsetExists('account_tags'), fn () => $this->resource->getAttribute('account_tags')),
             'created_at' => $this->created_at,
         ];
     }

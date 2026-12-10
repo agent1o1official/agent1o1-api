@@ -1,82 +1,10 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Agents/DuplicateAgentAction.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 2
 			path: app/Ai/Observability/AiActivityCard.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Triggers\\ProviderWatch\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/Triggers/SubscriptionsCommand.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Triggers\\TriggerSubscription\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/Triggers/SubscriptionsCommand.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Triggers\\ProviderWatch\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/Triggers/SubscriptionsCommand.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Triggers\\TriggerSubscription\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Console/Commands/Triggers/SubscriptionsCommand.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Agents/AgentWorkflowToolController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$chunks_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeBaseController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$is_private\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeBaseController.php
-
-		-
-			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$chunks_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
-
-		-
-			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$synced_at\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
-
-		-
-			message: '#^Access to an undefined property Agent1o1\\Agents\\Models\\DocumentEmbedding\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Agent1o1\\Agents\\Models\\DocumentEmbedding\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
 
 		-
 			message: '#^Parameter \#2 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, array\<string, mixed\>\|bool\|string\|null\>\>\:\:when\(\) expects \(callable\(Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\>, array\|string\)\: Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\>\)\|null, Closure\(mixed\)\: Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\> given\.$#'
@@ -91,112 +19,16 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/Nodes/NodeController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$message\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$workspaces\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Runs\\Run\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\Internal\\V1\\Workspaces\\WorkspaceResource\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Workspaces/WorkspaceResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Users\\SuperAdminUserResource\:\:\$account_tags\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Users/SuperAdminUserResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Users/SuperAdminUserResource.php
-
-		-
-			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Workspaces\\SuperAdminWorkspaceResource\:\:\$account_tags\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceResource.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Integrations/Observability/ProviderCallsCard.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$other_members_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Account/AccountDeletionService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Agents/Approvals/ActionApprovers.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Agents/Approvals/TrustRules.php
-
-		-
 			message: '#^Parameter \#2 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, string\|null\>\>\:\:when\(\) expects \(callable\(Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\>, bool\)\: Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\>\)\|null, Closure\(Illuminate\\Support\\Collection\)\: Illuminate\\Support\\Collection\<int, array\{value\: string, label\: string, hint\: string\|null\}\> given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Services/Agents/Knowledge/KnowledgeSourceOptions.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Agents/Tools/ConnectedTools.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\ModelUsageDaily\:\:\$cost\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Ai/Operations/ModelUsageReport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\ModelUsageDaily\:\:\$unpriced_calls\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Services/Ai/Operations/ModelUsageReport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Ai\\ModelUsageDaily\:\:\$cost\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Ai/Operations/SpendGuard.php
-
-		-
-			message: '#^Access to an undefined property Agent1o1\\Inference\\Models\\ModelRoute\:\:\$cost_tier\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Intelligence/RiskScores.php
 
 		-
 			message: '#^Offset ''status'' does not exist on array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, \.\.\.\}\.$#'
@@ -217,85 +49,7 @@ parameters:
 			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$day\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Runs\\Run\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Services/SuperAdmin/Customers/CustomerOverview.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$account_tags\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerSearch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$account_tags\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerSearch.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerSearch.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Workspaces\\Workspace\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerSearch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Billing\\Subscription\:\:\$aggregate\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/SuperAdmin/Pricing/PricingOverview.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Referrals\\Referral\:\:\$signups\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/Revenue/GrowthMetrics.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SuperAdmin\\SystemHealthSnapshot\:\:\$healthy\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/System/HealthSnapshotter.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SuperAdmin\\SystemHealthSnapshot\:\:\$total\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/System/HealthSnapshotter.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\SuperAdmin\\SystemHealthSnapshot\:\:\$up\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/SuperAdmin/System/HealthSnapshotter.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Triggers\\TriggerEvent\:\:\$newest\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Triggers/TriggerService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\TriggerEvent\:\:\$oldest\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Triggers/TriggerService.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Workflows/PublishRequests.php

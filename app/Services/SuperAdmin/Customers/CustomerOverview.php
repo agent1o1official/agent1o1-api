@@ -104,16 +104,16 @@ class CustomerOverview
         $weekStart = $today->copy()->subDays(6)->toDateString();
 
         foreach ($rows as $row) {
-            $day = (string) $row->day;
-            $perDay[$day] = ($perDay[$day] ?? 0) + (int) $row->total;
+            $day = (string) $row->getAttribute('day');
+            $perDay[$day] = ($perDay[$day] ?? 0) + (int) $row->getAttribute('total');
             $failed = $row->status === RunStatus::Failed;
 
             if ($day >= $weekStart) {
-                $last7 += (int) $row->total;
-                $failedLast7 += $failed ? (int) $row->total : 0;
+                $last7 += (int) $row->getAttribute('total');
+                $failedLast7 += $failed ? (int) $row->getAttribute('total') : 0;
             } else {
-                $previous7 += (int) $row->total;
-                $failedPrevious7 += $failed ? (int) $row->total : 0;
+                $previous7 += (int) $row->getAttribute('total');
+                $failedPrevious7 += $failed ? (int) $row->getAttribute('total') : 0;
             }
         }
 

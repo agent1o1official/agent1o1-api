@@ -46,12 +46,12 @@ class HealthSnapshotter
                 ->selectRaw('count(*) as total, sum(case when status = ? then 1 else 0 end) as healthy, sum(case when status != ? then 1 else 0 end) as up', [HealthCheck::HEALTHY, HealthCheck::DOWN])
                 ->first();
 
-            $total = (int) $counts->total;
+            $total = (int) $counts->getAttribute('total');
 
             $report[$label] = [
                 'snapshots' => $total,
-                'healthy_percent' => $total === 0 ? null : round((int) $counts->healthy / $total * 100, 2),
-                'availability_percent' => $total === 0 ? null : round((int) $counts->up / $total * 100, 2),
+                'healthy_percent' => $total === 0 ? null : round((int) $counts->getAttribute('healthy') / $total * 100, 2),
+                'availability_percent' => $total === 0 ? null : round((int) $counts->getAttribute('up') / $total * 100, 2),
             ];
         }
 

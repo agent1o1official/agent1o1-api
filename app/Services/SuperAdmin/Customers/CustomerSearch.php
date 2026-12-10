@@ -80,7 +80,7 @@ class CustomerSearch
             'email' => $user->email,
             'suspended_at' => $user->suspended_at,
             'email_verified_at' => $user->email_verified_at,
-            'tags' => $user->account_tags,
+            'tags' => $user->getAttribute('account_tags'),
         ])->all();
     }
 
@@ -110,7 +110,7 @@ class CustomerSearch
             'slug' => $workspace->slug,
             'owner_email' => $workspace->owner?->email,
             'suspended_at' => $workspace->suspended_at,
-            'tags' => $workspace->account_tags,
+            'tags' => $workspace->getAttribute('account_tags'),
         ])->all();
     }
 

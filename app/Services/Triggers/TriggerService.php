@@ -281,7 +281,7 @@ class TriggerService
             ->selectRaw('min(created_at) as oldest, max(created_at) as newest')
             ->first();
 
-        if ($held?->oldest === null) {
+        if ($held?->getAttribute('oldest') === null) {
             return false;
         }
 
@@ -289,7 +289,7 @@ class TriggerService
         $debounce = max(0, (int) ($trigger->config['debounce_seconds'] ?? 0));
 
         if ($debounce > 0) {
-            return Carbon::parse($held->newest)->lte(now()->subSeconds($debounce))
+            return Carbon::parse($held->getAttribute('newest'))->lte(now()->subSeconds($debounce))
                 || $oldest->lte(now()->subSeconds(max($debounce, (int) config('triggers.debounce.max_wait_seconds'))));
         }
 

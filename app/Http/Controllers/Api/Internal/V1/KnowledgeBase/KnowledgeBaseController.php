@@ -75,8 +75,8 @@ class KnowledgeBaseController extends Controller
             ->get()
             ->map(fn (DocumentEmbedding $row): array => [
                 'collection' => $row->collection,
-                'private' => (bool) $row->is_private,
-                'chunks_count' => (int) $row->chunks_count,
+                'private' => (bool) $row->getAttribute('is_private'),
+                'chunks_count' => (int) $row->getAttribute('chunks_count'),
             ]);
 
         return ApiResponse::success(['collections' => $collections]);
