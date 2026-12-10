@@ -39,7 +39,7 @@ class DispatchNextNodesJob implements ShouldQueue
         public ?string $settledNodeRunId = null,
         public bool $continueOnError = false,
     ) {
-        $this->onQueue(Queue::WorkflowDispatch->value);
+        $this->onQueue(config('workflows.queues.dispatch'));
     }
 
     /**

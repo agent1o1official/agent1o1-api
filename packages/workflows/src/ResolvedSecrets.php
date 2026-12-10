@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services\Secrets;
+namespace Agent1o1\Workflows;
 
-use App\Exceptions\MissingSecretException;
+use Agent1o1\Workflows\Exceptions\MissingSecretException;
 
 /**
  * The secrets/variables one node's config actually referenced, resolved for a

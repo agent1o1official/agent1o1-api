@@ -4,11 +4,11 @@ namespace App\Actions\Workflows;
 
 use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
+use App\Contracts\Workflows\RunBudget;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\Run;
 use App\Models\User;
-use App\Services\Billing\CreditGate;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\DB;
  */
 class RetryRunAction
 {
-    public function __construct(private readonly CreditGate $creditGate) {}
+    public function __construct(private readonly RunBudget $budget) {}
 
     /**
      * @param  string|null  $fromNodeKey  resume from this node, carrying over
@@ -57,7 +57,7 @@ class RetryRunAction
             throw RunStateException::unknownNodeKey($fromNodeKey);
         }
 
-        $this->creditGate->assertCanStartWorkflowRun($run->workspace);
+        $this->budget->ensureCanStart($run->workspace_id);
 
         $retry = DB::transaction(function () use ($run, $graph, $fromNodeKey, $triggeredBy): Run {
             $retry = Run::create([

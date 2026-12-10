@@ -8,13 +8,16 @@ use Agent1o1\Toolbox\Http\Safety\SafeOutboundUrl;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\ConditionEvaluator;
 use Agent1o1\Toolbox\Support\Timezones;
+use Agent1o1\Workflows\Contracts\NodeTypes;
+use Agent1o1\Workflows\Contracts\ResolvesSecrets;
+use Agent1o1\Workflows\EditorMetadata;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\TriggerNodeType;
+use Agent1o1\Workflows\Schedule;
+use Agent1o1\Workflows\TriggerNodes;
 use Agent1o1\Workflows\ValidationIssue;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\WorkflowEdge;
-use App\Services\Secrets\SecretResolver;
-use App\Services\Triggers\TriggerNodes;
 use Cron\CronExpression;
 use Illuminate\Support\Facades\Validator;
 
@@ -33,9 +36,9 @@ class GraphValidator
 {
     public function __construct(
         private readonly NodeRegistry $registry,
-        private readonly NodeCatalog $nodeCatalog,
+        private readonly NodeTypes $nodeCatalog,
         private readonly ConfigSchemaValidator $configValidator,
-        private readonly SecretResolver $secrets,
+        private readonly ResolvesSecrets $secrets,
         private readonly WorkspaceModels $workspaceModels,
     ) {}
 
@@ -200,7 +203,7 @@ class GraphValidator
                         $errors[] = new ValidationIssue('Use either a repeating schedule or a one-time run, not both.', $node['key'], 'run_once_at');
                     }
 
-                    if (filled($config['run_once_at'] ?? null) && Trigger::nextRunFor($config, now(), true) === null) {
+                    if (filled($config['run_once_at'] ?? null) && Schedule::nextRunFor($config, now(), true) === null) {
                         $errors[] = new ValidationIssue('The one-time run must be a valid date and time in the future.', $node['key'], 'run_once_at');
                     }
 

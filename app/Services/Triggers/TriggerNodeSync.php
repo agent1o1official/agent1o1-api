@@ -9,6 +9,7 @@ use Agent1o1\Toolbox\Support\Timezones;
 use Agent1o1\Workflows\Enums\TriggerNodeType;
 use Agent1o1\Workflows\Enums\WebhookAuthentication;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\TriggerNodes;
 use Agent1o1\Workflows\ValidationIssue;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Triggers\TriggerTargetType;

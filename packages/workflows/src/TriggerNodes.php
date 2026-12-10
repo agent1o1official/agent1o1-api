@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Triggers;
+namespace Agent1o1\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;

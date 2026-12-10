@@ -4,6 +4,8 @@ namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Support\SecretRedactor;
+use Agent1o1\Workflows\EditorMetadata;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
@@ -14,7 +16,6 @@ use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowNode;
 use App\Services\Billing\CreditGate;
-use App\Services\Secrets\SecretRedactor;
 use App\Services\Secrets\SecretResolver;
 use Throwable;
 

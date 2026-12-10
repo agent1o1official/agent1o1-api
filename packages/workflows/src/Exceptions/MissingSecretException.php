@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Exceptions;
+namespace Agent1o1\Workflows\Exceptions;
 
 use RuntimeException;
 

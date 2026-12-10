@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Workflows\Contracts\NodeTypes;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use App\Models\Nodes\CatalogNodeOverride;
 use App\Models\Nodes\NodeCategory;
@@ -28,7 +29,7 @@ use Illuminate\Support\Collection;
  *
  * @see docs/WORKFLOWS_PLAN.md "Node contract & registry"
  */
-class NodeCatalog
+class NodeCatalog implements NodeTypes
 {
     /**
      * Descriptors built so far, keyed by type.

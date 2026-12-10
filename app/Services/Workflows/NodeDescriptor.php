@@ -8,8 +8,8 @@ use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Workflows\Enums\TriggerNodeType;
+use Agent1o1\Workflows\TriggerNodes;
 use App\Models\Nodes\NodeCategory;
-use App\Services\Triggers\TriggerNodes;
 
 /**
  * Everything the app says about one node type.

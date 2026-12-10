@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Secrets;
+namespace Agent1o1\Toolbox\Support;
 
 /**
  * Scrubs the plaintext of the secrets a step used out of anything that gets

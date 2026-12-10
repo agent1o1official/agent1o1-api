@@ -2,6 +2,8 @@
 
 namespace App\Services\Secrets;
 
+use Agent1o1\Workflows\Contracts\ResolvesSecrets;
+use Agent1o1\Workflows\ResolvedSecrets;
 use App\Models\Secrets\Secret;
 use App\Services\Workflows\TemplatePaths;
 
@@ -20,7 +22,7 @@ use App\Services\Workflows\TemplatePaths;
  * fails the step on it, and publishing refuses the workflow (`GraphValidator`)
  * so a typo surfaces before a run reaches it.
  */
-final class SecretResolver
+final class SecretResolver implements ResolvesSecrets
 {
     /**
      * Template prefixes that address this store. Both map to the same rows.

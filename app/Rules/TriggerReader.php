@@ -2,7 +2,7 @@
 
 namespace App\Rules;
 
-use App\Services\Triggers\TriggerNodes;
+use Agent1o1\Workflows\TriggerNodes;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 

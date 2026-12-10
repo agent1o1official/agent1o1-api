@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Toolbox\Support\SecretRedactor;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Models\Runs\Run;
@@ -8,7 +9,6 @@ use App\Models\Secrets\Secret;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Secrets\SecretRedactor;
 use App\Services\Workflows\DryRunner;
 use App\Services\Workspaces\WorkspaceService;
 

@@ -5,6 +5,7 @@ namespace App\Providers;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Lock\DescribesNodes;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Workflows\Contracts\NodeTypes;
 use App\Nodes\InputsOutputs\WorkflowInputNode;
 use App\Nodes\InputsOutputs\WorkflowOutputNode;
 use App\Nodes\TriggersEvents\ManualTriggerNode;
@@ -36,6 +37,7 @@ class NodeRegistryServiceProvider extends ServiceProvider
         });
 
         $this->app->singleton(NodeCatalog::class);
+        $this->app->bind(NodeTypes::class, NodeCatalog::class);
 
         $this->app->bind(DescribesNodes::class, NodeLockDescriber::class);
     }

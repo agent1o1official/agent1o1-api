@@ -3,12 +3,10 @@
 namespace App\Jobs\Workflows;
 
 use Agent1o1\Inference\Observability\AiCallContext;
-use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
+use App\Contracts\Workflows\RunBudget;
 use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
-use App\Services\Billing\CreditReservations;
 use App\Services\Workflows\Engine\LostJobRecovery;
-use App\Services\Workflows\NodeCatalog;
 use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,7 +34,7 @@ class ExecuteNodeJob implements ShouldQueue
      */
     public function __construct(public string $nodeRunId, public bool $pastBreakpoint = false)
     {
-        $this->onQueue(Queue::WorkflowExecute->value);
+        $this->onQueue(config('workflows.queues.execute'));
     }
 
     public function handle(WorkflowRunner $runner): void
@@ -57,16 +55,8 @@ class ExecuteNodeJob implements ShouldQueue
             'subject_id' => $nodeRun->id,
         ], fn () => $runner->executeStep($nodeRun, $this->pastBreakpoint));
 
-        // An AI step holds a typical charge while it runs, so other work
-        // starting meanwhile sees the credits it is about to spend.
-        if ($workspaceId !== null && $this->isAiStep($nodeRun->type)) {
-            $reservations = app(CreditReservations::class);
-            $reservations->holding($workspaceId, 'node_run', $nodeRun->id, $reservations->aiStepCredits(), $execute);
-
-            return;
-        }
-
-        $execute();
+        // What the step may spend is the app's business: see `RunBudget`.
+        app(RunBudget::class)->whileStepRuns($nodeRun, $execute);
     }
 
     /**
@@ -78,10 +68,5 @@ class ExecuteNodeJob implements ShouldQueue
     public function failed(?Throwable $exception): void
     {
         app(LostJobRecovery::class)->afterLostStep($this->nodeRunId);
-    }
-
-    private function isAiStep(string $type): bool
-    {
-        return app(NodeCatalog::class)->descriptor($type)?->category === NodeCategory::AiAutomation->value;
     }
 }

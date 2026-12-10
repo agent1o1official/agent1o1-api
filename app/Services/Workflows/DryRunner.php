@@ -2,6 +2,7 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Workflows\EditorMetadata;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\ValidationIssue;
 use App\Models\Workflows\WorkflowEdge;

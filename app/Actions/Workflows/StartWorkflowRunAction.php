@@ -3,6 +3,7 @@
 namespace App\Actions\Workflows;
 
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use App\Contracts\Workflows\RunBudget;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StartWorkflowRunAction
 {
-    public function __construct(private readonly CreditGate $creditGate) {}
+    public function __construct(private readonly RunBudget $budget) {}
 
     /**
      * `$entryNodeKey` names the trigger node a trigger-fired run starts
@@ -67,7 +68,7 @@ class StartWorkflowRunAction
         // any of them has created its run.
         $createRun = function () use ($workflow, $input, $triggeredBy, $triggerType, $parentNode, $loopIndex, $entryNodeKey, $breakpoints): Run {
             if ($parentNode === null) {
-                $this->creditGate->assertCanStartWorkflowRun($workflow->workspace);
+                $this->budget->ensureCanStart($workflow->workspace_id);
             }
 
             // `status`/`started_at` aren't in Run's #[Fillable] list (engine-

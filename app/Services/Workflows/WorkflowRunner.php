@@ -5,10 +5,16 @@ namespace App\Services\Workflows;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Toolbox\Support\SecretRedactor;
+use Agent1o1\Workflows\Contracts\ResolvesSecrets;
+use Agent1o1\Workflows\EditorMetadata;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\ResolvedSecrets;
+use App\Contracts\Workflows\RunBudget;
 use App\Enums\Agents\AgentActionStatus;
-use App\Events\Runs\NodeRunStateChanged;
+use App\Events\Runs\ApprovalRequested;
+use App\Events\Runs\NodeRunStatusUpdated;
 use App\Exceptions\AgentTurnPausedException;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Models\Agents\AgentAction;
@@ -19,12 +25,7 @@ use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\WorkflowApproval;
 use App\Nodes\FlowLogic\DelayNode;
-use App\Notifications\Workspace\RunApprovalRequestedNotification;
 use App\Services\Agents\AgentRunner;
-use App\Services\Billing\CostGuard;
-use App\Services\Notifications\NotificationDispatcher;
-use App\Services\Secrets\ResolvedSecrets;
-use App\Services\Secrets\SecretRedactor;
 use App\Services\Secrets\SecretResolver;
 use App\Services\Workflows\Engine\Breakpoints;
 use App\Services\Workflows\Engine\JoinResults;
@@ -57,11 +58,10 @@ class WorkflowRunner
         private readonly LoopCoordinator $loopCoordinator,
         private readonly TemplateResolver $templateResolver,
         private readonly ResolvedConfigCaster $resolvedConfigCaster,
-        private readonly NotificationDispatcher $notifications,
-        private readonly SecretResolver $secretResolver,
+        private readonly ResolvesSecrets $secretResolver,
         private readonly SecretRedactor $secretRedactor,
         private readonly RunCanceller $canceller,
-        private readonly CostGuard $costGuard,
+        private readonly RunBudget $budget,
         private readonly Breakpoints $breakpoints,
     ) {}
 
@@ -197,7 +197,7 @@ class WorkflowRunner
 
         try {
             $secrets->assertComplete();
-            $this->costGuard->assertRunWithinBudget($run);
+            $this->budget->ensureWithinBudget($run);
             $node = $this->registry->resolve($nodeRun->type);
             $config = $this->resolvedConfigCaster->cast(
                 $node->configSchema(),
@@ -325,7 +325,7 @@ class WorkflowRunner
 
         $nodeRun->refresh();
 
-        NodeRunStateChanged::dispatch($nodeRun);
+        NodeRunStatusUpdated::dispatch($nodeRun);
 
         $run = $nodeRun->run;
 
@@ -399,10 +399,7 @@ class WorkflowRunner
             'requested_at' => now(),
         ]);
 
-        $this->notifications->dispatch(
-            $this->notifications->ownersAndAdmins($run->workspace),
-            new RunApprovalRequestedNotification($run->workspace, $run, $nodeRun, $approval),
-        );
+        ApprovalRequested::dispatch($run, $nodeRun, $approval);
     }
 
     /**

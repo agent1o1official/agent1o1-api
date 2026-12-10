@@ -4,6 +4,7 @@ namespace App\Services\Secrets;
 
 use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Inference\Models\AiEndpoint;
+use Agent1o1\Toolbox\Support\SecretRedactor;
 use Illuminate\Support\Arr;
 use Throwable;
 

@@ -4,6 +4,7 @@ namespace App\Models\Triggers;
 
 use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
+use Agent1o1\Workflows\Schedule;
 use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Jobs\Triggers\SyncTriggerSubscription;
@@ -14,7 +15,6 @@ use App\Notifications\Triggers\TriggerDisabledNotification;
 use App\Services\Notifications\NotificationDispatcher;
 use App\Services\Triggers\Push\PushSources;
 use Carbon\CarbonInterface;
-use Cron\CronExpression;
 use Database\Factories\Triggers\TriggerFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -123,40 +123,7 @@ class Trigger extends Model
      */
     public static function nextRunFor(array $config, CarbonInterface $from, bool $allowCurrentMinute = false, string $defaultTimezone = Timezones::DEFAULT): ?Carbon
     {
-        $timezone = Timezones::resolve($config['timezone'] ?? null, $defaultTimezone);
-
-        if (filled($config['run_once_at'] ?? null)) {
-            return self::onceRunFor((string) $config['run_once_at'], $from, $allowCurrentMinute, $timezone);
-        }
-
-        $cron = $config['cron'] ?? null;
-
-        if (! is_string($cron) || ! CronExpression::isValidExpression($cron)) {
-            return null;
-        }
-
-        $next = (new CronExpression($cron))->getNextRunDate($from->toDateTimeImmutable(), 0, $allowCurrentMinute, $timezone);
-
-        return Carbon::instance($next)->utc()->startOfMinute();
-    }
-
-    /**
-     * The one slot of a one-time schedule, in UTC, or null once it has passed
-     * (or when the date can't be read).
-     *
-     * A date with no offset is read in `$timezone`.
-     */
-    private static function onceRunFor(string $runOnceAt, CarbonInterface $from, bool $allowCurrentMinute, string $timezone): ?Carbon
-    {
-        try {
-            $slot = Carbon::parse($runOnceAt, $timezone)->utc()->startOfMinute();
-        } catch (\Throwable) {
-            return null;
-        }
-
-        $floor = Carbon::instance($from->toDateTimeImmutable())->utc()->startOfMinute();
-
-        return ($allowCurrentMinute ? $slot->gte($floor) : $slot->gt($floor)) ? $slot : null;
+        return Schedule::nextRunFor($config, $from, $allowCurrentMinute, $defaultTimezone);
     }
 
     /**

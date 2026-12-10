@@ -3,12 +3,13 @@
 namespace App\Services\Workflows\Engine;
 
 use Agent1o1\Inference\Access\MemberErrorMessage;
+use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
 use Agent1o1\Workflows\Exceptions\InvalidNodeInputException;
 use Agent1o1\Workflows\Exceptions\RunBudgetExceededException;
 use App\Events\Runs\RunFailed;
-use App\Events\Runs\RunStateChanged;
+use App\Events\Runs\RunStatusUpdated;
 use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;
@@ -27,7 +28,7 @@ use Throwable;
 class StepFailureHandler
 {
     public function __construct(
-        private readonly PlatformSecrets $platformSecrets,
+        private readonly RedactsSecrets $platformSecrets,
         private readonly RunCanceller $canceller,
     ) {}
 
@@ -158,7 +159,7 @@ class StepFailureHandler
         // The atomic claim above is a query-level update, which bypasses
         // `RunObserver`: broadcast the transition here, or a watching Runs
         // list keeps showing the run as running.
-        RunStateChanged::dispatch($run);
+        RunStatusUpdated::dispatch($run);
 
         // After the parent is terminal: a child settling mid-cancellation
         // resumes its parent node (`WorkflowRunner::resolveSubWorkflow()`),

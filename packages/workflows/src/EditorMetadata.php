@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Workflows;
+namespace Agent1o1\Workflows;
 
 /**
  * The workflow editor stores which fields are wired to upstream outputs (and
