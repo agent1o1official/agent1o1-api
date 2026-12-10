@@ -48,7 +48,7 @@ class AiActivityCard extends Card
         $shadowDelta = $this->aggregate('ai_billing_shadow_delta', 'sum')->pluck('sum', 'key');
 
         return $this->aggregate('ai_step', ['count', 'avg', 'max'], 'count')
-            ->map(fn (object $row): object => (object) [
+            ->map(fn (mixed $row): object => (object) [
                 'key' => $row->key,
                 'count' => (int) $row->count,
                 'avg' => (int) round((float) $row->avg),
@@ -69,7 +69,7 @@ class AiActivityCard extends Card
         $failures = $this->aggregate('ai_tool_failure', 'count')->pluck('count', 'key');
 
         return $this->aggregate('ai_tool', ['count', 'avg', 'max'], 'count')
-            ->map(fn (object $row): object => (object) [
+            ->map(fn (mixed $row): object => (object) [
                 'key' => $row->key,
                 'count' => (int) $row->count,
                 'avg' => (int) round((float) $row->avg),

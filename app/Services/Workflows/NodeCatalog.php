@@ -126,7 +126,7 @@ class NodeCatalog implements NodeTypes
      * render. With `triggers.nodes_enabled` off, the trigger nodes and the
      * "Activate as flow trigger" switch are left out.
      *
-     * @return array<int, array{type: string, category: string, name: string, description: string, config_schema: array<string, mixed>, output_schema: array<string, mixed>|null, icon: ?string, color: ?string, requires_connector: bool, node_kind: 'trigger'|'action', supports_trigger: bool, listed: bool}>
+     * @return array<int, array{type: string, category: string, name: string, description: string, config_schema: array<string, mixed>, output_schema: array<string, mixed>|null, icon: ?string, color: ?string, requires_connector: bool, node_kind: 'trigger'|'action', supports_trigger: bool, listed: bool, status: string|null, status_note: string|null}>
      */
     public function catalog(): array
     {

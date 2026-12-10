@@ -285,7 +285,7 @@ class TriggerService
             return false;
         }
 
-        $oldest = Carbon::parse($held->oldest);
+        $oldest = Carbon::parse($held->getAttribute('oldest'));
         $debounce = max(0, (int) ($trigger->config['debounce_seconds'] ?? 0));
 
         if ($debounce > 0) {

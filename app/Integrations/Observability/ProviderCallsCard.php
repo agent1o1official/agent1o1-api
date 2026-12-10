@@ -37,7 +37,7 @@ class ProviderCallsCard extends Card
         $unreachable = $this->aggregate('provider_call_unreachable', 'count')->pluck('count', 'key');
 
         return $this->aggregate('provider_call', ['count', 'avg', 'max'], 'count')
-            ->map(fn (object $row): object => (object) [
+            ->map(fn (mixed $row): object => (object) [
                 'key' => $row->key,
                 'count' => (int) $row->count,
                 'avg' => (int) round((float) $row->avg),

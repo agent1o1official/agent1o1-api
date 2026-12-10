@@ -66,8 +66,11 @@ class KnowledgeSourceOptions
      */
     private function matching(Collection $options, string $search): array
     {
+        if ($search !== '') {
+            $options = $options->filter(fn (array $option): bool => Str::contains(Str::lower($option['label']), Str::lower($search)));
+        }
+
         return $options
-            ->when($search !== '', fn (Collection $all) => $all->filter(fn (array $option): bool => Str::contains(Str::lower($option['label']), Str::lower($search))))
             ->sortBy(fn (array $option): string => Str::lower($option['label']))
             ->take(self::MAX_OPTIONS)
             ->values()

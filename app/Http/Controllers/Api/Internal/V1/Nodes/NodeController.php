@@ -13,6 +13,7 @@ use App\Models\Runs\NodeRun;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\NodeCatalog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 class NodeController extends Controller
@@ -32,10 +33,11 @@ class NodeController extends Controller
         $category = $request->query('category');
         $search = $request->query('search');
 
-        $builtins = collect($this->nodeCatalog->catalog())
-            ->map(fn (array $node): array => [...$node, 'is_custom' => false])
-            ->when($category, fn ($nodes) => $nodes->where('category', $category))
-            ->when($search, fn ($nodes) => $nodes->filter(fn (array $node): bool => $this->matchesSearch($node['type'], $node['name'], $node['description'], $search)));
+        $builtins = $this->filtered(
+            collect($this->nodeCatalog->catalog())->map(fn (array $node): array => [...$node, 'is_custom' => false]),
+            $category,
+            $search,
+        );
 
         $custom = $workspace->customNodes()
             ->with('category')
@@ -60,10 +62,7 @@ class NodeController extends Controller
         $category = $request->query('category');
         $search = $request->query('search');
 
-        $nodes = collect($this->nodeCatalog->catalog())
-            ->when($category, fn ($nodes) => $nodes->where('category', $category))
-            ->when($search, fn ($nodes) => $nodes->filter(fn (array $node): bool => $this->matchesSearch($node['type'], $node['name'], $node['description'], $search)))
-            ->values();
+        $nodes = $this->filtered(collect($this->nodeCatalog->catalog()), $category, $search)->values();
 
         return ApiResponse::success(['nodes' => $nodes]);
     }
@@ -112,6 +111,26 @@ class NodeController extends Controller
             ->values();
 
         return ApiResponse::success(['nodes' => $nodes, 'is_default' => false]);
+    }
+
+    /**
+     * The catalog entries in a category and matching a search, for whichever is given.
+     *
+     * @param  Collection<int, covariant array{type: string, name: string, description: string, category: string}>  $nodes
+     * @return Collection<int, covariant array{type: string, name: string, description: string, category: string}>
+     */
+    private function filtered(Collection $nodes, mixed $category, mixed $search): Collection
+    {
+        if ($category) {
+            // Loose, as Collection::where() compares.
+            $nodes = $nodes->filter(fn (array $node): bool => $node['category'] == $category);
+        }
+
+        if ($search && is_string($search)) {
+            $nodes = $nodes->filter(fn (array $node): bool => $this->matchesSearch($node['type'], $node['name'], $node['description'], $search));
+        }
+
+        return $nodes;
     }
 
     private function matchesSearch(string $type, string $name, string $description, string $search): bool
