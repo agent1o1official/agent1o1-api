@@ -2,14 +2,12 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Inference\ByokProviderRegistrar;
-use App\Actions\Billing\DeductCreditsAction;
-use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
-use App\Services\Billing\CreditMeter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -242,19 +240,11 @@ class KnowledgeBase
      */
     private function chargeForEmbeddings(Workspace $workspace, DocumentEmbedding $firstChunk, array $usage): void
     {
-        $credits = app(CreditMeter::class)->costForEmbeddings($usage);
-
-        if ($credits === 0) {
-            return;
-        }
-
-        app(DeductCreditsAction::class)->execute(
-            $workspace,
-            CreditTransactionType::KnowledgeIngestion,
+        app(AgentBilling::class)->chargeForEmbeddings(
+            $workspace->id,
             $firstChunk->id,
-            $credits,
+            $usage,
             $firstChunk->source !== null ? 'Knowledge ingestion ('.Str::limit($firstChunk->source, 200).')' : 'Knowledge ingestion',
-            allowOverdraft: true,
         );
     }
 

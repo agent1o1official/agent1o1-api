@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\SessionEvaluationGrade;
 use Agent1o1\Agents\SessionEvaluationGrader;
 use Agent1o1\Inference\Support\TimedPrompt;
@@ -12,7 +13,6 @@ use App\Models\Agents\AgentEvaluationSettings;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\AgentSessionEvaluation;
 use App\Notifications\Agents\SessionEvaluationNotifyNotification;
-use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
 
@@ -31,7 +31,7 @@ use Throwable;
 class SessionEvaluator
 {
     public function __construct(
-        private readonly CreditGate $creditGate,
+        private readonly AgentBilling $billing,
         private readonly SessionEvaluationGrader $grader,
         private readonly NotificationDispatcher $notifications,
         private readonly JudgeModel $judgeModel,
@@ -51,7 +51,7 @@ class SessionEvaluator
             return null;
         }
 
-        $this->creditGate->assertCanStartRun($session->workspace);
+        $this->billing->ensureCanStart($session->workspace_id);
 
         $evaluation = AgentSessionEvaluation::updateOrCreate(
             ['agent_session_id' => $session->id],

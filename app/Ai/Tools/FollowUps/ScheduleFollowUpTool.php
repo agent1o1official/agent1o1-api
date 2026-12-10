@@ -2,9 +2,9 @@
 
 namespace App\Ai\Tools\FollowUps;
 
+use Agent1o1\Agents\Exceptions\PlanLimitReached;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Exceptions\PlanLimitExceededException;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Services\Agents\AgentFollowUps;
@@ -103,7 +103,7 @@ class ScheduleFollowUpTool implements Approvable, Tool
                 'error' => 'The follow-up was not scheduled: '.collect($e->errors())->flatten()->implode(' '),
                 'note' => 'Fix the arguments and try again, or tell the user why it could not be scheduled.',
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
-        } catch (PlanLimitExceededException $e) {
+        } catch (PlanLimitReached $e) {
             return json_encode([
                 'error' => 'The follow-up was not scheduled: '.app(PlatformSecrets::class)->redact($e->getMessage()),
                 'note' => 'Tell the user their plan has no room for another active trigger.',

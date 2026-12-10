@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\ReflectionApplyBehavior;
 use Agent1o1\Agents\Enums\ReflectionRunStatus;
 use Agent1o1\Agents\Enums\ReflectionStatus;
@@ -22,7 +23,6 @@ use App\Models\Agents\ReflectionRun;
 use App\Models\Agents\ReflectionSettings;
 use App\Models\Agents\Skill;
 use App\Notifications\Agents\ReflectionReportNotification;
-use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -77,7 +77,7 @@ class ReflectionAnalyzer
     private const MAX_TRANSCRIPT_CHARS = 200_000;
 
     public function __construct(
-        private readonly CreditGate $creditGate,
+        private readonly AgentBilling $billing,
         private readonly NotificationDispatcher $notifications,
         private readonly JudgeModel $judgeModel,
     ) {}
@@ -92,7 +92,7 @@ class ReflectionAnalyzer
         // A skipped review costs nothing, so only a review that will actually
         // prompt the model is gated on credits.
         if ($hasEnoughActivity) {
-            $this->creditGate->assertCanStartRun($agent->workspace);
+            $this->billing->ensureCanStart($agent->workspace_id);
         }
 
         $reflectionRun = $agent->reflectionRuns()->create(['workspace_id' => $agent->workspace_id]);

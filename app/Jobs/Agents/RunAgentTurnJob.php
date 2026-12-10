@@ -2,12 +2,12 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use App\Services\Agents\AgentRunner;
 use App\Services\Agents\AgentTurnBroadcaster;
-use App\Services\Billing\CreditReservations;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -46,9 +46,7 @@ class RunAgentTurnJob implements ShouldQueue
 
         // The turn holds a typical charge until it has been streamed and
         // charged, so work started meanwhile sees the credits it will spend.
-        $reservations = app(CreditReservations::class);
-
-        $reservations->holding($run->workspace_id, 'run', $run->id, $reservations->agentTurnCredits(), fn () => app(AiCallContext::class)->run([
+        app(AgentBilling::class)->whileTurnRuns($run, fn () => app(AiCallContext::class)->run([
             'workspace_id' => $run->workspace_id,
             'user_id' => $run->triggered_by,
             'feature' => 'agent_chat',

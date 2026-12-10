@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Inference\Contracts\PlanGate;
 use Agent1o1\Inference\Contracts\PriceEnforcementSetting;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
@@ -73,6 +74,7 @@ use App\Services\Assistant\Tools\ConnectorToolProvider;
 use App\Services\Assistant\Tools\KnowledgeToolProvider;
 use App\Services\Assistant\Tools\ToolCatalog;
 use App\Services\Auth\Grants\SocialExchangeGrant;
+use App\Services\Billing\AgentBillingService;
 use App\Services\Billing\BillingSettings;
 use App\Services\Billing\Gateways\GatewayManager;
 use App\Services\Billing\ModelPlanGate;
@@ -124,6 +126,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PlanGate::class, ModelPlanGate::class);
         $this->app->bind(ResolvesSecrets::class, SecretResolver::class);
         $this->app->bind(RunBudget::class, WorkflowRunBudget::class);
+        $this->app->bind(AgentBilling::class, AgentBillingService::class);
         $this->app->bind(RedactsSecrets::class, PlatformSecrets::class);
         $this->app->bind(PriceEnforcementSetting::class, BillingSettings::class);
         $this->app->scoped(ChannelSettings::class);

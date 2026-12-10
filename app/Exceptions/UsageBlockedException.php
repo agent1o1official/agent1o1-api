@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Agent1o1\Agents\Exceptions\UsageBlocked;
 use RuntimeException;
 
 /**
@@ -10,4 +11,4 @@ use RuntimeException;
  * AI cost guardrail (`CostLimitReachedException`). Callers that skip work
  * quietly when a workspace is blocked catch this.
  */
-abstract class UsageBlockedException extends RuntimeException {}
+abstract class UsageBlockedException extends RuntimeException implements UsageBlocked {}

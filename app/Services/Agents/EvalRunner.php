@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\EvalRunStatus;
 use Agent1o1\Agents\Enums\EvalRunTrigger;
 use Agent1o1\Inference\Access\FailureMessage;
@@ -14,7 +15,6 @@ use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentEvalSuite;
 use App\Models\User;
 use App\Notifications\Agents\EvalRegressionNotification;
-use App\Services\Billing\CreditGate;
 use App\Services\Notifications\NotificationDispatcher;
 use Throwable;
 
@@ -52,7 +52,7 @@ class EvalRunner
         private readonly AgentRunner $agentRunner,
         private readonly AgentVersioner $versioner,
         private readonly AssertionGrader $grader,
-        private readonly CreditGate $creditGate,
+        private readonly AgentBilling $billing,
         private readonly NotificationDispatcher $notifications,
     ) {}
 
@@ -126,7 +126,7 @@ class EvalRunner
      */
     private function createEvalRun(AgentEvalSuite $suite, ?User $triggeredBy, EvalRunTrigger $trigger): AgentEvalRun
     {
-        $this->creditGate->assertCanStartRun($suite->workspace);
+        $this->billing->ensureCanStart($suite->workspace_id);
 
         return $suite->runs()->create([
             'workspace_id' => $suite->workspace_id,

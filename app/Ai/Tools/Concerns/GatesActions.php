@@ -2,11 +2,11 @@
 
 namespace App\Ai\Tools\Concerns;
 
+use Agent1o1\Agents\Exceptions\OutOfCredits;
+use Agent1o1\Agents\Exceptions\PlanLimitReached;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunStateException;
 use App\Exceptions\AgentTurnPausedException;
-use App\Exceptions\InsufficientCreditsException;
-use App\Exceptions\PlanLimitExceededException;
 use App\Services\Agents\Approvals\ActionGuard;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Secrets\PlatformSecrets;
@@ -109,7 +109,7 @@ trait GatesActions
             $effective = $this->effectiveArguments($arguments);
 
             return $this->actionGuard->run($request, $arguments, $effective, $this->actionEffect($effective), $execute);
-        } catch (AgentTurnPausedException|InsufficientCreditsException|PlanLimitExceededException|RunStateException $e) {
+        } catch (AgentTurnPausedException|OutOfCredits|PlanLimitReached|RunStateException $e) {
             throw $e;
         } catch (Throwable $e) {
             report($e);

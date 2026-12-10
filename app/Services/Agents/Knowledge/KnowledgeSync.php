@@ -2,12 +2,12 @@
 
 namespace App\Services\Agents\Knowledge;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\KnowledgeSourceStatus;
 use Agent1o1\Agents\Knowledge\KnowledgeDocumentData;
 use Agent1o1\Inference\Access\FailureMessage;
 use App\Models\Agents\KnowledgeSource;
 use App\Services\Agents\KnowledgeBase;
-use App\Services\Billing\CreditGate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
@@ -23,7 +23,7 @@ class KnowledgeSync
     public function __construct(
         private readonly KnowledgeReaders $readers,
         private readonly KnowledgeBase $knowledge,
-        private readonly CreditGate $creditGate,
+        private readonly AgentBilling $billing,
     ) {}
 
     /**
@@ -35,7 +35,7 @@ class KnowledgeSync
         $changed = 0;
 
         try {
-            $this->creditGate->assertCanStartRun($source->workspace);
+            $this->billing->ensureCanStart($source->workspace_id);
 
             $batch = $this->readers->for($source->type)->read($source, (int) config('knowledge_base.sources.max_documents_per_sync'));
 

@@ -3,8 +3,8 @@
 namespace App\Jobs\Agents;
 
 use Agent1o1\Agents\Enums\EvalRunTrigger;
-use App\Exceptions\PlanLimitExceededException;
-use App\Exceptions\UsageBlockedException;
+use Agent1o1\Agents\Exceptions\PlanLimitReached;
+use Agent1o1\Agents\Exceptions\UsageBlocked;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentEvalSuite;
 use App\Services\Agents\EvalRunner;
@@ -61,7 +61,7 @@ class RunEvalsOnAgentChangeJob implements ShouldBeUnique, ShouldQueue
                     $runner->start($suite, trigger: EvalRunTrigger::AgentChange);
 
                     return true;
-                } catch (UsageBlockedException|PlanLimitExceededException) {
+                } catch (UsageBlocked|PlanLimitReached) {
                     return false;
                 }
             });

@@ -2,20 +2,16 @@
 
 namespace App\Ai\Tools\Workspace;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\Run;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Tools\Concerns\GatesActions;
-use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentToolBinding;
-use App\Models\Runs\Run as AppRun;
-use App\Services\Billing\CreditMeter;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
-use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Approvable;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;
@@ -120,20 +116,7 @@ class NodeTool implements Approvable, Tool
     private function chargeForNode(array $output): void
     {
         $usage = is_array($output['usage'] ?? null) ? $output['usage'] : null;
-        $credits = app(CreditMeter::class)->costForAgentToolNode($this->node->type(), $usage);
-
-        if ($credits === 0) {
-            return;
-        }
-
-        app(DeductCreditsAction::class)->execute(
-            AppRun::of($this->run)->workspace,
-            CreditTransactionType::AgentToolNode,
-            (string) Str::uuid(),
-            $credits,
-            "Agent tool '{$this->node->type()}'",
-            allowOverdraft: true,
-        );
+        app(AgentBilling::class)->chargeForToolNode($this->run->workspace_id, $this->node->type(), $usage);
     }
 
     /**

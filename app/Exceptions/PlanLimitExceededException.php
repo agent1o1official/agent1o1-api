@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Agent1o1\Agents\Exceptions\PlanLimitReached;
 use App\Enums\Billing\PlanLimit;
 use RuntimeException;
 
@@ -12,7 +13,7 @@ use RuntimeException;
  * `InsufficientCreditsException`, since both mean "this needs a bigger plan"
  * and the frontend handles them as one upgrade prompt.
  */
-class PlanLimitExceededException extends RuntimeException
+class PlanLimitExceededException extends RuntimeException implements PlanLimitReached
 {
     public function __construct(
         public readonly PlanLimit $limit,

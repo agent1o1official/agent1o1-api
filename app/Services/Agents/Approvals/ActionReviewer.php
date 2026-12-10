@@ -3,17 +3,14 @@
 namespace App\Services\Agents\Approvals;
 
 use Agent1o1\Agents\Approvals\ToolCall;
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\ActionRisk;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Inference\Support\ToolSubmission;
-use App\Actions\Billing\DeductCreditsAction;
 use App\Ai\Agents\Judges\ActionReviewerAgent;
 use App\Ai\Tools\Submissions\SubmitRiskAssessmentTool;
-use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\AgentAction;
-use App\Models\Runs\Run as AppRun;
 use App\Services\Agents\JudgeModel;
-use App\Services\Billing\CreditMeter;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
@@ -36,8 +33,7 @@ class ActionReviewer
 
     public function __construct(
         private readonly JudgeModel $judgeModel,
-        private readonly DeductCreditsAction $deductCredits,
-        private readonly CreditMeter $meter,
+        private readonly AgentBilling $billing,
     ) {}
 
     /**
@@ -119,19 +115,6 @@ class ActionReviewer
      */
     private function charge(ActionContext $context, array $usage): void
     {
-        $credits = $this->meter->costForActionReview($usage);
-
-        if ($credits === 0) {
-            return;
-        }
-
-        $this->deductCredits->execute(
-            AppRun::of($context->run)->workspace,
-            CreditTransactionType::ActionReview,
-            (string) Str::uuid(),
-            $credits,
-            'Agent action review',
-            allowOverdraft: true,
-        );
+        $this->billing->chargeForActionReview($context->run->workspace_id, $usage);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Agents;
 
+use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Runtime\PauseState;
@@ -38,7 +39,6 @@ use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\Resumption;
-use App\Services\Billing\CreditGate;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -86,7 +86,7 @@ class AgentRunner
     public function __construct(
         private readonly ToolRegistry $tools,
         private readonly SkillInjector $skillInjector,
-        private readonly CreditGate $creditGate,
+        private readonly AgentBilling $billing,
         private readonly AgentModels $agentModels,
         private readonly ByokProviderRegistrar $byok,
         private readonly CreateAgentSessionAction $createSession,
@@ -240,7 +240,7 @@ class AgentRunner
      */
     private function startTurn(AgentSession $session, string $message, string $triggerType, array $attachments, ?Skill $skill, ?string $replacing = null, ?array $origin = null): array
     {
-        $this->creditGate->assertCanStartRun($session->workspace);
+        $this->billing->ensureCanStart($session->workspace_id);
 
         $run = $this->claimTurn($session, $message, $triggerType);
 
