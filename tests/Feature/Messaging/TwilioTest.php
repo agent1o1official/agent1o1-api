@@ -291,6 +291,16 @@ describe('twilio nodes', function () {
         expect($check->execute(twilioRun(), $config, []))->toMatchArray(['valid' => false, 'status' => 'not_found'])
             ->and(fn () => $check->execute(twilioRun(), [...$config, 'code' => 'abcd'], []))->toThrow(InvalidArgumentException::class, '4 to 10 digits');
     });
+
+    it('checks a code that was sent by email', function () {
+        $service = 'VA77777777777777777777777777777777';
+        $check = new TwilioCheckVerificationNode;
+        fakeTwilio(["POST verify /v2/Services/{$service}/VerificationCheck" => ['status' => 'approved', 'to' => 'ada@example.com']]);
+
+        expect($check->execute(twilioRun(), ['service_sid' => $service, 'to' => ' ada@example.com ', 'code' => '123456'], []))->toMatchArray(['valid' => true, 'to' => 'ada@example.com'])
+            ->and(twilioSent("POST verify /v2/Services/{$service}/VerificationCheck"))->toBe(['To' => 'ada@example.com', 'Code' => '123456'])
+            ->and(fn () => $check->execute(twilioRun(), ['service_sid' => $service, 'to' => 'ada@', 'code' => '123456'], []))->toThrow(InvalidArgumentException::class, 'is not an email address');
+    });
 });
 
 describe('twilio dropdowns', function () {

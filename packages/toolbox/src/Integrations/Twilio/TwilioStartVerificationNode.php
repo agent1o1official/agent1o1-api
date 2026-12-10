@@ -35,22 +35,4 @@ class TwilioStartVerificationNode extends AbstractTwilioNode
 
         return ['sid' => $verification['sid'] ?? null, 'status' => $verification['status'] ?? null, 'channel' => $verification['channel'] ?? $channel, 'to' => $verification['to'] ?? $to, 'service_sid' => $service, 'date_created' => $this->date($verification['date_created'] ?? null)];
     }
-
-    /**
-     * The number or address a code goes to, checked for its channel.
-     *
-     * @param  array<string, mixed>  $config
-     *
-     * @throws InvalidArgumentException
-     */
-    protected function verifyTarget(array $config, string $channel): string
-    {
-        if ($channel === 'email') {
-            $email = trim((string) ($config['to'] ?? ''));
-
-            return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : throw new InvalidArgumentException("\"{$email}\" is not an email address.");
-        }
-
-        return $this->phone($config['to'] ?? null, 'To');
-    }
 }

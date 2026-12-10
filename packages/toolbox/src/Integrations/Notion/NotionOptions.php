@@ -53,7 +53,7 @@ class NotionOptions extends HttpOptionsSource
 
         $options = collect((array) ($body['results'] ?? []))
             ->filter(fn (mixed $result): bool => is_array($result) && isset($result['id']))
-            ->map(function (array $result): NodeOption {
+            ->map(function (array $result) use ($object): NodeOption {
                 $title = $object === 'database'
                     ? implode('', array_map(fn (mixed $piece): string => (string) ($piece['plain_text'] ?? ''), (array) ($result['title'] ?? [])))
                     : $this->pageTitle((array) ($result['properties'] ?? []));

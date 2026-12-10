@@ -158,6 +158,24 @@ abstract class AbstractTwilioNode implements ChecksConnectorCredential, Declares
     }
 
     /**
+     * The number or address a code goes to, checked for its channel.
+     *
+     * @param  array<string, mixed>  $config
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function verifyTarget(array $config, string $channel): string
+    {
+        if ($channel === 'email') {
+            $email = trim((string) ($config['to'] ?? ''));
+
+            return filter_var($email, FILTER_VALIDATE_EMAIL) !== false ? $email : throw new InvalidArgumentException("\"{$email}\" is not an email address.");
+        }
+
+        return $this->phone($config['to'] ?? null, 'To');
+    }
+
+    /**
      * A phone number in international format, optionally with a channel prefix kept.
      *
      * @throws InvalidArgumentException

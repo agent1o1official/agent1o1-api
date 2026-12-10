@@ -15,13 +15,17 @@ use Agent1o1\Toolbox\Integrations\Notion\NotionListNewDatabaseItemsNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionListNewPagesNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionListNewUsersNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionListUpdatedDatabaseItemsNode;
+use Agent1o1\Toolbox\Integrations\Notion\NotionOptions;
 use Agent1o1\Toolbox\Integrations\Notion\NotionQueryDatabaseNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionSearchNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionUpdateBlockNode;
 use Agent1o1\Toolbox\Integrations\Notion\NotionUpdatePageNode;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Toolbox\Nodes\Options\NodeOptionsQuery;
 use App\Models\Runs\Run;
+use App\Models\User;
+use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -453,5 +457,19 @@ describe('as triggers', function () {
 
         expect(array_column((new NotionListNewCommentsNode)->triggerItems($comments, []), 'id'))->toBe(['2', '3'])
             ->and(array_column((new NotionListNewUsersNode)->triggerItems($users, []), 'id'))->toBe(['b', 'c']);
+    });
+});
+
+describe('dropdowns', function () {
+    it('lists databases by their own title and pages by their title property', function () {
+        Http::fake(['api.notion.com/v1/search' => fn (Request $request) => Http::response(['results' => $request['filter']['value'] === 'database'
+            ? [notionDatabase()]
+            : [notionPage(extra: ['icon' => ['emoji' => '📝']])], 'has_more' => false])]);
+        $query = new NodeOptionsQuery(app(WorkspaceService::class)->create(User::factory()->create(), ['name' => 'Acme'])->id, User::factory()->create()->id, [], 'secret_test');
+        $source = app(NotionOptions::class);
+
+        expect($source->load('notion.databases', $query)->toArray()['options'][0])->toMatchArray(['value' => NOTION_DB, 'label' => 'Tasks'])
+            ->and($source->load('notion.pages', $query)->toArray()['options'][0])->toMatchArray(['value' => NOTION_PAGE, 'label' => '📝 Ship it']);
+        Http::assertSent(fn (Request $request): bool => $request['filter'] === ['property' => 'object', 'value' => 'database']);
     });
 });
