@@ -237,10 +237,10 @@ class TriggerService
                 'headers' => $this->allowedHeaders($headers),
                 'delivery_id' => $deliveryId,
             ]);
-        } catch (UniqueConstraintViolationException) {
+        } catch (UniqueConstraintViolationException $e) {
             // A concurrent delivery of the same event won the race. The unique
             // index is the real dedupe guarantee; the check above is a shortcut.
-            return $this->duplicateOf($trigger, $deliveryId) ?? throw new UniqueConstraintViolationException;
+            return $this->duplicateOf($trigger, $deliveryId) ?? throw $e;
         }
 
         // The insert above commits on its own, so the row exists before the
@@ -630,8 +630,8 @@ class TriggerService
                 'error' => $error,
                 'processed_at' => now(),
             ]);
-        } catch (UniqueConstraintViolationException) {
-            return $this->duplicateOf($trigger, (string) $deliveryId) ?? throw new UniqueConstraintViolationException;
+        } catch (UniqueConstraintViolationException $e) {
+            return $this->duplicateOf($trigger, (string) $deliveryId) ?? throw $e;
         }
     }
 }

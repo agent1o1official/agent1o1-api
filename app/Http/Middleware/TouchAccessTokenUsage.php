@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Laravel\Passport\AccessToken;
 use Laravel\Passport\Passport;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -78,12 +79,10 @@ class TouchAccessTokenUsage
 
         $token = $request->user('api')?->token();
 
-        if ($token === null || $token->transient()) {
+        if (! $token instanceof AccessToken) {
             return null;
         }
 
-        $tokenId = $token->oauth_access_token_id;
-
-        return is_string($tokenId) && $tokenId !== '' ? $tokenId : null;
+        return $token->oauth_access_token_id !== '' ? $token->oauth_access_token_id : null;
     }
 }

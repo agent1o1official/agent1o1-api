@@ -150,6 +150,8 @@ class ReferralLifecycle
     /**
      * Withdraws what the payment earned. Returns false when no payment with
      * that intent is on record at all.
+     *
+     * @phpstan-impure
      */
     private function settleRefund(string $paymentIntentId, bool $fullyRefunded, string $reason): bool
     {

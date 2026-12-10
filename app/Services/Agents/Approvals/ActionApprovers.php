@@ -10,6 +10,7 @@ use App\Models\Agents\AgentAction;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceMember;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
@@ -69,10 +70,10 @@ class ActionApprovers
      * a mixed batch must not show one action's arguments, reason or signed
      * link to someone who may not decide it.
      *
-     * @param  Collection<int, AgentAction>  $actions
-     * @return Collection<int, array{user: User, actions: Collection<int, AgentAction>}>
+     * @param  EloquentCollection<int, AgentAction>  $actions
+     * @return Collection<int, array{user: User, actions: EloquentCollection<int, AgentAction>}>
      */
-    public function notificationsFor(Workspace $workspace, Collection $actions): Collection
+    public function notificationsFor(Workspace $workspace, EloquentCollection $actions): Collection
     {
         $members = $workspace->users()
             ->whereNull((new WorkspaceMember)->qualifyColumn('deleted_at'))

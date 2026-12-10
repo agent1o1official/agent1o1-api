@@ -10,6 +10,7 @@ use App\Models\Assistant\AssistantMessage;
 use App\Models\Assistant\AssistantSession;
 use App\Services\Ai\ChargedPrompts;
 use App\Services\Assistant\AssistantInstructions;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -89,9 +90,9 @@ class ContextCompactor
     /**
      * User and assistant messages still sent to the model, oldest first.
      *
-     * @return Collection<int, AssistantMessage>
+     * @return EloquentCollection<int, AssistantMessage>
      */
-    private function liveMessages(AssistantSession $session): Collection
+    private function liveMessages(AssistantSession $session): EloquentCollection
     {
         return $session->messages()
             ->whereIn('role', [AssistantMessageRole::User, AssistantMessageRole::Assistant])
@@ -106,10 +107,10 @@ class ContextCompactor
      * All but the kept tail, and the tail always starts on a user
      * message, so the model never sees a reply without its question.
      *
-     * @param  Collection<int, AssistantMessage>  $live
-     * @return Collection<int, AssistantMessage>
+     * @param  EloquentCollection<int, AssistantMessage>  $live
+     * @return EloquentCollection<int, AssistantMessage>
      */
-    private function olderPart(Collection $live): Collection
+    private function olderPart(EloquentCollection $live): EloquentCollection
     {
         $cut = max(0, $live->count() - (int) config('assistant.context.keep_recent_messages'));
 

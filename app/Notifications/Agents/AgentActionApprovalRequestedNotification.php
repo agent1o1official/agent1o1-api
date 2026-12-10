@@ -9,8 +9,8 @@ use App\Models\Agents\AgentSession;
 use App\Models\Agents\WorkspaceAgentPolicy;
 use App\Notifications\AppNotification;
 use App\Services\Notifications\IntegrationMessage;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 

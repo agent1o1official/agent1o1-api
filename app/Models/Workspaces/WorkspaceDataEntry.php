@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * One remembered value in a workspace's Data Store: `{store, key} => value`,
  * written and read by the Data Store workflow node. A row whose `expires_at`
  * has passed is treated as absent.
+ *
+ * @property mixed $value any JSON value: a number, text, list or object
  */
 #[Fillable(['workspace_id', 'store', 'key', 'value', 'expires_at'])]
 class WorkspaceDataEntry extends Model

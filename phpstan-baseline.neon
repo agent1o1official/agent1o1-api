@@ -91,12 +91,6 @@ parameters:
 			path: app/Enums/Referrals/ReferralTrigger.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:modelKeys\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Events/Agents/AgentActionsRequested.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
@@ -193,34 +187,10 @@ parameters:
 			path: app/Http/Controllers/Api/SuperAdmin/V1/Runs/SuperAdminRunController.php
 
 		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$oauth_access_token_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Middleware/TouchAccessTokenUsage.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:transient\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Middleware/TouchAccessTokenUsage.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Agents\\Enums\\AutonomyMode\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Resources/Api/Internal/V1/Agents/AgentResource.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$oauth_access_token_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Auth/TokenResource.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:transient\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Resources/Api/Internal/V1/Auth/TokenResource.php
 
 		-
 			message: '#^Call to function is_array\(\) with array will always evaluate to true\.$#'
@@ -283,12 +253,6 @@ parameters:
 			path: app/Jobs/Workflows/ProcessWorkflowBuilderMessageJob.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:loadMissing\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Listeners/Agents/NotifyAgentActionApprovers.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:getKey\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -299,18 +263,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Models/Assistant/AssistantTrigger.php
-
-		-
-			message: '#^Property App\\Models\\Connectors\\Connector\:\:\$admin_edited_fields \(string\|null\) does not accept list\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Models/Connectors/Connector.php
-
-		-
-			message: '#^Property App\\Models\\Nodes\\NodeCategory\:\:\$admin_edited_fields \(string\|null\) does not accept list\<mixed\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Models/Nodes/NodeCategory.php
 
 		-
 			message: '#^Method App\\Models\\Notifications\\InboxNotification\:\:prunable\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Notifications\\InboxNotification\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Notifications\\InboxNotification\)\>\.$#'
@@ -329,30 +281,6 @@ parameters:
 			identifier: method.notFound
 			count: 3
 			path: app/Models/Runs/Run.php
-
-		-
-			message: '#^Binary operation "\+" between 0\|array and float\|int\|numeric\-string results in an error\.$#'
-			identifier: binaryOp.invalid
-			count: 1
-			path: app/Nodes/DataTransform/DataStoreNode.php
-
-		-
-			message: '#^Call to function is_numeric\(\) with array\|null will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Nodes/DataTransform/DataStoreNode.php
-
-		-
-			message: '#^Parameter \#1 \$callback of static method Illuminate\\Database\\Connection\:\:transaction\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Nodes/DataTransform/DataStoreNode.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Agents\\AgentAction\>\:\:modelKeys\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Notifications/Agents/AgentActionApprovalRequestedNotification.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$other_members_count\.$#'
@@ -383,12 +311,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Agents/Skills/SkillPackageWriter.php
-
-		-
-			message: '#^Offset ''branch'' on array\{two_way\: bool, credential_id\?\: string\|null\} on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Services/Agents/Skills/SkillSources.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
@@ -445,12 +367,6 @@ parameters:
 			path: app/Services/Assistant/Meetings/MeetingSync.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Assistant\\AssistantMessage\>\:\:modelKeys\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Assistant/Runtime/ContextCompactor.php
-
-		-
 			message: '#^Property Laravel\\Ai\\Streaming\\Events\\ToolResult\:\:\$preliminary \(bool\) on left side of \?\? is not nullable\.$#'
 			identifier: nullCoalesce.property
 			count: 1
@@ -461,18 +377,6 @@ parameters:
 			identifier: arrayValues.list
 			count: 1
 			path: app/Services/Assistant/Tools/KnowledgeToolProvider.php
-
-		-
-			message: '#^Access to an undefined property Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Services/Auth/AuthService.php
-
-		-
-			message: '#^Call to an undefined method Laravel\\Passport\\Contracts\\ScopeAuthorizable\:\:revoke\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Services/Auth/AuthService.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
@@ -515,12 +419,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Services/Referrals/PaymentFingerprintChecker.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 1
-			path: app/Services/Referrals/ReferralLifecycle.php
 
 		-
 			message: '#^Parameter \#2 \$currentEnd of method App\\Services\\Referrals\\Rewards\\PlanTimeRewardHandler\:\:cappedDays\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
@@ -679,12 +577,6 @@ parameters:
 			path: app/Services/SuperAdmin/Revenue/GrowthMetrics.php
 
 		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
-			count: 1
-			path: app/Services/SuperAdmin/Revenue/RevenueMetrics.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\SuperAdmin\\SystemHealthSnapshot\:\:\$healthy\.$#'
 			identifier: property.notFound
 			count: 1
@@ -754,12 +646,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Triggers\\TriggerEvent\:\:\$oldest\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Services/Triggers/TriggerService.php
-
-		-
-			message: '#^Class Illuminate\\Database\\UniqueConstraintViolationException constructor invoked with 0 parameters, 4\-7 required\.$#'
-			identifier: arguments.count
-			count: 2
 			path: app/Services/Triggers/TriggerService.php
 
 		-

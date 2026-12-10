@@ -7,6 +7,8 @@ namespace App\Models\Concerns;
  * the catalog from code leaves those alone instead of undoing the admin's work.
  *
  * Needs an `admin_edited_fields` json column.
+ *
+ * @property list<string>|null $admin_edited_fields
  */
 trait TracksAdminEdits
 {

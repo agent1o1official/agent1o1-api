@@ -8,7 +8,7 @@ use App\Broadcasting\Channels;
 use App\Broadcasting\StateEvent;
 use App\Models\Agents\AgentAction;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * A turn paused on actions that need a person: broadcast to the

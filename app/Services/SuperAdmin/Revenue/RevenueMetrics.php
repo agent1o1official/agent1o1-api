@@ -582,8 +582,7 @@ class RevenueMetrics
                 continue;
             }
 
-            $group = &$groups[$row[$key]];
-            $group ??= ['label' => $row[$labelKey], 'paying' => 0, 'mrr' => 0, 'startingPaying' => 0, 'churned' => 0];
+            $group = $groups[$row[$key]] ?? ['label' => $row[$labelKey], 'paying' => 0, 'mrr' => 0, 'startingPaying' => 0, 'churned' => 0];
 
             if ($row['billable_from']->lte($now) && ($row['ended_at'] === null || $row['ended_at']->gt($now))) {
                 $group['paying']++;
@@ -598,7 +597,7 @@ class RevenueMetrics
                 $group['churned']++;
             }
 
-            unset($group);
+            $groups[$row[$key]] = $group;
         }
 
         $result = [];

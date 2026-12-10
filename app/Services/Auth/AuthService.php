@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Laravel\Passport\AccessToken;
 use Laravel\Passport\Passport;
 use Laravel\Passport\RefreshToken;
 use Laravel\Passport\Token;
@@ -180,8 +181,9 @@ class AuthService
     {
         $token = $user->token();
 
-        if ($token) {
-            RefreshToken::query()->where('access_token_id', $token->id)->update(['revoked' => true]);
+        // A cookie-authenticated request carries a TransientToken: nothing to revoke.
+        if ($token instanceof AccessToken) {
+            RefreshToken::query()->where('access_token_id', $token->oauth_access_token_id)->update(['revoked' => true]);
             $token->revoke();
         }
 
@@ -244,7 +246,8 @@ class AuthService
         $user->forceFill(['password' => $newPassword])->save();
 
         if ($revokeOtherTokens) {
-            $currentTokenId = $user->token()?->id;
+            $token = $user->token();
+            $currentTokenId = $token instanceof AccessToken ? $token->oauth_access_token_id : null;
 
             $otherTokenIds = $user->tokens()
                 ->when($currentTokenId, fn ($query) => $query->whereKeyNot($currentTokenId))

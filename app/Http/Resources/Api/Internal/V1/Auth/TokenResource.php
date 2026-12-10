@@ -4,6 +4,7 @@ namespace App\Http\Resources\Api\Internal\V1\Auth;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Laravel\Passport\AccessToken;
 use Laravel\Passport\Token;
 
 /**
@@ -43,12 +44,10 @@ class TokenResource extends JsonResource
     {
         $token = $request->user('api')?->token();
 
-        if ($token === null || $token->transient()) {
+        if (! $token instanceof AccessToken) {
             return null;
         }
 
-        $tokenId = $token->oauth_access_token_id;
-
-        return is_string($tokenId) && $tokenId !== '' ? $tokenId : null;
+        return $token->oauth_access_token_id !== '' ? $token->oauth_access_token_id : null;
     }
 }

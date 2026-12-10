@@ -137,7 +137,7 @@ class SkillSources
         return $source;
     }
 
-    /** @param array{two_way: bool, credential_id?: string|null} $data */
+    /** @param array{two_way: bool, credential_id?: string|null, branch?: string|null} $data */
     public function configure(SkillSource $source, User $user, array $data): void
     {
         $credential = filled($data['credential_id'] ?? null)
