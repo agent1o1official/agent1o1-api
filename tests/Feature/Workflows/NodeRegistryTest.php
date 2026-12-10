@@ -12,9 +12,9 @@ use Agent1o1\Toolbox\DataTransform\StringNode;
 use Agent1o1\Toolbox\DataTransform\TransformNode;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
+use Agent1o1\Workflows\FlowLogic\FilterNode;
+use Agent1o1\Workflows\FlowLogic\RouterNode;
 use App\Models\Nodes\NodeCategory;
-use App\Nodes\FlowLogic\FilterNode;
-use App\Nodes\FlowLogic\RouterNode;
 use App\Services\Workflows\NodeCatalog;
 
 it('registers every minimal built-in node under its own type string', function () {

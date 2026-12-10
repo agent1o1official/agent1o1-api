@@ -3,8 +3,9 @@
 namespace App\Services\Billing;
 
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
-use App\Contracts\Workflows\RunBudget;
-use App\Models\Runs\NodeRun;
+use Agent1o1\Workflows\Contracts\RunBudget;
+use Agent1o1\Workflows\Models\NodeRun as BaseNodeRun;
+use Agent1o1\Workflows\Models\Run as BaseRun;
 use App\Models\Runs\Run;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\NodeCatalog;
@@ -30,12 +31,13 @@ class WorkflowRunBudget implements RunBudget
         $this->creditGate->assertCanStartWorkflowRun(Workspace::query()->findOrFail($workspaceId));
     }
 
-    public function ensureWithinBudget(Run $run): void
+    public function ensureWithinBudget(BaseRun $run): void
     {
-        $this->costGuard->assertRunWithinBudget($run);
+        // The engine hands over the app's own run (see `Workflows::useModel()`).
+        $this->costGuard->assertRunWithinBudget($run instanceof Run ? $run : Run::query()->findOrFail($run->getKey()));
     }
 
-    public function whileStepRuns(NodeRun $nodeRun, Closure $step): void
+    public function whileStepRuns(BaseNodeRun $nodeRun, Closure $step): void
     {
         $workspaceId = $nodeRun->run?->workspace_id;
 

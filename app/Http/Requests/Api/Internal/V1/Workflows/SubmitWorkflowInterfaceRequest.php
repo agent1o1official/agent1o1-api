@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

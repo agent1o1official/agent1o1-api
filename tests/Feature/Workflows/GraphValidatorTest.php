@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Workflows\GraphValidator;
+use Agent1o1\Workflows\GraphValidator;
 
 function node(string $key, string $type = 'transform', ?array $config = null): array
 {

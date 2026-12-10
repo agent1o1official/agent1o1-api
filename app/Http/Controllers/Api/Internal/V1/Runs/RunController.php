@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api\Internal\V1\Runs;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Actions\CancelRunAction;
+use Agent1o1\Workflows\Actions\RetryRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use App\Actions\Workflows\CancelRunAction;
-use App\Actions\Workflows\RetryRunAction;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\WorkflowRunner;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Runs\ContinueRunRequest;
@@ -23,7 +24,6 @@ use App\Models\Agents\ReflectionRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Database\Eloquent\Builder;
 
 class RunController extends Controller
@@ -142,7 +142,7 @@ class RunController extends Controller
 
         $cancelled = $this->cancelRun->execute($run, request()->user());
 
-        return ApiResponse::success(['run' => RunResource::make($cancelled->load('nodeRuns.creditTransaction'))], 'Run cancelled.');
+        return ApiResponse::success(['run' => RunResource::make(Run::of($cancelled)->withNodeRunCredits())], 'Run cancelled.');
     }
 
     /**
@@ -170,6 +170,6 @@ class RunController extends Controller
             $request->validated('from_node_key'),
         );
 
-        return ApiResponse::success(['run' => RunResource::make($retry->load('nodeRuns.creditTransaction'))], 'Run retried.', 202);
+        return ApiResponse::success(['run' => RunResource::make(Run::of($retry)->withNodeRunCredits())], 'Run retried.', 202);
     }
 }

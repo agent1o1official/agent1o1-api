@@ -1,12 +1,12 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Models\WorkflowApproval;
+use Agent1o1\Workflows\WorkflowRunner;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowApproval;
-use App\Services\Workflows\WorkflowRunner;
 use App\Services\Workspaces\WorkspaceService;
 
 function approvalWorkflow(array $edges = [['from' => 'gate', 'to' => 'after']]): array

@@ -2,10 +2,10 @@
 
 namespace App\Services\Workflows\Pages;
 
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Enums\Workflows\PageAccess;
 use App\Enums\Workflows\PageBlockType;
 use App\Models\Workflows\WorkflowPage;
-use App\Services\Workflows\WorkflowInterface;
 
 /**
  * A page as the person using it receives it: its blocks, with each field

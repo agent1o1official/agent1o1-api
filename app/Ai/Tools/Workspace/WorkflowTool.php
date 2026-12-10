@@ -5,7 +5,7 @@ namespace App\Ai\Tools\Workspace;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
@@ -110,11 +110,11 @@ class WorkflowTool implements Approvable, Tool
      */
     private function start(array $arguments): string
     {
-        $run = $this->awaitRun($this->startWorkflowRun->execute(
+        $run = $this->awaitRun(Run::of($this->startWorkflowRun->execute(
             $this->workflow,
             (array) ($arguments['input'] ?? []),
             triggerType: 'agent',
-        ));
+        )));
 
         $result = [
             'run_id' => $run->id,

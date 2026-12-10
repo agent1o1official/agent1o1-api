@@ -3,6 +3,7 @@
 namespace App\Services\Dashboard;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Billing\CreditTransactionType;
@@ -11,7 +12,6 @@ use App\Models\Agents\AgentAction;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowApproval;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\NodeTester;
 use Illuminate\Database\Eloquent\Builder;

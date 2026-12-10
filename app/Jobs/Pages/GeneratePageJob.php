@@ -4,6 +4,7 @@ namespace App\Jobs\Pages;
 
 use Agent1o1\Inference\Support\TimedPrompt;
 use Agent1o1\Inference\WorkspaceModels;
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Ai\Agents\Drafting\PageDesignerAgent;
 use App\Ai\Tools\Submissions\SubmitPageTool;
 use App\Enums\Billing\CreditTransactionType;
@@ -13,7 +14,6 @@ use App\Models\Workflows\WorkflowPageGeneration;
 use App\Services\Ai\ChargedPrompts;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\WorkflowBuilderModel;
-use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

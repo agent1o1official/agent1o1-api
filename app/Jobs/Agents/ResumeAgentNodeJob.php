@@ -2,9 +2,9 @@
 
 namespace App\Jobs\Agents;
 
+use Agent1o1\Workflows\WorkflowRunner;
 use App\Enums\Queue;
 use App\Models\Runs\NodeRun;
-use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

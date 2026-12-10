@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Enums\Notifications\NotificationType;
 use App\Enums\Workspaces\Role;
 use App\Models\User;

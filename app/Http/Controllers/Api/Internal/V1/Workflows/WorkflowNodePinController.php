@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Workflows\PinWorkflowNodeRequest;
@@ -9,7 +10,6 @@ use App\Http\Resources\Api\Internal\V1\Workflows\WorkflowNodeResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Runs\NodeRun;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Models\Workspaces\Workspace;
 
 class WorkflowNodePinController extends Controller

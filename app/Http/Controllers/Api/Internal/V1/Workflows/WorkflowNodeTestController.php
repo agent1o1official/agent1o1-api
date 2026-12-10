@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Workflows\TestWorkflowNodeRequest;
 use App\Http\Resources\Api\Internal\V1\Runs\NodeRunDetailResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\NodeTester;
 

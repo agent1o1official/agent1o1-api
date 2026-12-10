@@ -36,7 +36,14 @@
         "php": "^8.5",
         "agent1o1/inference": "^1.0",
         "agent1o1/toolbox": "^1.0",
-        "illuminate/support": "^13.0"
+        "dragonmantank/cron-expression": "^3.4",
+        "illuminate/bus": "^13.0",
+        "illuminate/contracts": "^13.0",
+        "illuminate/database": "^13.0",
+        "illuminate/events": "^13.0",
+        "illuminate/queue": "^13.0",
+        "illuminate/support": "^13.0",
+        "illuminate/validation": "^13.0"
     },
     "require-dev": {
         "larastan/larastan": "^3.14",

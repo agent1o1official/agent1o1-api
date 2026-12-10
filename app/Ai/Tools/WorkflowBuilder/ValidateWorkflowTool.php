@@ -2,8 +2,8 @@
 
 namespace App\Ai\Tools\WorkflowBuilder;
 
+use Agent1o1\Workflows\GraphValidator;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Workflows\GraphValidator;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

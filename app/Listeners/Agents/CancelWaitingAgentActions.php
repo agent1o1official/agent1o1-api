@@ -2,8 +2,8 @@
 
 namespace App\Listeners\Agents;
 
+use Agent1o1\Workflows\Events\RunCancelling;
 use App\Enums\Agents\AgentActionStatus;
-use App\Events\Runs\RunCancelling;
 use App\Models\Agents\AgentAction;
 
 /**

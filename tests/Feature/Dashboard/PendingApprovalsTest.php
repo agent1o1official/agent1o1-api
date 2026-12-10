@@ -1,12 +1,12 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use App\Enums\Workspaces\Role;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowApproval;
 use App\Services\Workspaces\WorkspaceService;
 use Carbon\CarbonInterface;
 use Laravel\Passport\Passport;

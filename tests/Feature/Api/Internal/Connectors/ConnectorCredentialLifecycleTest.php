@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Enums\Agents\KnowledgeSourceType;
 use App\Enums\Connectors\ConnectorCategory;
 use App\Enums\Workspaces\AuditAction;
@@ -12,7 +13,6 @@ use App\Models\Connectors\ConnectorCredential;
 use App\Models\Connectors\OAuthConnectorState;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Models\Workspaces\AuditLog;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Support\Facades\Http;

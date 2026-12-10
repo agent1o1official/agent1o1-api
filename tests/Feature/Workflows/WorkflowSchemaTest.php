@@ -2,12 +2,12 @@
 
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Models\WorkflowEdge;
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Models\Nodes\NodeCategory;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowEdge;
-use App\Models\Workflows\WorkflowNode;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 it('seeds the core node categories', function () {

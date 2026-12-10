@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
 use App\Services\Workspaces\WorkspaceService;

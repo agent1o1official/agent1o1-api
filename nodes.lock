@@ -796,7 +796,7 @@
             "hash": "f5c17a397becf4134c23577f22df4c4bb7eba60bc42f64a3a1270dbfbb16b67b"
         },
         "delay": {
-            "source": "App\\Nodes\\FlowLogic\\DelayNode",
+            "source": "Agent1o1\\Workflows\\FlowLogic\\DelayNode",
             "name": "Delay",
             "hash": "f0a9588386941ce5b68e7e46efbf121e87db18690d2ee8176dc9cd89b4b7fc3d"
         },
@@ -1181,7 +1181,7 @@
             "hash": "9979739621beeeb4dc4ae72d919abb750a9c205947f0a251066d1bff366b67c2"
         },
         "filter": {
-            "source": "App\\Nodes\\FlowLogic\\FilterNode",
+            "source": "Agent1o1\\Workflows\\FlowLogic\\FilterNode",
             "name": "Filter",
             "hash": "78da7d30f492edea2aa26ba53188692a5ed10fa5b0f1f452ff2af291601ab90a"
         },
@@ -3271,7 +3271,7 @@
             "hash": "b5a6117907aa3065a154e56b732ca946bd7c52208ab1bc345bee05154c5ee277"
         },
         "manual_trigger": {
-            "source": "App\\Nodes\\TriggersEvents\\ManualTriggerNode",
+            "source": "Agent1o1\\Workflows\\TriggersEvents\\ManualTriggerNode",
             "name": "Manual Trigger",
             "hash": "2af7df8404acdd1685916f3ee3e3b9d1e926757a913a4ce2ff5c00240a5bd956"
         },
@@ -3921,7 +3921,7 @@
             "hash": "2bfeedff465b2019cb0e94b20b44ea25a74bf098440a99e59e5bba172b7b6af9"
         },
         "polling_trigger": {
-            "source": "App\\Nodes\\TriggersEvents\\PollingTriggerNode",
+            "source": "Agent1o1\\Workflows\\TriggersEvents\\PollingTriggerNode",
             "name": "Polling",
             "hash": "123c663a971ff8b95bed0d1dbcb2a0e2e4225c686eb9785f556bc679e71b718b"
         },
@@ -4136,7 +4136,7 @@
             "hash": "d849a56464c2e7e96b2a81ad654c8c5b548693f836b7af61f380af608c75b6d0"
         },
         "router": {
-            "source": "App\\Nodes\\FlowLogic\\RouterNode",
+            "source": "Agent1o1\\Workflows\\FlowLogic\\RouterNode",
             "name": "Router",
             "hash": "8abb3d25750189f559ae5f9dbcd31cb685d46a5cb76f424b785893a1647b0708"
         },
@@ -4316,7 +4316,7 @@
             "hash": "789f1a0d70ca68022d9549aa8dcc3d6c49041d124c65278e9f257d8437b252d3"
         },
         "schedule_trigger": {
-            "source": "App\\Nodes\\TriggersEvents\\ScheduleTriggerNode",
+            "source": "Agent1o1\\Workflows\\TriggersEvents\\ScheduleTriggerNode",
             "name": "Schedule",
             "hash": "f65d1d2c0d14fa04786bcc3758af7e679387eb01cb08069e90df198bf6f02030"
         },
@@ -5076,7 +5076,7 @@
             "hash": "94753b8e1eb6e3e783b28599ec3e5095dd8ed395940956818e2fbf5024f3f98e"
         },
         "switch": {
-            "source": "App\\Nodes\\FlowLogic\\SwitchNode",
+            "source": "Agent1o1\\Workflows\\FlowLogic\\SwitchNode",
             "name": "Switch",
             "hash": "8e5ac3c290f5c44290ca1926206ed359a16f6bfffc18c5f2738b825ddfad0a69"
         },
@@ -5731,7 +5731,7 @@
             "hash": "540ef2c954e92c4e782664d533e53432502d83d2d8e470b1e7bf677b576f054c"
         },
         "webhook_trigger": {
-            "source": "App\\Nodes\\TriggersEvents\\WebhookTriggerNode",
+            "source": "Agent1o1\\Workflows\\TriggersEvents\\WebhookTriggerNode",
             "name": "Webhook",
             "hash": "d71164f3cb5b590753e900c2eb81937fc7e152318941d6adb9c392c86ab30527"
         },
@@ -5741,12 +5741,12 @@
             "hash": "04829ac7214553b0e8f9d65f802223697635fa46d92ef5ee36f97058a9d2f761"
         },
         "workflow_input": {
-            "source": "App\\Nodes\\InputsOutputs\\WorkflowInputNode",
+            "source": "Agent1o1\\Workflows\\InputsOutputs\\WorkflowInputNode",
             "name": "Input",
             "hash": "930a19185d984dcb9698c2ace881e2482820d76e46453e9007d89e0ccf30cae1"
         },
         "workflow_output": {
-            "source": "App\\Nodes\\InputsOutputs\\WorkflowOutputNode",
+            "source": "Agent1o1\\Workflows\\InputsOutputs\\WorkflowOutputNode",
             "name": "Output",
             "hash": "c00456719d4eedb4d5c0a1912dce92b4436e03ad4dc9cb6632a0316c030b29bb"
         },

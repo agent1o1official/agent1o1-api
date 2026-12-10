@@ -1,11 +1,11 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Events\RunCompleted;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Channels\Channel;
 use App\Enums\Workspaces\Role;
-use App\Events\Runs\RunCompleted;
 use App\Models\Agents\Agent;
 use App\Models\Billing\CreditTransaction;
 use App\Models\Channels\ChannelConversation;

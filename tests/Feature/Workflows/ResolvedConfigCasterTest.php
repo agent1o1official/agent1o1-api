@@ -1,8 +1,8 @@
 <?php
 
+use Agent1o1\Workflows\ConfigSchemaValidator;
 use Agent1o1\Workflows\Exceptions\InvalidNodeInputException;
-use App\Services\Workflows\ConfigSchemaValidator;
-use App\Services\Workflows\ResolvedConfigCaster;
+use Agent1o1\Workflows\ResolvedConfigCaster;
 
 function caster(): ResolvedConfigCaster
 {

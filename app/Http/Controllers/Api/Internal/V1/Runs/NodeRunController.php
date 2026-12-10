@@ -24,7 +24,7 @@ class NodeRunController extends Controller
 
         return ApiResponse::success([
             'node_runs' => NodeRunDetailResource::collection(
-                $run->nodeRuns()->with('creditTransaction')->oldest('id')->get(),
+                NodeRun::query()->where('run_id', $run->id)->with('creditTransaction')->oldest('id')->get(),
             ),
         ]);
     }

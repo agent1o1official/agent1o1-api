@@ -2,7 +2,7 @@
 
 namespace App\Services\Agents\Approvals;
 
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\ActionVerdict;

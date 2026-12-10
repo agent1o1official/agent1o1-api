@@ -3,8 +3,8 @@
 namespace App\Ai\Tools\WorkflowBuilder;
 
 use Agent1o1\Workflows\EditorMetadata;
+use Agent1o1\Workflows\Engine\GraphAdvancer;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
-use App\Services\Workflows\Engine\GraphAdvancer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

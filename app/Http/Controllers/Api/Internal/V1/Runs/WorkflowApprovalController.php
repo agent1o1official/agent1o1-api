@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Runs;
 
+use Agent1o1\Workflows\Models\WorkflowApproval;
+use Agent1o1\Workflows\WorkflowRunner;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Runs\DecideApprovalRequest;
 use App\Http\Resources\Api\Internal\V1\Runs\WorkflowApprovalResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Runs\Run;
-use App\Models\Workflows\WorkflowApproval;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\WorkflowRunner;
 
 class WorkflowApprovalController extends Controller
 {

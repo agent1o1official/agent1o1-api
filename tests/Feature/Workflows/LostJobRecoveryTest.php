@@ -2,8 +2,8 @@
 
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use App\Jobs\Workflows\DispatchNextNodesJob;
-use App\Jobs\Workflows\ExecuteNodeJob;
+use Agent1o1\Workflows\Jobs\DispatchNextNodesJob;
+use Agent1o1\Workflows\Jobs\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;

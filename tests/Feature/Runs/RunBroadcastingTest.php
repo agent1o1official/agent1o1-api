@@ -1,7 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Broadcasting\Channels;
 use App\Broadcasting\WorkspaceChannelGate;
 use App\Enums\Workspaces\Permission;

@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Inference\Models\ModelCatalog;
+use Agent1o1\Workflows\GraphValidator;
 use App\Enums\Setup\DatasetState;
 use App\Enums\Setup\Ownership;
 use App\Enums\Setup\SyncStatus;
@@ -15,7 +16,6 @@ use App\Services\Setup\Datasets\ConnectorsDataset;
 use App\Services\Setup\SetupDataset;
 use App\Services\Setup\SetupRegistry;
 use App\Services\Setup\SetupSyncer;
-use App\Services\Workflows\GraphValidator;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Support\Facades\DB;
 

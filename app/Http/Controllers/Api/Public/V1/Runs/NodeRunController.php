@@ -20,7 +20,7 @@ class NodeRunController extends Controller
         $this->ensureBelongsToWorkspace($this->apiKeyWorkspace($request), $run);
 
         return ApiResponse::success([
-            'node_runs' => NodeRunResource::collection($run->nodeRuns()->with('creditTransaction')->oldest('id')->get()),
+            'node_runs' => NodeRunResource::collection(NodeRun::query()->where('run_id', $run->id)->with('creditTransaction')->oldest('id')->get()),
         ]);
     }
 

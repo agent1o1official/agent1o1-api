@@ -3,9 +3,10 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Models\WorkflowNode;
+use Agent1o1\Workflows\OutputSchemaInferrer;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
-use App\Models\Workflows\WorkflowNode;
 use App\Models\Workspaces\Workspace;
 
 /**

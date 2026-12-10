@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Workspaces\Role;
@@ -10,7 +11,6 @@ use App\Models\Runs\Run;
 use App\Models\Triggers\Trigger;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowApproval;
 use App\Services\Workflows\NodeTester;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Passport\Passport;

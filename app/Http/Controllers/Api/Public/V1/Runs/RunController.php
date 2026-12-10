@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Api\Public\V1\Runs;
 
-use App\Actions\Workflows\CancelRunAction;
-use App\Actions\Workflows\RetryRunAction;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\CancelRunAction;
+use Agent1o1\Workflows\Actions\RetryRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Public\V1\IndexRunsRequest;
 use App\Http\Requests\Api\Public\V1\RetryRunRequest;
@@ -49,7 +49,7 @@ class RunController extends Controller
     {
         $this->ensureBelongsToWorkspace($this->apiKeyWorkspace($request), $run);
 
-        return ApiResponse::success(['run' => RunResource::make($run->load('nodeRuns.creditTransaction'))]);
+        return ApiResponse::success(['run' => RunResource::make($run->withNodeRunCredits())]);
     }
 
     /**
@@ -62,7 +62,7 @@ class RunController extends Controller
 
         $cancelled = $this->cancelRun->execute($run);
 
-        return ApiResponse::success(['run' => RunResource::make($cancelled->load('nodeRuns.creditTransaction'))], 'Run cancelled.');
+        return ApiResponse::success(['run' => RunResource::make(Run::of($cancelled)->withNodeRunCredits())], 'Run cancelled.');
     }
 
     public function retry(RetryRunRequest $request, Run $run)
@@ -71,6 +71,6 @@ class RunController extends Controller
 
         $retry = $this->retryRun->execute($run, fromNodeKey: $request->validated('from_node_key'));
 
-        return ApiResponse::success(['run' => RunResource::make($retry->load('nodeRuns.creditTransaction'))], 'Run retried.', 202);
+        return ApiResponse::success(['run' => RunResource::make(Run::of($retry)->withNodeRunCredits())], 'Run retried.', 202);
     }
 }

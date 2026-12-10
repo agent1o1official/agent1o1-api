@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Api\Internal\V1\Runs;
 
-use App\Models\Workflows\WorkflowApproval;
-use App\Services\Workflows\ApprovalForm;
+use Agent1o1\Workflows\ApprovalForm;
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;

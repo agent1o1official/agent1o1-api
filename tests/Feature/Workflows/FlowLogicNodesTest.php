@@ -1,9 +1,9 @@
 <?php
 
+use Agent1o1\Workflows\FlowLogic\DelayNode;
+use Agent1o1\Workflows\FlowLogic\FilterNode;
+use Agent1o1\Workflows\FlowLogic\RouterNode;
 use App\Models\Runs\Run;
-use App\Nodes\FlowLogic\DelayNode;
-use App\Nodes\FlowLogic\FilterNode;
-use App\Nodes\FlowLogic\RouterNode;
 
 it('routes to the first matching condition, falling back to default', function () {
     $node = new RouterNode;

@@ -3,6 +3,7 @@ includes:
     - phpstan-baseline.neon
     - packages/toolbox/phpstan-baseline.neon
     - packages/inference/phpstan-baseline.neon
+    - packages/workflows/phpstan-baseline.neon
 
 parameters:
     paths:
@@ -20,4 +21,5 @@ parameters:
     databaseMigrationsPath:
         - database/migrations
         - packages/inference/database/migrations
+        - packages/workflows/database/migrations
     tmpDir: .phpstan.cache

@@ -2,11 +2,12 @@
 
 namespace App\Listeners\Channels;
 
+use Agent1o1\Workflows\Events\RunCancelled;
+use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Workflows\Events\RunFailed;
 use App\Enums\Queue;
-use App\Events\Runs\RunCancelled;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Models\Channels\SlackWorkflowStep;
+use App\Models\Runs\Run;
 use App\Services\Channels\Slack\SlackWorkflowSteps;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -36,16 +37,16 @@ class CompleteSlackWorkflowSteps implements ShouldQueue
 
     public function handleCompleted(RunCompleted $event): void
     {
-        $this->steps->finish($event->run->fresh() ?? $event->run);
+        $this->steps->finish(Run::of($event->run->fresh() ?? $event->run));
     }
 
     public function handleFailed(RunFailed $event): void
     {
-        $this->steps->finish($event->run->fresh() ?? $event->run);
+        $this->steps->finish(Run::of($event->run->fresh() ?? $event->run));
     }
 
     public function handleCancelled(RunCancelled $event): void
     {
-        $this->steps->finish($event->run->fresh() ?? $event->run);
+        $this->steps->finish(Run::of($event->run->fresh() ?? $event->run));
     }
 }

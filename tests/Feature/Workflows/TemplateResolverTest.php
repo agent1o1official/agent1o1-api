@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\Workflows\ExpressionEvaluator;
-use App\Services\Workflows\TemplateResolver;
+use Agent1o1\Workflows\ExpressionEvaluator;
+use Agent1o1\Workflows\TemplateResolver;
 
 function resolver(): TemplateResolver
 {

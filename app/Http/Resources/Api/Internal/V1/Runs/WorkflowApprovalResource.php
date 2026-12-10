@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Runs;
 
-use App\Models\Workflows\WorkflowApproval;
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

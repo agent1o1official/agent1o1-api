@@ -2,9 +2,9 @@
 
 namespace App\Services\Workflows\Pages;
 
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Enums\Workflows\PageBlockType;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Throwable;

@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Workflows\Events\RunCompleted;
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
 use App\Enums\Referrals\AlreadyOnPlanBehavior;
@@ -9,7 +10,6 @@ use App\Enums\Referrals\ReferralRewardStatus;
 use App\Enums\Referrals\ReferralRewardType;
 use App\Enums\Referrals\ReferralStatus;
 use App\Enums\Referrals\ReferralTrigger;
-use App\Events\Runs\RunCompleted;
 use App\Models\Billing\Plan;
 use App\Models\Billing\PlanGrant;
 use App\Models\Billing\Subscription;

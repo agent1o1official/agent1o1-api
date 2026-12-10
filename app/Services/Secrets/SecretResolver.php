@@ -4,8 +4,8 @@ namespace App\Services\Secrets;
 
 use Agent1o1\Workflows\Contracts\ResolvesSecrets;
 use Agent1o1\Workflows\ResolvedSecrets;
+use Agent1o1\Workflows\TemplatePaths;
 use App\Models\Secrets\Secret;
-use App\Services\Workflows\TemplatePaths;
 
 /**
  * Loads the workspace secrets a single node config references, so

@@ -2,10 +2,10 @@
 
 namespace App\Notifications\Workspace;
 
+use Agent1o1\Workflows\Models\WorkflowApproval;
 use App\Enums\Notifications\NotificationType;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
-use App\Models\Workflows\WorkflowApproval;
 use App\Models\Workspaces\Workspace;
 use App\Notifications\AppNotification;
 

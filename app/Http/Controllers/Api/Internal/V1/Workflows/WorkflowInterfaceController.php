@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Workflows\SubmitWorkflowInterfaceRequest;
@@ -11,7 +12,6 @@ use App\Http\Resources\Api\Internal\V1\Runs\RunResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
-use App\Services\Workflows\WorkflowInterface;
 
 /**
  * A workflow's front door: the fields a run expects, and a way to submit

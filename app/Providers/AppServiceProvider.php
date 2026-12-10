@@ -11,11 +11,16 @@ use Agent1o1\Inference\Models\WorkspaceModelPreference;
 use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
 use Agent1o1\Workflows\Contracts\ResolvesSecrets;
+use Agent1o1\Workflows\Contracts\RunBudget;
+use Agent1o1\Workflows\Models\NodeRun as BaseNodeRun;
+use Agent1o1\Workflows\Models\Run as BaseRun;
+use Agent1o1\Workflows\Models\Workflow as BaseWorkflow;
+use Agent1o1\Workflows\Models\WorkflowVersion as BaseWorkflowVersion;
+use Agent1o1\Workflows\Workflows;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Triggers\RunStarter;
-use App\Contracts\Workflows\RunBudget;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Enums\Workspaces\Permission;
 use App\Integrations\Observability\ProviderCallsCard;
@@ -45,6 +50,7 @@ use App\Models\Templates\AgentTemplate;
 use App\Models\Templates\WorkflowTemplate;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
+use App\Models\Workflows\WorkflowVersion;
 use App\Models\Workspaces\Workspace;
 use App\Models\Workspaces\WorkspaceInvitation;
 use App\Models\Workspaces\WorkspaceMember;
@@ -105,6 +111,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // The workflows package loads and creates the app's own models.
+        Workflows::useModel(BaseRun::class, Run::class);
+        Workflows::useModel(BaseNodeRun::class, NodeRun::class);
+        Workflows::useModel(BaseWorkflow::class, Workflow::class);
+        Workflows::useModel(BaseWorkflowVersion::class, WorkflowVersion::class);
+
         $this->app->bind(RunStarter::class, TargetRunStarter::class);
         $this->app->bind(ResolvesCredentials::class, ConnectorCredentialResolver::class);
         $this->app->bind(PlanGate::class, ModelPlanGate::class);

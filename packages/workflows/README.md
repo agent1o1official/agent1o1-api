@@ -4,6 +4,26 @@ Runs workflow graphs: validation, execution, runs and node runs.
 
 A private package of the Agent1o1 platform. The app installs it from `packages/workflows` through a Composer path repository.
 
+## Contents
+
+- `Models`: `Workflow` with its `WorkflowNode`s, `WorkflowEdge`s and published `WorkflowVersion`s, and `Run`, `NodeRun` and `WorkflowApproval`. `Schedule` works out when a schedule trigger is next due.
+- The engine, at the root and in `Engine`: `WorkflowRunner` runs one step at a time, `Engine\GraphAdvancer` works out what comes next, and the rest handle loops, sub-workflows, joins, breakpoints, failures, cancelling and lost jobs. `GraphValidator`, `ConfigSchemaValidator` and `LoopModeCompiler` check and prepare a graph before it is published; `TemplateResolver` and `ExpressionEvaluator` fill a step's config from earlier steps.
+- `Actions`: start, cancel and retry a run. `Jobs`: `ExecuteNodeJob` and `DispatchNextNodesJob`, on the queues named in `workflows.queues`.
+- `Events`: what happened to a run (`RunCompleted`, `RunFailed`, `RunCancelled`, `RunCancelling`, `RunStatusUpdated`, `NodeRunStatusUpdated`, `ApprovalRequested`, `StepAwaitsApproval`) and `PublishingVersion`, inside the publish transaction.
+- `FlowLogic`, `TriggersEvents` and `InputsOutputs`: the flow, trigger and input/output steps. The provider adds these folders to node discovery.
+
+## What the app provides
+
+The app extends `Run`, `NodeRun`, `Workflow` and `WorkflowVersion` with its own relations (workspace, member, agents, credits, pages, folders, tags) and names its models with `Workflows::useModel()`. Every model this package loads or creates is then the app's (`Models\Concerns\BecomesAppModel`). A relation the app narrows to its own model is declared covariant here (`HasMany<covariant NodeRun, $this>`).
+
+It binds the `Contracts`:
+
+- `RunBudget`: whether a run may start, whether it is within budget, and holding what an AI step spends while it runs.
+- `ResolvesSecrets`: the workspace's secrets and variables a step's config refers to.
+- `NodeTypes`: whether a node may be placed in a workflow, and its config schema.
+
+It listens to the events it needs: broadcasting status changes, notifying approvers, tying an agent's actions to a paused step, calling them off when a run is cancelled, and syncing triggers when a version goes live.
+
 ## Dependencies
 
 Builds on `toolbox` and `inference`. Uses nothing from the app, and never `agents`: the two engines stay separate, and only the app connects them. `tests/ArchTest.php` enforces this.

@@ -20,7 +20,8 @@ class WorkflowVersionController extends Controller
         $this->requirePermission(Permission::WorkflowVersion);
         $this->ensureBelongsToWorkspace($workspace, $workflow);
 
-        $versions = $workflow->versions()
+        $versions = WorkflowVersion::query()
+            ->where('workflow_id', $workflow->id)
             ->select(['id', 'workflow_id', 'version', 'notes', 'published_by', 'created_at'])
             ->with('publisher:id,name')
             ->withCount('runs')

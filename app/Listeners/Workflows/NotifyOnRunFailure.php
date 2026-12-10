@@ -2,7 +2,8 @@
 
 namespace App\Listeners\Workflows;
 
-use App\Events\Runs\RunFailed;
+use Agent1o1\Workflows\Events\RunFailed;
+use App\Models\Runs\Run;
 use App\Notifications\Workspace\RunFailedNotification;
 use App\Services\Notifications\NotificationDispatcher;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +14,7 @@ class NotifyOnRunFailure
 
     public function handle(RunFailed $event): void
     {
-        $run = $event->run;
+        $run = Run::of($event->run);
 
         Log::warning('Run failed.', [
             'run_id' => $run->id,

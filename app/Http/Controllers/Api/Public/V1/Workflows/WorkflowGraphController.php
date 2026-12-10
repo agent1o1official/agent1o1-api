@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Public\V1\Workflows;
 
+use Agent1o1\Workflows\GraphValidator;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Public\V1\PublishWorkflowRequest;
 use App\Http\Requests\Api\Public\V1\ReplaceGraphRequest;
@@ -9,7 +10,6 @@ use App\Http\Resources\Api\Public\V1\WorkflowResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Workflow;
 use App\Models\Workflows\WorkflowVersion;
-use App\Services\Workflows\GraphValidator;
 use Illuminate\Http\Request;
 
 /**

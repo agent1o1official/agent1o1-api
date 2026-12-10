@@ -23,7 +23,7 @@ it('rewrites the editor\'s old node references to the form the engine resolves',
     ]);
     $workflow->publishVersion(publisher: $owner);
 
-    (require database_path('migrations/2026_10_08_100000_rewrite_editor_node_output_templates.php'))->up();
+    (require base_path('packages/workflows/database/migrations/2026_10_08_100000_rewrite_editor_node_output_templates.php'))->up();
 
     $expected = [
         ['op' => 'set', 'output' => 'all', 'value' => '{{nodes.fetch}}'],

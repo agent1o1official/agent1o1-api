@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Workflows\ConfigSchemaValidator;
+use Agent1o1\Workflows\ConfigSchemaValidator;
 
 it('passes a valid config against a node schema', function () {
     $validator = new ConfigSchemaValidator;

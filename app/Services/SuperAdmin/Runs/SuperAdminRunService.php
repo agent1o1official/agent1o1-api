@@ -3,8 +3,8 @@
 namespace App\Services\SuperAdmin\Runs;
 
 use Agent1o1\Toolbox\Runs\RunStateException;
-use App\Actions\Workflows\CancelRunAction;
-use App\Actions\Workflows\RetryRunAction;
+use Agent1o1\Workflows\Actions\CancelRunAction;
+use Agent1o1\Workflows\Actions\RetryRunAction;
 use App\Models\Runs\Run;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Services\SuperAdmin\Audit\SuperAdminAuditLogger;
@@ -33,7 +33,7 @@ class SuperAdminRunService
 
         $this->audit->record($actor, 'runs.retried', $run, null, ['new_run_id' => $retried->id], $reason);
 
-        return $retried;
+        return Run::of($retried);
     }
 
     public function cancel(SuperAdmin $actor, Run $run, string $reason): Run
@@ -48,6 +48,6 @@ class SuperAdminRunService
 
         $this->audit->record($actor, 'runs.cancelled', $run, ['status' => $previous], ['status' => $cancelled->status->value], $reason);
 
-        return $cancelled;
+        return Run::of($cancelled);
     }
 }

@@ -5,7 +5,7 @@ namespace App\Services\Agents\Tools;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Workspace\NodeTool;
 use App\Ai\Tools\Workspace\WorkflowTool;
 use App\Enums\Agents\ActionToolKind;

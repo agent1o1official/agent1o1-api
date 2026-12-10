@@ -3,7 +3,7 @@
 use Agent1o1\Toolbox\DataTransform\CallApiNode;
 use Agent1o1\Toolbox\Http\Safety\SsrfGuard;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Actions\Workflows\StartWorkflowRunAction;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use App\Ai\Tools\Knowledge\ReadKnowledgeDocumentTool;
 use App\Ai\Tools\Knowledge\SearchKnowledgeTool;
 use App\Ai\Tools\Workspace\NodeTool;

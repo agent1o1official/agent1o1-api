@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\GraphValidator;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Workflows\DryRunWorkflowRequest;
@@ -10,7 +11,6 @@ use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\DryRunner;
-use App\Services\Workflows\GraphValidator;
 
 /**
  * The two pre-flight checks the builder agent has always had as tools

@@ -5,16 +5,20 @@ namespace App\Services\Workflows;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Support\SecretRedactor;
+use Agent1o1\Workflows\ConfigSchemaValidator;
 use Agent1o1\Workflows\EditorMetadata;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\Models\WorkflowNode;
+use Agent1o1\Workflows\ResolvedConfigCaster;
+use Agent1o1\Workflows\TemplateResolver;
 use Agent1o1\Workflows\ValidationIssue;
+use Agent1o1\Workflows\WorkflowIo;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Services\Billing\CreditGate;
 use App\Services\Secrets\SecretResolver;
 use Throwable;
@@ -169,7 +173,7 @@ class NodeTester
      */
     private function openRun(Workflow $workflow, WorkflowNode $node, array $input, ?User $triggeredBy): Run
     {
-        return $workflow->runs()->create([
+        return Run::of($workflow->runs()->create([
             'workspace_id' => $workflow->workspace_id,
             'runnable_type' => $workflow->getMorphClass(),
             'runnable_id' => $workflow->id,
@@ -177,6 +181,6 @@ class NodeTester
             'trigger_type' => self::TRIGGER_TYPE,
             'input' => $input,
             'triggered_by' => $triggeredBy?->id,
-        ])->markRunning();
+        ])->markRunning());
     }
 }

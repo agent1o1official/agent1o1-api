@@ -3,6 +3,7 @@
 namespace App\Services\Workflows;
 
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\GraphValidator;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workflows\PublishRequestStatus;
 use App\Enums\Workspaces\AuditAction;

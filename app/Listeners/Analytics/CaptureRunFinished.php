@@ -3,8 +3,8 @@
 namespace App\Listeners\Analytics;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
+use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Workflows\Events\RunFailed;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Analytics\ProductAnalytics;
@@ -22,13 +22,13 @@ class CaptureRunFinished
 
     public function handle(RunCompleted $event): void
     {
-        $this->capture('run_completed', $event->run);
-        $this->captureFirstSuccess($event->run);
+        $this->capture('run_completed', Run::of($event->run));
+        $this->captureFirstSuccess(Run::of($event->run));
     }
 
     public function handleRunFailed(RunFailed $event): void
     {
-        $this->capture('run_failed', $event->run);
+        $this->capture('run_failed', Run::of($event->run));
     }
 
     /**

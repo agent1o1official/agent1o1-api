@@ -1,6 +1,7 @@
 <?php
 
 use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Enums\Agents\KnowledgeSourceType;
 use App\Models\Agents\Agent;
 use App\Models\Agents\KnowledgeSource;
@@ -8,7 +9,6 @@ use App\Models\Connectors\Connector;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\User;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Services\Workspaces\WorkspaceService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpRequest;

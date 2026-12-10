@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\RunStatus;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
+use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Workflows\Events\RunFailed;
 use App\Jobs\Analytics\CapturePostHogEvent;
 use App\Models\Billing\Plan;
 use App\Models\Connectors\Connector;

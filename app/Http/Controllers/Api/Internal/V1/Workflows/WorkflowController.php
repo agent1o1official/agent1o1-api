@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\Models\WorkflowNode;
 use App\Enums\Billing\PlanLimit;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
@@ -12,7 +13,6 @@ use App\Http\Resources\Api\Internal\V1\Workflows\WorkflowResource;
 use App\Http\Responses\ApiResponse;
 use App\Models\Runs\Run;
 use App\Models\Workflows\Workflow;
-use App\Models\Workflows\WorkflowNode;
 use App\Models\Workspaces\Workspace;
 use App\Services\Billing\PlanLimitGate;
 use Illuminate\Database\Eloquent\Builder;

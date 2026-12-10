@@ -2,11 +2,11 @@
 
 namespace App\Ai\Tools\WorkflowBuilder;
 
+use Agent1o1\Workflows\WorkflowInterface;
+use Agent1o1\Workflows\WorkflowIo;
 use App\Ai\Tools\WorkflowBuilder\Concerns\ReadsToolArguments;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\WorkflowInterface;
-use App\Services\Workflows\WorkflowIo;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Tools\Request;

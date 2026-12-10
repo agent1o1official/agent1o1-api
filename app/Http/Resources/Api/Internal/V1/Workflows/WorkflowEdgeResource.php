@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources\Api\Internal\V1\Workflows;
 
-use App\Models\Workflows\WorkflowEdge;
+use Agent1o1\Workflows\Models\WorkflowEdge;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

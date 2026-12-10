@@ -3,6 +3,7 @@
 namespace App\Console\Commands\Triggers;
 
 use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Workflows\Engine\GraphAdvancer;
 use Agent1o1\Workflows\Enums\TriggerNodeType;
 use Agent1o1\Workflows\Enums\WebhookAuthentication;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
@@ -10,7 +11,6 @@ use Agent1o1\Workflows\TriggerNodes;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Models\Triggers\Trigger;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\Engine\GraphAdvancer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

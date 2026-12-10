@@ -9,14 +9,12 @@ use App\Models\Workflows\Folder;
 use App\Models\Workflows\Tag;
 use App\Services\Agents\Approvals\TrustRules;
 use App\Services\Agents\Tools\ConnectedTools;
-use App\Services\Workflows\Engine\RunCanceller;
 use App\Services\Workflows\NodeOptions\Sources\WorkspaceOptions;
-use App\Services\Workflows\WorkflowRunner;
 
 /**
- * The code that becomes the workflows package and the agents package. The two
- * must not use each other, and the nodes (the future toolbox package) must
- * use neither.
+ * The workflow and agent code still in the app, which becomes the agents
+ * package and the app's side of workflows. The two must not use each other.
+ * The workflows package's own test forbids it any use of the app at all.
  */
 $workflowEngine = [
     'App\Services\Workflows',
@@ -27,9 +25,6 @@ $workflowEngine = [
     'App\Events\Workflows',
     'App\Events\Runs',
     'App\Listeners\Workflows',
-    'App\Nodes\FlowLogic',
-    'App\Nodes\TriggersEvents',
-    'App\Nodes\InputsOutputs',
 ];
 
 $agentEngine = [
@@ -60,9 +55,8 @@ $agentEngine = [
 $workflowEngineWithoutRuns = array_values(array_diff($workflowEngine, ['App\Models\Runs', 'App\Events\Runs']));
 
 /**
- * Known crossings: the agent step inside the workflow runner, folders and tags
- * that agents share, the run model's agent relations and its credit listener,
- * and the agent dropdown source. Each one moves to the app or behind an
+ * Known crossings: folders and tags that agents share, the run model's agent
+ * relations and its credit listener, and the agent dropdown source. Each one moves to the app or behind an
  * interface while the packages are built.
  */
 arch('workflow code does not use agent code')
@@ -72,9 +66,7 @@ arch('workflow code does not use agent code')
         Folder::class,
         RecordRunCreditUsage::class,
         Run::class,
-        RunCanceller::class,
         Tag::class,
-        WorkflowRunner::class,
         WorkspaceOptions::class,
     ]);
 

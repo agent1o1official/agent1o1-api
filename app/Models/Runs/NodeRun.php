@@ -2,112 +2,21 @@
 
 namespace App\Models\Runs;
 
-use Agent1o1\Workflows\Enums\NodeRunStatus;
+use Agent1o1\Workflows\Models\NodeRun as BaseNodeRun;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Billing\CreditTransaction;
-use App\Models\Workflows\WorkflowApproval;
 use Database\Factories\Runs\NodeRunFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\DB;
 
-#[Fillable(['run_id', 'key', 'type', 'input', 'max_attempts', 'retry_delay_seconds'])]
-class NodeRun extends Model
+/**
+ * A step of a run as the app knows it: what it was billed.
+ */
+class NodeRun extends BaseNodeRun
 {
     /** @use HasFactory<NodeRunFactory> */
-    use HasFactory, HasUuids;
-
-    /**
-     * @var array<string, mixed>
-     */
-    protected $attributes = [
-        'status' => 'pending',
-        'attempt' => 1,
-        'max_attempts' => 1,
-        'retry_delay_seconds' => 0,
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'status' => NodeRunStatus::class,
-            'input' => 'array',
-            'output' => 'array',
-            'usage' => 'array',
-            'state' => 'array',
-            'attempt' => 'integer',
-            'max_attempts' => 'integer',
-            'retry_delay_seconds' => 'integer',
-            'started_at' => 'datetime',
-            'finished_at' => 'datetime',
-            'callback_expires_at' => 'datetime',
-        ];
-    }
-
-    /**
-     * Applies `$attributes` only if the row is still in one of `$from`:
-     * checked under a row lock, so two workers (or a worker and a
-     * cancellation) can't both act on the same state. Returns `false`, with
-     * the model refreshed, when someone else moved the node first.
-     *
-     * @param  array<int, NodeRunStatus>  $from
-     * @param  array<string, mixed>  $attributes
-     */
-    public function transitionFrom(array $from, array $attributes): bool
-    {
-        $moved = DB::transaction(function () use ($from, $attributes): bool {
-            $current = static::query()->whereKey($this->getKey())->lockForUpdate()->first();
-
-            if ($current === null || ! in_array($current->status, $from, true)) {
-                return false;
-            }
-
-            $this->forceFill($attributes)->save();
-
-            return true;
-        });
-
-        if (! $moved) {
-            $this->refresh();
-        }
-
-        return $moved;
-    }
-
-    /**
-     * @return BelongsTo<Run, $this>
-     */
-    public function run(): BelongsTo
-    {
-        return $this->belongsTo(Run::class);
-    }
-
-    /**
-     * @return HasOne<WorkflowApproval, $this>
-     */
-    public function approval(): HasOne
-    {
-        return $this->hasOne(WorkflowApproval::class);
-    }
-
-    /**
-     * Child `runs` started against this `NodeRun` as their `parent_node_id`:
-     * a `subflow` node has one, a `loop` node has one per item.
-     *
-     * @return HasMany<Run, $this>
-     */
-    public function childRuns(): HasMany
-    {
-        return $this->hasMany(Run::class, 'parent_node_id');
-    }
+    use HasFactory;
 
     /**
      * The `CreditTransaction` `RecordRunCreditUsage` billed this node run
@@ -123,5 +32,22 @@ class NodeRun extends Model
     {
         return $this->hasOne(CreditTransaction::class, 'source_id')
             ->where('source_type', CreditTransactionType::NodeRun);
+    }
+
+    /**
+     * The app's own step for one the workflows package hands over, which is
+     * always this model already (see `Workflows::useModel()`).
+     */
+    public static function of(BaseNodeRun $nodeRun): self
+    {
+        return $nodeRun instanceof self ? $nodeRun : self::query()->findOrFail($nodeRun->getKey());
+    }
+
+    /**
+     * @return BelongsTo<Run, $this>
+     */
+    public function run(): BelongsTo
+    {
+        return $this->belongsTo(Run::class);
     }
 }

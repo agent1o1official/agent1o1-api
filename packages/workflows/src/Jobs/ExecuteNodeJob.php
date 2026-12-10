@@ -1,0 +1,71 @@
+<?php
+
+namespace Agent1o1\Workflows\Jobs;
+
+use Agent1o1\Inference\Observability\AiCallContext;
+use Agent1o1\Workflows\Contracts\RunBudget;
+use Agent1o1\Workflows\Engine\LostJobRecovery;
+use Agent1o1\Workflows\Models\NodeRun;
+use Agent1o1\Workflows\WorkflowRunner;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Throwable;
+
+/**
+ * Executes exactly one `NodeRun` via `WorkflowRunner::executeStep()`. Kept
+ * separate from `DispatchNextNodesJob` (its own `workflows.queues.execute`
+ * queue/supervisor) so a burst of cheap node executions can't starve
+ * (or be starved by) the traversal work that decides what runs next. See
+ * docs/STRUCTURE.md's "Queues & Horizon" table.
+ */
+class ExecuteNodeJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /**
+     * `$pastBreakpoint` is set when someone continues a step that stopped at
+     * a breakpoint, so it runs instead of stopping again. A lost job that is
+     * queued again without it stops once more, which only asks for another
+     * Continue.
+     */
+    public function __construct(public string $nodeRunId, public bool $pastBreakpoint = false)
+    {
+        $this->onQueue(config('workflows.queues.execute'));
+    }
+
+    public function handle(WorkflowRunner $runner): void
+    {
+        $nodeRun = NodeRun::find($this->nodeRunId);
+
+        if ($nodeRun === null) {
+            return;
+        }
+
+        $workspaceId = $nodeRun->run?->workspace_id;
+        $execute = fn () => app(AiCallContext::class)->run([
+            'workspace_id' => $workspaceId,
+            'user_id' => $nodeRun->run?->triggered_by,
+            'feature' => 'workflow_node',
+            'run_id' => $nodeRun->run_id,
+            'subject_type' => 'node_run',
+            'subject_id' => $nodeRun->id,
+        ], fn () => $runner->executeStep($nodeRun, $this->pastBreakpoint));
+
+        // What the step may spend is the app's business: see `RunBudget`.
+        app(RunBudget::class)->whileStepRuns($nodeRun, $execute);
+    }
+
+    /**
+     * The job stopped without finishing (its worker was killed or it ran
+     * past its timeout) and the queue has given up on it: see
+     * `LostJobRecovery`. Errors inside the step itself never reach here,
+     * since `WorkflowRunner::executeStep()` handles them.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        app(LostJobRecovery::class)->afterLostStep($this->nodeRunId);
+    }
+}

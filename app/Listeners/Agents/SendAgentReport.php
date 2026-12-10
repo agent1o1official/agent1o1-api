@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Agents;
 
-use App\Events\Runs\RunCompleted;
+use Agent1o1\Workflows\Events\RunCompleted;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
@@ -32,7 +32,7 @@ class SendAgentReport
 
     public function handle(RunCompleted $event): void
     {
-        $run = $event->run;
+        $run = Run::of($event->run);
 
         if ($run->runnable_type !== (new AgentSession)->getMorphClass() || $run->parent_run_id !== null || ! filled($run->output['text'] ?? null)) {
             return;

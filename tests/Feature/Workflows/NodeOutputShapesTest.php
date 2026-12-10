@@ -1,5 +1,6 @@
 <?php
 
+use Agent1o1\Workflows\OutputSchemaInferrer;
 use App\Ai\Tools\WorkflowBuilder\InspectNodeOutputTool;
 use App\Broadcasting\WorkspaceChannelGate;
 use App\Models\Runs\NodeRun;
@@ -8,7 +9,6 @@ use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Services\Workflows\DryRunner;
 use App\Services\Workflows\NodeOutputShapes;
-use App\Services\Workflows\OutputSchemaInferrer;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request as ToolRequest;
 

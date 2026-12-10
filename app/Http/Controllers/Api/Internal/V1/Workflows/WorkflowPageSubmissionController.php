@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Internal\V1\Workflows;
 
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Enums\Workspaces\Permission;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Internal\V1\Workflows\ListWorkflowPageSubmissionsRequest;
@@ -14,7 +15,6 @@ use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\Pages\PageInsights;
 use App\Services\Workflows\Pages\PageSchema;
 use App\Services\Workflows\Pages\PageSubmissions;
-use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

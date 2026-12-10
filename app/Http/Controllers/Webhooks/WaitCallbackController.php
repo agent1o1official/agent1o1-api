@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Webhooks;
 
+use Agent1o1\Workflows\WorkflowRunner;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
-use App\Services\Workflows\WorkflowRunner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 

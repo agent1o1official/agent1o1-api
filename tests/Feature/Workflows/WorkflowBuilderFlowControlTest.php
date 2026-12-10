@@ -1,13 +1,13 @@
 <?php
 
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
+use Agent1o1\Workflows\GraphValidator;
 use App\Ai\Agents\Builder\WorkflowBuilderAgent;
 use App\Models\User;
 use App\Models\Workflows\Builder\WorkflowBuilderSession;
 use App\Models\Workflows\Workflow;
 use App\Models\Workspaces\Workspace;
 use App\Services\Workflows\DryRunner;
-use App\Services\Workflows\GraphValidator;
 use App\Services\Workspaces\WorkspaceService;
 use Laravel\Ai\Tools\Request as ToolRequest;
 

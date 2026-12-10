@@ -3,9 +3,9 @@
 namespace App\Services\Channels\Slack;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use App\Actions\Agents\CreateAgentSessionAction;
-use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Authorization\WorkspaceContext;
 use App\Contracts\Channels\SlackWorkspace;
 use App\Enums\Channels\Channel;
@@ -316,7 +316,7 @@ class SlackWorkflowSteps
 
         $step->forceFill(['run_id' => $run->id])->save();
 
-        return $run;
+        return Run::of($run);
     }
 
     /**

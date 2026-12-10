@@ -3,9 +3,10 @@
 namespace App\Services\Triggers;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
+use Agent1o1\Workflows\TemplateResolver;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
-use App\Actions\Workflows\StartWorkflowRunAction;
 use App\Contracts\Triggers\RunStarter;
 use App\Enums\Agents\AutonomyMode;
 use App\Models\Agents\Agent;
@@ -15,7 +16,6 @@ use App\Models\Triggers\Trigger;
 use App\Models\Workflows\Workflow;
 use App\Services\Agents\AgentFollowUps;
 use App\Services\Channels\TriggerChannelPosts;
-use App\Services\Workflows\TemplateResolver;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use RuntimeException;

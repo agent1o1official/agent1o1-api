@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api\Public\V1\Workflows;
 
+use Agent1o1\Workflows\WorkflowInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Responses\ApiResponse;
 use App\Models\Workflows\Workflow;
-use App\Services\Workflows\WorkflowInterface;
 use Illuminate\Http\Request;
 
 /**

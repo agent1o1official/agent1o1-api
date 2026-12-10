@@ -2,14 +2,14 @@
 
 namespace App\Listeners\Channels;
 
+use Agent1o1\Workflows\Events\RunCancelled;
+use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Workflows\Events\RunFailed;
 use App\Contracts\Channels\ChannelConnection;
 use App\Enums\Agents\ActionToolKind;
 use App\Enums\Agents\AgentActionStatus;
 use App\Enums\Queue;
 use App\Events\Agents\AgentActionsRequested;
-use App\Events\Runs\RunCancelled;
-use App\Events\Runs\RunCompleted;
-use App\Events\Runs\RunFailed;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\WorkspaceAgentPolicy;
@@ -74,13 +74,13 @@ class DeliverChannelReplies implements ShouldQueue
      */
     public function handleCompleted(RunCompleted $event): void
     {
-        $conversation = $this->conversationFor($event->run);
+        $conversation = $this->conversationFor(Run::of($event->run));
 
         if ($conversation === null) {
             return;
         }
 
-        if ($this->wasAbandoned($event->run)) {
+        if ($this->wasAbandoned(Run::of($event->run))) {
             return;
         }
 
@@ -90,20 +90,20 @@ class DeliverChannelReplies implements ShouldQueue
             $text .= "\n\n_I ran out of steps before finishing. Reply \"continue\" to let me carry on._";
         }
 
-        $this->reply($event->run, $conversation,
+        $this->reply(Run::of($event->run), $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text(trim($text) !== '' ? trim($text) : 'Done.'),
             replacing: ReplyKeys::placeholder($event->run->id),
         );
 
-        $this->outbox->sendFiles($conversation, $event->run);
+        $this->outbox->sendFiles($conversation, Run::of($event->run));
 
         $this->inbox->continueQueue($conversation);
     }
 
     public function handleFailed(RunFailed $event): void
     {
-        $conversation = $this->conversationFor($event->run);
+        $conversation = $this->conversationFor(Run::of($event->run));
 
         if ($conversation === null) {
             return;
@@ -111,7 +111,7 @@ class DeliverChannelReplies implements ShouldQueue
 
         $error = trim((string) $event->run->error);
 
-        $this->reply($event->run, $conversation,
+        $this->reply(Run::of($event->run), $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text(($error !== '' ? "Something went wrong: {$error}" : 'Something went wrong while answering.').' Please try again.'),
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -125,13 +125,13 @@ class DeliverChannelReplies implements ShouldQueue
      */
     public function handleCancelled(RunCancelled $event): void
     {
-        $conversation = $this->conversationFor($event->run);
+        $conversation = $this->conversationFor(Run::of($event->run));
 
         if ($conversation === null) {
             return;
         }
 
-        $this->reply($event->run, $conversation,
+        $this->reply(Run::of($event->run), $conversation,
             ReplyKeys::final($event->run->id),
             ChannelReply::text(trim(trim((string) ($event->run->output['text'] ?? ''))."\n\n_Stopped._")),
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -142,7 +142,7 @@ class DeliverChannelReplies implements ShouldQueue
 
     public function handleWaiting(AgentActionsRequested $event): void
     {
-        $conversation = $this->conversationFor($event->run);
+        $conversation = $this->conversationFor(Run::of($event->run));
 
         if ($conversation === null || $event->actions->isEmpty()) {
             return;
@@ -158,7 +158,7 @@ class DeliverChannelReplies implements ShouldQueue
             ? $this->question($soFar, $question, $buttons)
             : $this->approvals($soFar, $approvals, $conversation, $buttons);
 
-        $this->reply($event->run, $conversation,
+        $this->reply(Run::of($event->run), $conversation,
             ReplyKeys::waiting($event->run->id, $event->actions->pluck('id')->all()),
             $reply,
             replacing: ReplyKeys::placeholder($event->run->id),
@@ -234,7 +234,7 @@ class DeliverChannelReplies implements ShouldQueue
             return;
         }
 
-        $conversation = $this->conversationFor($event->run);
+        $conversation = $this->conversationFor(Run::of($event->run));
 
         if ($conversation !== null) {
             $this->inbox->continueQueue($conversation);

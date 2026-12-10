@@ -2,10 +2,10 @@
 
 namespace App\Services\Setup\Datasets;
 
+use Agent1o1\Workflows\GraphValidator;
 use App\Enums\Setup\Ownership;
 use App\Models\Templates\WorkflowTemplate;
 use App\Services\Setup\AbstractSetupDataset;
-use App\Services\Workflows\GraphValidator;
 
 /**
  * Global starter workflows shown in every workspace's template library.

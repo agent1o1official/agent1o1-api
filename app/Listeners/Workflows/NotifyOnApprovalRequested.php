@@ -2,7 +2,9 @@
 
 namespace App\Listeners\Workflows;
 
-use App\Events\Runs\ApprovalRequested;
+use Agent1o1\Workflows\Events\ApprovalRequested;
+use App\Models\Runs\NodeRun;
+use App\Models\Runs\Run;
 use App\Notifications\Workspace\RunApprovalRequestedNotification;
 use App\Services\Notifications\NotificationDispatcher;
 
@@ -16,11 +18,12 @@ class NotifyOnApprovalRequested
 
     public function handle(ApprovalRequested $event): void
     {
-        $workspace = $event->run->workspace;
+        $run = Run::of($event->run);
+        $workspace = $run->workspace;
 
         $this->dispatcher->dispatch(
             $this->dispatcher->ownersAndAdmins($workspace),
-            new RunApprovalRequestedNotification($workspace, $event->run, $event->nodeRun, $event->approval),
+            new RunApprovalRequestedNotification($workspace, $run, NodeRun::of($event->nodeRun), $event->approval),
         );
     }
 }
