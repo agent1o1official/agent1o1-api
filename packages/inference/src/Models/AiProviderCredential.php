@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -100,6 +101,16 @@ class AiProviderCredential extends Model
         return $this->isOAuth()
             && $this->token_expires_at !== null
             && $this->token_expires_at->lte(now()->addSeconds($seconds));
+    }
+
+    /**
+     * The key policy of the workspace this key belongs to, when one is saved.
+     *
+     * @return HasOne<WorkspaceAiKeyPolicy, $this>
+     */
+    public function keyPolicy(): HasOne
+    {
+        return $this->hasOne(WorkspaceAiKeyPolicy::class, 'workspace_id', 'workspace_id');
     }
 
     public function isValid(): bool

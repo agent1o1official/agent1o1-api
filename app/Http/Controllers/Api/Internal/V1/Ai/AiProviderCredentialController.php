@@ -104,6 +104,7 @@ class AiProviderCredentialController extends Controller
 
         $credentials = $workspace->aiProviderCredentials()
             ->visibleTo($request->user())
+            ->with('keyPolicy')
             ->orderBy('execution_provider')
             ->orderBy('created_at')
             ->get();

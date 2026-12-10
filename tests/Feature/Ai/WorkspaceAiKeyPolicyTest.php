@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Models\Workspaces\AuditLog;
 use App\Services\Assistant\Runtime\AssistantModel;
 use App\Services\Workspaces\WorkspaceService;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Laravel\Passport\Passport;
 
@@ -155,6 +157,25 @@ it('refuses a new personal key and flags kept ones when personal keys are off', 
     Http::assertNothingSent();
     expect($this->getJson("/api/v1/workspaces/{$this->workspace->id}/ai-providers")->json('data.can_add_personal'))->toBeFalse()
         ->and($this->getJson("/api/v1/workspaces/{$this->workspace->id}/ai-provider-credentials")->json('data.ai_provider_credentials.0.ignored_by_policy'))->toBeTrue();
+});
+
+it('reads the key policy once for the whole list of keys', function () {
+    AiProviderCredential::factory()->forWorkspace($this->workspace)->personal($this->owner)->count(3)->create();
+    setAiKeyPolicy($this->workspace->id, ['allow_personal_keys' => false]);
+    $policyQueries = 0;
+    DB::listen(function (QueryExecuted $query) use (&$policyQueries): void {
+        $policyQueries += str_contains($query->sql, 'workspace_ai_key_policies') ? 1 : 0;
+    });
+
+    Passport::actingAs($this->owner);
+
+    $keys = $this->getJson("/api/v1/workspaces/{$this->workspace->id}/ai-provider-credentials")
+        ->assertOk()
+        ->json('data.ai_provider_credentials');
+
+    expect($keys)->toHaveCount(3)
+        ->and(array_column($keys, 'ignored_by_policy'))->toBe([true, true, true])
+        ->and($policyQueries)->toBe(1);
 });
 
 it('shows only models the workspace\'s own keys cover as available when set to never', function () {
