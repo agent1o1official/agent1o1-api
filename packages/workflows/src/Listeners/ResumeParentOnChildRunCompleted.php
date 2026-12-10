@@ -2,7 +2,8 @@
 
 namespace Agent1o1\Workflows\Listeners;
 
-use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunCompleted;
+use Agent1o1\Workflows\Models\Run;
 use Agent1o1\Workflows\WorkflowRunner;
 
 /**
@@ -18,7 +19,7 @@ class ResumeParentOnChildRunCompleted
     public function handle(RunCompleted $event): void
     {
         if ($event->run->parent_node_id !== null) {
-            $this->runner->resolveSubWorkflow($event->run);
+            $this->runner->resolveSubWorkflow(Run::of($event->run));
         }
     }
 }

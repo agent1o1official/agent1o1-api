@@ -2,7 +2,7 @@
 
 namespace Agent1o1\Workflows\Models;
 
-use Agent1o1\Workflows\Workflows;
+use Agent1o1\Toolbox\Support\AppModels;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +32,7 @@ class WorkflowNode extends Model
      */
     public function workflow(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(Workflow::class));
+        return $this->belongsTo(AppModels::model(Workflow::class));
     }
 
     public function isPinned(): bool

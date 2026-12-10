@@ -709,7 +709,7 @@ parameters:
 			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
 
 		-
-			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:runs\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Carbon\\Carbon\|null, status\: string, workflow\: string\|null, workspace\: array\{id\: string, name\: string\}\|null, trigger_type\: string, error\: string\|null\}\>\.$#'
+			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:runs\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Illuminate\\Support\\Carbon\|null, status\: string, workflow\: string\|null, workspace\: array\{id\: string, name\: string\}\|null, trigger_type\: string, error\: string\|null\}\>\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php

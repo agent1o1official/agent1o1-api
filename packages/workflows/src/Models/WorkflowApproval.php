@@ -2,7 +2,7 @@
 
 namespace Agent1o1\Workflows\Models;
 
-use Agent1o1\Workflows\Workflows;
+use Agent1o1\Toolbox\Support\AppModels;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -38,7 +38,7 @@ class WorkflowApproval extends Model
      */
     public function run(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(Run::class));
+        return $this->belongsTo(AppModels::model(Run::class));
     }
 
     /**
@@ -46,7 +46,7 @@ class WorkflowApproval extends Model
      */
     public function nodeRun(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(NodeRun::class));
+        return $this->belongsTo(AppModels::model(NodeRun::class));
     }
 
     public function isDecided(): bool

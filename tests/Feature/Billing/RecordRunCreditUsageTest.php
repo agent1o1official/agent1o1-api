@@ -1,10 +1,10 @@
 <?php
 
 use Agent1o1\Inference\Prompts\AdHocPromptAgent;
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\CancelRunAction;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
-use Agent1o1\Workflows\Events\RunCompleted;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Agents\SendAgentMessageAction;
 use App\Ai\Agents\Workspace\WorkspaceAgent;

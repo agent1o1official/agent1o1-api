@@ -2,6 +2,8 @@
 
 namespace Agent1o1\Workflows\Models;
 
+use Agent1o1\Toolbox\Support\AppModels;
+use Agent1o1\Toolbox\Support\BecomesAppModel;
 use Agent1o1\Workflows\ConfigSchemaValidator;
 use Agent1o1\Workflows\Contracts\NodeTypes;
 use Agent1o1\Workflows\Events\PublishingVersion;
@@ -9,9 +11,7 @@ use Agent1o1\Workflows\Exceptions\WorkflowGraphConflictException;
 use Agent1o1\Workflows\Exceptions\WorkflowValidationException;
 use Agent1o1\Workflows\GraphValidator;
 use Agent1o1\Workflows\LoopModeCompiler;
-use Agent1o1\Workflows\Models\Concerns\BecomesAppModel;
 use Agent1o1\Workflows\ValidationIssue;
-use Agent1o1\Workflows\Workflows;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -58,7 +58,7 @@ class Workflow extends Model
      */
     public function versions(): HasMany
     {
-        return $this->hasMany(Workflows::model(WorkflowVersion::class));
+        return $this->hasMany(AppModels::model(WorkflowVersion::class));
     }
 
     /**
@@ -66,7 +66,7 @@ class Workflow extends Model
      */
     public function currentVersion(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(WorkflowVersion::class), 'current_version_id');
+        return $this->belongsTo(AppModels::model(WorkflowVersion::class), 'current_version_id');
     }
 
     /**
@@ -90,7 +90,7 @@ class Workflow extends Model
      */
     public function runs(): HasMany
     {
-        return $this->hasMany(Workflows::model(Run::class));
+        return $this->hasMany(AppModels::model(Run::class));
     }
 
     public function isPublished(): bool

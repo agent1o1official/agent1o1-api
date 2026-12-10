@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use Agent1o1\Workflows\Events\RunCompleted;
 use App\Jobs\Agents\EvaluateAgentSessionJob;
 use App\Listeners\Agents\ScheduleSessionEvaluation;
 use App\Models\Agents\Agent;

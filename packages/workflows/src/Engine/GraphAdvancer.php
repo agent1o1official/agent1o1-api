@@ -2,10 +2,10 @@
 
 namespace Agent1o1\Workflows\Engine;
 
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Events\RunCompleted;
 use Agent1o1\Workflows\Jobs\ExecuteNodeJob;
 use Agent1o1\Workflows\Models\NodeRun;
 use Agent1o1\Workflows\Models\Run;

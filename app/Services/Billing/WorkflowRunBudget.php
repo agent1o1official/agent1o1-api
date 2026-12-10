@@ -33,7 +33,7 @@ class WorkflowRunBudget implements RunBudget
 
     public function ensureWithinBudget(BaseRun $run): void
     {
-        // The engine hands over the app's own run (see `Workflows::useModel()`).
+        // The engine hands over the app's own run (see `AppModels::useModel()`).
         $this->costGuard->assertRunWithinBudget($run instanceof Run ? $run : Run::query()->findOrFail($run->getKey()));
     }
 

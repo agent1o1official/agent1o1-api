@@ -2,9 +2,9 @@
 
 namespace Agent1o1\Workflows\Models;
 
+use Agent1o1\Toolbox\Support\AppModels;
+use Agent1o1\Toolbox\Support\BecomesAppModel;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Models\Concerns\BecomesAppModel;
-use Agent1o1\Workflows\Workflows;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -85,7 +85,7 @@ class NodeRun extends Model
      */
     public function run(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(Run::class));
+        return $this->belongsTo(AppModels::model(Run::class));
     }
 
     /**
@@ -104,6 +104,6 @@ class NodeRun extends Model
      */
     public function childRuns(): HasMany
     {
-        return $this->hasMany(Workflows::model(Run::class), 'parent_node_id');
+        return $this->hasMany(AppModels::model(Run::class), 'parent_node_id');
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Agents;
 
-use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use App\Jobs\Agents\EvaluateAgentSessionJob;
 use App\Models\Agents\AgentSession;
 use Illuminate\Contracts\Queue\ShouldQueue;

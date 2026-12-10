@@ -2,9 +2,9 @@
 
 namespace App\Listeners\Analytics;
 
+use Agent1o1\Toolbox\Runs\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use Agent1o1\Workflows\Events\RunCompleted;
-use Agent1o1\Workflows\Events\RunFailed;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Analytics\ProductAnalytics;

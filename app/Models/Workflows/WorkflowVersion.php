@@ -28,7 +28,7 @@ class WorkflowVersion extends BaseWorkflowVersion
 
     /**
      * The app's own version for one the workflows package hands over, which
-     * is always this model already (see `Workflows::useModel()`).
+     * is always this model already (see `AppModels::useModel()`).
      */
     public static function of(BaseWorkflowVersion $version): self
     {

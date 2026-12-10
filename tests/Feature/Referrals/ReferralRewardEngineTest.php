@@ -1,6 +1,6 @@
 <?php
 
-use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use App\Enums\Billing\PlanGrantSource;
 use App\Enums\Billing\PlanGrantStatus;
 use App\Enums\Referrals\AlreadyOnPlanBehavior;

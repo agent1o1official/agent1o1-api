@@ -53,9 +53,3 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 3
 			path: src/WorkflowRunner.php
-
-		-
-			message: '#^Method Agent1o1\\Workflows\\Models\\Run\:\:durationMs\(\) should return int\|null but returns float\.$#'
-			identifier: return.type
-			count: 1
-			path: src/Models/Run.php

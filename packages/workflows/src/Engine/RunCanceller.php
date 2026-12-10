@@ -2,9 +2,9 @@
 
 namespace Agent1o1\Workflows\Engine;
 
+use Agent1o1\Toolbox\Runs\RunCancelled;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Events\RunCancelled;
 use Agent1o1\Workflows\Events\RunCancelling;
 use Agent1o1\Workflows\Models\NodeRun;
 use Agent1o1\Workflows\Models\Run;

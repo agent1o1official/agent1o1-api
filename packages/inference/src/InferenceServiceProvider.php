@@ -3,10 +3,12 @@
 namespace Agent1o1\Inference;
 
 use Agent1o1\Inference\Access\CatalogIndexRepository;
+use Agent1o1\Inference\Access\FailureMessage;
 use Agent1o1\Inference\Access\SeatContextRepository;
 use Agent1o1\Inference\Observability\AiCallContext;
 use Agent1o1\Inference\Support\RetriesProviderConnections;
 use Agent1o1\Toolbox\Nodes\DiscoversNodes;
+use Agent1o1\Toolbox\Runs\DescribesFailures;
 use Composer\InstalledVersions;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Http;
@@ -25,6 +27,7 @@ class InferenceServiceProvider extends ServiceProvider
 
         $this->discoverNodesIn('Agent1o1\\Inference\\AiAutomation', __DIR__.'/AiAutomation');
 
+        $this->app->bind(DescribesFailures::class, FailureMessage::class);
         $this->app->singleton(OperatorEndpoints::class);
         $this->app->scoped(AiCallContext::class);
         $this->app->scoped(AiProviderSettings::class);

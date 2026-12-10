@@ -4,9 +4,9 @@ namespace App\Listeners\Channels;
 
 use Agent1o1\Agents\Enums\ActionToolKind;
 use Agent1o1\Agents\Enums\AgentActionStatus;
-use Agent1o1\Workflows\Events\RunCancelled;
-use Agent1o1\Workflows\Events\RunCompleted;
-use Agent1o1\Workflows\Events\RunFailed;
+use Agent1o1\Toolbox\Runs\RunCancelled;
+use Agent1o1\Toolbox\Runs\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use App\Contracts\Channels\ChannelConnection;
 use App\Enums\Queue;
 use App\Events\Agents\AgentActionsRequested;

@@ -1,7 +1,7 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStatus;
-use Agent1o1\Workflows\Events\RunCompleted;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Channels\Channel;

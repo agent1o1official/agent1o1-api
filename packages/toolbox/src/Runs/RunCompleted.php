@@ -1,8 +1,7 @@
 <?php
 
-namespace Agent1o1\Workflows\Events;
+namespace Agent1o1\Toolbox\Runs;
 
-use Agent1o1\Workflows\Models\Run;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 

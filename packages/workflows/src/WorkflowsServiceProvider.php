@@ -3,8 +3,8 @@
 namespace Agent1o1\Workflows;
 
 use Agent1o1\Toolbox\Nodes\DiscoversNodes;
-use Agent1o1\Workflows\Events\RunCompleted;
-use Agent1o1\Workflows\Events\RunFailed;
+use Agent1o1\Toolbox\Runs\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use Agent1o1\Workflows\Listeners\ResumeParentOnChildRunCompleted;
 use Agent1o1\Workflows\Listeners\ResumeParentOnChildRunFailed;
 use Composer\InstalledVersions;

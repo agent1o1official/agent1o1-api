@@ -1,11 +1,11 @@
 <?php
 
+use Agent1o1\Toolbox\Runs\RunCancelled;
 use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Actions\CancelRunAction;
 use Agent1o1\Workflows\Actions\StartWorkflowRunAction;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Events\RunCancelled;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\Workflow;

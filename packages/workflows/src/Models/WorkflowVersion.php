@@ -2,9 +2,9 @@
 
 namespace Agent1o1\Workflows\Models;
 
+use Agent1o1\Toolbox\Support\AppModels;
+use Agent1o1\Toolbox\Support\BecomesAppModel;
 use Agent1o1\Workflows\Enums\FlowControlNodeType;
-use Agent1o1\Workflows\Models\Concerns\BecomesAppModel;
-use Agent1o1\Workflows\Workflows;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +34,7 @@ class WorkflowVersion extends Model
      */
     public function workflow(): BelongsTo
     {
-        return $this->belongsTo(Workflows::model(Workflow::class));
+        return $this->belongsTo(AppModels::model(Workflow::class));
     }
 
     /**
@@ -42,7 +42,7 @@ class WorkflowVersion extends Model
      */
     public function runs(): HasMany
     {
-        return $this->hasMany(Workflows::model(Run::class));
+        return $this->hasMany(AppModels::model(Run::class));
     }
 
     /**

@@ -36,7 +36,7 @@ class NodeRun extends BaseNodeRun
 
     /**
      * The app's own step for one the workflows package hands over, which is
-     * always this model already (see `Workflows::useModel()`).
+     * always this model already (see `AppModels::useModel()`).
      */
     public static function of(BaseNodeRun $nodeRun): self
     {

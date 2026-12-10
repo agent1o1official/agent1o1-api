@@ -89,3 +89,9 @@ parameters:
 			identifier: function.impossibleType
 			count: 1
 			path: src/DataTransform/PureDataNode.php
+
+		-
+			message: '#^Method Agent1o1\\Toolbox\\Runs\\Run\:\:durationMs\(\) should return int\|null but returns float\.$#'
+			identifier: return.type
+			count: 1
+			path: src/Runs/Run.php

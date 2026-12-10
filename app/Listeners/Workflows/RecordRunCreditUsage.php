@@ -2,10 +2,10 @@
 
 namespace App\Listeners\Workflows;
 
+use Agent1o1\Toolbox\Runs\RunCancelled;
+use Agent1o1\Toolbox\Runs\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Events\RunCancelled;
-use Agent1o1\Workflows\Events\RunCompleted;
-use Agent1o1\Workflows\Events\RunFailed;
 use App\Actions\Billing\DeductCreditsAction;
 use App\Enums\Billing\CreditTransactionType;
 use App\Enums\Queue;

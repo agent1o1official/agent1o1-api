@@ -2,6 +2,7 @@
 
 namespace App\Models\Runs;
 
+use Agent1o1\Toolbox\Runs\Run as ToolboxRun;
 use Agent1o1\Workflows\Models\Run as BaseRun;
 use App\Enums\Billing\CreditTransactionType;
 use App\Models\Agents\Agent;
@@ -149,9 +150,9 @@ class Run extends BaseRun
 
     /**
      * The app's own run for one the workflows package hands over, which is
-     * always this model already (see `Workflows::useModel()`).
+     * always this model already (see `AppModels::useModel()`).
      */
-    public static function of(BaseRun $run): self
+    public static function of(ToolboxRun $run): self
     {
         return $run instanceof self ? $run : self::query()->findOrFail($run->getKey());
     }

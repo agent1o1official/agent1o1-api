@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Agents;
 
-use Agent1o1\Workflows\Events\RunCompleted;
+use Agent1o1\Toolbox\Runs\RunCompleted;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;

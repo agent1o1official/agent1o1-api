@@ -4,9 +4,9 @@ namespace Agent1o1\Workflows\Engine;
 
 use Agent1o1\Inference\Access\MemberErrorMessage;
 use Agent1o1\Inference\Contracts\RedactsSecrets;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use Agent1o1\Workflows\Events\RunFailed;
 use Agent1o1\Workflows\Events\RunStatusUpdated;
 use Agent1o1\Workflows\Exceptions\InvalidNodeInputException;
 use Agent1o1\Workflows\Exceptions\RunBudgetExceededException;

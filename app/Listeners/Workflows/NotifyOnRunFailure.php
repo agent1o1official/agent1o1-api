@@ -2,7 +2,7 @@
 
 namespace App\Listeners\Workflows;
 
-use Agent1o1\Workflows\Events\RunFailed;
+use Agent1o1\Toolbox\Runs\RunFailed;
 use App\Models\Runs\Run;
 use App\Notifications\Workspace\RunFailedNotification;
 use App\Services\Notifications\NotificationDispatcher;

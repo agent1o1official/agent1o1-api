@@ -10,13 +10,14 @@ use Agent1o1\Inference\Models\WorkspaceAiKeyPolicy;
 use Agent1o1\Inference\Models\WorkspaceModelPreference;
 use Agent1o1\Inference\Models\WorkspaceModelSettings;
 use Agent1o1\Toolbox\Credentials\ResolvesCredentials;
+use Agent1o1\Toolbox\Runs\Run as ToolboxRun;
+use Agent1o1\Toolbox\Support\AppModels;
 use Agent1o1\Workflows\Contracts\ResolvesSecrets;
 use Agent1o1\Workflows\Contracts\RunBudget;
 use Agent1o1\Workflows\Models\NodeRun as BaseNodeRun;
 use Agent1o1\Workflows\Models\Run as BaseRun;
 use Agent1o1\Workflows\Models\Workflow as BaseWorkflow;
 use Agent1o1\Workflows\Models\WorkflowVersion as BaseWorkflowVersion;
-use Agent1o1\Workflows\Workflows;
 use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\WorkspaceContext;
@@ -111,11 +112,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // The workflows package loads and creates the app's own models.
-        Workflows::useModel(BaseRun::class, Run::class);
-        Workflows::useModel(BaseNodeRun::class, NodeRun::class);
-        Workflows::useModel(BaseWorkflow::class, Workflow::class);
-        Workflows::useModel(BaseWorkflowVersion::class, WorkflowVersion::class);
+        // The packages load and create the app's own models.
+        AppModels::useModel(ToolboxRun::class, Run::class);
+        AppModels::useModel(BaseRun::class, Run::class);
+        AppModels::useModel(BaseNodeRun::class, NodeRun::class);
+        AppModels::useModel(BaseWorkflow::class, Workflow::class);
+        AppModels::useModel(BaseWorkflowVersion::class, WorkflowVersion::class);
 
         $this->app->bind(RunStarter::class, TargetRunStarter::class);
         $this->app->bind(ResolvesCredentials::class, ConnectorCredentialResolver::class);

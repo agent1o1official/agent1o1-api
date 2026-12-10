@@ -16,7 +16,7 @@ class SyncTriggersOnPublish
 
     public function handle(PublishingVersion $event): void
     {
-        // The app always works with its own workflow model: see `Workflows::useModel()`.
+        // The app always works with its own workflow model: see `AppModels::useModel()`.
         if (! $event->workflow instanceof Workflow) {
             return;
         }
