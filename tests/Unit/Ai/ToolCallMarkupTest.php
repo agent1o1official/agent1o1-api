@@ -1,6 +1,6 @@
 <?php
 
-use App\Ai\Support\ToolCallMarkup;
+use Agent1o1\Agents\Support\ToolCallMarkup;
 
 it('strips a complete tool-call block from a finished reply', function () {
     $text = "Done.\n<tool_call>ExportArtifact<arg_key>filename</arg_key><arg_value>a.docx</arg_value></tool_call>\nAll set.";

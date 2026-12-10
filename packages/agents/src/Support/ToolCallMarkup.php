@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Ai\Support;
+namespace Agent1o1\Agents\Support;
 
 /**
  * Removes tool-call markup that some models (GLM among them) write into their

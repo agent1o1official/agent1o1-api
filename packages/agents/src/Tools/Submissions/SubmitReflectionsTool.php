@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Ai\Tools\Submissions;
+namespace Agent1o1\Agents\Tools\Submissions;
 
 use Agent1o1\Agents\Enums\ReflectionType;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

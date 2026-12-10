@@ -2,8 +2,8 @@
 
 namespace App\Listeners\Workflows;
 
+use Agent1o1\Toolbox\Runs\RunStatusUpdated;
 use Agent1o1\Workflows\Events\NodeRunStatusUpdated;
-use Agent1o1\Workflows\Events\RunStatusUpdated;
 use App\Events\Runs\NodeRunStateChanged;
 use App\Events\Runs\RunStateChanged;
 use App\Models\Runs\NodeRun;

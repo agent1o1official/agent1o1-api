@@ -7,6 +7,7 @@ use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\Enums\AgentMessageRole;
 use Agent1o1\Agents\Runtime\PauseState;
 use Agent1o1\Agents\Runtime\StepLimit;
+use Agent1o1\Agents\Support\ToolCallMarkup;
 use Agent1o1\Inference\Access\SourcePreference;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use Agent1o1\Inference\Usage\ResponseUsage;
@@ -16,17 +17,15 @@ use Agent1o1\Toolbox\Runs\RunCancelled;
 use Agent1o1\Toolbox\Runs\RunCompleted;
 use Agent1o1\Toolbox\Runs\RunStateException;
 use Agent1o1\Toolbox\Runs\RunStatus;
+use Agent1o1\Toolbox\Runs\RunStatusUpdated;
 use App\Actions\Agents\CreateAgentSessionAction;
 use App\Actions\Artifacts\StoreArtifactAction;
 use App\Ai\Agents\Workspace\EmbeddedAgent;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Runtime\ContextBudget;
-use App\Ai\Support\ToolCallMarkup;
 use App\Events\Agents\AgentActionsPending;
 use App\Events\Agents\AgentActionsUpdated;
-use App\Events\Runs\RunStateChanged;
 use App\Exceptions\AgentTurnPausedException;
-use App\Exceptions\ModelNotOnPlanException;
 use App\Models\Agents\Agent as AgentModel;
 use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
@@ -48,6 +47,7 @@ use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Responses\AgentResponse;
 use Laravel\Ai\Responses\StreamedAgentResponse;
 use Laravel\Ai\Tools\ToolNameResolver;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -328,7 +328,7 @@ class AgentRunner
      *
      * @return array{0: string|array<string, string>|null, 1: ?string}
      *
-     * @throws ModelNotOnPlanException
+     * @throws RuntimeException when the workspace's plan does not include the agent's model
      */
     private function modelFor(AgentModel $agent, Run $run): array
     {
@@ -588,7 +588,7 @@ class AgentRunner
 
         $run->refresh();
 
-        RunStateChanged::dispatch(AppRun::of($run));
+        RunStatusUpdated::dispatch($run);
 
         return $this->orFail($run, fn (): Resumption => $this->prepareResumption(
             $this->sessionOf($run),
@@ -752,7 +752,7 @@ class AgentRunner
                 // saves through the model and broadcasts the final state.
                 $run->refresh();
 
-                RunStateChanged::dispatch(AppRun::of($run));
+                RunStatusUpdated::dispatch($run);
 
                 AgentAction::query()
                     ->where('run_id', $run->id)

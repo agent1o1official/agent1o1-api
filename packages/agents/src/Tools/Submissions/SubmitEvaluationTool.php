@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Ai\Tools\Submissions;
+namespace Agent1o1\Agents\Tools\Submissions;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Ai\Contracts\Tool;

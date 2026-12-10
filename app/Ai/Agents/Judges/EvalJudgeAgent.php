@@ -2,9 +2,9 @@
 
 namespace App\Ai\Agents\Judges;
 
+use Agent1o1\Agents\Tools\Submissions\SubmitVerdictTool;
 use Agent1o1\Inference\Prompts\Concerns\SubmitsStructuredOutput;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Ai\Tools\Submissions\SubmitVerdictTool;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;

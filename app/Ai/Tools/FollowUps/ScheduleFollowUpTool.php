@@ -3,12 +3,12 @@
 namespace App\Ai\Tools\FollowUps;
 
 use Agent1o1\Agents\Exceptions\PlanLimitReached;
+use Agent1o1\Inference\Contracts\RedactsSecrets;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use App\Ai\Tools\Concerns\GatesActions;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
 use App\Services\Agents\AgentFollowUps;
-use App\Services\Secrets\PlatformSecrets;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Ai\Contracts\Approvable;
@@ -105,7 +105,7 @@ class ScheduleFollowUpTool implements Approvable, Tool
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
         } catch (PlanLimitReached $e) {
             return json_encode([
-                'error' => 'The follow-up was not scheduled: '.app(PlatformSecrets::class)->redact($e->getMessage()),
+                'error' => 'The follow-up was not scheduled: '.app(RedactsSecrets::class)->redact($e->getMessage()),
                 'note' => 'Tell the user their plan has no room for another active trigger.',
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '{}';
         }
