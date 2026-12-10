@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Contracts\Triggers;
+namespace Agent1o1\Toolbox\Triggers\Contracts;
 
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;

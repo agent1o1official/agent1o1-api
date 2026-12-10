@@ -2,8 +2,8 @@
 
 namespace App\Services\Triggers\Push;
 
-use App\Contracts\Triggers\ProviderIngress;
-use App\Models\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Contracts\ProviderIngress;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 

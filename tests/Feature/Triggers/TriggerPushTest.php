@@ -1,8 +1,8 @@
 <?php
 
 use Agent1o1\Toolbox\Runs\TriggerType;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\ProviderEventStatus;
-use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\SyncTriggerSubscription;

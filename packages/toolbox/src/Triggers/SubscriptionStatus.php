@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Enums\Triggers;
+namespace Agent1o1\Toolbox\Triggers;
 
 /**
  * Where a trigger's provider subscription is in its life.

@@ -2,6 +2,8 @@
 
 namespace App\Services\Connectors;
 
+use Agent1o1\Toolbox\Credentials\AccessTokens;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential as BaseConnectorCredential;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use App\Models\Connectors\ConnectorCredential;
 use Illuminate\Support\Facades\Cache;
@@ -14,7 +16,7 @@ use Throwable;
  * that rotate refresh tokens (Microsoft) invalidate the old one: two
  * workers refreshing at once would leave the connection broken.
  */
-class ConnectorTokens
+class ConnectorTokens implements AccessTokens
 {
     /**
      * Refresh this long before expiry, so a token never runs out mid-request.
@@ -33,8 +35,10 @@ class ConnectorTokens
      *
      * @throws ConnectorException when the connection has expired and can't be renewed
      */
-    public function accessToken(ConnectorCredential $credential, bool $markUsed = true): string
+    public function accessToken(BaseConnectorCredential $credential, bool $markUsed = true): string
     {
+        $credential = ConnectorCredential::of($credential);
+
         if ($this->expiresSoon($credential)) {
             $credential = $this->refresh($credential);
         }

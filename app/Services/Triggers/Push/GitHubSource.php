@@ -3,8 +3,8 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Integrations\GitHub\GitHubClient;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * Issues, pull requests, commits, releases, stars, forks, branches, comments

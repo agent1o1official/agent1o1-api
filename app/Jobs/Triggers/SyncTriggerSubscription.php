@@ -4,10 +4,10 @@ namespace App\Jobs\Triggers;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Runs\TriggerType;
-use App\Contracts\Triggers\PushTriggerSource;
-use App\Contracts\Triggers\WatchedTriggerSource;
-use App\Enums\Triggers\SubscriptionStatus;
-use App\Exceptions\WatchRefusedException;
+use Agent1o1\Toolbox\Triggers\Contracts\PushTriggerSource;
+use Agent1o1\Toolbox\Triggers\Contracts\WatchedTriggerSource;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\WatchRefusedException;
 use App\Models\Triggers\Trigger;
 use App\Models\Triggers\TriggerSubscription;
 use App\Services\Triggers\Push\PushSources;

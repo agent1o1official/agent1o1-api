@@ -3,8 +3,8 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Nodes\Discovery\NodeManifest;
-use App\Contracts\Triggers\ProviderIngress;
-use App\Contracts\Triggers\PushTriggerSource;
+use Agent1o1\Toolbox\Triggers\Contracts\ProviderIngress;
+use Agent1o1\Toolbox\Triggers\Contracts\PushTriggerSource;
 use App\Models\Triggers\Trigger;
 use Illuminate\Contracts\Container\Container;
 

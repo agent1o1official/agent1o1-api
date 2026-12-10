@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerEventStatus;
 use App\Jobs\Triggers\FireTriggerEvent;
 use App\Jobs\Triggers\PollTrigger;

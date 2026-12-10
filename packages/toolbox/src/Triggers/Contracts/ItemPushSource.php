@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Contracts\Triggers;
+namespace Agent1o1\Toolbox\Triggers\Contracts;
 
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * A push source whose events carry the item that starts the trigger.

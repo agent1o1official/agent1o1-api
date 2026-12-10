@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Webhooks;
 
-use App\Contracts\Triggers\RepliesToDelivery;
+use Agent1o1\Toolbox\Triggers\Contracts\RepliesToDelivery;
 use App\Http\Controllers\Controller;
 use App\Jobs\Triggers\RouteProviderEvent;
 use App\Models\Triggers\ProviderEvent;

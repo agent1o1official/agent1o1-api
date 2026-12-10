@@ -2,18 +2,12 @@
 
 namespace App\Models\Connectors;
 
-use Agent1o1\Toolbox\Credentials\Concerns\HasScopedVisibility;
-use Agent1o1\Toolbox\Credentials\ConnectorCredentialScope;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential as BaseConnectorCredential;
 use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Connectors\ConnectorCredentialFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * A workspace's stored secret for a `Connector`: an OAuth token pair or a
@@ -28,35 +22,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * default-account resolution: see `HasScopedVisibility` and
  * `Nodes\Integrations\Concerns\ResolvesConnectorCredential`.
  */
-#[Fillable(['workspace_id', 'connector_id', 'created_by', 'scope', 'is_default', 'name', 'account_label', 'data', 'last_used_at', 'expires_at'])]
-#[Hidden(['data'])]
-class ConnectorCredential extends Model
+class ConnectorCredential extends BaseConnectorCredential
 {
     /** @use HasFactory<ConnectorCredentialFactory> */
-    use HasFactory, HasScopedVisibility, HasUuids, SoftDeletes;
+    use HasFactory;
 
     /**
-     * @var array<string, mixed>
+     * The app's ConnectorCredential for one the toolbox hands over.
      */
-    protected $attributes = [
-        'scope' => 'team',
-        'is_default' => false,
-    ];
-
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    public static function of(BaseConnectorCredential $connectorCredential): self
     {
-        return [
-            'scope' => ConnectorCredentialScope::class,
-            'is_default' => 'boolean',
-            'data' => 'encrypted:array',
-            'last_used_at' => 'datetime',
-            'last_tested_at' => 'datetime',
-            'last_test_ok' => 'boolean',
-            'expires_at' => 'datetime',
-        ];
+        return $connectorCredential instanceof self ? $connectorCredential : self::query()->findOrFail($connectorCredential->getKey());
     }
 
     /**
@@ -112,10 +88,5 @@ class ConnectorCredential extends Model
     public function isUsable(): bool
     {
         return ! $this->isExpired() || $this->canRefresh();
-    }
-
-    protected function defaultGroupColumn(): string
-    {
-        return 'connector_id';
     }
 }

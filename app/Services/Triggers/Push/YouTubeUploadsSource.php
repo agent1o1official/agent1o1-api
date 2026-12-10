@@ -3,8 +3,8 @@
 namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Integrations\YouTube\YouTubeHubClient;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * "New video" on a YouTube channel through YouTube's WebSub feed: the hub calls

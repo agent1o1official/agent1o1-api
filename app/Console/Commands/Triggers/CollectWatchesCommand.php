@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Triggers;
 
-use App\Contracts\Triggers\WatchedTriggerSource;
+use Agent1o1\Toolbox\Triggers\Contracts\WatchedTriggerSource;
 use App\Models\Triggers\ProviderWatch;
 use App\Services\Triggers\Push\PushSources;
 use App\Services\Triggers\Push\WatchManager;

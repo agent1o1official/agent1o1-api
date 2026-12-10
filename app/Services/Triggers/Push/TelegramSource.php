@@ -2,17 +2,17 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\AccessTokens;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Integrations\Telegram\TelegramClient;
 use Agent1o1\Toolbox\Integrations\Telegram\TelegramUpdate;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Contracts\Triggers\ItemPushSource;
-use App\Exceptions\WatchRefusedException;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
-use App\Services\Connectors\ConnectorTokens;
+use Agent1o1\Toolbox\Triggers\Contracts\ItemPushSource;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\WatchRefusedException;
 use Illuminate\Http\Client\ConnectionException;
 use RuntimeException;
 use Throwable;
@@ -41,7 +41,7 @@ class TelegramSource extends AbstractWatchedSource implements ItemPushSource
     private const int MAX_CONNECTIONS = 40;
 
     public function __construct(
-        ConnectorTokens $tokens,
+        AccessTokens $tokens,
         private readonly NodeRegistry $registry,
     ) {
         parent::__construct($tokens);

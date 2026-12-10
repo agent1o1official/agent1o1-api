@@ -2,13 +2,13 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\Stripe\StripeClient;
 use Agent1o1\Toolbox\Integrations\Stripe\StripeListEventsNode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Exceptions\WatchRefusedException;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\WatchRefusedException;
 use Illuminate\Http\Client\RequestException;
 
 /**

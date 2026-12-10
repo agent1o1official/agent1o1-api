@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Contracts\Triggers;
+namespace Agent1o1\Toolbox\Triggers\Contracts;
 
 use Agent1o1\Toolbox\Integrations\ConnectorException;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * A provider whose changes can start a trigger the moment they happen, instead

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Contracts\Triggers;
+namespace Agent1o1\Toolbox\Triggers\Contracts;
 
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * An item push source that, for some triggers, only uses an event as a sign

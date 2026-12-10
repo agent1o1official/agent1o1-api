@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Contracts\Triggers;
+namespace Agent1o1\Toolbox\Triggers\Contracts;
 
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * A watched source whose one shared watch covers what its triggers ask for (the

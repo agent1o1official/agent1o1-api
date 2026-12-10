@@ -2,7 +2,7 @@
 
 namespace App\Models\Triggers;
 
-use App\Enums\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Models\Workspaces\Workspace;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;

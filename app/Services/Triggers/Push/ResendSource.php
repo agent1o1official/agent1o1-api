@@ -2,10 +2,10 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\Resend\ResendClient;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * Resend triggers through its webhooks.

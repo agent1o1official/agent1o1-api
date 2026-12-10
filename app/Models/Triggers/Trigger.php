@@ -4,8 +4,9 @@ namespace App\Models\Triggers;
 
 use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\Trigger as BaseTrigger;
 use Agent1o1\Workflows\Schedule;
-use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Jobs\Triggers\SyncTriggerSubscription;
 use App\Models\User;
@@ -16,9 +17,6 @@ use App\Services\Notifications\NotificationDispatcher;
 use App\Services\Triggers\Push\PushSources;
 use Carbon\CarbonInterface;
 use Database\Factories\Triggers\TriggerFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,26 +39,18 @@ use Illuminate\Support\Str;
  * a row, or a storm of events in a minute, switch it off and tell its owners
  * (recordFailure(), recordSkip(), recordStorm()).
  */
-#[Fillable([
-    'workspace_id', 'target_type', 'target_id', 'type', 'preset_id', 'config',
-    'is_active', 'credential_id', 'created_by',
-])]
-#[Hidden(['signing_secret'])]
-class Trigger extends Model
+class Trigger extends BaseTrigger
 {
     /** @use HasFactory<TriggerFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory;
 
     /**
-     * Defaults for a new trigger: on, with clean failure and skip streaks.
-     *
-     * @var array<string, mixed>
+     * The app's Trigger for one the toolbox hands over.
      */
-    protected $attributes = [
-        'is_active' => true,
-        'consecutive_failure_count' => 0,
-        'consecutive_skip_count' => 0,
-    ];
+    public static function of(BaseTrigger $trigger): self
+    {
+        return $trigger instanceof self ? $trigger : self::query()->findOrFail($trigger->getKey());
+    }
 
     /**
      * Keep a schedule trigger's `next_run_at` current.
@@ -132,27 +122,6 @@ class Trigger extends Model
     public function isOneTimeSchedule(): bool
     {
         return $this->type === TriggerType::Schedule && filled($this->config['run_once_at'] ?? null);
-    }
-
-    /**
-     * The attribute casts.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'type' => TriggerType::class,
-            'config' => 'array',
-            'signing_secret' => 'encrypted',
-            'is_active' => 'boolean',
-            'poll_cursor' => 'array',
-            'consecutive_failure_count' => 'integer',
-            'last_run_at' => 'datetime',
-            'next_run_at' => 'datetime',
-            'next_poll_at' => 'datetime',
-            'consecutive_skip_count' => 'integer',
-        ];
     }
 
     /**

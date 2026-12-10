@@ -2,16 +2,16 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\AccessTokens;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Integrations\Twilio\TwilioClient;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Contracts\Triggers\ItemPushSource;
-use App\Exceptions\WatchRefusedException;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
-use App\Services\Connectors\ConnectorTokens;
+use Agent1o1\Toolbox\Triggers\Contracts\ItemPushSource;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\WatchRefusedException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Arr;
 use RuntimeException;
@@ -41,7 +41,7 @@ class TwilioSource extends AbstractWatchedSource implements ItemPushSource
     private const string DEMO_URL = 'https://demo.twilio.com/welcome/sms/reply';
 
     public function __construct(
-        ConnectorTokens $tokens,
+        AccessTokens $tokens,
         private readonly NodeRegistry $registry,
     ) {
         parent::__construct($tokens);

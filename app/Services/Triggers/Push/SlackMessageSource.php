@@ -2,16 +2,16 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\AccessTokens;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
 use Agent1o1\Toolbox\Integrations\Slack\SlackClient;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
-use App\Contracts\Triggers\ItemPushSource;
-use App\Contracts\Triggers\PollsOnEvent;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
-use App\Services\Connectors\ConnectorTokens;
+use Agent1o1\Toolbox\Triggers\Contracts\ItemPushSource;
+use Agent1o1\Toolbox\Triggers\Contracts\PollsOnEvent;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * "New message in a Slack channel" over the Events API.
@@ -55,7 +55,7 @@ class SlackMessageSource implements ItemPushSource, PollsOnEvent
 
     public function __construct(
         private readonly NodeRegistry $registry,
-        private readonly ConnectorTokens $tokens,
+        private readonly AccessTokens $tokens,
     ) {}
 
     /**

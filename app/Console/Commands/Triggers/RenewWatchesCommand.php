@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Triggers;
 
-use App\Enums\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Jobs\Triggers\RenewProviderWatch;
 use App\Models\Triggers\ProviderWatch;
 use Illuminate\Console\Command;

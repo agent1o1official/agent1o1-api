@@ -4,8 +4,8 @@ namespace App\Services\Triggers\Push;
 
 use Agent1o1\Toolbox\Http\ApiClient;
 use Agent1o1\Toolbox\Integrations\GoogleCalendar\GoogleCalendarClient;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 
 /**
  * Events in a Google Calendar through a channel on the calendar, shared by

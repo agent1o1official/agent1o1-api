@@ -5,7 +5,7 @@ namespace App\Services\Triggers;
 use Agent1o1\Toolbox\Nodes\Contracts\NeedsPushDelivery;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\TriggerType;
-use App\Enums\Triggers\SubscriptionStatus;
+use Agent1o1\Toolbox\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\Trigger;

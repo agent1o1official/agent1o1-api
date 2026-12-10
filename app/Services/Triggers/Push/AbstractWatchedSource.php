@@ -2,12 +2,12 @@
 
 namespace App\Services\Triggers\Push;
 
+use Agent1o1\Toolbox\Credentials\AccessTokens;
+use Agent1o1\Toolbox\Credentials\ConnectorCredential;
 use Agent1o1\Toolbox\Integrations\ConnectorException;
-use App\Contracts\Triggers\WatchedTriggerSource;
-use App\Models\Connectors\ConnectorCredential;
-use App\Models\Triggers\ProviderWatch;
-use App\Models\Triggers\Trigger;
-use App\Services\Connectors\ConnectorTokens;
+use Agent1o1\Toolbox\Triggers\Contracts\WatchedTriggerSource;
+use Agent1o1\Toolbox\Triggers\ProviderWatch;
+use Agent1o1\Toolbox\Triggers\Trigger;
 use Illuminate\Http\Client\Response;
 
 /**
@@ -17,7 +17,7 @@ use Illuminate\Http\Client\Response;
  */
 abstract class AbstractWatchedSource implements WatchedTriggerSource
 {
-    public function __construct(protected readonly ConnectorTokens $tokens) {}
+    public function __construct(protected readonly AccessTokens $tokens) {}
 
     /**
      * The reader node types this source can watch for.
