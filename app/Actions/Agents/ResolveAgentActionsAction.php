@@ -7,7 +7,7 @@ use Agent1o1\Agents\Enums\AgentActionStatus;
 use Agent1o1\Agents\UserQuestions;
 use App\Authorization\WorkspaceContext;
 use App\Enums\Workspaces\Permission;
-use App\Events\Agents\AgentActionsChanged;
+use App\Events\Agents\AgentActionsUpdated;
 use App\Models\Agents\AgentAction;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionApprovers;
@@ -89,7 +89,7 @@ class ResolveAgentActionsAction
 
         $decided->unique('agent_session_id')->each(function (AgentAction $action): void {
             if ($action->session !== null) {
-                event(new AgentActionsChanged($action->session, $action->run));
+                event(new AgentActionsUpdated($action->session, $action->run));
             }
         });
 

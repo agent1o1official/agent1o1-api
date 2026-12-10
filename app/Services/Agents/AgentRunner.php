@@ -22,8 +22,8 @@ use App\Ai\Agents\Workspace\EmbeddedAgent;
 use App\Ai\Agents\Workspace\WorkspaceAgent;
 use App\Ai\Runtime\ContextBudget;
 use App\Ai\Support\ToolCallMarkup;
-use App\Events\Agents\AgentActionsChanged;
-use App\Events\Agents\AgentActionsRequested;
+use App\Events\Agents\AgentActionsPending;
+use App\Events\Agents\AgentActionsUpdated;
 use App\Events\Runs\RunStateChanged;
 use App\Exceptions\AgentTurnPausedException;
 use App\Exceptions\ModelNotOnPlanException;
@@ -531,7 +531,7 @@ class AgentRunner
 
         $session->forceFill(['last_activity_at' => now()])->save();
 
-        event(new AgentActionsRequested($session, $run, $actions));
+        event(new AgentActionsPending($session, $run, $actions));
 
         $this->subagentTasks->awaitApproval($session);
 
@@ -678,7 +678,7 @@ class AgentRunner
             return $this->pauseTurn($turn->session, $turn->run, $message, $response);
         }
 
-        event(new AgentActionsChanged($turn->session, $turn->run));
+        event(new AgentActionsUpdated($turn->session, $turn->run));
 
         return $this->completeTurn($turn->session, $turn->run, $message);
     }
@@ -773,7 +773,7 @@ class AgentRunner
                 $message = AgentMessage::query()->find($run->output['message_id'] ?? null);
                 $message?->forceFill(['paused_state' => null, 'tool_results' => $this->withCancelledResults($message)])->save();
 
-                event(new AgentActionsChanged($session, $run));
+                event(new AgentActionsUpdated($session, $run));
 
                 if ($message !== null) {
                     $this->completeTurn($session, $run, $message);
@@ -1029,7 +1029,7 @@ class AgentRunner
             $this->pauseInConversation($session, $run, $message, $response);
         }
 
-        event(new AgentActionsChanged($session, $run));
+        event(new AgentActionsUpdated($session, $run));
 
         return $this->conversationResult($session, $run, $message);
     }
@@ -1041,7 +1041,7 @@ class AgentRunner
     {
         $actions = $this->parkOnPendingActions($session, $run, $assistantMessage, $response);
 
-        event(new AgentActionsRequested($session, $run, $actions));
+        event(new AgentActionsPending($session, $run, $actions));
 
         throw new AgentTurnPausedException($session, $assistantMessage);
     }

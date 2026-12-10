@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Listeners\Agents;
+
+use App\Events\Agents\AgentActionsChanged;
+use App\Events\Agents\AgentActionsPending;
+use App\Events\Agents\AgentActionsRequested;
+use App\Events\Agents\AgentActionsUpdated;
+use App\Models\Runs\Run;
+
+/**
+ * Turns the agent engine's action events into the app's live updates (and
+ * the approvers' notification, which listens to `AgentActionsRequested`).
+ */
+class BroadcastAgentActions
+{
+    public function handleAgentActionsPending(AgentActionsPending $event): void
+    {
+        event(new AgentActionsRequested($event->session, Run::of($event->run), $event->actions));
+    }
+
+    public function handleAgentActionsUpdated(AgentActionsUpdated $event): void
+    {
+        event(new AgentActionsChanged($event->session, $event->run === null ? null : Run::of($event->run)));
+    }
+}
