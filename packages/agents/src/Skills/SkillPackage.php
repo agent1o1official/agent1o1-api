@@ -10,7 +10,7 @@ final readonly class SkillPackage
     /**
      * @param  string  $path  the folder, from the repository root ('' for the root itself)
      * @param  list<array{title: string, content: string}>  $references
-     * @param  list<array{name: string, description: null, language: string, code: string}>  $scripts
+     * @param  list<array{name: string, description: string|null, language: string, code: string}>  $scripts
      */
     public function __construct(
         public string $path,

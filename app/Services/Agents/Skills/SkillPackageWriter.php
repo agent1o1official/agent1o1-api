@@ -19,8 +19,8 @@ class SkillPackageWriter
             $skill->name,
             $skill->description,
             $skill->instructions,
-            $skill->references->map(fn (SkillReference $reference): array => $reference->only(['title', 'content']))->all(),
-            $skill->scripts->map(fn (SkillScript $script): array => $script->only(['name', 'description', 'language', 'code']))->all(),
+            $skill->references->map(fn (SkillReference $reference): array => $reference->only(['title', 'content']))->values()->all(),
+            $skill->scripts->map(fn (SkillScript $script): array => $script->only(['name', 'description', 'language', 'code']))->values()->all(),
         );
     }
 

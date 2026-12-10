@@ -83,7 +83,7 @@ class AssistantTrigger extends Model
             AssistantTriggerType::Schedule => Carbon::instance(
                 (new CronExpression((string) $this->cron))->getNextRunDate($after->copy()->tz($this->timezone)->toDateTime(), 0, false, $this->timezone),
             )->utc(),
-            AssistantTriggerType::Once => $this->run_at,
+            AssistantTriggerType::Once => $this->run_at !== null ? Carbon::instance($this->run_at) : null,
             AssistantTriggerType::Webhook => null,
         };
     }

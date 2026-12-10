@@ -27,7 +27,7 @@ class SuperAdminPackService
      * The packs as an admin sees them: the table once it has rows, else the
      * config fallback (flagged, and not editable until imported).
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     public function all(): Collection
     {

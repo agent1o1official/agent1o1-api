@@ -79,7 +79,7 @@ class CustomerTimeline
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function runs(Model $subject, ?CarbonInterface $before, int $limit): Collection
     {
@@ -102,7 +102,7 @@ class CustomerTimeline
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function credits(Model $subject, ?CarbonInterface $before, int $limit): Collection
     {
@@ -121,7 +121,7 @@ class CustomerTimeline
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function planGrants(Model $subject, ?CarbonInterface $before, int $limit): Collection
     {
@@ -141,7 +141,7 @@ class CustomerTimeline
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function adminActions(Model $subject, ?CarbonInterface $before, int $limit): Collection
     {

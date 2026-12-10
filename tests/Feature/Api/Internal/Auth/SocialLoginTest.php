@@ -8,8 +8,8 @@ use App\Services\Auth\AuthService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Laravel\Socialite\Two\User as SocialiteUser;
 
 function fakeSocialiteUser(string $id, string $email, string $name = 'Jane Doe'): SocialiteUser
@@ -25,7 +25,7 @@ function fakeSocialiteUser(string $id, string $email, string $name = 'Jane Doe')
 
 function fakeSocialiteDriver(SocialiteUser $socialUser): void
 {
-    $provider = Mockery::mock(Provider::class);
+    $provider = Mockery::mock(AbstractProvider::class);
     $provider->shouldReceive('stateless')->andReturnSelf();
     $provider->shouldReceive('user')->andReturn($socialUser);
 
@@ -33,7 +33,7 @@ function fakeSocialiteDriver(SocialiteUser $socialUser): void
 }
 
 it('hands back the provider authorization url', function () {
-    $provider = Mockery::mock(Provider::class);
+    $provider = Mockery::mock(AbstractProvider::class);
     $provider->shouldReceive('stateless')->andReturnSelf();
     $provider->shouldReceive('redirect')->andReturn(redirect('https://accounts.google.com/o/oauth2/auth?x=1'));
 
@@ -131,7 +131,7 @@ it('accepts the callback over POST for popup flows', function () {
 });
 
 it('sends the user back with an error when the provider handshake fails', function () {
-    $provider = Mockery::mock(Provider::class);
+    $provider = Mockery::mock(AbstractProvider::class);
     $provider->shouldReceive('stateless')->andReturnSelf();
     $provider->shouldReceive('user')->andThrow(new RuntimeException('invalid state'));
 

@@ -28,7 +28,7 @@ class ProviderCallsCard extends Card
     }
 
     /**
-     * @return Collection<int, object>
+     * @return Collection<int, covariant object>
      */
     private function providers(): Collection
     {

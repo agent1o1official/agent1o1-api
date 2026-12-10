@@ -76,7 +76,7 @@ class NotificationDelivery extends Model
     }
 
     /**
-     * @return Builder<self>
+     * @return Builder<static>
      */
     public function prunable(): Builder
     {

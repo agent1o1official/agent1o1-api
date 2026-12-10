@@ -8,7 +8,7 @@ use Agent1o1\Inference\ModelPrices;
 use Agent1o1\Inference\Models\AiEndpoint;
 use Agent1o1\Inference\Models\ModelPrice;
 use Agent1o1\Inference\Models\ModelRoute;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * One route as an operator reads it: what serves it, whether the platform can
@@ -67,7 +67,7 @@ class ModelRouteDescriber
     }
 
     /**
-     * @return array{input_per_mtok: float, output_per_mtok: float, cache_read_per_mtok: ?float, cache_write_per_mtok: ?float, source: string, checked_at: ?Carbon, in_table: bool}|null
+     * @return array{input_per_mtok: float, output_per_mtok: float, cache_read_per_mtok: ?float, cache_write_per_mtok: ?float, source: string, checked_at: ?CarbonInterface, in_table: bool}|null
      */
     private function price(string $provider, string $model): ?array
     {

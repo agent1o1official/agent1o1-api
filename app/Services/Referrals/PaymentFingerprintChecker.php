@@ -47,7 +47,7 @@ class PaymentFingerprintChecker
     }
 
     /**
-     * @return Collection<int, string>
+     * @return Collection<int, covariant string>
      */
     protected function fingerprints(Workspace $workspace): Collection
     {

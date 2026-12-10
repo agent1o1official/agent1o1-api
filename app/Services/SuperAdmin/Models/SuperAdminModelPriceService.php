@@ -109,7 +109,7 @@ class SuperAdminModelPriceService
             'long_input_per_mtok' => $price->long_input_per_mtok,
             'long_output_per_mtok' => $price->long_output_per_mtok,
             'source' => $price->source->value,
-            'status' => $price->status?->value,
+            'status' => $price->status->value,
         ];
     }
 }

@@ -144,8 +144,11 @@ class TriggerNodeSync
             return null;
         }
 
-        /** @var SupportsTriggerMode $reader */
         $reader = $this->registry->resolve((string) $node['type']);
+
+        if (! $reader instanceof SupportsTriggerMode) {
+            return null;
+        }
 
         return [
             'type' => TriggerType::Polling,

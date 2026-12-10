@@ -10,7 +10,7 @@ use App\Enums\Referrals\ReferralRecipient;
 use App\Models\Billing\PlanGrant;
 use App\Models\Referrals\ReferralReward;
 use App\Models\Workspaces\Workspace;
-use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 /**
  * Free plan time, held as one referral `PlanGrant` per workspace and plan:
@@ -101,7 +101,7 @@ class PlanTimeRewardHandler implements RewardHandler
         $grant->update(['expires_at' => $expiresAt]);
     }
 
-    private function cappedDays(ReferralReward $reward, Carbon $currentEnd): int
+    private function cappedDays(ReferralReward $reward, CarbonInterface $currentEnd): int
     {
         $days = (int) $reward->duration_days;
         $cap = $reward->recipient_role === ReferralRecipient::Referrer

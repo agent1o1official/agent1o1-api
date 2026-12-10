@@ -56,7 +56,7 @@ class BroadcastCampaignResource extends JsonResource
             'skipped_count' => $this->skipped_count,
             'progress' => $this->recipient_count > 0 ? round($finished / $this->recipient_count * 100, 1) : 0.0,
             'failure_reason' => $this->failure_reason,
-            $this->mergeWhen($this->includeEngagement, fn (): array => $this->engagement()),
+            ...($this->includeEngagement ? $this->engagement() : []),
             'created_by' => $this->created_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

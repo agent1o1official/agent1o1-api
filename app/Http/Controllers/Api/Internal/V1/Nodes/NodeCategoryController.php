@@ -85,8 +85,8 @@ class NodeCategoryController extends Controller
      * a Triggers section: the dedicated trigger nodes, then each
      * app's reader that can act as one (also still listed under its app).
      *
-     * @param  Collection<int, array<string, mixed>>  $nodes
-     * @return Collection<int, array<string, mixed>>
+     * @param  Collection<int, covariant array<string, mixed>>  $nodes
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function nodesFor(NodeCategory $category, Collection $nodes): Collection
     {

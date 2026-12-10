@@ -38,7 +38,7 @@ class AiActivityCard extends Card
     }
 
     /**
-     * @return Collection<int, object>
+     * @return Collection<int, covariant object>
      */
     private function models(): Collection
     {
@@ -62,7 +62,7 @@ class AiActivityCard extends Card
     }
 
     /**
-     * @return Collection<int, object>
+     * @return Collection<int, covariant object>
      */
     private function tools(): Collection
     {

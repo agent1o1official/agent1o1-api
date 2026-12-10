@@ -105,7 +105,7 @@ class OperationsBoard
      *
      * @param  Collection<int, OperationsTask>  $tasks
      * @param  Collection<string, TaskPeriod>  $periods
-     * @return Collection<string, Collection<int, OperationsTaskEntry>>
+     * @return Collection<array-key, covariant Collection<int, OperationsTaskEntry>>
      */
     private function entriesFor(Collection $tasks, Collection $periods): Collection
     {

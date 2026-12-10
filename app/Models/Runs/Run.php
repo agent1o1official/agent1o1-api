@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 /**
  * A run as the app knows it: the workspace and member it belongs to, its
@@ -91,14 +92,14 @@ class Run extends BaseRun
     public static function withOwnerNames(): array
     {
         // A run outlives its agent, and history should still name it.
-        $agent = ['agent' => fn (BelongsTo $agent) => $agent->withTrashed()];
+        $agent = ['agent' => fn (BelongsTo $agent) => $agent->withoutGlobalScope(SoftDeletingScope::class)];
 
         return ['runnable' => fn (MorphTo $morph) => $morph->morphWith([
             AgentSession::class => $agent,
             ReflectionRun::class => $agent,
             AgentSessionEvaluation::class => $agent,
-            AgentEvalRun::class => ['suite.agent' => fn (BelongsTo $agent) => $agent->withTrashed()],
-        ]), 'workflow' => fn (BelongsTo $workflow) => $workflow->withTrashed()->select(['id', 'name'])];
+            AgentEvalRun::class => ['suite.agent' => fn (BelongsTo $agent) => $agent->withoutGlobalScope(SoftDeletingScope::class)],
+        ]), 'workflow' => fn (BelongsTo $workflow) => $workflow->withoutGlobalScope(SoftDeletingScope::class)->select(['id', 'name'])];
     }
 
     /**

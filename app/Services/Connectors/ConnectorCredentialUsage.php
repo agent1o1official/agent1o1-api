@@ -121,7 +121,7 @@ class ConnectorCredentialUsage
      *
      * @template TKey of string
      *
-     * @param  Collection<int, WorkflowNode|AgentToolBinding>  $rows
+     * @param  Collection<int, covariant WorkflowNode|AgentToolBinding>  $rows
      * @param  callable(Collection<int, string>): Collection<string, string>  $names
      * @param  TKey  $countKey
      * @return array<int, array<string, mixed>>

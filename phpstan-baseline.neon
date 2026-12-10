@@ -7,18 +7,6 @@ parameters:
 			path: app/Actions/Agents/DuplicateAgentAction.php
 
 		-
-			message: '#^Method App\\Ai\\Observability\\AiActivityCard\:\:models\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, cache_hit_rate\: float\|null, failovers\: int, credit_delta\: int\}&stdClass\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Ai/Observability/AiActivityCard.php
-
-		-
-			message: '#^Method App\\Ai\\Observability\\AiActivityCard\:\:tools\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, failures\: int\}&stdClass\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Ai/Observability/AiActivityCard.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 2
@@ -55,12 +43,6 @@ parameters:
 			path: app/Http/Controllers/Api/Internal/V1/Agents/AgentWorkflowToolController.php
 
 		-
-			message: '#^Call to an undefined method Laravel\\Socialite\\Contracts\\Provider\:\:stateless\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/Api/Internal/V1/Auth/AuthController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Agents\\DocumentEmbedding\:\:\$chunks_count\.$#'
 			identifier: property.notFound
 			count: 1
@@ -95,12 +77,6 @@ parameters:
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Http/Controllers/Api/Internal/V1/KnowledgeBase/KnowledgeSourceController.php
-
-		-
-			message: '#^Parameter \#2 \$nodes of method App\\Http\\Controllers\\Api\\Internal\\V1\\Nodes\\NodeCategoryController\:\:nodesFor\(\) expects Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>, Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, \.\.\.\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/Api/Internal/V1/Nodes/NodeCategoryController.php
 
 		-
 			message: '#^Parameter \#2 \$callback of method Illuminate\\Support\\Collection\<int,array\<string, array\<string, mixed\>\|bool\|string\|null\>\>\:\:when\(\) expects \(callable\(Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\>, array\|string\)\: Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\>\)\|null, Closure\(mixed\)\: Illuminate\\Support\\Collection\<int, array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, requires_connector\: bool, node_kind\: string, supports_trigger\: bool, listed\: bool, is_custom\: bool\}\> given\.$#'
@@ -145,12 +121,6 @@ parameters:
 			path: app/Http/Resources/Api/Internal/V1/Workspaces/WorkspaceResource.php
 
 		-
-			message: '#^Method App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Broadcasts\\BroadcastCampaignResource\:\:toArray\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Http/Resources/Api/SuperAdmin/V1/Broadcasts/BroadcastCampaignResource.php
-
-		-
 			message: '#^Access to an undefined property App\\Http\\Resources\\Api\\SuperAdmin\\V1\\Users\\SuperAdminUserResource\:\:\$account_tags\.$#'
 			identifier: property.notFound
 			count: 1
@@ -169,46 +139,10 @@ parameters:
 			path: app/Http/Resources/Api/SuperAdmin/V1/Workspaces/SuperAdminWorkspaceResource.php
 
 		-
-			message: '#^Method App\\Integrations\\Observability\\ProviderCallsCard\:\:providers\(\) should return Illuminate\\Support\\Collection\<int, object\> but returns Illuminate\\Support\\Collection\<int, object\{key\: mixed, count\: int, avg\: int, max\: int, failures\: int, rate_limited\: int, unreachable\: int\}&stdClass\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Integrations/Observability/ProviderCallsCard.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,mixed\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: app/Integrations/Observability/ProviderCallsCard.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Contracts\\Auth\\MustVerifyEmail\:\:getKey\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Listeners/Referrals/AdvanceReferralOnEmailVerified.php
-
-		-
-			message: '#^Method App\\Models\\Assistant\\AssistantTrigger\:\:nextRunAfter\(\) should return Illuminate\\Support\\Carbon\|null but returns Carbon\\Carbon\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Assistant/AssistantTrigger.php
-
-		-
-			message: '#^Method App\\Models\\Notifications\\InboxNotification\:\:prunable\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Notifications\\InboxNotification\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Notifications\\InboxNotification\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Notifications/InboxNotification.php
-
-		-
-			message: '#^Method App\\Models\\Notifications\\NotificationDelivery\:\:prunable\(\) should return Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Notifications\\NotificationDelivery\> but returns Illuminate\\Database\\Eloquent\\Builder\<static\(App\\Models\\Notifications\\NotificationDelivery\)\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/Notifications/NotificationDelivery.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\BelongsTo\:\:withTrashed\(\)\.$#'
-			identifier: method.notFound
-			count: 3
-			path: app/Models/Runs/Run.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Workspaces\\Workspace\:\:\$other_members_count\.$#'
@@ -235,22 +169,10 @@ parameters:
 			path: app/Services/Agents/Knowledge/KnowledgeSourceOptions.php
 
 		-
-			message: '#^Parameter \#6 \$scripts of class Agent1o1\\Agents\\Skills\\SkillPackage constructor expects list\<array\{name\: string, description\: null, language\: string, code\: string\}\>, array\<int, array\{name\: string, description\: string\|null, language\: string, code\: string\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Agents/Skills/SkillPackageWriter.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Workflows\\Workflow\:\:\$pivot\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Agents/Tools/ConnectedTools.php
-
-		-
-			message: '#^Method App\\Services\\Ai\\Operations\\ModelRouteDescriber\:\:price\(\) should return array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: string, checked_at\: Illuminate\\Support\\Carbon\|null, in_table\: bool\}\|null but returns array\{input_per_mtok\: float, output_per_mtok\: float, cache_read_per_mtok\: float\|null, cache_write_per_mtok\: float\|null, source\: ''config''\|''contract''\|''estimate''\|''provider_list'', checked_at\: Carbon\\Carbon\|null, in_table\: true\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Ai/Operations/ModelRouteDescriber.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Ai\\ModelUsageDaily\:\:\$cost\.$#'
@@ -271,64 +193,10 @@ parameters:
 			path: app/Services/Ai/Operations/SpendGuard.php
 
 		-
-			message: '#^Method App\\Services\\Assistant\\Meetings\\MeetingSync\:\:outlookEvents\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{id\: mixed, status\: string, summary\: mixed, description\: mixed, htmlLink\: mixed, start\: array\{dateTime\: string\|null\}, end\: array\{dateTime\: string\|null\}, attendees\: array\<array\{email\: mixed, displayName\: mixed, resource\: bool\}\>\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Assistant/Meetings/MeetingSync.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between non\-empty\-string and '''' will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/Auth/Grants/SocialExchangeGrant.php
-
-		-
-			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\|Agent1o1\\Workflows\\Models\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Connectors/ConnectorCredentialUsage.php
-
-		-
-			message: '#^Parameter \#1 \$rows of method App\\Services\\Connectors\\ConnectorCredentialUsage\:\:summarise\(\) expects Illuminate\\Support\\Collection\<int, Agent1o1\\Agents\\Models\\AgentToolBinding\|Agent1o1\\Workflows\\Models\\WorkflowNode\>, Illuminate\\Database\\Eloquent\\Collection\<int, Agent1o1\\Workflows\\Models\\WorkflowNode\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Connectors/ConnectorCredentialUsage.php
-
-		-
 			message: '#^Access to an undefined property Agent1o1\\Inference\\Models\\ModelRoute\:\:\$cost_tier\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Intelligence/RiskScores.php
-
-		-
-			message: '#^Method App\\Services\\Referrals\\PaymentFingerprintChecker\:\:fingerprints\(\) should return Illuminate\\Support\\Collection\<int, string\> but returns Illuminate\\Support\\Collection\<int, non\-falsy\-string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Referrals/PaymentFingerprintChecker.php
-
-		-
-			message: '#^Parameter \#2 \$currentEnd of method App\\Services\\Referrals\\Rewards\\PlanTimeRewardHandler\:\:cappedDays\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Referrals/Rewards/PlanTimeRewardHandler.php
-
-		-
-			message: '#^Parameter \#4 \$absoluteExpiresAt of method App\\Services\\SuperAdmin\\Auth\\SuperAdminTokenService\:\:issue\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/SuperAdmin/Auth/SuperAdminTokenService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Catalog\\SuperAdminAppService\:\:list\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\<string, mixed\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Catalog\\SuperAdminAppService\:\:usage\(\) should return Illuminate\\Support\\Collection\<string, object\> but returns Illuminate\\Support\\Collection\<\(int\|string\), stdClass\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Catalog/SuperAdminAppService.php
 
 		-
 			message: '#^Offset ''status'' does not exist on array\{type\: string, category\: string, name\: string, description\: string, config_schema\: array\<string, mixed\>, output_schema\: array\<string, mixed\>\|null, icon\: string\|null, color\: string\|null, \.\.\.\}\.$#'
@@ -385,58 +253,10 @@ parameters:
 			path: app/Services/SuperAdmin/Customers/CustomerSearch.php
 
 		-
-			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:adminActions\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Carbon\\Carbon\|null, action\: string, reason\: string\|null, actor\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:credits\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Carbon\\Carbon\|null, credits\: int, source_type\: string, reason\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:planGrants\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Carbon\\Carbon\|null, plan\: string\|null, status\: string, source\: string, expires_at\: Carbon\\Carbon\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Customers\\CustomerTimeline\:\:runs\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{type\: string, id\: string, at\: Illuminate\\Support\\Carbon\|null, status\: string, workflow\: string\|null, workspace\: array\{id\: string, name\: string\}\|null, trigger_type\: string, error\: string\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Customers/CustomerTimeline.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type Agent1o1\\Inference\\Enums\\ModelPriceStatus\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Services/SuperAdmin/Models/SuperAdminModelPriceService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Operations\\OperationsBoard\:\:entriesFor\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, App\\Models\\Operations\\OperationsTaskEntry\>\> but returns Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Operations\\OperationsTaskEntry\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Operations/OperationsBoard.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Billing\\Subscription\:\:\$aggregate\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Services/SuperAdmin/Pricing/PricingOverview.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Pricing\\SuperAdminPackService\:\:all\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, array\{id\: null, key\: string, label\: mixed, credits\: int, price_cents\: int, badge\: null, is_active\: bool, sort_order\: int, \.\.\.\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Pricing/SuperAdminPackService.php
-
-		-
-			message: '#^Method App\\Services\\SuperAdmin\\Pricing\\SuperAdminPackService\:\:all\(\) should return Illuminate\\Support\\Collection\<int, array\<string, mixed\>\> but returns Illuminate\\Support\\Collection\<int, non\-empty\-array\<string, mixed\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/SuperAdmin/Pricing/SuperAdminPackService.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Referrals\\Referral\:\:\$signups\.$#'
@@ -463,18 +283,6 @@ parameters:
 			path: app/Services/SuperAdmin/System/HealthSnapshotter.php
 
 		-
-			message: '#^Parameter \#2 \$register of method App\\Services\\Triggers\\Push\\AbstractTokenWatchedSource\:\:registerUrl\(\) expects callable\(string\)\: void, Closure\(string\)\: Illuminate\\Http\\Client\\Response given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Services/Triggers/Push/PostmarkSource.php
-
-		-
-			message: '#^PHPDoc tag @var with type Agent1o1\\Toolbox\\Nodes\\Contracts\\SupportsTriggerMode is not subtype of native type Agent1o1\\Toolbox\\Nodes\\Contracts\\NodeContract\.$#'
-			identifier: varTag.nativeType
-			count: 1
-			path: app/Services/Triggers/TriggerNodeSync.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Triggers\\TriggerEvent\:\:\$newest\.$#'
 			identifier: property.notFound
 			count: 1
@@ -485,12 +293,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Services/Triggers/TriggerService.php
-
-		-
-			message: '#^Method App\\Services\\Triggers\\TriggerStatus\:\:nextCheckAt\(\) should return Illuminate\\Support\\Carbon\|null but returns Carbon\\Carbon\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Triggers/TriggerStatus.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\User\:\:\$pivot\.$#'

@@ -4,6 +4,7 @@ namespace App\Listeners\Referrals;
 
 use App\Enums\Queue;
 use App\Models\Referrals\Referral;
+use App\Models\User;
 use App\Services\Referrals\ReferralLifecycle;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,6 +21,10 @@ class AdvanceReferralOnEmailVerified implements ShouldQueue
 
     public function handle(Verified $event): void
     {
+        if (! $event->user instanceof User) {
+            return;
+        }
+
         $referral = Referral::query()->where('referred_user_id', $event->user->getKey())->first();
 
         if ($referral !== null) {

@@ -6,8 +6,8 @@ use App\Enums\SuperAdmin\SuperAdminAuthEvent;
 use App\Models\SuperAdmin\SuperAdmin;
 use App\Models\SuperAdmin\SuperAdminToken;
 use App\Services\SuperAdmin\Alerts\SuperAdminAlerter;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -38,7 +38,7 @@ class SuperAdminTokenService
         SuperAdmin $admin,
         string $scope = SuperAdminToken::SCOPE_FULL,
         ?string $familyId = null,
-        ?Carbon $absoluteExpiresAt = null,
+        ?CarbonInterface $absoluteExpiresAt = null,
     ): array {
         $isSetup = $scope === SuperAdminToken::SCOPE_SETUP;
 

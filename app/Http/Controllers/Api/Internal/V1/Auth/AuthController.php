@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 
 class AuthController extends Controller
 {
@@ -198,14 +199,14 @@ class AuthController extends Controller
     public function redirectToProvider(string $provider)
     {
         return ApiResponse::success([
-            'url' => Socialite::driver($provider)->stateless()->redirect()->getTargetUrl(),
+            'url' => $this->statelessDriver($provider)->redirect()->getTargetUrl(),
         ]);
     }
 
     public function handleProviderCallback(string $provider)
     {
         try {
-            $socialUser = Socialite::driver($provider)->stateless()->user();
+            $socialUser = $this->statelessDriver($provider)->user();
             $result = $this->auth->handleSocialCallback($provider, $socialUser);
         } catch (\Throwable $e) {
             report($e);
@@ -306,5 +307,17 @@ class AuthController extends Controller
             false,
             'none',
         );
+    }
+
+    /**
+     * The provider's OAuth 2 driver, without a session: the SPA keeps the state.
+     */
+    private function statelessDriver(string $provider): AbstractProvider
+    {
+        $driver = Socialite::driver($provider);
+
+        abort_unless($driver instanceof AbstractProvider, 404);
+
+        return $driver->stateless();
     }
 }

@@ -112,7 +112,7 @@ class MeetingSync
     /**
      * Outlook events in Google Calendar's shape, so one loop handles both.
      *
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     private function outlookEvents(Assistant $assistant, ConnectorCredential $credential, CarbonInterface $until): Collection
     {
@@ -136,6 +136,7 @@ class MeetingSync
                         'resource' => ($attendee['type'] ?? '') === 'resource',
                     ])
                     ->all(),
-            ]);
+            ])
+            ->values();
     }
 }

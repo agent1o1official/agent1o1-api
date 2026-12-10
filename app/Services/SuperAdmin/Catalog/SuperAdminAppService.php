@@ -45,7 +45,7 @@ class SuperAdminAppService
 
     /**
      * @param  array{q?: ?string, function?: ?string, vendor?: ?string, state?: ?string, status?: ?string}  $filters
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, covariant array<string, mixed>>
      */
     public function list(array $filters = []): Collection
     {
@@ -364,7 +364,7 @@ class SuperAdminAppService
     /**
      * What each connector's credentials look like, keyed by connector id.
      *
-     * @return Collection<string, object>
+     * @return Collection<array-key, covariant object>
      */
     private function usage(): Collection
     {
@@ -377,7 +377,7 @@ class SuperAdminAppService
     }
 
     /**
-     * @param  Collection<string, object>  $usage
+     * @param  Collection<array-key, covariant object>  $usage
      * @return array<string, mixed>
      */
     private function row(NodeCategory $category, ?Connector $connector, Collection $usage, int $nodeCount): array

@@ -65,7 +65,7 @@ class SocialExchangeGrant extends AbstractGrant
     {
         $code = $this->getRequestParameter('code', $request);
 
-        if (! is_string($code) || $code === '') {
+        if (! is_string($code) || blank($code)) {
             throw OAuthServerException::invalidRequest('code');
         }
 

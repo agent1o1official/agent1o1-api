@@ -142,7 +142,9 @@ class PostmarkSource extends AbstractTokenWatchedSource
                 throw new WatchRefusedException('The Postmark server already sends received email to another address ('.(parse_url($current, PHP_URL_HOST) ?: 'unknown').'), and it can have only one. Clear the inbound webhook in Postmark to get instant delivery.');
             }
 
-            $this->registerUrl($watch, fn (string $url) => $this->ok($http->send('PUT', '/server', body: ['InboundHookUrl' => $url])));
+            $this->registerUrl($watch, function (string $url) use ($http): void {
+                $this->ok($http->send('PUT', '/server', body: ['InboundHookUrl' => $url]));
+            });
 
             // The server has one inbound webhook and no id for it; a watch without an
             // external id counts as not created yet, so it would be registered again on every sync.

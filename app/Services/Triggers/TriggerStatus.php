@@ -9,6 +9,7 @@ use App\Enums\Triggers\SubscriptionStatus;
 use App\Enums\Triggers\TriggerDisabledReason;
 use App\Models\Connectors\ConnectorCredential;
 use App\Models\Triggers\Trigger;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -148,7 +149,7 @@ class TriggerStatus
     /**
      * When the next check happens, for the kinds that check on a timer.
      */
-    private function nextCheckAt(Trigger $trigger): ?Carbon
+    private function nextCheckAt(Trigger $trigger): ?CarbonInterface
     {
         if (! $trigger->is_active) {
             return null;
