@@ -5,7 +5,9 @@ includes:
 parameters:
     paths:
         - src
-        # Classes the tests use, such as a model built on the package's traits.
+        # Classes the tests use, such as models built on the package's traits.
         - tests/Credentials/Fixtures
+        - tests/Runs/Fixtures
+        - tests/Support/Fixtures
     level: 5
     tmpDir: .phpstan.cache
