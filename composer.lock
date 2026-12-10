@@ -12,11 +12,19 @@
             "dist": {
                 "type": "path",
                 "url": "packages/agents",
-                "reference": "51b22f341bb3998f2a0e38a6fcc235a384fce016"
+                "reference": "5edc72ce76809a988b2c7a7deddba821c3fd737e"
             },
             "require": {
                 "agent1o1/inference": "^1.0",
                 "agent1o1/toolbox": "^1.0",
+                "illuminate/bus": "^13.0",
+                "illuminate/cache": "^13.0",
+                "illuminate/contracts": "^13.0",
+                "illuminate/database": "^13.0",
+                "illuminate/events": "^13.0",
+                "illuminate/http": "^13.0",
+                "illuminate/log": "^13.0",
+                "illuminate/queue": "^13.0",
                 "illuminate/support": "^13.0",
                 "illuminate/validation": "^13.0",
                 "laravel/ai": "^1.3",

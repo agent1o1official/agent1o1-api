@@ -23,4 +23,5 @@ parameters:
         - database/migrations
         - packages/inference/database/migrations
         - packages/workflows/database/migrations
+        - packages/agents/database/migrations
     tmpDir: .phpstan.cache

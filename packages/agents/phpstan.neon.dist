@@ -6,4 +6,9 @@ parameters:
     paths:
         - src
     level: 5
+    parseModelCastsMethod: true
+    databaseMigrationsPath:
+        - database/migrations
+        # The inference package's tables, which this package reads too.
+        - vendor/agent1o1/inference/database/migrations
     tmpDir: .phpstan.cache
