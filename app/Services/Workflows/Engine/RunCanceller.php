@@ -4,9 +4,8 @@ namespace App\Services\Workflows\Engine;
 
 use Agent1o1\Toolbox\Runs\RunStatus;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
-use App\Enums\Agents\AgentActionStatus;
 use App\Events\Runs\RunCancelled;
-use App\Models\Agents\AgentAction;
+use App\Events\Runs\RunCancelling;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
@@ -53,17 +52,9 @@ class RunCanceller
 
             $this->settleInFlightNodeRuns($locked);
 
-            // An agent action still waiting on a person must not be
-            // approvable, and run, after its run has been stopped.
-            AgentAction::query()
-                ->where('run_id', $locked->id)
-                ->where('status', AgentActionStatus::Pending)
-                ->update([
-                    'status' => AgentActionStatus::Cancelled,
-                    'decided_at' => now(),
-                    'decision_note' => 'The run was cancelled.',
-                    'updated_at' => now(),
-                ]);
+            // Inside the transaction, so whatever waits on the run (an agent's
+            // action, say) is called off together with it.
+            RunCancelling::dispatch($locked);
 
             $locked->forceFill([
                 'status' => RunStatus::Cancelled,

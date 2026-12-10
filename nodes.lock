@@ -148,7 +148,7 @@
         "agent": {
             "source": "App\\Nodes\\AiAutomation\\AgentNode",
             "name": "Agent",
-            "hash": "26bf75af3afa3096bb104e8ca1d3b16808b868f1a489e11b5d481aa931377904"
+            "hash": "8ef6107ba1621efd8fe30ef36ffd874dccd45366e19c53519efdb479935d33e2"
         },
         "ai_answer": {
             "source": "App\\Nodes\\AiAutomation\\AiAnswerNode",

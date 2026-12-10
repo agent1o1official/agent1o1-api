@@ -7,15 +7,21 @@ use Agent1o1\Toolbox\Nodes\Concerns\DescribedByAttributes;
 use Agent1o1\Toolbox\Nodes\Contracts\DeclaresEffect;
 use Agent1o1\Toolbox\Nodes\Contracts\HasIcon;
 use Agent1o1\Toolbox\Nodes\Contracts\NodeContract;
+use Agent1o1\Toolbox\Nodes\Contracts\ResumesAfterApproval;
 use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
+use Agent1o1\Toolbox\Nodes\NodeAwaitsApproval;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
+use App\Exceptions\AgentTurnPausedException;
 use App\Models\Agents\Agent;
+use App\Models\Agents\AgentMessage;
+use App\Models\Agents\AgentSession;
 use App\Models\Runs\Run;
 use App\Services\Agents\AgentRunner;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * Embeds an `Agent` inside a workflow: the Workflow→Agent direction (Stage 7's
@@ -38,7 +44,7 @@ use InvalidArgumentException;
  * old project's default.
  */
 #[Node('Agent', 'Prompts one of this workspace\'s Agents (with its instructions, skills, and tools) and returns its reply.', ActionEffect::Read, category: NodeCategory::AiAutomation)]
-class AgentNode implements DeclaresEffect, HasIcon, NodeContract
+class AgentNode implements DeclaresEffect, HasIcon, NodeContract, ResumesAfterApproval
 {
     use DescribedByAttributes;
 
@@ -71,7 +77,47 @@ class AgentNode implements DeclaresEffect, HasIcon, NodeContract
 
         $prompt = $config['prompt'] ?? (string) Arr::get($context, 'input.message', '');
 
-        return $this->runner->askInConversation($agent, $this->storedRun($run), $prompt, $config['previous_conversation_id'] ?? null);
+        try {
+            return $this->runner->askInConversation($agent, $this->storedRun($run), $prompt, $config['previous_conversation_id'] ?? null);
+        } catch (AgentTurnPausedException $paused) {
+            throw $this->awaitingApproval($paused);
+        }
+    }
+
+    /**
+     * Continues the agent's conversation once its waiting actions are decided.
+     *
+     * @param  array<string, mixed>  $state
+     * @return array<string, mixed>
+     */
+    public function resume(RunContext $run, array $state): array
+    {
+        $session = AgentSession::query()->find($state['agent_session_id'] ?? null);
+        $message = AgentMessage::query()->find($state['message_id'] ?? null);
+
+        if ($session === null || $message === null) {
+            throw new RuntimeException('The paused agent conversation no longer exists.');
+        }
+
+        try {
+            return $this->runner->resumeInConversation($this->storedRun($run), $session, $message);
+        } catch (AgentTurnPausedException $paused) {
+            throw $this->awaitingApproval($paused);
+        }
+    }
+
+    /**
+     * The agent stopped on an action needing approval: the step waits with its
+     * conversation noted, and the waiting actions are tied to it (see
+     * `TieAgentActionsToStep`) so a decision resumes it.
+     */
+    private function awaitingApproval(AgentTurnPausedException $paused): NodeAwaitsApproval
+    {
+        return new NodeAwaitsApproval([
+            'awaiting_approval' => true,
+            'agent_session_id' => $paused->session->id,
+            'message_id' => $paused->agentMessage->id,
+        ]);
     }
 
     /**

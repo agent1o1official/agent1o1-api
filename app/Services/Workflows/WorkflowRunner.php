@@ -2,7 +2,9 @@
 
 namespace App\Services\Workflows;
 
+use Agent1o1\Toolbox\Nodes\Contracts\ResumesAfterApproval;
 use Agent1o1\Toolbox\Nodes\Contracts\SupportsTriggerMode;
+use Agent1o1\Toolbox\Nodes\NodeAwaitsApproval;
 use Agent1o1\Toolbox\Nodes\NodeRegistry;
 use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\SecretRedactor;
@@ -12,20 +14,15 @@ use Agent1o1\Workflows\Enums\FlowControlNodeType;
 use Agent1o1\Workflows\Enums\NodeRunStatus;
 use Agent1o1\Workflows\ResolvedSecrets;
 use App\Contracts\Workflows\RunBudget;
-use App\Enums\Agents\AgentActionStatus;
 use App\Events\Runs\ApprovalRequested;
 use App\Events\Runs\NodeRunStatusUpdated;
-use App\Exceptions\AgentTurnPausedException;
+use App\Events\Runs\StepAwaitsApproval;
 use App\Jobs\Workflows\DispatchNextNodesJob;
-use App\Models\Agents\AgentAction;
-use App\Models\Agents\AgentMessage;
-use App\Models\Agents\AgentSession;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Models\Workflows\WorkflowApproval;
 use App\Nodes\FlowLogic\DelayNode;
-use App\Services\Agents\AgentRunner;
 use App\Services\Secrets\SecretResolver;
 use App\Services\Workflows\Engine\Breakpoints;
 use App\Services\Workflows\Engine\JoinResults;
@@ -243,8 +240,8 @@ class WorkflowRunner
             if ($delaySeconds > 0) {
                 $pending->delay(now()->addSeconds($delaySeconds));
             }
-        } catch (AgentTurnPausedException $e) {
-            $this->pauseForAgentApproval($nodeRun, $e);
+        } catch (NodeAwaitsApproval $waiting) {
+            $this->awaitApproval($nodeRun, $waiting);
         } catch (Throwable $e) {
             Log::warning('Workflow node execution failed.', [
                 'run_id' => $run->id,
@@ -280,39 +277,33 @@ class WorkflowRunner
     }
 
     /**
-     * An Agent node whose agent stopped on an action needing approval: the
-     * node waits (`awaiting_approval`, like a HumanApproval node) with its
-     * conversation noted in `output`, and the waiting actions are tied to
-     * it so a decision resumes the node: see `resumeAgentNode()`.
+     * A step that stopped to wait for an approval outside the run (an agent's
+     * action, say): it waits (`awaiting_approval`, like a Human Approval
+     * step) with what its node needs to carry on kept as its output, until
+     * the decision resumes it: see `resumePausedNode()`.
      */
-    private function pauseForAgentApproval(NodeRun $nodeRun, AgentTurnPausedException $paused): void
+    private function awaitApproval(NodeRun $nodeRun, NodeAwaitsApproval $waiting): void
     {
         if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
             'status' => NodeRunStatus::AwaitingApproval,
-            'output' => [
-                'awaiting_approval' => true,
-                'agent_session_id' => $paused->session->id,
-                'message_id' => $paused->agentMessage->id,
-            ],
+            'output' => $waiting->state,
         ])) {
             return;
         }
 
-        AgentAction::query()
-            ->where('agent_message_id', $paused->agentMessage->id)
-            ->where('status', AgentActionStatus::Pending)
-            ->update(['node_run_id' => $nodeRun->id]);
+        StepAwaitsApproval::dispatch($nodeRun);
     }
 
     /**
-     * Continues an Agent node once its waiting actions are decided. Claimed
+     * Continues a step that waited for an approval outside the run, once it
+     * is decided (see `ResumesAfterApproval`). Claimed
      * with a conditional update, so a second resume of the same node is a
      * no-op. The node then settles like any other: completed and the graph
      * advances, paused again on a new action, or failed through the usual
      * error handling. The claim bypasses `NodeRunObserver`, so the move back
      * to `running` is broadcast here explicitly.
      */
-    public function resumeAgentNode(NodeRun $nodeRun): void
+    public function resumePausedNode(NodeRun $nodeRun): void
     {
         $claimed = NodeRun::query()
             ->whereKey($nodeRun->id)
@@ -335,15 +326,14 @@ class WorkflowRunner
             return;
         }
 
-        $session = AgentSession::query()->find($nodeRun->output['agent_session_id'] ?? null);
-        $message = AgentMessage::query()->find($nodeRun->output['message_id'] ?? null);
-
         try {
-            if ($session === null || $message === null) {
-                throw new RuntimeException('The paused agent conversation no longer exists.');
+            $node = $this->registry->resolve($nodeRun->type);
+
+            if (! $node instanceof ResumesAfterApproval) {
+                throw new RuntimeException("A [{$nodeRun->type}] step cannot carry on after an approval.");
             }
 
-            $output = app(AgentRunner::class)->resumeInConversation($run, $session, $message);
+            $output = $node->resume($run, $nodeRun->output ?? []);
 
             if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
                 'status' => NodeRunStatus::Completed,
@@ -355,8 +345,8 @@ class WorkflowRunner
             }
 
             DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
-        } catch (AgentTurnPausedException $e) {
-            $this->pauseForAgentApproval($nodeRun, $e);
+        } catch (NodeAwaitsApproval $waiting) {
+            $this->awaitApproval($nodeRun, $waiting);
         } catch (Throwable $e) {
             $graph = $run->workflowVersion->graph;
             $nodeDefinition = collect($graph['nodes'])->firstWhere('key', $nodeRun->key) ?? ['key' => $nodeRun->key, 'type' => $nodeRun->type, 'config' => []];
