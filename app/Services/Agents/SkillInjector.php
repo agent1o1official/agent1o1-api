@@ -3,7 +3,6 @@
 namespace App\Services\Agents;
 
 use Agent1o1\Agents\Enums\KnowledgeMode;
-use Agent1o1\Toolbox\Support\Timezones;
 use Agent1o1\Toolbox\Support\UntrustedContent;
 use App\Ai\Tools\Memory\ForgetTool;
 use App\Ai\Tools\Memory\RecallMemoriesTool;
@@ -11,10 +10,10 @@ use App\Ai\Tools\Memory\RememberTool;
 use App\Ai\Tools\Skills\CreateSkillTool;
 use App\Ai\Tools\Skills\UpdateSkillTool;
 use App\Ai\Tools\Skills\UseSkillTool;
+use App\Contracts\Agents\MemberTimezone;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentMemory;
 use App\Models\Agents\Skill;
-use App\Models\User;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -100,7 +99,7 @@ class SkillInjector
             ->pluck('collection')
             ->all();
 
-        $documents = $this->knowledgeBase->manualDocuments($agent->workspace, $collections)
+        $documents = $this->knowledgeBase->manualDocuments($agent->workspace_id, $collections)
             ->sortBy(fn (array $document): int => array_search($document['collection'], $collections, true))
             ->values();
 
@@ -150,7 +149,7 @@ class SkillInjector
 
         $documents = array_map(
             fn (array $document): string => $this->knowledgeHeading($document)
-                .$this->knowledgeBase->manualDocumentText($agent->workspace, $document['collection'], $document['source']),
+                .$this->knowledgeBase->manualDocumentText($agent->workspace_id, $document['collection'], $document['source']),
             $knowledge['included'],
         );
 
@@ -184,9 +183,7 @@ class SkillInjector
      */
     private function aboutSection(Agent $agent, ?string $userId): string
     {
-        $timezone = ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace->timezone
-            ?? Timezones::DEFAULT;
+        $timezone = app(MemberTimezone::class)->for($agent->workspace_id, $userId);
 
         $lines = [
             "# About you\nYou are \"{$agent->name}\", an AI agent built in LinkFlow.",

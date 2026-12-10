@@ -5,7 +5,7 @@ namespace App\Services\Agents;
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentToolBinding;
 use App\Models\Agents\AgentVersion;
-use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -34,7 +34,7 @@ class AgentVersioner
      */
     public const array BEHAVIORAL_ATTRIBUTES = ['instructions', 'provider', 'model', 'temperature', 'settings'];
 
-    public function snapshot(Agent $agent, ?User $changedBy = null): AgentVersion
+    public function snapshot(Agent $agent, ?Authenticatable $changedBy = null): AgentVersion
     {
         return DB::transaction(function () use ($agent, $changedBy): AgentVersion {
             try {
@@ -95,12 +95,12 @@ class AgentVersioner
         return $agent->versions()->latest('version')->first() ?? $this->snapshot($agent);
     }
 
-    private function createVersion(Agent $agent, int $version, ?User $changedBy): AgentVersion
+    private function createVersion(Agent $agent, int $version, ?Authenticatable $changedBy): AgentVersion
     {
         return $agent->versions()->create([
             'version' => $version,
             'snapshot' => $this->snapshotPayload($agent),
-            'changed_by' => $changedBy?->id,
+            'changed_by' => $changedBy?->getAuthIdentifier(),
         ]);
     }
 

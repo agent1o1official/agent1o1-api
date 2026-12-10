@@ -7,7 +7,8 @@ use Agent1o1\Agents\Enums\ReflectionType;
 use Agent1o1\Toolbox\Runs\Run;
 use App\Models\Agents\Agent;
 use App\Models\Agents\Reflection;
-use App\Models\User;
+use App\Models\Agents\Skill;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -24,7 +25,7 @@ use Throwable;
  */
 class ReflectionApplier
 {
-    public function apply(Reflection $reflection, ?User $actor = null): Reflection
+    public function apply(Reflection $reflection, ?Authenticatable $actor = null): Reflection
     {
         abort_if($reflection->status->isTerminal(), 422, 'This reflection has already been resolved.');
 
@@ -66,14 +67,15 @@ class ReflectionApplier
         return $reflection;
     }
 
-    private function applyNewSkill(Reflection $reflection, Agent $agent, ?User $actor): void
+    private function applyNewSkill(Reflection $reflection, Agent $agent, ?Authenticatable $actor): void
     {
-        $skill = $agent->workspace->skills()->create([
+        $skill = Skill::query()->create([
+            'workspace_id' => $agent->workspace_id,
             'name' => $reflection->title,
             'slug' => Str::slug($reflection->title).'-'.Str::random(6),
             'description' => $reflection->rationale,
             'instructions' => $reflection->proposed_prompt,
-            'created_by' => $actor?->id,
+            'created_by' => $actor?->getAuthIdentifier(),
         ]);
 
         $agent->skills()->syncWithoutDetaching([$skill->id]);
@@ -97,13 +99,13 @@ class ReflectionApplier
         $agent->update(['instructions' => $reflection->proposed_prompt]);
     }
 
-    private function openRun(Reflection $reflection, Agent $agent, ?User $actor): Run
+    private function openRun(Reflection $reflection, Agent $agent, ?Authenticatable $actor): Run
     {
         return $reflection->reflectionRun->runs()->create([
             'workspace_id' => $agent->workspace_id,
             'trigger_type' => 'reflection_apply',
             'input' => ['reflection_id' => $reflection->id],
-            'triggered_by' => $actor?->id,
+            'triggered_by' => $actor?->getAuthIdentifier(),
         ])->markRunning();
     }
 }

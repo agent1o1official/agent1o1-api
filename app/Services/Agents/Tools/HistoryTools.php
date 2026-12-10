@@ -2,10 +2,9 @@
 
 namespace App\Services\Agents\Tools;
 
-use Agent1o1\Toolbox\Support\Timezones;
 use App\Ai\Tools\History\ReadPastConversationTool;
 use App\Ai\Tools\History\SearchPastConversationsTool;
-use App\Models\User;
+use App\Contracts\Agents\MemberTimezone;
 use App\Services\Agents\ConversationSearch;
 
 /**
@@ -43,11 +42,6 @@ class HistoryTools implements ToolGroup
      */
     private function timezoneFor(ToolScope $scope): string
     {
-        $userId = $scope->run->triggered_by;
-        $workspace = $scope->agent->workspace;
-
-        return ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($workspace)
-            ?? $workspace->timezone
-            ?? Timezones::DEFAULT;
+        return app(MemberTimezone::class)->for($scope->agent->workspace_id, $scope->run->triggered_by);
     }
 }

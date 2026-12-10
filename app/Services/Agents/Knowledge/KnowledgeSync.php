@@ -90,7 +90,7 @@ class KnowledgeSync
             }
 
             $this->knowledge->ingest(
-                $source->workspace,
+                $source->workspace_id,
                 $text,
                 Str::limit($document->title ?: 'Untitled', 250),
                 $source->collection,

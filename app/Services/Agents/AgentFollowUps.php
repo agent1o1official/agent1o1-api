@@ -4,6 +4,7 @@ namespace App\Services\Agents;
 
 use Agent1o1\Toolbox\Runs\TriggerType;
 use Agent1o1\Toolbox\Support\Timezones;
+use App\Contracts\Agents\MemberTimezone;
 use App\Enums\Triggers\TriggerTargetType;
 use App\Exceptions\PlanLimitExceededException;
 use App\Models\Agents\Agent;
@@ -202,9 +203,7 @@ class AgentFollowUps
      */
     private function timezone(Agent $agent, ?string $userId, mixed $requested): string
     {
-        $default = ($userId !== null ? User::query()->find($userId) : null)?->timezoneIn($agent->workspace)
-            ?? $agent->workspace->timezone
-            ?? Timezones::DEFAULT;
+        $default = app(MemberTimezone::class)->for($agent->workspace_id, $userId);
 
         return Timezones::resolve(Timezones::canonical($requested), $default);
     }

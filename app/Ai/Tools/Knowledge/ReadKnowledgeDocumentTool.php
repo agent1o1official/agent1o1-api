@@ -3,7 +3,6 @@
 namespace App\Ai\Tools\Knowledge;
 
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\KnowledgeCitations;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -23,7 +22,7 @@ class ReadKnowledgeDocumentTool implements Tool
      * @param  string|array<int, string>|null  $collection
      */
     public function __construct(
-        private readonly Workspace $workspace,
+        private readonly string $workspaceId,
         private readonly KnowledgeBase $knowledgeBase,
         private readonly string|array|null $collection = null,
     ) {}
@@ -41,7 +40,7 @@ class ReadKnowledgeDocumentTool implements Tool
         $source = (string) $request['source'];
 
         $text = $this->knowledgeBase->readDocument(
-            $this->workspace,
+            $this->workspaceId,
             $source,
             $this->collection,
         );

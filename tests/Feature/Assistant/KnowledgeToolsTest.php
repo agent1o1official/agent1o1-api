@@ -38,9 +38,9 @@ it('searches the owner\'s private knowledge and shared knowledge, never other me
     $other = User::factory()->create();
     $this->workspace->members()->create(['user_id' => $other->id, 'role' => Role::Member, 'joined_at' => now()]);
 
-    $this->knowledge->ingest($this->workspace, 'Globex renews in March.', 'Globex notes', 'personal', ownerId: $this->owner->id);
-    $this->knowledge->ingest($this->workspace, 'Globex escalations go to Lee.', 'Support handbook');
-    $this->knowledge->ingest($this->workspace, 'Globex is my side project.', 'Secret', 'personal', ownerId: $other->id);
+    $this->knowledge->ingest($this->workspace->id, 'Globex renews in March.', 'Globex notes', 'personal', ownerId: $this->owner->id);
+    $this->knowledge->ingest($this->workspace->id, 'Globex escalations go to Lee.', 'Support handbook');
+    $this->knowledge->ingest($this->workspace->id, 'Globex is my side project.', 'Secret', 'personal', ownerId: $other->id);
 
     $results = collect(json_decode((string) (new SearchKnowledgeBaseTool($this->assistant, $this->knowledge))->handle(new Request(['query' => 'Globex'])), true));
 

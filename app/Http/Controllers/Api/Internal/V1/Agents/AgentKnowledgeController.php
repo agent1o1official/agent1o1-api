@@ -97,7 +97,7 @@ class AgentKnowledgeController extends Controller
     private function ensureModeAllowed(Workspace $workspace, string $collection, ?KnowledgeMode $mode): void
     {
         abort_if(
-            $mode === KnowledgeMode::Always && $this->knowledgeBase->isSynced($workspace, $collection),
+            $mode === KnowledgeMode::Always && $this->knowledgeBase->isSynced($workspace->id, $collection),
             422,
             'Synced collections can only be searched. Add the content by hand to always include it.',
         );
@@ -109,14 +109,14 @@ class AgentKnowledgeController extends Controller
     private function payload(Workspace $workspace, Agent $agent): array
     {
         $attachments = $agent->knowledgeCollections()->orderBy('created_at')->orderBy('id')->get();
-        $documents = $this->knowledgeBase->manualDocuments($workspace, $attachments->pluck('collection')->all())->groupBy('collection');
+        $documents = $this->knowledgeBase->manualDocuments($workspace->id, $attachments->pluck('collection')->all())->groupBy('collection');
         $always = $this->skillInjector->alwaysIncludedKnowledge($agent);
 
         return [
             'attached' => $attachments->map(fn (AgentKnowledgeCollection $attached): array => [
                 'collection' => $attached->collection,
                 'mode' => $attached->mode->value,
-                'synced' => $this->knowledgeBase->isSynced($workspace, $attached->collection),
+                'synced' => $this->knowledgeBase->isSynced($workspace->id, $attached->collection),
                 'documents' => $documents->get($attached->collection)?->count() ?? 0,
                 'characters' => (int) ($documents->get($attached->collection)?->sum('characters') ?? 0),
             ])->values()->all(),

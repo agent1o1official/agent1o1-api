@@ -44,7 +44,7 @@ class SearchKnowledgeBaseTool extends AssistantTool
     protected function execute(Request $request): string
     {
         $results = $this->knowledge
-            ->search($this->assistant->workspace, (string) $request['query'], null, self::RESULTS, $this->assistant->user)
+            ->search($this->assistant->workspace_id, (string) $request['query'], null, self::RESULTS, $this->assistant->user)
             ->map(fn (array $hit): array => [
                 'source' => $hit['source'],
                 'collection' => $hit['collection'],

@@ -70,7 +70,7 @@ class SaveToKnowledgeTool extends AssistantTool
             ->where('source', $title)
             ->delete();
 
-        $this->knowledge->ingest($this->assistant->workspace, $text, $title, self::COLLECTION, null, ownerId: $user->id);
+        $this->knowledge->ingest($this->assistant->workspace_id, $text, $title, self::COLLECTION, null, ownerId: $user->id);
 
         return "Saved \"{$title}\" to their private knowledge base.";
     }

@@ -13,7 +13,6 @@ use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 
 /**
@@ -65,11 +64,10 @@ class KnowledgeSearchNode implements DeclaresEffect, DeclaresOutputSchema, HasIc
             throw new \InvalidArgumentException('What to look for is empty.');
         }
 
-        $workspace = Workspace::query()->findOrFail($run->workspaceId());
         $collection = filled($config['collection'] ?? null) ? trim((string) $config['collection']) : null;
         $limit = max(1, min(20, (int) ($config['max_results'] ?? 5)));
 
-        $results = $this->knowledgeBase->search($workspace, $query, $collection, $limit, excludeArtifactCollections: true)
+        $results = $this->knowledgeBase->search($run->workspaceId(), $query, $collection, $limit, excludeArtifactCollections: true)
             ->map(fn (array $hit): array => [
                 'text' => $hit['text'],
                 'source' => $hit['source'],

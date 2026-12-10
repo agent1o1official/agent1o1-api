@@ -10,7 +10,6 @@ use App\Models\Agents\Agent;
 use App\Models\Agents\KnowledgeSource;
 use App\Models\Agents\Reflection;
 use App\Models\Agents\SkillSource;
-use App\Models\Workspaces\Workspace;
 
 it('keeps long syncs and reflections off the default queue', function (object $job) {
     expect($job->queue)->toBe(Queue::LongRunning->value)
@@ -18,7 +17,7 @@ it('keeps long syncs and reflections off the default queue', function (object $j
 })->with([
     'knowledge source sync' => fn () => new SyncKnowledgeSourceJob(new KnowledgeSource),
     'skill source sync' => fn () => new SyncSkillSourceJob(new SkillSource),
-    'knowledge ingest' => fn () => new IngestKnowledgeJob(new Workspace, 'text', null, 'default'),
+    'knowledge ingest' => fn () => new IngestKnowledgeJob('workspace-id', 'text', null, 'default'),
     'reflection run' => fn () => new RunReflectionJob(new Agent),
     'reflection apply' => fn () => new ApplyReflectionJob(new Reflection),
 ]);
@@ -27,7 +26,7 @@ it('gives the long-running connection a retry window longer than any of its jobs
     $longest = max(
         (new SyncKnowledgeSourceJob(new KnowledgeSource))->timeout,
         (new SyncSkillSourceJob(new SkillSource))->timeout,
-        (new IngestKnowledgeJob(new Workspace, 'text', null, 'default'))->timeout,
+        (new IngestKnowledgeJob('workspace-id', 'text', null, 'default'))->timeout,
         (new RunReflectionJob(new Agent))->timeout,
         (new ApplyReflectionJob(new Reflection))->timeout,
     );

@@ -230,7 +230,7 @@ class StoreArtifactAction
         // previous version's chunks for the new ones in one transaction, so a
         // failed embedding call leaves the old index intact.
         $this->knowledgeBase->ingest(
-            $workspace,
+            $workspace->id,
             $text,
             $artifact->filename,
             $collection,

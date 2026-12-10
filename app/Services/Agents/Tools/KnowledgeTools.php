@@ -47,8 +47,8 @@ class KnowledgeTools implements ToolGroup
         }
 
         return [
-            new SearchKnowledgeTool($agent->workspace, $this->knowledgeBase, $collection),
-            new ReadKnowledgeDocumentTool($agent->workspace, $this->knowledgeBase, $collection),
+            new SearchKnowledgeTool($agent->workspace_id, $this->knowledgeBase, $collection),
+            new ReadKnowledgeDocumentTool($agent->workspace_id, $this->knowledgeBase, $collection),
         ];
     }
 }

@@ -4,8 +4,8 @@ namespace App\Actions\Agents;
 
 use App\Models\Agents\Agent;
 use App\Models\Agents\AgentSession;
-use App\Models\User;
 use App\Services\Agents\AgentVersioner;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 class CreateAgentSessionAction
 {
@@ -15,13 +15,15 @@ class CreateAgentSessionAction
      * The session is pinned to the agent's current version at creation, so
      * every turn of this conversation runs the behavior it started with:
      * see `AgentSession::pinnedAgent()`.
+     *
+     * @param  Authenticatable|string|null  $user  the member it is for, or their id; none for a visitor
      */
-    public function execute(Agent $agent, ?User $user = null, ?string $title = null): AgentSession
+    public function execute(Agent $agent, Authenticatable|string|null $user = null, ?string $title = null): AgentSession
     {
         return $agent->sessions()->create([
             'workspace_id' => $agent->workspace_id,
             'agent_version_id' => $this->versioner->currentVersion($agent)->id,
-            'user_id' => $user?->id,
+            'user_id' => $user instanceof Authenticatable ? $user->getAuthIdentifier() : $user,
             'title' => $title,
         ]);
     }

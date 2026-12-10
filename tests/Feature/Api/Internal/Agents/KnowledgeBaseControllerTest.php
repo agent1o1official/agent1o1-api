@@ -124,7 +124,7 @@ it('searches with the same ranking an agent gets', function () {
     expect($response->json('data.results.0.source'))->toBe('handbook.md');
     expect($response->json('data.results.0.score'))->toEqual(1.0);
 
-    $toolResult = json_decode(app(SearchKnowledgeTool::class, ['workspace' => $workspace])
+    $toolResult = json_decode(app(SearchKnowledgeTool::class, ['workspaceId' => $workspace->id])
         ->handle(new Request(['query' => 'refunds'])), true);
 
     expect(unwrapUntrusted($toolResult[0]['text']))->toStartWith('Refund window is 30 days.');
@@ -288,7 +288,7 @@ it('records each chunk\'s position and reads a document in that order', function
         ]);
     }
 
-    expect(app(KnowledgeBase::class)->readDocument($workspace, 'ordered.md'))->toBe("first\n\nsecond\n\nthird");
+    expect(app(KnowledgeBase::class)->readDocument($workspace->id, 'ordered.md'))->toBe("first\n\nsecond\n\nthird");
 });
 
 it('replaces a re-ingested source instead of duplicating it', function () {
@@ -315,7 +315,7 @@ it('keeps the previous document when a re-ingest fails', function () {
     [$workspace] = ownerWorkspaceForKnowledgeBase();
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['source' => 'policy.md', 'chunk_text' => 'Old revision.']);
 
-    expect(fn () => app(KnowledgeBase::class)->ingest($workspace, 'New revision.', 'policy.md', replaceSource: true))
+    expect(fn () => app(KnowledgeBase::class)->ingest($workspace->id, 'New revision.', 'policy.md', replaceSource: true))
         ->toThrow(RuntimeException::class);
     expect(DocumentEmbedding::sole()->chunk_text)->toBe('Old revision.');
 });
@@ -412,12 +412,12 @@ it('reads only one collection\'s copy of a source shared by several, and caps le
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['collection' => 'a', 'source' => 'notes.txt', 'chunk_text' => 'from a']);
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['collection' => 'b', 'source' => 'notes.txt', 'chunk_text' => 'from b']);
 
-    expect(app(KnowledgeBase::class)->readDocument($workspace, 'notes.txt'))->toBe('from a');
+    expect(app(KnowledgeBase::class)->readDocument($workspace->id, 'notes.txt'))->toBe('from a');
 
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['source' => 'huge.txt', 'chunk_index' => 0, 'chunk_text' => str_repeat('x', KnowledgeBase::MAX_DOCUMENT_CHARACTERS)]);
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['source' => 'huge.txt', 'chunk_index' => 1, 'chunk_text' => 'tail']);
 
-    expect(app(KnowledgeBase::class)->readDocument($workspace, 'huge.txt'))
+    expect(app(KnowledgeBase::class)->readDocument($workspace->id, 'huge.txt'))
         ->toContain('[Document truncated')
         ->not->toContain('tail');
 });
@@ -427,7 +427,7 @@ it('includes the collection in search results', function () {
     [$workspace] = ownerWorkspaceForKnowledgeBase();
     DocumentEmbedding::factory()->forWorkspace($workspace)->create(['collection' => 'support', 'chunk_text' => 'refund window is thirty days']);
 
-    $results = app(KnowledgeBase::class)->search($workspace, 'refund window');
+    $results = app(KnowledgeBase::class)->search($workspace->id, 'refund window');
 
     expect($results->first()['collection'])->toBe('support');
 });
@@ -517,8 +517,8 @@ it('drops an ingest that carries an older revision than the stored document', fu
     [$workspace] = ownerWorkspaceForKnowledgeBase();
     $knowledgeBase = app(KnowledgeBase::class);
 
-    $knowledgeBase->ingest($workspace, 'Newer text.', 'policy.md', 'support', replaceSource: true, revision: 200);
-    $stale = $knowledgeBase->ingest($workspace, 'Older text.', 'policy.md', 'support', replaceSource: true, revision: 100);
+    $knowledgeBase->ingest($workspace->id, 'Newer text.', 'policy.md', 'support', replaceSource: true, revision: 200);
+    $stale = $knowledgeBase->ingest($workspace->id, 'Older text.', 'policy.md', 'support', replaceSource: true, revision: 100);
 
     expect($stale)->toBeEmpty()
         ->and(DocumentEmbedding::where('collection', 'support')->sole()->chunk_text)->toBe('Newer text.');

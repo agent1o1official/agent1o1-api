@@ -3,7 +3,6 @@
 namespace App\Ai\Tools\Knowledge;
 
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use App\Services\Agents\KnowledgeCitations;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -28,7 +27,7 @@ class SearchKnowledgeTool implements Tool
      * @param  string|array<int, string>|null  $collection
      */
     public function __construct(
-        private readonly Workspace $workspace,
+        private readonly string $workspaceId,
         private readonly KnowledgeBase $knowledgeBase,
         private readonly string|array|null $collection = null,
     ) {}
@@ -44,7 +43,7 @@ class SearchKnowledgeTool implements Tool
     public function handle(Request $request): Stringable|string
     {
         try {
-            $found = $this->knowledgeBase->search($this->workspace, (string) $request['query'], $this->collection);
+            $found = $this->knowledgeBase->search($this->workspaceId, (string) $request['query'], $this->collection);
         } catch (Throwable $exception) {
             // A provider outage shouldn't abort the whole turn: the model
             // can carry on and tell the user the lookup failed.

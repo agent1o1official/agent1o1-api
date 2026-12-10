@@ -47,7 +47,7 @@ it('keeps private knowledge to its owner and out of agents', function () {
     $this->getJson("{$this->base}/document?source=Career%20notes")->assertNotFound();
     $this->deleteJson("{$this->base}/{$chunk->id}")->assertNotFound();
 
-    $agentSearch = (string) (new SearchKnowledgeTool($this->workspace, app(KnowledgeBase::class)))->handle(new Request(['query' => 'salary target']));
+    $agentSearch = (string) (new SearchKnowledgeTool($this->workspace->id, app(KnowledgeBase::class)))->handle(new Request(['query' => 'salary target']));
     expect($agentSearch)->toContain('Nothing in the knowledge base matches');
 });
 

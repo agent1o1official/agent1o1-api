@@ -94,7 +94,7 @@ class InvokeAgentTool implements Tool
             return json_encode(['error' => 'Subagent limit reached. Wait for running subagents to finish, or batch the work into fewer subtasks.']);
         }
 
-        $conversation = app(CreateAgentSessionAction::class)->execute($target, $this->session->user, mb_substr($task, 0, 80));
+        $conversation = app(CreateAgentSessionAction::class)->execute($target, $this->session->user_id, mb_substr($task, 0, 80));
         $conversation->forceFill([
             'parent_session_id' => $this->session->id,
             'autonomy_mode' => $this->parentMode === null ? null : AutonomyMode::strictest($this->parentMode, $target->autonomy_mode),

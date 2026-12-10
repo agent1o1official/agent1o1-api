@@ -34,14 +34,14 @@ beforeEach(function () {
         'metadata' => ['url' => 'https://help.acme.test/refunds'],
     ]);
 
-    $this->searchTool = ToolNameResolver::resolve(new SearchKnowledgeTool($this->workspace, app(KnowledgeBase::class)));
+    $this->searchTool = ToolNameResolver::resolve(new SearchKnowledgeTool($this->workspace->id, app(KnowledgeBase::class)));
     $this->ref = KnowledgeCitations::chunkRef($this->refunds->id);
 });
 
 it('gives every search hit a ref the agent can cite', function () {
     Embeddings::fake([[[1.0, 0.0]]]);
 
-    $results = json_decode((string) (new SearchKnowledgeTool($this->workspace, app(KnowledgeBase::class)))->handle(new Request(['query' => 'refunds'])), true);
+    $results = json_decode((string) (new SearchKnowledgeTool($this->workspace->id, app(KnowledgeBase::class)))->handle(new Request(['query' => 'refunds'])), true);
 
     expect($results[0])->toMatchArray(['ref' => $this->ref, 'source' => 'Refund policy', 'url' => 'https://help.acme.test/refunds']);
 });

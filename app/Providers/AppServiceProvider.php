@@ -24,6 +24,7 @@ use App\Ai\Observability\AiActivityCard;
 use App\Ai\Observability\AiCallRecorder;
 use App\Authorization\AgentPermissions;
 use App\Authorization\WorkspaceContext;
+use App\Contracts\Agents\MemberTimezone;
 use App\Contracts\Agents\ReadsKnowledgeSources;
 use App\Contracts\Agents\TurnAttachments;
 use App\Contracts\Triggers\RunStarter;
@@ -104,6 +105,7 @@ use App\Services\Secrets\PlatformSecrets;
 use App\Services\Secrets\SecretResolver;
 use App\Services\SuperAdmin\System\ScheduledCommandRecorder;
 use App\Services\Triggers\TargetRunStarter;
+use App\Services\Workspaces\WorkspaceTimezones;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -147,6 +149,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ReadsKnowledgeSources::class, KnowledgeReaders::class);
         $this->app->bind(MemberPermissions::class, AgentPermissions::class);
         $this->app->bind(TurnAttachments::class, AgentTurnAttachments::class);
+        $this->app->bind(MemberTimezone::class, WorkspaceTimezones::class);
 
         // The agent's tool groups, in the order the model sees their tools.
         $this->app->when(ToolRegistry::class)->needs('$groups')->give(fn ($app): array => [

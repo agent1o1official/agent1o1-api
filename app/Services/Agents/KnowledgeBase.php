@@ -6,8 +6,7 @@ use Agent1o1\Agents\Contracts\AgentBilling;
 use Agent1o1\Inference\ByokProviderRegistrar;
 use App\Models\Agents\DocumentEmbedding;
 use App\Models\Agents\KnowledgeSource;
-use App\Models\User;
-use App\Models\Workspaces\Workspace;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -91,7 +90,7 @@ class KnowledgeBase
 
     /**
      * Split text into chunks, embed them, and store one row per chunk. The
-     * embedding tokens are charged to `$workspace`: see `chargeForEmbeddings()`.
+     * embedding tokens are charged to `$workspaceId`: see `chargeForEmbeddings()`.
      * With `$ownerId` the chunks are private to that member (their Brain).
      * Embedding runs on the workspace's own provider key where it has one
      * (the owner's personal key for private chunks, else the team key) and
@@ -109,7 +108,7 @@ class KnowledgeBase
      * @return Collection<int, DocumentEmbedding>
      */
     public function ingest(
-        Workspace $workspace,
+        string $workspaceId,
         string $text,
         ?string $source = null,
         string $collection = 'default',
@@ -126,19 +125,19 @@ class KnowledgeBase
             return collect();
         }
 
-        ['vectors' => $vectors, 'usage' => $usage] = $this->embed($chunks, $this->byok->embeddingsProvider($workspace->id, $ownerId));
+        ['vectors' => $vectors, 'usage' => $usage] = $this->embed($chunks, $this->byok->embeddingsProvider($workspaceId, $ownerId));
 
-        $store = function () use ($workspace, $chunks, $vectors, $usage, $source, $collection, $metadata, $ownerId, $knowledgeSourceId, $externalId, $replaceSource, $revision): Collection {
+        $store = function () use ($workspaceId, $chunks, $vectors, $usage, $source, $collection, $metadata, $ownerId, $knowledgeSourceId, $externalId, $replaceSource, $revision): Collection {
             if ($replaceSource && $source !== null) {
-                if ($revision !== null && $this->hasNewerRevision($workspace, $source, $collection, $ownerId, $revision)) {
+                if ($revision !== null && $this->hasNewerRevision($workspaceId, $source, $collection, $ownerId, $revision)) {
                     return collect();
                 }
 
-                $this->deleteDocument($workspace, $source, $collection, $ownerId);
+                $this->deleteDocument($workspaceId, $source, $collection, $ownerId);
             }
 
             $stored = collect($chunks)->map(fn (string $chunk, int $index) => DocumentEmbedding::create([
-                'workspace_id' => $workspace->id,
+                'workspace_id' => $workspaceId,
                 'owner_id' => $ownerId,
                 'collection' => $collection,
                 'knowledge_source_id' => $knowledgeSourceId,
@@ -151,7 +150,7 @@ class KnowledgeBase
                 'ingest_revision' => $revision,
             ]));
 
-            $this->chargeForEmbeddings($workspace, $stored->first(), $usage);
+            $this->chargeForEmbeddings($workspaceId, $stored->first(), $usage);
 
             return $stored;
         };
@@ -162,7 +161,7 @@ class KnowledgeBase
 
         // Serialises same-source ingests so the revision check and the swap
         // can't interleave across workers.
-        return Cache::lock('knowledge-ingest:'.sha1("{$workspace->id}|{$collection}|{$ownerId}|{$source}"), 120)
+        return Cache::lock('knowledge-ingest:'.sha1("{$workspaceId}|{$collection}|{$ownerId}|{$source}"), 120)
             ->block(60, fn (): Collection => DB::transaction($store));
     }
 
@@ -170,9 +169,9 @@ class KnowledgeBase
      * Whether the stored copy of this document came from a later upload than
      * `$revision`.
      */
-    private function hasNewerRevision(Workspace $workspace, string $source, string $collection, ?string $ownerId, int $revision): bool
+    private function hasNewerRevision(string $workspaceId, string $source, string $collection, ?string $ownerId, int $revision): bool
     {
-        return $this->scopedTo($workspace, $collection)
+        return $this->scopedTo($workspaceId, $collection)
             ->where('source', $source)
             ->when($ownerId !== null, fn (Builder $builder) => $builder->where('owner_id', $ownerId), fn (Builder $builder) => $builder->shared())
             ->where('ingest_revision', '>', $revision)
@@ -221,9 +220,9 @@ class KnowledgeBase
      *
      * @param  string|array<int, string>|null  $collection
      */
-    public function deleteDocument(Workspace $workspace, string $source, string|array|null $collection = null, ?string $ownerId = null): int
+    public function deleteDocument(string $workspaceId, string $source, string|array|null $collection = null, ?string $ownerId = null): int
     {
-        return $this->scopedTo($workspace, $collection)
+        return $this->scopedTo($workspaceId, $collection)
             ->where('source', $source)
             ->when($ownerId !== null, fn (Builder $builder) => $builder->where('owner_id', $ownerId), fn (Builder $builder) => $builder->shared())
             ->delete();
@@ -238,10 +237,10 @@ class KnowledgeBase
      *
      * @param  array{input_tokens: int, provider: string|null, model: string|null}  $usage
      */
-    private function chargeForEmbeddings(Workspace $workspace, DocumentEmbedding $firstChunk, array $usage): void
+    private function chargeForEmbeddings(string $workspaceId, DocumentEmbedding $firstChunk, array $usage): void
     {
         app(AgentBilling::class)->chargeForEmbeddings(
-            $workspace->id,
+            $workspaceId,
             $firstChunk->id,
             $usage,
             $firstChunk->source !== null ? 'Knowledge ingestion ('.Str::limit($firstChunk->source, 200).')' : 'Knowledge ingestion',
@@ -254,28 +253,28 @@ class KnowledgeBase
      * @param  string|array<int, string>|null  $collection  One collection, a
      *                                                      list to search across (an agent's attached sources: see
      *                                                      `ToolRegistry`), or null for every collection in the workspace.
-     * @param  User|null  $viewer  With no viewer only shared knowledge is searched (what agents see);
-     *                             with one, their private knowledge too, or only it, when `$includeShared` is false.
+     * @param  Authenticatable|null  $viewer  With no viewer only shared knowledge is searched (what agents see);
+     *                                        with one, their private knowledge too, or only it, when `$includeShared` is false.
      * @return Collection<int, array{id: string, collection: string, source: string|null, url: string|null, private: bool, text: string, score: float}>
      */
     public function search(
-        Workspace $workspace,
+        string $workspaceId,
         string $query,
         string|array|null $collection = null,
         int $topN = self::DEFAULT_TOP_N,
-        ?User $viewer = null,
+        ?Authenticatable $viewer = null,
         bool $includeShared = true,
         bool $excludeArtifactCollections = false,
     ): Collection {
         $queryVector = Embeddings::for([$query])
-            ->generate($this->byok->embeddingsProvider($workspace->id, $viewer?->id))
+            ->generate($this->byok->embeddingsProvider($workspaceId, $viewer?->getAuthIdentifier()))
             ->embeddings[0] ?? [];
 
         // Chunks are read in batches and only the running top N is kept, so
         // memory stays flat however large the workspace's knowledge base is.
         $best = [];
 
-        $chunks = $this->visible($this->scopedTo($workspace, $collection), $viewer, $includeShared)
+        $chunks = $this->visible($this->scopedTo($workspaceId, $collection), $viewer, $includeShared)
             ->when($excludeArtifactCollections, fn (Builder $builder) => $builder->excludingArtifactCollections())
             ->select(['id', 'owner_id', 'collection', 'source', 'chunk_text', 'embedding', 'metadata'])
             ->lazyById(500);
@@ -322,7 +321,7 @@ class KnowledgeBase
             // length and can only ever match on keywords: worth knowing when
             // search quality drops after changing the embeddings provider.
             Log::warning('Knowledge base search skipped semantic scoring for chunks with mismatched embedding dimensions.', [
-                'workspace_id' => $workspace->id,
+                'workspace_id' => $workspaceId,
                 'chunks' => $mismatched,
                 'query_dimensions' => count($queryVector),
             ]);
@@ -338,12 +337,12 @@ class KnowledgeBase
      * @param  Builder<DocumentEmbedding>  $query
      * @return Builder<DocumentEmbedding>
      */
-    private function visible(Builder $query, ?User $viewer, bool $includeShared = true): Builder
+    private function visible(Builder $query, ?Authenticatable $viewer, bool $includeShared = true): Builder
     {
         return match (true) {
             $viewer === null => $query->shared(),
             $includeShared => $query->visibleTo($viewer),
-            default => $query->where('owner_id', $viewer->id),
+            default => $query->where('owner_id', $viewer->getAuthIdentifier()),
         };
     }
 
@@ -373,9 +372,9 @@ class KnowledgeBase
      *
      * @param  string|array<int, string>|null  $collection
      */
-    public function readDocument(Workspace $workspace, string $source, string|array|null $collection = null, ?User $viewer = null, bool $excludeArtifactCollections = false): ?string
+    public function readDocument(string $workspaceId, string $source, string|array|null $collection = null, ?Authenticatable $viewer = null, bool $excludeArtifactCollections = false): ?string
     {
-        $rows = $this->visible($this->scopedTo($workspace, $collection), $viewer)
+        $rows = $this->visible($this->scopedTo($workspaceId, $collection), $viewer)
             ->when($excludeArtifactCollections, fn (Builder $builder) => $builder->excludingArtifactCollections())
             ->where('source', $source)
             ->orderBy('collection')
@@ -431,13 +430,13 @@ class KnowledgeBase
      * @param  array<int, string>  $collections
      * @return Collection<int, array{collection: string, source: string|null, characters: int}>
      */
-    public function manualDocuments(Workspace $workspace, array $collections): Collection
+    public function manualDocuments(string $workspaceId, array $collections): Collection
     {
         if ($collections === []) {
             return collect();
         }
 
-        return $this->scopedTo($workspace, $collections)
+        return $this->scopedTo($workspaceId, $collections)
             ->shared()
             ->whereNull('knowledge_source_id')
             ->selectRaw('collection, source, SUM(LENGTH(chunk_text)) as text_length, COUNT(*) as chunks, MIN(created_at) as first_ingested_at')
@@ -457,9 +456,9 @@ class KnowledgeBase
      * One hand-added shared document's full text, chunks joined in reading
      * order: the counterpart of `manualDocuments()`.
      */
-    public function manualDocumentText(Workspace $workspace, string $collection, ?string $source): string
+    public function manualDocumentText(string $workspaceId, string $collection, ?string $source): string
     {
-        return $this->scopedTo($workspace, $collection)
+        return $this->scopedTo($workspaceId, $collection)
             ->shared()
             ->whereNull('knowledge_source_id')
             ->when($source === null, fn (Builder $builder) => $builder->whereNull('source'), fn (Builder $builder) => $builder->where('source', $source))
@@ -475,10 +474,10 @@ class KnowledgeBase
      * connected app). Its content comes from outside the workspace, so it is
      * only ever searched, never put in an agent's prompt as-is.
      */
-    public function isSynced(Workspace $workspace, string $collection): bool
+    public function isSynced(string $workspaceId, string $collection): bool
     {
         return KnowledgeSource::query()
-            ->where('workspace_id', $workspace->id)
+            ->where('workspace_id', $workspaceId)
             ->whereNull('owner_id')
             ->where('collection', $collection)
             ->exists();
@@ -488,10 +487,10 @@ class KnowledgeBase
      * @param  string|array<int, string>|null  $collection
      * @return Builder<DocumentEmbedding>
      */
-    private function scopedTo(Workspace $workspace, string|array|null $collection): Builder
+    private function scopedTo(string $workspaceId, string|array|null $collection): Builder
     {
         return DocumentEmbedding::query()
-            ->where('workspace_id', $workspace->id)
+            ->where('workspace_id', $workspaceId)
             ->when($collection !== null, fn (Builder $builder) => is_array($collection)
                 ? $builder->whereIn('collection', $collection)
                 : $builder->where('collection', $collection));

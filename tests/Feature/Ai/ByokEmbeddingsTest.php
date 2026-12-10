@@ -31,7 +31,7 @@ function embeddingsSentWith(string $key): bool
 it('embeds shared knowledge on the workspace\'s team key and charges no credits for it', function () {
     AiProviderCredential::factory()->forWorkspace($this->workspace)->create(['data' => ['api_key' => 'sk-team-key']]);
 
-    app(KnowledgeBase::class)->ingest($this->workspace, 'Refunds are issued within 14 days.', 'handbook.md');
+    app(KnowledgeBase::class)->ingest($this->workspace->id, 'Refunds are issued within 14 days.', 'handbook.md');
 
     expect(embeddingsSentWith('sk-team-key'))->toBeTrue()
         ->and(embeddingsSentWith('platform-openai-key'))->toBeFalse()
@@ -43,7 +43,7 @@ it('embeds a member\'s private knowledge on their personal key', function () {
     AiProviderCredential::factory()->forWorkspace($this->workspace)->create(['data' => ['api_key' => 'sk-team-key']]);
     AiProviderCredential::factory()->forWorkspace($this->workspace)->personal($member)->create(['data' => ['api_key' => 'sk-member-key']]);
 
-    app(KnowledgeBase::class)->ingest($this->workspace, 'My salary target is private.', 'notes.md', ownerId: $member->id);
+    app(KnowledgeBase::class)->ingest($this->workspace->id, 'My salary target is private.', 'notes.md', ownerId: $member->id);
 
     expect(embeddingsSentWith('sk-member-key'))->toBeTrue()
         ->and(embeddingsSentWith('sk-team-key'))->toBeFalse();
@@ -55,16 +55,16 @@ it('embeds a search query on the searching member\'s key, or the team key when n
     AiProviderCredential::factory()->forWorkspace($this->workspace)->personal($member)->create(['data' => ['api_key' => 'sk-member-key']]);
     $knowledge = app(KnowledgeBase::class);
 
-    $knowledge->search($this->workspace, 'refunds', viewer: $member);
+    $knowledge->search($this->workspace->id, 'refunds', viewer: $member);
     expect(embeddingsSentWith('sk-member-key'))->toBeTrue();
 
     Http::fake(['api.openai.com/v1/embeddings' => Http::response(['data' => [['embedding' => [1.0, 0.0]]], 'usage' => ['prompt_tokens' => 1]])]);
-    $knowledge->search($this->workspace, 'refunds');
+    $knowledge->search($this->workspace->id, 'refunds');
     expect(embeddingsSentWith('sk-team-key'))->toBeTrue();
 });
 
 it('keeps embedding on the platform key and billing credits when the workspace has no key', function () {
-    app(KnowledgeBase::class)->ingest($this->workspace, 'Refunds are issued within 14 days.', 'handbook.md');
+    app(KnowledgeBase::class)->ingest($this->workspace->id, 'Refunds are issued within 14 days.', 'handbook.md');
 
     expect(embeddingsSentWith('platform-openai-key'))->toBeTrue()
         ->and(CreditTransaction::count())->toBe(1);

@@ -41,7 +41,7 @@ class ReadKnowledgeEntryTool extends AssistantTool
 
     protected function execute(Request $request): string
     {
-        $text = $this->knowledge->readDocument($this->assistant->workspace, (string) $request['source'], $request['collection'] ?? null, $this->assistant->user);
+        $text = $this->knowledge->readDocument($this->assistant->workspace_id, (string) $request['source'], $request['collection'] ?? null, $this->assistant->user);
 
         return $text === null ? 'No document has that source name. Search again to find it.' : Str::limit($text, self::MAX_CHARS);
     }

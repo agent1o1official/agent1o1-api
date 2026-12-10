@@ -23,7 +23,7 @@ beforeEach(function () {
 });
 
 it('embeds knowledge with Gemini at the configured size when it is the embeddings provider', function () {
-    app(KnowledgeBase::class)->ingest($this->workspace, 'Refunds are issued within 14 days.', 'handbook.md');
+    app(KnowledgeBase::class)->ingest($this->workspace->id, 'Refunds are issued within 14 days.', 'handbook.md');
 
     Http::assertSent(fn ($request) => str_contains($request->url(), 'models/gemini-embedding-2:batchEmbedContents')
         && $request['requests'][0]['outputDimensionality'] === 768);
@@ -39,7 +39,7 @@ it('prices Gemini embeddings from the price table, not the per-token fallback', 
 
 it('finds knowledge embedded with Gemini', function () {
     $knowledge = app(KnowledgeBase::class);
-    $knowledge->ingest($this->workspace, 'Refunds are issued within 14 days.', 'handbook.md');
+    $knowledge->ingest($this->workspace->id, 'Refunds are issued within 14 days.', 'handbook.md');
 
-    expect($knowledge->search($this->workspace, 'refunds'))->not->toBeEmpty();
+    expect($knowledge->search($this->workspace->id, 'refunds'))->not->toBeEmpty();
 });

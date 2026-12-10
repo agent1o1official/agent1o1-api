@@ -2,7 +2,6 @@
 
 namespace App\Jobs\Knowledge;
 
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,7 +37,7 @@ class IngestKnowledgeJob implements ShouldQueue
      * @param  array<string, mixed>|null  $metadata
      */
     public function __construct(
-        public Workspace $workspace,
+        public string $workspaceId,
         public string $text,
         public ?string $source,
         public string $collection,
@@ -53,7 +52,7 @@ class IngestKnowledgeJob implements ShouldQueue
     public function handle(KnowledgeBase $knowledgeBase): void
     {
         $knowledgeBase->ingest(
-            $this->workspace,
+            $this->workspaceId,
             $this->text,
             $this->source,
             $this->collection,

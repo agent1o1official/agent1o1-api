@@ -31,12 +31,12 @@ use App\Models\Agents\AgentAction;
 use App\Models\Agents\AgentMessage;
 use App\Models\Agents\AgentSession;
 use App\Models\Agents\Skill;
-use App\Models\Runs\Run as AppRun;
 use App\Models\User;
 use App\Services\Agents\Approvals\ActionMessages;
 use App\Services\Agents\Approvals\AgentActionExecutor;
 use App\Services\Agents\Approvals\AutonomyResolver;
 use App\Services\Agents\Approvals\Resumption;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -847,7 +847,7 @@ class AgentRunner
      * conversation reads on from there and the turn is charged
      * (`RecordRunCreditUsage`). Idempotent.
      */
-    public function stopTurn(Run $run, string $partialText = '', ?User $stoppedBy = null): void
+    public function stopTurn(Run $run, string $partialText = '', ?Authenticatable $stoppedBy = null): void
     {
         if ($run->fresh()?->status->isTerminal() || ! ($session = $run->runnable) instanceof AgentSession) {
             return;
@@ -954,7 +954,7 @@ class AgentRunner
     public function askInConversation(AgentModel $agent, Run $run, string $prompt, ?string $previousConversationId): array
     {
         $session = $previousConversationId === null
-            ? $this->createSession->execute($agent, AppRun::of($run)->triggeredBy)
+            ? $this->createSession->execute($agent, $run->triggered_by)
             : $this->conversationFor($agent, $run, $previousConversationId);
 
         $instructions = $this->autonomy->withNote($this->skillInjector->instructionsFor($agent, $run->triggered_by), $agent, $session);

@@ -2,9 +2,9 @@
 
 namespace App\Models\Agents;
 
-use App\Models\User;
 use App\Models\Workspaces\Workspace;
 use Database\Factories\Agents\DocumentEmbeddingFactory;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -69,9 +69,9 @@ class DocumentEmbedding extends Model
     /**
      * Shared chunks, plus `$user`'s own private ones.
      */
-    public function scopeVisibleTo(Builder $query, User $user): Builder
+    public function scopeVisibleTo(Builder $query, Authenticatable $user): Builder
     {
-        return $query->where(fn (Builder $visible) => $visible->whereNull('owner_id')->orWhere('owner_id', $user->id));
+        return $query->where(fn (Builder $visible) => $visible->whereNull('owner_id')->orWhere('owner_id', $user->getAuthIdentifier()));
     }
 
     /**

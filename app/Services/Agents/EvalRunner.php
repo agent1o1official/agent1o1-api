@@ -14,7 +14,7 @@ use App\Models\Agents\AgentEvalCase;
 use App\Models\Agents\AgentEvalCaseResult;
 use App\Models\Agents\AgentEvalRun;
 use App\Models\Agents\AgentEvalSuite;
-use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Throwable;
 
 /**
@@ -57,7 +57,7 @@ class EvalRunner
     /**
      * Records a pending eval run and queues its execution.
      */
-    public function start(AgentEvalSuite $suite, ?User $triggeredBy = null, EvalRunTrigger $trigger = EvalRunTrigger::Manual): AgentEvalRun
+    public function start(AgentEvalSuite $suite, ?Authenticatable $triggeredBy = null, EvalRunTrigger $trigger = EvalRunTrigger::Manual): AgentEvalRun
     {
         $evalRun = $this->createEvalRun($suite, $triggeredBy, $trigger);
 
@@ -66,7 +66,7 @@ class EvalRunner
         return $evalRun->fresh();
     }
 
-    public function run(AgentEvalSuite $suite, ?User $triggeredBy = null, EvalRunTrigger $trigger = EvalRunTrigger::Manual): AgentEvalRun
+    public function run(AgentEvalSuite $suite, ?Authenticatable $triggeredBy = null, EvalRunTrigger $trigger = EvalRunTrigger::Manual): AgentEvalRun
     {
         return $this->execute($this->createEvalRun($suite, $triggeredBy, $trigger));
     }
@@ -119,7 +119,7 @@ class EvalRunner
      * The credit gate runs here, before anything is queued: a workspace out
      * of credits is refused at request time, not discovered by the job.
      */
-    private function createEvalRun(AgentEvalSuite $suite, ?User $triggeredBy, EvalRunTrigger $trigger): AgentEvalRun
+    private function createEvalRun(AgentEvalSuite $suite, ?Authenticatable $triggeredBy, EvalRunTrigger $trigger): AgentEvalRun
     {
         $this->billing->ensureCanStart($suite->workspace_id);
 
@@ -128,7 +128,7 @@ class EvalRunner
             // Records which behavior was graded: see the migration.
             'agent_version_id' => $this->versioner->currentVersion($suite->agent)->id,
             'trigger' => $trigger,
-            'triggered_by' => $triggeredBy?->id,
+            'triggered_by' => $triggeredBy?->getAuthIdentifier(),
         ]);
     }
 
@@ -223,13 +223,13 @@ class EvalRunner
         return ResponseUsage::combine($total, $extra);
     }
 
-    private function openRun(AgentEvalRun $evalRun, AgentEvalSuite $suite, ?User $triggeredBy): Run
+    private function openRun(AgentEvalRun $evalRun, AgentEvalSuite $suite, ?Authenticatable $triggeredBy): Run
     {
         return $evalRun->runs()->create([
             'workspace_id' => $suite->workspace_id,
             'trigger_type' => 'eval',
             'input' => ['suite_id' => $suite->id],
-            'triggered_by' => $triggeredBy?->id,
+            'triggered_by' => $triggeredBy?->getAuthIdentifier(),
         ])->markRunning();
     }
 }

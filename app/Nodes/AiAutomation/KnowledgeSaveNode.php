@@ -12,7 +12,6 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Enums\NodeCategory;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 use InvalidArgumentException;
 
@@ -68,7 +67,7 @@ class KnowledgeSaveNode implements DeclaresEffect, DeclaresOutputSchema, HasIcon
         $collection = filled($config['collection'] ?? null) ? trim((string) $config['collection']) : 'workflows';
 
         $chunks = $this->knowledgeBase->ingest(
-            Workspace::query()->findOrFail($run->workspaceId()),
+            $run->workspaceId(),
             $text,
             $source,
             $collection,

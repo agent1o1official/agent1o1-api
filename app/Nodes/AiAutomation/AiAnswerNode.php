@@ -11,7 +11,6 @@ use Agent1o1\Toolbox\Nodes\Enums\ActionEffect;
 use Agent1o1\Toolbox\Nodes\Schema\Field;
 use Agent1o1\Toolbox\Runs\RunContext;
 use Agent1o1\Toolbox\Support\UntrustedContent;
-use App\Models\Workspaces\Workspace;
 use App\Services\Agents\KnowledgeBase;
 
 /**
@@ -77,7 +76,7 @@ class AiAnswerNode extends AbstractAiNode
 
         if ((bool) ($config['use_knowledge_base'] ?? true)) {
             $hits = $this->knowledgeBase->search(
-                Workspace::query()->findOrFail($run->workspaceId()),
+                $run->workspaceId(),
                 $question,
                 filled($config['collection'] ?? null) ? trim((string) $config['collection']) : null,
                 max(1, min(10, (int) ($config['max_sources'] ?? 5))),

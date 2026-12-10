@@ -263,7 +263,7 @@ class KnowledgeCitations
                 'collection' => $document['collection'],
                 'source' => $document['source'],
                 'url' => null,
-                'snippet' => $this->snippet($this->knowledgeBase->manualDocumentText($agent->workspace, $document['collection'], $document['source'])),
+                'snippet' => $this->snippet($this->knowledgeBase->manualDocumentText($agent->workspace_id, $document['collection'], $document['source'])),
             ];
         }
 

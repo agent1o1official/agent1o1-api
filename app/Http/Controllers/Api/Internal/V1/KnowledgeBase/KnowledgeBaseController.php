@@ -114,12 +114,12 @@ class KnowledgeBaseController extends Controller
         $revision = (int) (microtime(true) * 1_000_000);
 
         if (mb_strlen($text) > (int) config('knowledge_base.sync_ingest_max_characters')) {
-            IngestKnowledgeJob::dispatch($workspace, $text, $source, $collection, $metadata, $ownerId, $revision);
+            IngestKnowledgeJob::dispatch($workspace->id, $text, $source, $collection, $metadata, $ownerId, $revision);
 
             return ApiResponse::success(['queued' => true], 'Knowledge ingestion queued.', 202);
         }
 
-        $chunks = $this->knowledgeBase->ingest($workspace, $text, $source, $collection, $metadata, ownerId: $ownerId, replaceSource: true, revision: $revision);
+        $chunks = $this->knowledgeBase->ingest($workspace->id, $text, $source, $collection, $metadata, ownerId: $ownerId, replaceSource: true, revision: $revision);
 
         return ApiResponse::created([
             'chunks_count' => $chunks->count(),
@@ -137,7 +137,7 @@ class KnowledgeBaseController extends Controller
         $this->requirePermission(Permission::AgentView);
 
         $text = $this->knowledgeBase->readDocument(
-            $workspace,
+            $workspace->id,
             $request->validated('source'),
             $request->validated('collection'),
             $request->user(),
@@ -162,7 +162,7 @@ class KnowledgeBaseController extends Controller
         $this->requirePermission(Permission::AgentView);
 
         $results = $this->knowledgeBase->search(
-            $workspace,
+            $workspace->id,
             $request->validated('query'),
             $request->validated('collection'),
             (int) ($request->validated('limit') ?? KnowledgeBase::DEFAULT_TOP_N),
@@ -189,7 +189,7 @@ class KnowledgeBaseController extends Controller
         $this->requirePermission($private ? Permission::AgentView : Permission::AgentManage);
 
         $deleted = $this->knowledgeBase->deleteDocument(
-            $workspace,
+            $workspace->id,
             $request->validated('source'),
             $request->validated('collection'),
             $private ? $request->user()->id : null,
