@@ -27,6 +27,7 @@ class SubWorkflowCoordinator
         private readonly StartWorkflowRunAction $startWorkflowRun,
         private readonly StepFailureHandler $failureHandler,
         private readonly RunCanceller $canceller,
+        private readonly RunNesting $nesting,
     ) {}
 
     /**
@@ -45,6 +46,12 @@ class SubWorkflowCoordinator
 
         if ($childWorkflow === null || ! $childWorkflow->isPublished()) {
             $this->failImmediately($run, $nodeRun, 'The referenced sub-workflow does not exist or is not published.');
+
+            return;
+        }
+
+        if (($problem = $this->nesting->problem($run, $childWorkflow)) !== null) {
+            $this->failImmediately($run, $nodeRun, $problem);
 
             return;
         }
@@ -89,15 +96,7 @@ class SubWorkflowCoordinator
             return;
         }
 
-        if (! $nodeRun->transitionFrom([NodeRunStatus::Running], [
-            'status' => NodeRunStatus::Failed,
-            'error' => $childRun->error ?? 'Sub-workflow failed.',
-            'finished_at' => now(),
-        ])) {
-            return;
-        }
-
-        $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $run->workflowVersion->graph);
+        $this->failureHandler->handleFailedChild($run, $nodeRun, $run->workflowVersion->graph, $childRun->error ?? 'Sub-workflow failed.');
     }
 
     private function failImmediately(Run $run, NodeRun $nodeRun, string $message): void

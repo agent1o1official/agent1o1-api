@@ -9,6 +9,8 @@ use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\Run;
 use App\Models\User;
 use App\Services\Billing\CreditGate;
+use App\Services\Workflows\Engine\StepFailureHandler;
+use App\Services\Workflows\StepOptions;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -77,6 +79,17 @@ class RetryRunAction
 
             if ($fromNodeKey !== null) {
                 $this->carryOverUpstream($run, $retry, $graph, $fromNodeKey);
+
+                $node = collect($graph['nodes'])->firstWhere('key', $fromNodeKey);
+                $options = StepOptions::fromNodeConfig($node['config'] ?? []);
+
+                $retry->nodeRuns()->create([
+                    'key' => $fromNodeKey,
+                    'type' => $node['type'],
+                    'input' => $retry->input,
+                    'max_attempts' => $options->maxAttempts,
+                    'retry_delay_seconds' => $options->retryDelaySeconds,
+                ]);
             }
 
             return $retry;
@@ -88,13 +101,19 @@ class RetryRunAction
             return $retry->fresh();
         }
 
-        $resumed = $retry->nodeRuns()->create([
-            'key' => $fromNodeKey,
-            'type' => collect($graph['nodes'])->firstWhere('key', $fromNodeKey)['type'],
-            'input' => $retry->input,
-        ]);
+        $owing = $retry->nodeRuns()->where('pending_advance', true)->oldest()->orderBy('id')->pluck('id');
 
-        ExecuteNodeJob::dispatch($resumed->id);
+        ExecuteNodeJob::dispatch($retry->nodeRuns()->where('key', $fromNodeKey)->firstOrFail()->id);
+
+        // A branch beside the resume point may have been cancelled when the
+        // original failed, so it has no row here. Going over the entries and
+        // every carried step again makes it anew (making one that exists is a
+        // no-op); without it a Merge both lead to would silently never run.
+        DispatchNextNodesJob::dispatch($retry->id);
+
+        foreach ($owing as $nodeRunId) {
+            DispatchNextNodesJob::dispatch($retry->id, $nodeRunId);
+        }
 
         // With the sync queue driver the retry may already be finished by the
         // time dispatch() returns: reload rather than hand back the
@@ -124,7 +143,19 @@ class RetryRunAction
             ->whereIn('status', [NodeRunStatus::Completed, NodeRunStatus::Skipped, NodeRunStatus::Failed])
             ->get();
 
+        $upstream = $this->ancestorKeys($graph, $fromNodeKey);
+
         foreach ($carried as $nodeRun) {
+            // A step on another branch whose failure ended the original runs
+            // again. One leading to the resume point stays failed: choosing to
+            // resume after it says to go on without it.
+            if ($nodeRun->status === NodeRunStatus::Failed
+                && ! isset($upstream[$nodeRun->key])
+                && ! StepFailureHandler::handlesError($graph, $nodeRun->key)
+                && ! StepFailureHandler::carriesOn($graph, $nodeRun->key)) {
+                continue;
+            }
+
             $copy = $retry->nodeRuns()->create([
                 'key' => $nodeRun->key,
                 'type' => $nodeRun->type,
@@ -146,6 +177,7 @@ class RetryRunAction
                 'attempt' => $nodeRun->attempt,
                 'started_at' => $nodeRun->started_at,
                 'finished_at' => $nodeRun->finished_at,
+                'pending_advance' => $nodeRun->status !== NodeRunStatus::Skipped,
             ])->save();
         }
     }
@@ -176,5 +208,18 @@ class RetryRunAction
         }
 
         return $descendants;
+    }
+
+    /**
+     * Every node that can lead to `$nodeKey`.
+     *
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @return array<string, true>
+     */
+    private function ancestorKeys(array $graph, string $nodeKey): array
+    {
+        $reversed = array_map(fn (array $edge): array => [...$edge, 'from' => $edge['to'], 'to' => $edge['from']], $graph['edges']);
+
+        return $this->descendantKeys([...$graph, 'edges' => $reversed], $nodeKey);
     }
 }

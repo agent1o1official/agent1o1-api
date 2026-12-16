@@ -29,6 +29,12 @@ class ExecuteNodeJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
+     * Set on the copy `LostJobRecovery` queues after this job was lost once:
+     * see `DispatchNextNodesJob::$afterLoss`.
+     */
+    public bool $afterLoss = false;
+
+    /**
      * `$pastBreakpoint` is set when someone continues a step that stopped at
      * a breakpoint, so it runs instead of stopping again. A lost job that is
      * queued again without it stops once more, which only asks for another
@@ -77,7 +83,7 @@ class ExecuteNodeJob implements ShouldQueue
      */
     public function failed(?Throwable $exception): void
     {
-        app(LostJobRecovery::class)->afterLostStep($this->nodeRunId);
+        app(LostJobRecovery::class)->afterLostStep($this->nodeRunId, $this->afterLoss, $this->pastBreakpoint);
     }
 
     private function isAiStep(string $type): bool

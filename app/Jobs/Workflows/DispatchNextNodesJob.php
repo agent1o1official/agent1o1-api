@@ -34,6 +34,11 @@ class DispatchNextNodesJob implements ShouldQueue
      */
     public bool $afterLoss = false;
 
+    /**
+     * `$continueOnError` is no longer read: the graph says it. It stays so a
+     * worker of the previous release can still run jobs queued by this one
+     * during a deploy.
+     */
     public function __construct(
         public string $runId,
         public ?string $settledNodeRunId = null,
@@ -47,11 +52,11 @@ class DispatchNextNodesJob implements ShouldQueue
      * still owing its successors until `GraphAdvancer::advance()` has created
      * them, so a sibling branch can't complete the run in between.
      */
-    public static function afterSettling(string $runId, string $settledNodeRunId, bool $continueOnError = false): PendingDispatch
+    public static function afterSettling(string $runId, string $settledNodeRunId): PendingDispatch
     {
         NodeRun::query()->whereKey($settledNodeRunId)->update(['pending_advance' => true]);
 
-        return static::dispatch($runId, $settledNodeRunId, $continueOnError);
+        return static::dispatch($runId, $settledNodeRunId);
     }
 
     public function handle(GraphAdvancer $advancer): void
@@ -76,7 +81,7 @@ class DispatchNextNodesJob implements ShouldQueue
             return;
         }
 
-        $advancer->advance($run, $settledNode, $graph, $this->continueOnError);
+        $advancer->advance($run, $settledNode, $graph);
     }
 
     /**

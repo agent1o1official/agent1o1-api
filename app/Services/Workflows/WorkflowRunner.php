@@ -89,13 +89,29 @@ class WorkflowRunner
             return;
         }
         $graph = $run->workflowVersion->graph;
-        $context = $this->buildContext($run, $nodeRun, $graph);
 
         // Workspace secrets are merged into the *templating* context only,
         // never into the `$context` handed to `NodeContract::execute()`, so a
         // node only ever sees the values its own config asked for by name.
-        $secrets = $this->secretsForNode($run, $graph, $nodeRun->key);
-        $nodeDefinition = $this->resolvedNodeDefinition($graph, $nodeRun->key, [...$context, ...$secrets->context()]);
+        //
+        // Settings that can't be put together fail the step like any other
+        // error. Thrown from here, the job would be lost with the step still
+        // `pending`, and queued again for ever.
+        try {
+            $context = $this->buildContext($run, $nodeRun, $graph);
+            $secrets = $this->secretsForNode($run, $graph, $nodeRun->key);
+            $nodeDefinition = $this->resolvedNodeDefinition($graph, $nodeRun->key, [...$context, ...$secrets->context()]);
+        } catch (Throwable $e) {
+            report($e);
+
+            if ($nodeRun->transitionFrom([NodeRunStatus::Pending], ['status' => NodeRunStatus::Running, 'started_at' => now()])) {
+                $definition = collect($graph['nodes'])->firstWhere('key', $nodeRun->key) ?? ['key' => $nodeRun->key, 'type' => $nodeRun->type, 'config' => []];
+
+                $this->failureHandler->handle($run, $nodeRun, $definition, $graph, $e);
+            }
+
+            return;
+        }
 
         // A debug run stops here, before the step is claimed, showing the
         // settings it is about to run with (secrets blanked out).
@@ -609,20 +625,27 @@ class WorkflowRunner
      * Input steps' outputs are seeded from the run input (see `WorkflowIo`),
      * so a step reading one doesn't depend on it having finished first.
      *
+     * A step in loop mode runs as a hidden one-step workflow of its own
+     * (`LoopModeCompiler`), so each item also sees what the step itself would:
+     * the outer run's input and finished steps.
+     *
      * @param  array{nodes: array<int, array<string, mixed>>, edges: array<int, array<string, mixed>>}  $graph
      * @return array{input: array<string, mixed>, nodes: array<string, mixed>}
      */
-    private function buildContext(Run $run, NodeRun $nodeRun, array $graph): array
+    private function buildContext(Run $run, ?NodeRun $nodeRun, array $graph): array
     {
+        $outerRun = $run->parent_run_id !== null && $run->workflow?->is_internal ? Run::find($run->parent_run_id) : null;
+        $outer = $outerRun === null ? ['input' => [], 'nodes' => []] : $this->buildContext($outerRun, null, $outerRun->workflowVersion->graph);
+
         $upstreamOutputs = $run->nodeRuns()
             ->where('status', NodeRunStatus::Completed)
-            ->where('id', '!=', $nodeRun->id)
+            ->when($nodeRun !== null, fn ($query) => $query->where('id', '!=', $nodeRun?->id))
             ->pluck('output', 'key')
             ->all();
 
         return [
-            'input' => $run->input ?? [],
-            'nodes' => [...WorkflowIo::inputOutputs($graph, $run->input ?? []), ...$upstreamOutputs],
+            'input' => [...$outer['input'], ...$run->input ?? []],
+            'nodes' => [...$outer['nodes'], ...WorkflowIo::inputOutputs($graph, $run->input ?? []), ...$upstreamOutputs],
         ];
     }
 }

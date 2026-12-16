@@ -38,6 +38,7 @@ class ExpireStaleWaitsJob implements ShouldQueue
             ->where('status', NodeRunStatus::AwaitingCallback)
             ->whereNotNull('callback_expires_at')
             ->where('callback_expires_at', '<', now())
-            ->each(fn (NodeRun $nodeRun) => $runner->expireWait($nodeRun));
+            // One that can't be settled must not keep the others waiting.
+            ->each(fn (NodeRun $nodeRun) => rescue(fn () => $runner->expireWait($nodeRun)));
     }
 }

@@ -133,9 +133,9 @@ class DryRunner
 
     /**
      * Kahn's algorithm, starting from the same entry-node definition
-     * `GraphAdvancer` uses at run time (zero incoming *healthy-path* edges):
-     * a `GraphValidator`-clean graph is guaranteed acyclic, so this always
-     * terminates having visited every node.
+     * `GraphAdvancer` uses at run time. An error handler comes after the step
+     * it handles. An `error` edge may lead back up the graph; nodes such a
+     * loop holds back are added at the end, so every node is visited.
      *
      * @param  array<int, array<string, mixed>>  $nodes
      * @param  array<int, array<string, mixed>>  $edges
@@ -147,10 +147,6 @@ class DryRunner
         $inDegree = array_fill_keys(array_map(fn (array $node) => $node['key'], $nodes), 0);
 
         foreach ($edges as $edge) {
-            if (($edge['condition'] ?? null) === WorkflowEdge::ERROR_CONDITION) {
-                continue;
-            }
-
             $adjacency[$edge['from']][] = $edge['to'];
             $inDegree[$edge['to']] = ($inDegree[$edge['to']] ?? 0) + 1;
         }
@@ -175,6 +171,12 @@ class DryRunner
                 if ($inDegree[$next] <= 0 && ! isset($visited[$next])) {
                     $queue[] = $next;
                 }
+            }
+        }
+
+        foreach ($nodes as $node) {
+            if (! isset($visited[$node['key']])) {
+                $order[] = $node['key'];
             }
         }
 

@@ -7,6 +7,7 @@ use App\Enums\Queue;
 use App\Enums\RunStatus;
 use App\Enums\Workflows\FlowControlNodeType;
 use App\Models\Runs\NodeRun;
+use App\Services\Workflows\Engine\StalledRuns;
 use App\Services\Workflows\Engine\StepFailureHandler;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -42,15 +43,18 @@ class FailStuckNodeRunsJob implements ShouldQueue
         $this->onQueue(Queue::Maintenance->value);
     }
 
-    public function handle(StepFailureHandler $failures): void
+    public function handle(StepFailureHandler $failures, StalledRuns $stalled): void
     {
+        // Runs whose queued work was lost, not just a step's worker.
+        $stalled->recover();
+
         NodeRun::query()
             ->where('status', NodeRunStatus::Running)
             ->whereNotIn('type', [FlowControlNodeType::Loop->value, FlowControlNodeType::SubWorkflow->value])
             ->where('started_at', '<', now()->subMinutes(self::STUCK_AFTER_MINUTES))
             ->whereHas('run', fn ($runs) => $runs->where('status', RunStatus::Running))
             ->with('run.workflowVersion')
-            ->each(function (NodeRun $nodeRun) use ($failures): void {
+            ->each(fn (NodeRun $nodeRun) => rescue(function () use ($nodeRun, $failures): void {
                 $graph = $nodeRun->run->workflowVersion->graph;
                 $definition = collect($graph['nodes'])->firstWhere('key', $nodeRun->key)
                     ?? ['key' => $nodeRun->key, 'type' => $nodeRun->type, 'config' => []];
@@ -62,6 +66,6 @@ class FailStuckNodeRunsJob implements ShouldQueue
                     $graph,
                     new RuntimeException('The step stopped before finishing: its worker was lost or timed out.'),
                 );
-            });
+            }));
     }
 }

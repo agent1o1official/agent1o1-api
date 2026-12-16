@@ -4,6 +4,7 @@ namespace App\Services\Workflows\Engine;
 
 use App\Enums\NodeRunStatus;
 use App\Enums\RunStatus;
+use App\Enums\Workflows\FlowControlNodeType;
 use App\Events\Runs\RunFailed;
 use App\Events\Runs\RunStateChanged;
 use App\Exceptions\InvalidNodeInputException;
@@ -59,7 +60,7 @@ class StepFailureHandler
             return;
         }
 
-        $this->routeFailureOrFailRun($run, $nodeRun, $graph, $options->continueOnError);
+        $this->routeFailureOrFailRun($run, $nodeRun, $graph);
     }
 
     /**
@@ -72,19 +73,73 @@ class StepFailureHandler
      *
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
-    public function routeFailureOrFailRun(Run $run, NodeRun $nodeRun, array $graph, bool $continueOnError = false): void
+    public function routeFailureOrFailRun(Run $run, NodeRun $nodeRun, array $graph): void
     {
-        $hasErrorEdge = collect($graph['edges'])->contains(
-            fn (array $edge) => $edge['from'] === $nodeRun->key && $edge['condition'] === WorkflowEdge::ERROR_CONDITION,
-        );
-
-        if ($hasErrorEdge || $continueOnError) {
-            DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id, $continueOnError && ! $hasErrorEdge);
+        if (self::handlesError($graph, $nodeRun->key) || self::carriesOn($graph, $nodeRun->key)) {
+            DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id);
 
             return;
         }
 
         $this->failRun($run, $nodeRun->error ?? 'Node failed.');
+    }
+
+    /**
+     * A node whose child run failed, through the same policy as one that
+     * threw: retried while it has attempts left, then routed or fatal.
+     *
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     */
+    public function handleFailedChild(Run $run, NodeRun $nodeRun, array $graph, string $message): void
+    {
+        $node = collect($graph['nodes'])->firstWhere('key', $nodeRun->key);
+        $options = StepOptions::fromNodeConfig($node['config'] ?? []);
+
+        if ($nodeRun->attempt < $options->maxAttempts) {
+            $this->retry($nodeRun, $options, $message);
+
+            return;
+        }
+
+        if ($nodeRun->transitionFrom([NodeRunStatus::Running], ['status' => NodeRunStatus::Failed, 'error' => $message, 'finished_at' => now()])) {
+            $this->routeFailureOrFailRun($run, $nodeRun, $graph);
+        }
+    }
+
+    /**
+     * Whether the node has an `error` edge to follow when it fails.
+     *
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     */
+    public static function handlesError(array $graph, string $key): bool
+    {
+        return collect($graph['edges'])->contains(
+            fn (array $edge) => $edge['from'] === $key && $edge['condition'] === WorkflowEdge::ERROR_CONDITION,
+        );
+    }
+
+    /**
+     * Whether the run goes on past the node's failure (`continue_on_error`).
+     * Never past a rejected approval: someone said no.
+     *
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     */
+    public static function carriesOn(array $graph, string $key): bool
+    {
+        $node = collect($graph['nodes'])->firstWhere('key', $key);
+
+        return $node !== null
+            && $node['type'] !== FlowControlNodeType::HumanApproval->value
+            && ! self::handlesError($graph, $key)
+            && StepOptions::fromNodeConfig($node['config'])->continueOnError;
+    }
+
+    /**
+     * The longest a retried node may still be waiting for its next attempt.
+     */
+    public static function longestBackoffSeconds(NodeRun $nodeRun): int
+    {
+        return $nodeRun->attempt < 2 ? 0 : (int) ceil(min(max($nodeRun->retry_delay_seconds, 1) * (2 ** ($nodeRun->attempt - 2)), 3600) * 1.25);
     }
 
     private function retry(NodeRun $nodeRun, StepOptions $options, string $message): void

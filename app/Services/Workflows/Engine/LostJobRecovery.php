@@ -9,7 +9,6 @@ use App\Jobs\Workflows\DispatchNextNodesJob;
 use App\Jobs\Workflows\ExecuteNodeJob;
 use App\Models\Runs\NodeRun;
 use App\Models\Runs\Run;
-use App\Services\Workflows\StepOptions;
 
 /**
  * Settles what a lost workflow job left behind. A worker killed mid-job
@@ -31,7 +30,7 @@ class LostJobRecovery
      * An `ExecuteNodeJob` never finished: carry its step on from wherever the
      * job stopped.
      */
-    public function afterLostStep(string $nodeRunId): void
+    public function afterLostStep(string $nodeRunId, bool $lostBefore = false, bool $pastBreakpoint = false): void
     {
         $nodeRun = NodeRun::find($nodeRunId);
         $run = $nodeRun?->run;
@@ -45,20 +44,18 @@ class LostJobRecovery
 
         match ($nodeRun->status) {
             // Lost before it was claimed: run it again (the claim makes a
-            // duplicate job a no-op).
-            NodeRunStatus::Pending => ExecuteNodeJob::dispatch($nodeRun->id),
+            // duplicate job a no-op), but only once. A step that can't even
+            // begin would otherwise be queued for ever.
+            NodeRunStatus::Pending => $lostBefore
+                ? $this->failUnstartedStep($run, $nodeRun, $definition, $graph)
+                : $this->queueAgain($nodeRun, $pastBreakpoint),
             NodeRunStatus::Running => $this->failInterruptedStep($run, $nodeRun, $definition, $graph),
             // Finished, but the job that queues its successors may never
             // have run.
             NodeRunStatus::Completed => DispatchNextNodesJob::afterSettling($run->id, $nodeRun->id),
             // Failed, but its error route (or the run's failure) may never
             // have happened.
-            NodeRunStatus::Failed => $this->failureHandler->routeFailureOrFailRun(
-                $run,
-                $nodeRun,
-                $graph,
-                StepOptions::fromNodeConfig($definition['config'] ?? [])->continueOnError,
-            ),
+            NodeRunStatus::Failed => $this->failureHandler->routeFailureOrFailRun($run, $nodeRun, $graph),
             default => null,
         };
     }
@@ -77,7 +74,7 @@ class LostJobRecovery
         }
 
         if (! $job->afterLoss) {
-            $again = new DispatchNextNodesJob($job->runId, $job->settledNodeRunId, $job->continueOnError);
+            $again = new DispatchNextNodesJob($job->runId, $job->settledNodeRunId);
             $again->afterLoss = true;
 
             dispatch($again);
@@ -86,6 +83,25 @@ class LostJobRecovery
         }
 
         $this->failureHandler->failRun($run, WorkflowJobLostException::run()->getMessage());
+    }
+
+    private function queueAgain(NodeRun $nodeRun, bool $pastBreakpoint): void
+    {
+        $again = new ExecuteNodeJob($nodeRun->id, $pastBreakpoint);
+        $again->afterLoss = true;
+
+        dispatch($again);
+    }
+
+    /**
+     * @param  array{key: string, type: string, config: array<string, mixed>}  $definition
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     */
+    private function failUnstartedStep(Run $run, NodeRun $nodeRun, array $definition, array $graph): void
+    {
+        if ($nodeRun->transitionFrom([NodeRunStatus::Pending], ['status' => NodeRunStatus::Running, 'started_at' => now()])) {
+            $this->failureHandler->handle($run, $nodeRun, $definition, $graph, WorkflowJobLostException::step());
+        }
     }
 
     /**

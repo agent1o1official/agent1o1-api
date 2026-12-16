@@ -35,6 +35,7 @@ class LoopCoordinator
         private readonly StartWorkflowRunAction $startWorkflowRun,
         private readonly StepFailureHandler $failureHandler,
         private readonly RunCanceller $canceller,
+        private readonly RunNesting $nesting,
     ) {}
 
     /**
@@ -55,6 +56,12 @@ class LoopCoordinator
 
         if ($childWorkflow === null || ! $childWorkflow->isPublished()) {
             $this->fail($run, $nodeRun, 'The referenced sub-workflow does not exist or is not published.');
+
+            return;
+        }
+
+        if (($problem = $this->nesting->problem($run, $childWorkflow)) !== null) {
+            $this->fail($run, $nodeRun, $problem);
 
             return;
         }
@@ -264,6 +271,7 @@ class LoopCoordinator
                 'status' => NodeRunStatus::Completed,
                 'output' => $output,
                 'finished_at' => now(),
+                'pending_advance' => true,
             ])->save();
 
             return $locked;

@@ -132,7 +132,7 @@ class GraphAdvancer
     /**
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
-    public function advance(Run $run, NodeRun $settledNode, array $graph, bool $continueOnError = false): void
+    public function advance(Run $run, NodeRun $settledNode, array $graph): void
     {
         // A run cancelled while this traversal was queued must not sprout
         // new work: `WorkflowRunner::cancel()` already settled everything
@@ -146,46 +146,18 @@ class GraphAdvancer
         // row lock, the same lock `finishIfDone()` takes, so a sibling
         // branch can't judge the run finished while only some successors
         // exist.
-        $created = DB::transaction(function () use ($run, $settledNode, $graph, $continueOnError): array {
+        $created = DB::transaction(function () use ($run, $settledNode, $graph): array {
             $locked = Run::whereKey($run->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status->isTerminal()) {
                 return [];
             }
 
-            $outgoing = array_values(array_filter($graph['edges'], fn (array $edge) => $edge['from'] === $settledNode->key));
-
-            $matchedKeys = [];
-            $joinsMadeReady = [];
-
-            // Every sibling `NodeRun` row (pending-to-dispatch or skipped) is
-            // created before any of them is actually dispatched, with the sync
-            // queue driver, dispatching a job runs it (and everything it in turn
-            // triggers, including `finishIfDone`) to completion immediately, so
-            // a sibling created *after* the first dispatch would be invisible to
-            // that premature `finishIfDone` check and the run could complete
-            // while a sibling still sits unprocessed.
-            foreach ($outgoing as $edge) {
-                if ($this->edgeMatches($edge, $settledNode, $continueOnError)) {
-                    $matchedKeys[] = $edge['to'];
-                } else {
-                    $joinsMadeReady = [...$joinsMadeReady, ...$this->skip($run, $edge['to'], $graph)];
-                }
-            }
-
-            // A matched edge into a not-yet-ready join is silently dropped here
-            // (not created, not skipped): the branch that finally makes the
-            // join ready is whichever settles last; see joinReadiness().
-            $readyKeys = array_values(array_filter(
-                $matchedKeys,
-                fn (string $key) => $this->joinReadiness($run, $key, $graph) === true,
-            ));
-
-            $created = $this->createPending($run, array_values(array_unique([...$readyKeys, ...$joinsMadeReady])), $graph);
-
+            // Cleared first: from here on this node has reached its
+            // successors, which `readiness()` goes by.
             NodeRun::query()->whereKey($settledNode->id)->update(['pending_advance' => false]);
 
-            return $created;
+            return $this->createPending($run, $this->readyAfter($run, $settledNode->key, $graph), $graph);
         });
 
         $this->dispatchCreated($created);
@@ -194,89 +166,100 @@ class GraphAdvancer
     }
 
     /**
-     * A `join_paths` (Merge) target isn't created-and-dispatched (or
-     * skipped) the moment one branch reaches it, only once every one of its
-     * incoming (non-error) edges has a *terminal* source `NodeRun`
-     * (completed, failed, or skipped: "will never contribute more").
+     * The nodes a settled node makes ready to run. Those nothing can lead to
+     * any more are recorded `skipped` here, and whatever they led to is
+     * judged in turn.
      *
-     * Returns `null` while still waiting on a sibling branch, `true` once
-     * ready with at least one incoming edge actually matching (dispatch it
-     * normally), or `false` once ready but every incoming edge failed to
-     * match (skip it: nothing ever arrived). Non-join nodes are always
-     * `true`.
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @return array<int, string>
+     */
+    private function readyAfter(Run $run, string $settledKey, array $graph): array
+    {
+        $ready = [];
+        $settled = [$settledKey];
+
+        while ($settled !== []) {
+            $from = array_shift($settled);
+            $targets = collect($graph['edges'])->where('from', $from)->pluck('to')->unique();
+
+            foreach ($targets as $key) {
+                $readiness = $this->readiness($run, $key, $graph);
+
+                if ($readiness === true) {
+                    $ready[] = $key;
+                } elseif ($readiness === false && $this->createSkipped($run, $key, $graph)) {
+                    $settled[] = $key;
+                }
+            }
+        }
+
+        return array_values(array_unique($ready));
+    }
+
+    /**
+     * Whether a node runs (`true`), never will (`false`), or can't be told
+     * yet (`null`), from every edge into it.
+     *
+     * An ordinary node runs as soon as one edge into it is taken and is only
+     * skipped once none can be: two branches of a router that meet again must
+     * not have their shared next step skipped by the branch not taken. A
+     * `join_paths` (Merge) node waits for every edge to be decided.
+     *
+     * A source that settled but hasn't moved the run on yet
+     * (`pending_advance`), such as a Delay still passing, counts as open.
      *
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
-    private function joinReadiness(Run $run, string $key, array $graph): ?bool
+    private function readiness(Run $run, string $key, array $graph): ?bool
     {
-        $type = collect($graph['nodes'])->firstWhere('key', $key)['type'] ?? null;
-
-        if ($type !== FlowControlNodeType::JoinPaths->value) {
-            return true;
-        }
-
-        $incoming = collect($graph['edges'])
-            ->filter(fn (array $edge) => $edge['to'] === $key && $edge['condition'] !== WorkflowEdge::ERROR_CONDITION);
-
-        if ($incoming->isEmpty()) {
-            return true;
-        }
-
-        $sourceKeys = $incoming->pluck('from')->unique();
-        $sources = $run->nodeRuns()->whereIn('key', $sourceKeys)->get()->keyBy('key');
-
-        if ($sources->count() < $sourceKeys->count()) {
-            return null;
-        }
-
-        foreach ($sources as $source) {
-            if (! in_array($source->status, self::TERMINAL_NODE_RUN_STATUSES, true)) {
-                return null;
-            }
-        }
+        $incoming = collect($graph['edges'])->where('to', $key);
+        $sources = $run->nodeRuns()->whereIn('key', $incoming->pluck('from')->unique())->get()->keyBy('key');
+        $taken = false;
+        $open = false;
 
         foreach ($incoming as $edge) {
             $source = $sources->get($edge['from']);
 
-            // A Skipped source never actually fired this edge: edgeMatches()
-            // doesn't know about Skipped (it's only ever called on a settled
-            // node that just executed), so it must be excluded explicitly
-            // rather than asked to evaluate the condition.
-            if ($source !== null && $source->status !== NodeRunStatus::Skipped && $this->edgeMatches($edge, $source)) {
-                return true;
+            if ($source === null || $source->pending_advance || ! in_array($source->status, self::TERMINAL_NODE_RUN_STATUSES, true)) {
+                $open = true;
+            } elseif ($this->edgeMatches($edge, $source, $graph)) {
+                $taken = true;
             }
         }
 
-        return false;
+        $type = collect($graph['nodes'])->firstWhere('key', $key)['type'] ?? null;
+
+        if ($type === FlowControlNodeType::JoinPaths->value) {
+            return $open ? null : $taken;
+        }
+
+        if ($taken) {
+            return true;
+        }
+
+        return $open ? null : false;
     }
 
     /**
      * @param  array{from: string, to: string, condition: string|null}  $edge
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      */
-    private function edgeMatches(array $edge, NodeRun $settledNode, bool $continueOnError = false): bool
+    private function edgeMatches(array $edge, NodeRun $settledNode, array $graph): bool
     {
         $isErrorEdge = $edge['condition'] === WorkflowEdge::ERROR_CONDITION;
 
         if ($settledNode->status === NodeRunStatus::Failed) {
-            if ($isErrorEdge) {
-                return true;
-            }
-
             // `continue_on_error`, no error edge taken: treat the failure as
             // a soft success for unconditional edges only: there's no
             // usable `result` output to match a conditioned edge against.
-            return $continueOnError && $edge['condition'] === null;
+            return $isErrorEdge || ($edge['condition'] === null && StepFailureHandler::carriesOn($graph, $settledNode->key));
         }
 
-        if ($isErrorEdge) {
+        if ($isErrorEdge || $settledNode->status !== NodeRunStatus::Completed) {
             return false;
         }
 
-        if ($edge['condition'] === null) {
-            return true;
-        }
-
-        return ($settledNode->output['result'] ?? null) === $edge['condition'];
+        return $edge['condition'] === null || ($settledNode->output['result'] ?? null) === $edge['condition'];
     }
 
     /**
@@ -332,59 +315,29 @@ class GraphAdvancer
     }
 
     /**
-     * Recursively marks a node (and everything only reachable through it)
-     * `skipped`. A `join_paths` target defers to `joinReadiness()` the same
-     * way the matched path does: this branch failing to reach it doesn't
-     * mean the join itself is dead, since another incoming edge might still
-     * match, only skip the join once every incoming source is terminal and
-     * none of them matched.
-     *
-     * Returns the joins this skip made ready to run: a sibling branch that
-     * matched and settled earlier had its edge dropped (the join wasn't ready
-     * then), so the branch settling last, this skipped one, must create it.
+     * Records a node as `skipped`, unless a sibling branch already made it.
      *
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
-     * @return array<int, string>
      */
-    private function skip(Run $run, string $key, array $graph): array
+    private function createSkipped(Run $run, string $key, array $graph): bool
     {
         $type = collect($graph['nodes'])->firstWhere('key', $key)['type'] ?? null;
 
         if ($type === null) {
-            return [];
-        }
-
-        if ($type === FlowControlNodeType::JoinPaths->value) {
-            $readiness = $this->joinReadiness($run, $key, $graph);
-
-            // Still waiting on a sibling branch (null), which creates or
-            // skips the join once it settles; or ready with a matched edge
-            // (true), so it runs. `createPending()` makes that a no-op if a
-            // sibling already created it.
-            if ($readiness !== false) {
-                return $readiness === true ? [$key] : [];
-            }
+            return false;
         }
 
         try {
             // `status`/`finished_at` aren't in NodeRun's #[Fillable] list
-            // (engine-managed, not user-mass-assignable (see NodeRun's own
-            // convention)) create() would silently drop them, so create
-            // first, then forceFill the status transition.
+            // (engine-managed), so create first, then forceFill.
             $nodeRun = DB::transaction(fn (): NodeRun => $run->nodeRuns()->create(['key' => $key, 'type' => $type, 'input' => $run->input]));
         } catch (UniqueConstraintViolationException) {
-            return [];
+            return false;
         }
 
         $nodeRun->forceFill(['status' => NodeRunStatus::Skipped, 'finished_at' => now()])->save();
 
-        $joinsMadeReady = [];
-
-        foreach (array_filter($graph['edges'], fn (array $edge) => $edge['from'] === $key) as $edge) {
-            $joinsMadeReady = [...$joinsMadeReady, ...$this->skip($run, $edge['to'], $graph)];
-        }
-
-        return $joinsMadeReady;
+        return true;
     }
 
     /**
@@ -439,8 +392,12 @@ class GraphAdvancer
     }
 
     /**
-     * An entry node is one with no incoming *healthy-path* edge: mirrors
-     * `GraphValidator`'s definition exactly (error-only edges don't count).
+     * Where a run starts: the nodes no healthy-path edge leads into, leaving
+     * out those that only handle another node's failure. A handler used to
+     * count as an entry, so it ran at the start of every run, failure or not.
+     *
+     * A node an `error` edge leads *back* to from further down still starts
+     * the run: nothing else would.
      *
      * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
      * @return array<int, string>
@@ -448,16 +405,42 @@ class GraphAdvancer
     public static function entryKeys(array $graph): array
     {
         $hasIncoming = [];
+        $handles = [];
 
         foreach ($graph['edges'] as $edge) {
-            if ($edge['condition'] !== WorkflowEdge::ERROR_CONDITION) {
+            if ($edge['condition'] === WorkflowEdge::ERROR_CONDITION) {
+                $handles[$edge['to']][] = $edge['from'];
+            } else {
                 $hasIncoming[$edge['to']] = true;
             }
         }
 
         return array_values(array_filter(
             array_map(fn (array $node) => $node['key'], $graph['nodes']),
-            fn (string $key) => ! isset($hasIncoming[$key]),
+            fn (string $key) => ! isset($hasIncoming[$key]) && array_diff($handles[$key] ?? [], self::reachableFrom($graph, $key)) === [],
         ));
+    }
+
+    /**
+     * @param  array{nodes: array<int, array{key: string, type: string, config: array<string, mixed>}>, edges: array<int, array{from: string, to: string, condition: string|null}>}  $graph
+     * @return array<int, string>
+     */
+    private static function reachableFrom(array $graph, string $key): array
+    {
+        $reachable = [$key => true];
+        $queue = [$key];
+
+        while ($queue !== []) {
+            $from = array_shift($queue);
+
+            foreach ($graph['edges'] as $edge) {
+                if ($edge['from'] === $from && ! isset($reachable[$edge['to']])) {
+                    $reachable[$edge['to']] = true;
+                    $queue[] = $edge['to'];
+                }
+            }
+        }
+
+        return array_map(strval(...), array_keys($reachable));
     }
 }
