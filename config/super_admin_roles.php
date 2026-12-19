@@ -3,17 +3,7 @@
 use App\Enums\SuperAdmin\SuperAdminAbility as Ability;
 use App\Enums\SuperAdmin\SuperAdminRole as Role;
 
-/*
-|--------------------------------------------------------------------------
-| Role → ability matrix
-|--------------------------------------------------------------------------
-|
-| Roles and abilities are fixed in code on purpose: changing who can do what
-| takes a reviewed pull request and a deploy, never an API call. "*" grants
-| every ability, including ones added later.
-|
-*/
-
+/** @var list<string> $view The read-only abilities every role starts from. */
 $view = [
     Ability::StatsView->value,
     Ability::AuditView->value,
@@ -32,6 +22,17 @@ $view = [
 ];
 
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Role Abilities
+    |--------------------------------------------------------------------------
+    |
+    | Roles and abilities are fixed in code on purpose: changing who can do
+    | what takes a reviewed pull request and a deploy, never an API call. "*"
+    | grants every ability, including ones added later.
+    |
+    */
 
     'roles' => [
 

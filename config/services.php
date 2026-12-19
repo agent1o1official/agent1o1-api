@@ -12,6 +12,9 @@ return [
     | location for this type of information, allowing packages to have
     | a conventional file to locate the various service credentials.
     |
+    | Healthchecks.io expects a ping from the scheduler every minute; leave
+    | `healthchecks.scheduler_url` empty to switch it off.
+    |
     */
 
     'postmark' => [
@@ -47,7 +50,6 @@ return [
         'redirect' => env('GITHUB_REDIRECT_URI'),
     ],
 
-    // Healthchecks.io expects a ping from the scheduler every minute. Leave the URL empty to switch it off.
     'healthchecks' => [
         'scheduler_url' => env('HEALTHCHECKS_SCHEDULER_URL'),
     ],

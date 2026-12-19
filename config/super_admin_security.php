@@ -4,11 +4,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Network allowlist
+    | Network Allowlist
     |--------------------------------------------------------------------------
     |
-    | Comma-separated IPs or CIDR ranges. Empty means no global restriction.
-    | A non-empty list is enforced before authentication, so everyone else
+    | Comma-separated IPs or CIDR ranges. Empty means no global restriction. A
+    | non-empty list is enforced before authentication, so everyone else
     | (including the login endpoint) is refused. Each account can narrow this
     | further with its own `allowed_ips`.
     |
@@ -21,7 +21,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Operations dashboards
+    | Operations Dashboards
     |--------------------------------------------------------------------------
     |
     | Comma-separated IPs or CIDR ranges allowed to open Horizon and Pulse
@@ -36,13 +36,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | AI endpoints
+    | AI Endpoints
     |--------------------------------------------------------------------------
     |
-    | Hosts (comma-separated, exact names or IPs) an operator endpoint may point
-    | at even though they are private or plain http, such as a model server on
-    | the internal network. Everything else must be https and public. See
-    | `EndpointUrlGuard`.
+    | Hosts (comma-separated, exact names or IPs) an operator endpoint may
+    | point at even though they are private or plain http, such as a model
+    | server on the internal network. Everything else must be https and
+    | public. See `EndpointUrlGuard`.
     |
     */
 
@@ -70,12 +70,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Rate limits (requests per minute)
+    | Rate Limits
     |--------------------------------------------------------------------------
     |
-    | "auth" is keyed by IP and by the email being signed in as, "api" by the
-    | authenticated super admin, "sensitive" by the super admin on the
-    | endpoints that need a reason and a fresh two-factor code.
+    | Requests per minute. `auth` is keyed by IP and by the email being signed
+    | in as, `api` by the authenticated super admin, and `sensitive` by the
+    | super admin on the endpoints that need a reason and a fresh two-factor
+    | code.
     |
     */
 
@@ -87,7 +88,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Step-up confirmation
+    | Step-Up Confirmation
     |--------------------------------------------------------------------------
     |
     | Sensitive writes need a written reason and a fresh authenticator code.
@@ -103,15 +104,24 @@ return [
     | Limits
     |--------------------------------------------------------------------------
     |
-    | "credit_grant_max" caps what one request may add to (or take from) a
-    | workspace's top-up credits. "idempotency_ttl_hours" is how long a repeated
-    | `Idempotency-Key` on a money-moving request replays the first answer.
+    | `credit_grant_max` caps what one request may add to (or take from) a
+    | workspace's top-up credits.
     |
     */
 
     'limits' => [
         'credit_grant_max' => (int) env('SUPER_ADMIN_CREDIT_GRANT_MAX', 100000),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Idempotency
+    |--------------------------------------------------------------------------
+    |
+    | How long, in hours, a repeated `Idempotency-Key` on a money-moving
+    | request replays the first answer.
+    |
+    */
 
     'idempotency_ttl_hours' => 24,
 

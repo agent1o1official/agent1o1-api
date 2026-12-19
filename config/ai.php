@@ -65,6 +65,10 @@ return [
     | represents an AI provider and API key combination which can be used
     | to perform tasks like text, image, and audio creation via agents.
     |
+    | Gemini embeddings are stored at 768 dimensions instead of the default
+    | 3,072, which keeps chunks a quarter of the size and search faster.
+    | Hugging Face only runs for workspaces that connect their own key.
+    |
     */
 
     'providers' => [
@@ -151,8 +155,6 @@ return [
             'key' => env('GEMINI_API_KEY'),
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
             'models' => [
-                // Gemini's embeddings default to 3,072 dimensions; 768 keeps a
-                // stored chunk a quarter of the size and in-PHP search faster.
                 'embeddings' => ['dimensions' => (int) env('GEMINI_EMBEDDINGS_DIMENSIONS', 768)],
             ],
         ],
@@ -162,8 +164,6 @@ return [
             'key' => env('GROQ_API_KEY'),
         ],
 
-        // Hugging Face Inference Providers (OpenAI-compatible router). With no
-        // platform key it only runs for workspaces that connect their own.
         'huggingface' => [
             'driver' => 'openai-compatible',
             'url' => env('HUGGINGFACE_URL', 'https://router.huggingface.co/v1'),

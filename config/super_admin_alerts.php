@@ -4,7 +4,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Kill switch
+    | Kill Switch
     |--------------------------------------------------------------------------
     |
     | Silences every Super Admin alert without touching a call site. Kept
@@ -67,26 +67,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Alert engine
+    | Alert Engine
     |--------------------------------------------------------------------------
     |
-    | How `alerts:evaluate` turns signals into notifications. Where they go is
-    | decided by `config/admin_alerts.php` (Discord, webhook, mail by severity).
+    | How `alerts:evaluate` turns signals into notifications; where they go is
+    | decided by `config/admin_alerts.php`. An unacknowledged alert is re-sent
+    | as critical after `escalate_after_minutes` (0 turns escalation off),
+    | more than `digest_threshold` notices in one evaluation are sent as a
+    | single digest, and critical alerts ignore `quiet_hours`.
     |
     */
 
     'engine' => [
-        // An unacknowledged alert is re-sent as critical after this long (0 turns escalation off).
         'escalate_after_minutes' => (int) env('SUPER_ADMIN_ALERT_ESCALATE_MINUTES', 60),
-        // More notices than this in one evaluation are sent as a single digest.
         'digest_threshold' => 3,
-        // Critical alerts ignore quiet hours.
         'quiet_hours' => [
             'enabled' => (bool) env('SUPER_ADMIN_ALERT_QUIET_HOURS', false),
             'start' => env('SUPER_ADMIN_ALERT_QUIET_START', '22:00'),
             'end' => env('SUPER_ADMIN_ALERT_QUIET_END', '07:00'),
             'timezone' => env('SUPER_ADMIN_ALERT_QUIET_TZ', 'UTC'),
         ],
+
         'keep_resolved_days' => 90,
     ],
 

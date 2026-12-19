@@ -34,7 +34,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Daily digest
+    | Daily Digest
     |--------------------------------------------------------------------------
     |
     | Emails a member chose to receive as a digest are collected and sent
@@ -49,7 +49,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Chat and webhook channels
+    | Chat and Webhook Channels
     |--------------------------------------------------------------------------
     |
     | A channel that fails this many deliveries in a row (after retries) is

@@ -24,6 +24,11 @@ return [
     | may even configure multiple disks for the same driver. Examples for
     | most supported storage drivers are configured here for reference.
     |
+    | The `backups` disk holds immutable database backups. Use a bucket in a
+    | separate account with Object Lock (compliance mode) and a key that can
+    | write and read but never delete (no s3:DeleteObject, no
+    | s3:PutObjectRetention).
+    |
     | Supported drivers: "local", "ftp", "sftp", "s3"
     |
     */
@@ -60,11 +65,6 @@ return [
             'report' => false,
         ],
 
-        /*
-        | Immutable database backups. Use a bucket in a separate account with
-        | Object Lock (compliance mode) and a key that can write and read but
-        | never delete (no s3:DeleteObject, no s3:PutObjectRetention).
-        */
         'backups' => [
             'driver' => 's3',
             'key' => env('BACKUP_AWS_ACCESS_KEY_ID'),

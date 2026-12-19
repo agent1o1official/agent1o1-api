@@ -1,9 +1,17 @@
 <?php
 
-/**
- * The OAuth app each connector connects accounts through, keyed by connector.
- */
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Connector OAuth Apps
+    |--------------------------------------------------------------------------
+    |
+    | Here you may configure the OAuth app each connector connects accounts
+    | through, keyed by connector. The Google connectors share one Google app,
+    | and Outlook and Microsoft Teams share one Microsoft app.
+    |
+    */
 
     'github' => [
         'client_id' => env('GITHUB_CONNECTORS_CLIENT_ID'),

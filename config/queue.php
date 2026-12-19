@@ -24,6 +24,12 @@ return [
     | used by your application. An example configuration is provided for
     | each backend supported by Laravel. You're also free to add more.
     |
+    | A connection's `retry_after` must exceed the longest job timeout on it,
+    | or a still-running job is dispatched to a second worker. The longest on
+    | `redis` is `triggers.agent_fire_timeout_seconds` (320s), so the
+    | assistant's turns (`redis-assistant`) and long background syncs
+    | (`redis-long`) get their own connections with longer windows.
+    |
     | Drivers: "sync", "database", "beanstalkd", "sqs", "redis",
     |          "deferred", "background", "failover", "null"
     |
@@ -40,7 +46,6 @@ return [
             'connection' => env('DB_QUEUE_CONNECTION'),
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
-            // See the redis connection's note: same constraint applies.
             'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 360),
             'after_commit' => false,
         ],
@@ -69,19 +74,11 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            // Must exceed the longest job timeout, or a still-running job is
-            // re-dispatched to a second worker. The longest today is
-            // config('triggers.agent_fire_timeout_seconds') at 320s.
             'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 360),
             'block_for' => null,
             'after_commit' => false,
         ],
 
-        // Personal-assistant turns (`RunAssistantTurnJob`): a turn may take
-        // up to 100+ model steps, far longer than `redis`'s retry_after
-        // allows. Kept on its own connection so that window is long enough
-        // (it must exceed the job's timeout) without delaying the
-        // re-dispatch of genuinely stuck jobs on every other queue.
         'redis-assistant' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
@@ -91,10 +88,6 @@ return [
             'after_commit' => false,
         ],
 
-        // Long background syncs (`SyncKnowledgeSourceJob` at 900s,
-        // `IngestKnowledgeJob`, `SyncSkillSourceJob`, reflections): their
-        // timeouts exceed `redis`'s retry_after, so they get their own
-        // connection whose window is longer than the slowest of them.
         'redis-long' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
@@ -124,17 +117,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Job Batching
-    |--------------------------------------------------------------------------
-    |
-    | The following options configure the database and table that store job
-    | batching information. These options can be updated to any database
-    | connection and table which has been defined by your application.
-    |
-    */
-
-    /*
-    |--------------------------------------------------------------------------
     | Long-Running Job Connection
     |--------------------------------------------------------------------------
     |
@@ -149,6 +131,17 @@ return [
         'LONG_QUEUE_CONNECTION',
         env('QUEUE_CONNECTION', 'database') === 'redis' ? 'redis-long' : env('QUEUE_CONNECTION', 'database'),
     ),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Job Batching
+    |--------------------------------------------------------------------------
+    |
+    | The following options configure the database and table that store job
+    | batching information. These options can be updated to any database
+    | connection and table which has been defined by your application.
+    |
+    */
 
     'batching' => [
         'database' => env('DB_CONNECTION', 'sqlite'),

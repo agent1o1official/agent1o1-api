@@ -4,15 +4,13 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Usage rollup
+    | Usage Rollup
     |--------------------------------------------------------------------------
     |
-    | `model-usage:rollup` rebuilds the per-day, per-workspace, per-model usage
-    | table from the usage records of node runs and agent messages. It rebuilds
-    | this many of the latest days each time (today and yesterday by default):
-    | a record's usage is written when its call finishes, which can be after the
-    | day it was created, so recent days are recomputed rather than appended to.
-    | Older days are left as they were; backfill with `--days=31`.
+    | `model-usage:rollup` rebuilds the per-day, per-workspace, per-model
+    | usage table for this many of the latest days, since a call's usage can
+    | land after the day it was created. Older days are left as they were;
+    | backfill with `--days=31`.
     |
     */
 
@@ -20,33 +18,14 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Spend guard
+    | Platform Spend Budget
     |--------------------------------------------------------------------------
     |
-    | Alerts, never blocks: a spike is as likely to be a good customer as an
-    | abuser, so the guard tells you and leaves the decision (suspend, cap,
-    | ignore) to you. All amounts are US dollars of *provider cost* (what the
-    | platform pays), estimated from the model prices; calls on a workspace's own
-    | key cost you nothing and are not counted. A model with no price cannot be
-    | counted either, which the health report says.
-    |
-    | "auto_throttle" pauses a free or trial workspace that spikes until the
-    | end of the day; a paying one is only reported.
-    |
-    | "daily_usd" is a budget for the whole platform for one day. You are warned
-    | at "warn_ratio" of it and again when it is passed. Null switches it off.
-    |
-    | "workspace.daily_usd" is the most any one workspace should cost in a day.
-    | "spike_factor" flags a workspace whose spend today is that many times its
-    | daily average over the previous seven days, once it has also passed
-    | "spike_min_usd" (so a workspace going from 10 cents to 80 is not a spike).
-    |
-    | "hourly_usd" is the most any one workspace should cost in a rolling hour,
-    | read from the call ledger so it reacts within minutes. Null switches it off.
-    |
-    | "margin_cost_ratio" flags a paying workspace whose provider cost this month
-    | has reached that share of what it paid (after the card fee), once the cost
-    | has also passed "margin_min_usd". Null switches it off.
+    | The spend guard alerts and never blocks paying customers. Amounts are US
+    | dollars of provider cost; calls on a workspace's own key are not
+    | counted. `daily_usd` is the budget for the whole platform for one day:
+    | you are warned at `warn_ratio` of it and again when it is passed. Null
+    | switches it off.
     |
     */
 
@@ -54,6 +33,20 @@ return [
         'daily_usd' => env('MODEL_DAILY_BUDGET_USD') === null ? null : (float) env('MODEL_DAILY_BUDGET_USD'),
         'warn_ratio' => (float) env('MODEL_BUDGET_WARN_RATIO', 0.8),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Workspace Spend Limits
+    |--------------------------------------------------------------------------
+    |
+    | `daily_usd` and `hourly_usd` are the most one workspace should cost in a
+    | day or a rolling hour. `spike_factor` flags spend that many times the
+    | 7-day daily average once past `spike_min_usd`; `margin_cost_ratio` flags
+    | a paying workspace whose cost reaches that share of what it paid once
+    | past `margin_min_usd`. `auto_throttle` pauses a free or trial workspace
+    | that spikes until the end of the day.
+    |
+    */
 
     'workspace' => [
         'daily_usd' => env('MODEL_WORKSPACE_DAILY_USD') === null ? null : (float) env('MODEL_WORKSPACE_DAILY_USD'),
@@ -67,7 +60,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | AI call ledger
+    | AI Call Ledger
     |--------------------------------------------------------------------------
     |
     | Every request sent to an AI provider is written to `ai_call_events` with
@@ -85,7 +78,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Price sync
+    | Price Sync
     |--------------------------------------------------------------------------
     |
     | `model-prices:sync` reads a public list of model prices (OpenRouter's by
@@ -106,8 +99,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | What a healthy provider route looks like over the last hour, for the
-    | live operations board and the recommendation that a route be moved
-    | down: the share of calls that succeed, and the 95th percentile latency.
+    | live operations board and the recommendation that a route be moved down:
+    | the share of calls that succeed, and the 95th percentile latency.
     |
     */
 

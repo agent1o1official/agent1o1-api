@@ -34,6 +34,10 @@ return [
     | users are actually retrieved out of your database or other storage
     | system used by the application. Typically, Eloquent is utilized.
     |
+    | The `super-admin` guard serves the Super Admin panel, with its own
+    | accounts and opaque tokens instead of Passport (see
+    | `SuperAdminServiceProvider`).
+    |
     | Supported: "session"
     |
     */
@@ -49,8 +53,6 @@ return [
             'provider' => 'users',
         ],
 
-        // The Super Admin panel: its own accounts and opaque tokens, no
-        // Passport. See `SuperAdminServiceProvider`.
         'super-admin' => [
             'driver' => 'super-admin-token',
             'provider' => 'super_admins',
